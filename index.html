@@ -21,6 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   -webkit-font-smoothing:antialiased}
 button{font-family:inherit}
 .app{max-width:470px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
 
 /* ---------- header ---------- */
 .top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
@@ -46,9 +47,9 @@ button{font-family:inherit}
 .tab:active{transform:scale(.97)}
 
 /* ---------- views ---------- */
-.view{display:none;padding:0 14px 28px;flex:1;min-height:0}
+.view{display:none;padding:0 14px 28px;min-height:0}
 .view.on{display:block}
-.view.on.chatview{display:flex;flex-direction:column}
+.view.on.chatview{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:0}
 
 /* ---------- banner ---------- */
 .banner{position:relative;overflow:hidden;border-radius:22px;padding:16px 16px 15px;
@@ -115,7 +116,7 @@ button{font-family:inherit}
 .chathead{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#8A7563;margin:6px 2px 8px}
 .chathead b{color:#54402F;font-weight:900;font-size:12.5px}
 .chatbox{background:#FFFDF9;border:1px solid var(--line);border-radius:20px;padding:13px 11px 6px;
-  max-height:50vh;overflow-y:auto;scroll-behavior:smooth;box-shadow:var(--shadow2)}
+  flex:1 1 auto;min-height:170px;overflow-y:auto;scroll-behavior:smooth;box-shadow:var(--shadow2)}
 .msg{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:0 0 auto;
   background:#FFF4E8;box-shadow:inset 0 0 0 1px #F2E3D3;line-height:1}
