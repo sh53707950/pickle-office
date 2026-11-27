@@ -214,6 +214,17 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
   color:#fff;font-size:12.5px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate .gate-card{text-align:center;max-width:380px}
+#gate .gate-ava{font-size:52px;line-height:1;margin-bottom:12px}
+#gate h1{font-size:20px;margin:0 0 8px;color:#3F2F22;letter-spacing:-.02em}
+#gate p{margin:4px 0;font-size:13px;color:#8B7462;line-height:1.55}
+#gate .gate-btn{margin-top:18px;border:0;background:linear-gradient(180deg,#A9613A,#8B4A26);color:#fff;border-radius:14px;padding:12px 24px;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 11px rgba(139,74,38,.26)}
+#gate .gate-btn.ghost{background:#fff;color:#7A6653;border:1px solid var(--line);box-shadow:none}
+#gate .gate-err{margin-top:12px;font-size:12px;color:#B33B2E}
+.logout{border:1px solid var(--line);background:#fff;color:#7A6653;border-radius:12px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -226,6 +237,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div class="t2"><span class="dot"></span>상호님 전용</div>
     </div>
     <div class="conn off" id="conn"><span class="dot"></span><span id="connText">연결 중...</span></div>
+    <button class="logout" id="logoutBtn" style="display:none">로그아웃</button>
   </header>
 
   <nav class="tabs" id="tabs"></nav>
@@ -354,16 +366,27 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div class="card" id="noteList"></div>
       <div class="warn">
         <span>🔒</span>
-        <div><b>이 페이지는 링크를 아는 사람이면 누구나 볼 수 있어요.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 절대 적지 마세요.</div>
+        <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
       <div class="foot">심상호 합동 비서실 · Firebase 실시간 동기화</div>
     </section>
   </main>
 </div>
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-ava">👑</div>
+    <h1 id="gateTitle">심상호 합동 비서실</h1>
+    <p id="gateText">확인하고 있어요…</p>
+    <button class="gate-btn" id="gateSignIn" style="display:none">Google로 로그인</button>
+    <button class="gate-btn ghost" id="gateOther" style="display:none">다른 계정으로 로그인</button>
+    <p class="gate-err" id="gateErr" style="display:none"></p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
 /* ===================== data ===================== */
 var firebaseConfig = {
@@ -857,64 +880,136 @@ function setConn(ok){
   c.classList.toggle('off', !ok);
   $('#connText').textContent = ok ? '실시간 연결' : '연결 중...';
 }
-function init(){
+
+/* 간단한 SHA-256 hex (허용 계정 목록을 평문으로 공개하지 않기 위해) */
+function sha256Hex(str){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str).trim().toLowerCase())).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  });
+}
+/* 허용 계정 목록: 각 줄에 허용할 Google 계정 이메일의 SHA-256 해시(소문자·trim).
+   평문 이메일을 페이지 소스에 남기지 않기 위해 해시로만 비교합니다.
+   계정을 더 넣으려면 그 계정 이메일의 해시를 한 줄 추가하세요:
+     python3 -c "import hashlib;print(hashlib.sha256('계정이메일'.strip().lower().encode()).hexdigest())"
+   해시 2건이 같은 값이면 같은 Google 계정이므로 중복만 남깁니다.
+   (주의: 실제 DB 읽기/쓰기 권한은 Firebase 콘솔의 Realtime Database 보안 규칙이 최종 문이에요.
+    이 화면 잠금은 그 위에 얹는 안내형 잠금입니다.) */
+var ALLOWED_EMAIL_HASHES = [
+  '95ba04d98f9a17056cb6f327dc8c3fdca097ef97021b643cf1d43296c952df55'
+];
+
+var auth = null, dbListeners = [];
+
+function listenPath(path, cb, key){
+  var r = db.ref(path);
+  r.on('value', cb);
+  dbListeners.push(r);
+  if(key) refs[key] = r;
+  return r;
+}
+function detachAll(){
+  dbListeners.forEach(function(r){ try{ r.off(); }catch(e){} });
+  dbListeners = [];
+  refs = {};
+}
+function mountApp(){
+  detachAll();
   buildTabs();
   renderMap(); renderRoomPills(); renderSenders(); renderChat(); renderAssistants(); renderTasks(); renderNotes();
-  try{
-    firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
-  }catch(e){
-    setConn(false); toast('Firebase 초기화 실패'); return;
-  }
-  refs.conn = db.ref('.info/connected');
-  refs.conn.on('value', function(s){ setConn(s.val() === true); });
-
-  db.ref('office/assistants').on('value', function(s){
+  listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
+  listenPath('office/assistants', function(s){
     state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderRoomPills(); renderChat();
   });
   ['hall','command','lounge'].forEach(function(r){
-    db.ref('office/messages/' + r).on('value', function(s){
+    listenPath('office/messages/' + r, function(s){
       state.messages[r] = listify(s.val());
       if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
     });
   });
-  db.ref('office/tasks').on('value', function(s){ state.tasks = s.val() || {}; renderTasks(); });
-  db.ref('office/limits').on('value', function(s){ state.limits = s.val() || {}; renderLimits(); });
-  db.ref('office/notes').on('value', function(s){ state.notes = s.val() || {}; renderNotes(); });
-
-  db.ref('office/assistants').once('value').then(function(s){ if(!s.exists()) seedIfNeeded(); else seedIfNeeded(); });
+  listenPath('office/tasks', function(s){ state.tasks = s.val() || {}; renderTasks(); });
+  listenPath('office/limits', function(s){ state.limits = s.val() || {}; renderLimits(); });
+  listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
+  db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
 }
 
-/* ===================== events ===================== */
-$('#sendBtn').addEventListener('click', sendMessage);
-$('#msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); sendMessage(); } });
-$('#taskAdd').addEventListener('click', addTask);
-$('#taskInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); addTask(); } });
-$('#noteAdd').addEventListener('click', addNote);
-$('#addAstBtn').addEventListener('click', function(){
-  var c = $('#addAstCard');
-  c.style.display = c.style.display === 'none' ? 'block' : 'none';
-  if(c.style.display === 'block') $('#newName').focus();
-});
-$('#newAstSave').addEventListener('click', addAssistant);
-$('#newAstCancel').addEventListener('click', function(){ $('#addAstCard').style.display = 'none'; });
-[].forEach.call(document.querySelectorAll('#mapStyle button'), function(b){
-  b.addEventListener('click', function(){
-    state.mapStyle = b.getAttribute('data-style');
-    [].forEach.call(document.querySelectorAll('#mapStyle button'), function(x){ x.classList.toggle('on', x === b); });
-    var w = $('#mapWrap');
-    w.classList.toggle('clay', state.mapStyle === 'clay');
-    w.classList.toggle('flat', state.mapStyle === 'flat');
-  });
-});
-$('#motionBtn').addEventListener('click', function(){
-  state.motion = !state.motion;
-  this.textContent = state.motion ? '✨ 움직임 ON' : '✨ 움직임 OFF';
-  this.classList.toggle('on', state.motion);
-  $('#mapWrap').classList.toggle('motion', state.motion);
-});
+function showGate(mode, err){
+  var g = $('#gate');
+  g.style.display = 'flex';
+  $('#gateSignIn').style.display = mode === 'signin' ? 'inline-block' : 'none';
+  $('#gateOther').style.display = mode === 'denied' ? 'inline-block' : 'none';
+  var t = $('#gateTitle'), p = $('#gateText'), e = $('#gateErr');
+  e.style.display = 'none';
+  if(mode === 'signin'){
+    t.textContent = '심상호 합동 비서실';
+    p.textContent = '허용된 Google 계정으로 로그인해 주세요.';
+  }else if(mode === 'denied'){
+    t.textContent = '들어올 수 없는 계정이에요';
+    p.textContent = '이 계정은 합동 비서실 허용 목록에 없습니다. 허용된 계정으로 다시 로그인해 주세요.';
+  }else if(mode === 'error'){
+    t.textContent = '로그인에 문제가 생겼어요';
+    p.textContent = '잠시 후 다시 시도해 주세요.';
+  }else{
+    t.textContent = '심상호 합동 비서실';
+    p.textContent = '확인하고 있어요…';
+  }
+  if(err){ e.textContent = err; e.style.display = 'block'; }
+}
+function hideGate(){ $('#gate').style.display = 'none'; $('#logoutBtn').style.display = 'inline-block'; }
 
-init();
+function doGoogleSignIn(){
+  var provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  auth.signInWithPopup(provider).catch(function(err){
+    var code = (err && err.code) || '';
+    if(code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment'){
+      auth.signInWithRedirect(provider).catch(function(e2){ showGate('error', (e2 && e2.message) || ''); });
+      return;
+    }
+    showGate('error', (err && err.message) || '로그인 실패');
+  });
+}
+
+function start(){
+  buildTabs();
+  renderMap(); renderRoomPills(); renderSenders(); renderChat(); renderAssistants(); renderTasks(); renderNotes();
+  setConn(false);
+  showGate('loading');
+  $('#gateSignIn').addEventListener('click', doGoogleSignIn);
+  $('#gateOther').addEventListener('click', function(){ auth.signOut(); });
+  $('#logoutBtn').addEventListener('click', function(){ auth.signOut(); });
+  try{
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    auth = firebase.auth();
+  }catch(e){
+    showGate('error', '초기화 실패: ' + (e && e.message ? e.message : e));
+    return;
+  }
+  auth.onAuthStateChanged(async function(user){
+    if(!user){
+      $('#logoutBtn').style.display = 'none';
+      setConn(false);
+      showGate('signin');
+      return;
+    }
+    var ok = false;
+    try{
+      var h = await sha256Hex(user.email || '');
+      ok = ALLOWED_EMAIL_HASHES.indexOf(h) !== -1;
+    }catch(e){ ok = false; }
+    if(!ok){
+      $('#logoutBtn').style.display = 'none';
+      setConn(false);
+      detachAll();
+      showGate('denied');
+      return;
+    }
+    hideGate();
+    mountApp();
+  });
+}
+start();
+
 </script>
 </body>
 </html>
