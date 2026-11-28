@@ -1,0 +1,142 @@
+package com.simsangho.pickleoffice;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
+
+/**
+ * 화면이 꺼져 있어도 WebView의 Firebase 실시간 연결이 끊기지 않도록 유지하는 포그라운드 서비스.
+ * - 새 메시지 알림 채널(소리 / 무음)을 만들고, 잠금화면 미리보기(VISIBILITY_PUBLIC)를 허용합니다.
+ * - 배터리 절약을 위해 WakeLock은 10분짜리로 잡고 9분마다 갱신합니다.
+ */
+public class KeepAliveService extends Service {
+    public static final String CH_SOUND = "office_msg_sound";
+    public static final String CH_SILENT = "office_msg_silent";
+    private static final String CH_KEEP = "office_keepalive";
+    private static final int KEEP_ID = 1;
+    private static final long WAKELOCK_MS = 10 * 60 * 1000L;
+    private static final long RENEW_MS = 9 * 60 * 1000L;
+
+    private PowerManager.WakeLock wakeLock;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable renew = new Runnable() {
+        @Override
+        public void run() {
+            acquireWake();
+            handler.postDelayed(this, RENEW_MS);
+        }
+    };
+
+    public static void start(Context ctx) {
+        try {
+            Intent i = new Intent(ctx, KeepAliveService.class);
+            if (Build.VERSION.SDK_INT >= 26) {
+                ctx.startForegroundService(i);
+            } else {
+                ctx.startService(i);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void ensureChannels(Context ctx) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+
+        NotificationChannel keep = new NotificationChannel(CH_KEEP, "비서실 연결 유지", NotificationManager.IMPORTANCE_MIN);
+        keep.setDescription("화면이 꺼져도 새 메시지를 받도록 연결을 유지합니다.");
+        keep.setShowBadge(false);
+        nm.createNotificationChannel(keep);
+
+        NotificationChannel sound = new NotificationChannel(CH_SOUND, "새 메시지 (소리)", NotificationManager.IMPORTANCE_HIGH);
+        sound.setDescription("합동 비서실 새 메시지 알림 · 소리와 진동");
+        sound.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        sound.enableVibration(true);
+        sound.setVibrationPattern(new long[]{0, 250, 150, 250});
+        nm.createNotificationChannel(sound);
+
+        NotificationChannel silent = new NotificationChannel(CH_SILENT, "새 메시지 (무음)", NotificationManager.IMPORTANCE_HIGH);
+        silent.setDescription("합동 비서실 새 메시지 알림 · 미리보기만, 소리 없음");
+        silent.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        silent.setSound(null, null);
+        silent.enableVibration(false);
+        nm.createNotificationChannel(silent);
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        ensureChannels(this);
+        startForeground(KEEP_ID, buildKeepNotification());
+        acquireWake();
+        handler.postDelayed(renew, RENEW_MS);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        acquireWake();
+        return START_STICKY;
+    }
+
+    private Notification buildKeepNotification() {
+        Intent open = new Intent(this, MainActivity.class);
+        open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            b = new Notification.Builder(this, CH_KEEP);
+        } else {
+            b = new Notification.Builder(this);
+        }
+        b.setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("합동 비서실")
+                .setContentText("새 메시지 알림 연결 유지 중")
+                .setContentIntent(pi)
+                .setOngoing(true)
+                .setShowWhen(false)
+                .setPriority(Notification.PRIORITY_MIN);
+        return b.build();
+    }
+
+    private void acquireWake() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return;
+            if (wakeLock == null) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pickleoffice:keepalive");
+                wakeLock.setReferenceCounted(false);
+            }
+            if (!wakeLock.isHeld()) {
+                wakeLock.acquire(WAKELOCK_MS);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacks(renew);
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
