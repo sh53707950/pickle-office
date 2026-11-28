@@ -143,10 +143,13 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .cal-cover .cc-head{display:flex;align-items:center;gap:6px;padding:6px 9px;background:#FFF4E0;border-bottom:1px solid var(--line);font-size:11px;font-weight:900;color:#6B4B1E}
 .cal-cover .cc-head a{margin-left:auto;color:#1D63A8;font-size:10px;text-decoration:none}
 .cal-cover iframe{flex:1;border:0;width:100%;min-width:0;background:#fff}
-.week-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow2);margin-top:-2px}
-.week-card iframe{border:0;width:100%;height:260px;border-radius:12px;background:#fff}
-.week-card h3{font-size:13px;margin:0 0 8px;color:#4B3B2E}
-.week-card .wk-note{font-size:11px;color:#A6927F;margin-top:6px}
+.week-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px;box-shadow:var(--shadow);margin-top:11px}
+.week-card .wk-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.week-card .wk-head h3{font-size:14px;margin:0;color:#4B3B2E}
+.week-card .wk-head a{margin-left:auto;color:#1D63A8;font-size:11.5px;font-weight:800;text-decoration:none}
+.week-card .wk-scroll{max-height:420px;overflow-y:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+.week-card iframe{border:0;width:100%;height:420px;display:block;background:#fff}
+.week-card .wk-note{font-size:11px;color:#A6927F;margin-top:8px}
 .list-card{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px;box-shadow:var(--shadow2);text-align:left}
 .list-card h3{font-size:13px;margin:0 0 6px;color:#4B3B2E;letter-spacing:-.02em}
 .list-card ul{margin:0;padding-left:16px;font-size:12px;color:#5E4B3B;line-height:1.55}
@@ -334,36 +337,19 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <p>방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
       </div>
       <div class="chips">
-        <div class="seg" id="mapStyle">
-          <button data-style="flat">🗺️ 기본</button>
-          <button data-style="clay" class="on">🧸 클레이</button>
-        </div>
-        <button class="chip on" id="motionBtn">✨ 움직임 ON</button>
-        <button class="chip g" id="roomsChip">🟢 2개 방 가동</button>
+        <button class="chip g" id="roomsChip">🟢 1개 방 가동</button>
         <button class="chip" id="onChip">👥 ON 2명</button>
       </div>
-      <div class="mapwrap clay motion" id="mapWrap">
-        <img src="office-map.jpg" alt="합동 비서실 3D 클레이 오피스 맵">
-        <div id="seats" class="seats"></div>
-        <div id="pins"></div>
-        <div class="cal-cover" id="calCover" aria-label="구글캘린더">
-          <div class="cc-head">🗓 캘린더 <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">캘린더 열기 ↗</a></div>
-          <iframe title="Google Calendar (월간)" src="https://calendar.google.com/calendar/embed?src=sh53707950%40gmail.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showNav=1&showDate=0&showTabs=0&showPrint=0&showCalendars=0&showTz=0&wkst=1"></iframe>
+      <div class="week-card" id="weekCard">
+        <div class="wk-head">
+          <h3>📅 주간 일정 리스트 (일주일 단위)</h3>
+          <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">캘린더 열기 ↗</a>
         </div>
+        <div class="wk-scroll">
+          <iframe title="Google Calendar (일주일 일정)" src="https://calendar.google.com/calendar/embed?src=sh53707950%40gmail.com&ctz=Asia%2FSeoul&mode=AGENDA&showTitle=0&showNav=0&showDate=0&showTabs=0&showPrint=0&showCalendars=0&showTz=0&wkst=1"></iframe>
+        </div>
+        <div class="wk-note">· 10개 내외가 한 화면에 보이며, 나머지 일정은 위아래 스크롤로 확인할 수 있어요 (sh53707950@gmail.com 기준).</div>
       </div>
-      <div class="legend">
-        <span><i style="background:#2F9E68"></i>대기중</span>
-        <span><i style="background:#E8A33D"></i>작업중</span>
-        <span><i style="background:#B8A797"></i>휴식중</span>
-      </div>
-      <div class="sec"><h2>🗓 구글캘린더 · 일주일 단위</h2><span class="sub">다음 7일 일정</span></div>
-      <div class="week-card">
-        <h3>📅 일정 리스트 (일주일 단위)</h3>
-        <iframe title="Google Calendar (일주일 일정)" src="https://calendar.google.com/calendar/embed?src=sh53707950%40gmail.com&ctz=Asia%2FSeoul&mode=AGENDA&showTitle=0&showNav=0&showDate=0&showTabs=0&showPrint=0&showCalendars=0&showTz=0&wkst=1"></iframe>
-        <div class="wk-note">· 내 구글캘린더(sh53707950@gmail.com) 기준이에요. 공유 범위는 공개 설정대로 따르고, 여기서는 캘린더만 불러옵니다 (별도 로그인 필요).</div>
-      </div>
-      <div class="sec"><h2>방 미리보기</h2><span class="sub" id="roomSub">2개 방</span></div>
-      <div class="room-grid" id="roomCards"></div>
     </section>
 
     <!-- 2. 회의실 -->
@@ -660,79 +646,6 @@ function renderMap(){
   var n = astList().length, on = countActive();
   $('#mapHead').textContent = '대장님, 비서 ' + n + '명이 대기 중이에요';
   $('#onChip').textContent = '👥 ON ' + on + '명';
-  var pins = $('#pins'); pins.innerHTML = '';
-  ROOMS.forEach(function(r){
-    var wrap = el('div', 'roompin');
-    wrap.style.left = r.pos.left; wrap.style.top = r.pos.top;
-    var inRoom = countInRoom(r.id);
-    var b = el('button', 'rb');
-    b.innerHTML = r.emoji + ' ' + r.name + (inRoom.length ? '<span class="n">' + inRoom.length + '</span>' : '');
-    b.addEventListener('click', function(){ goRoom(r.id); });
-    wrap.appendChild(b);
-    pins.appendChild(wrap);
-  });
-  // 이미지의 실제 자리에 비서 핀 배치 — 방(대회의실/라운지) 기준, 작업중이면 책상 의자
-  var seats = $('#seats'); seats.innerHTML = '';
-  var list = astList();
-  var groups = {
-    hall_work: list.filter(function(a){ return (a.room || 'hall') === 'hall' && (a.status || '대기중') === '작업중'; }),
-    hall_idle: list.filter(function(a){ return (a.room || 'hall') === 'hall' && (a.status || '대기중') !== '작업중'; }),
-  };
-  var plan = [];
-  groups.hall_work.forEach(function(a){ plan.push({ a: a, slot: SEATS['작업중'][plan.filter(function(p){ return p.slotGroup === 'work'; }).length % SEATS['작업중'].length], group: 'work' }); });
-  groups.hall_idle.forEach(function(a){ plan.push({ a: a, slot: SEATS['대기중'][plan.filter(function(p){ return p.slotGroup === 'wait'; }).length % SEATS['대기중'].length], group: 'wait' }); });
-  list.filter(function(a){ return (a.status || '대기중') === '휴식중'; }).forEach(function(a){ plan.push({ a: a, slot: SEATS['대기중'][plan.filter(function(p){ return p.slotGroup === 'wait'; }).length % SEATS['대기중'].length], group: 'wait' }); });
-  var counts = { work: 0, wait: 0, rest: 0 };
-  plan.forEach(function(rec){
-    var overflowIdx = counts[rec.group]++;
-    var item = el('div', 'seat');
-    item.style.left = 'calc(' + rec.slot.left + ' + ' + ((overflowIdx % 3) * 34) + 'px)';
-    item.style.top = rec.slot.top;
-    var st = rec.a.status || '대기중';
-    var p = el('div', 'pin ' + (st === '작업중' ? 'st-work' : st === '휴식중' ? 'st-rest' : ''));
-    p.innerHTML = esc(rec.a.emoji || '🟣') + '<span class="sd"></span>';
-    p.title = rec.a.name + ' · ' + (rec.a.room === 'lounge' ? '라운지' : '대회의실') + ' · ' + st;
-    item.appendChild(p);
-    item.appendChild(el('div', 'zname', rec.a.name));
-    seats.appendChild(item);
-  });
-  // room cards (정사각형 아이콘 1줄)
-  var rc = $('#roomCards'); rc.innerHTML = '';
-  $('#roomSub').textContent = ROOMS.length + '개 방 · 리스트 2';
-  ROOMS.forEach(function(r){
-    var inRoom = countInRoom(r.id);
-    var onCnt = inRoom.filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length;
-    var c = el('div', 'room-tile');
-    c.appendChild(el('div', 'rt-ic', r.emoji));
-    c.appendChild(el('div', 'rt-name', r.name));
-    c.appendChild(el('div', 'rt-cnt', 'ON ' + onCnt + '명'));
-    c.addEventListener('click', function(){ goRoom(r.id); });
-    rc.appendChild(c);
-  });
-  // 라운지가 있던 자리에 작업 내용 요약 / 할 일 리스트
-  var tasksList = listify(state.tasks).sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
-  var doneTasks = tasksList.filter(function(t){ return t.status === '완료'; }).slice(0, 5);
-  var todoTasks = tasksList.filter(function(t){ return t.status !== '완료'; }).slice(0, 5);
-  var sum = el('div', 'list-card');
-  sum.appendChild(el('h3', null, '📌 작업 내용 요약 (완료)'));
-  if(doneTasks.length){
-    var ul1 = document.createElement('ul');
-    doneTasks.forEach(function(t){ var li = document.createElement('li'); li.textContent = (t.title || '').slice(0, 60) + ' — ' + (t.owner || '미정'); ul1.appendChild(li); });
-    sum.appendChild(ul1);
-  }else{
-    sum.appendChild(el('div', 'empty-mini', '아직 완료된 작업이 없어요.'));
-  }
-  rc.appendChild(sum);
-  var todo = el('div', 'list-card');
-  todo.appendChild(el('h3', null, '🗒️ 앞으로 해야 할 일'));
-  if(todoTasks.length){
-    var ul2 = document.createElement('ul');
-    todoTasks.forEach(function(t){ var li = document.createElement('li'); li.textContent = '[' + (t.status || '대기') + '] ' + (t.title || '').slice(0, 60) + ' — ' + (t.owner || '미정'); ul2.appendChild(li); });
-    todo.appendChild(ul2);
-  }else{
-    todo.appendChild(el('div', 'empty-mini', '할 일이 없어요. 시원하네요 ☕'));
-  }
-  rc.appendChild(todo);
 }
 function goRoom(id){ state.room = id; setView('chat'); renderRoomPills(); renderChat(); scrollChat(); }
 
@@ -1413,22 +1326,6 @@ function start(){
   $('#newAstSave').addEventListener('click', addAssistant);
   $('#newKind').addEventListener('change', function(e){
     $('#newHumanRole').style.display = e.target.value === 'human' ? 'block' : 'none';
-  });
-  [].forEach.call(document.querySelectorAll('#mapStyle button'), function(b){
-    b.addEventListener('click', function(){
-      state.mapStyle = b.getAttribute('data-style');
-      [].forEach.call(document.querySelectorAll('#mapStyle button'), function(x){ x.classList.toggle('on', x === b); });
-      var mw = $('#mapWrap');
-      mw.classList.toggle('clay', state.mapStyle === 'clay');
-      mw.classList.toggle('flat', state.mapStyle === 'flat');
-      toast(state.mapStyle === 'clay' ? '클레이 스타일 적용' : '기본 스타일 적용');
-    });
-  });
-  $('#motionBtn').addEventListener('click', function(){
-    state.motion = !state.motion;
-    $('#motionBtn').classList.toggle('on', state.motion);
-    $('#motionBtn').textContent = state.motion ? '✨ 움직임 ON' : '⏸️ 움직임 OFF';
-    $('#mapWrap').classList.toggle('motion', state.motion);
   });
   $('#roomsChip').addEventListener('click', function(){ setView('chat'); });
   $('#onChip').addEventListener('click', function(){ setView('team'); });
