@@ -20,8 +20,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased}
 button{font-family:inherit}
-.app{max-width:470px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.app{max-width:960px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.workspace{flex:1;min-height:0;display:flex;align-items:flex-start;gap:14px;padding:0 14px 24px}
+main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 
 /* ---------- header ---------- */
 .top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
@@ -37,17 +38,22 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .conn.off{background:#F4EFE7;color:#8C7A69;border-color:#E6DCCE}
 .conn.off .dot{background:#BDB0A2}
 
-/* ---------- tabs ---------- */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#fff;border:1px solid var(--line);
-  border-radius:20px;padding:7px;margin:0 14px 12px;box-shadow:var(--shadow)}
-.tab{border:0;background:transparent;border-radius:14px;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-size:11.5px;font-weight:800;color:var(--ink2);cursor:pointer;transition:background .15s,color .15s,transform .1s}
-.tab .ic{font-size:16px;line-height:1}
+/* ---------- tabs (left sidebar on all screens) ---------- */
+.tabs{width:132px;flex:0 0 132px;display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:8px;margin:0;box-shadow:var(--shadow);position:sticky;top:12px}
+.tab{border:0;background:transparent;border-radius:14px;padding:10px 8px;display:flex;flex-direction:row;align-items:center;gap:7px;
+  font-size:12px;font-weight:800;color:var(--ink2);cursor:pointer;transition:background .15s,color .15s,transform .1s;text-align:left;white-space:nowrap}
+.tab .ic{font-size:15px;line-height:1;flex:0 0 auto}
 .tab.on{background:linear-gradient(180deg,#A9613A,#8B4A26);color:#fff;box-shadow:0 4px 11px rgba(139,74,38,.30)}
 .tab:active{transform:scale(.97)}
+@media (max-width:560px){
+  .workspace{gap:9px;padding:0 10px 20px}
+  .tabs{width:88px;flex:0 0 88px;padding:6px;border-radius:16px}
+  .tab{flex-direction:column;gap:3px;padding:8px 4px;font-size:10.5px;text-align:center}
+}
 
 /* ---------- views ---------- */
-.view{display:none;padding:0 14px 28px;min-height:0}
+.view{display:none;padding:0 0 28px;min-height:0}
 .view.on{display:block}
 .view.on.chatview{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:0}
 
@@ -125,6 +131,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .mname{font-weight:900;color:#57422F;font-size:12px;letter-spacing:-.02em}
 .rbadge{font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:6px;background:#F7EEE3;color:#9C7C5C}
 .mtime{font-size:10px;color:#BCAA97}
+.mact{border:0;background:transparent;color:#C0B0A0;font-size:11px;cursor:pointer;padding:0 3px;line-height:1}
+.mact:hover{color:var(--brown)}
 .bubble{background:#fff;border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 11px;font-size:13.5px;
   color:#4B3B2E;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 6px rgba(139,79,41,.04)}
 .msg.me{flex-direction:row-reverse}
@@ -240,6 +248,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
     <button class="logout" id="logoutBtn" style="display:none">로그아웃</button>
   </header>
 
+  <div class="workspace">
   <nav class="tabs" id="tabs"></nav>
 
   <main>
@@ -256,8 +265,8 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
           <button data-style="clay" class="on">🧸 클레이</button>
         </div>
         <button class="chip on" id="motionBtn">✨ 움직임 ON</button>
-        <span class="chip g">🟢 3개 방 가동</span>
-        <span class="chip" id="onChip">👥 ON 2명</span>
+        <button class="chip g" id="roomsChip">🟢 3개 방 가동</button>
+        <button class="chip" id="onChip">👥 ON 2명</button>
       </div>
       <div class="mapwrap clay motion" id="mapWrap">
         <img src="office-map.jpg" alt="합동 비서실 3D 클레이 오피스 맵">
@@ -321,14 +330,25 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div id="astList"></div>
       <div class="card soft" id="addAstCard" style="display:none">
         <div class="frow">
+          <select class="sel" id="newKind" style="flex:0 0 auto">
+            <option value="human">👤 실제 사람</option>
+            <option value="ai">🤖 AI 비서</option>
+          </select>
           <select class="sel" id="newEmoji" style="width:58px;flex:0 0 auto">
             <option>🟣</option><option>🔵</option><option>🟢</option><option>🟠</option><option>🌸</option>
             <option>⭐</option><option>🐣</option><option>🍀</option><option>🔥</option><option>🌙</option>
           </select>
-          <input type="text" id="newName" placeholder="비서 이름" autocomplete="off">
+          <input type="text" id="newName" placeholder="이름" autocomplete="off">
         </div>
         <div class="frow" style="margin-top:7px">
-          <input type="text" id="newRole" placeholder="역할 (예: 자료조사 비서)" autocomplete="off">
+          <select class="sel" id="newHumanRole" style="flex:1">
+            <option value="부장">부장</option>
+            <option value="과장">과장</option>
+            <option value="대리">대리</option>
+            <option value="사원">사원</option>
+            <option value="대장님">대장님</option>
+          </select>
+          <input type="text" id="newRole" placeholder="지위 직접 입력 (선택)" autocomplete="off" style="display:none">
           <button class="btn primary" id="newAstSave">추가</button>
           <button class="btn ghost" id="newAstCancel">취소</button>
         </div>
@@ -371,6 +391,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div class="foot">심상호 합동 비서실 · Firebase 실시간 동기화</div>
     </section>
   </main>
+  </div>
 </div>
 <div id="gate">
   <div class="gate-card">
@@ -413,9 +434,13 @@ var ST_TASK = {
   '대기':{bg:'#F3EDE3',fg:'#7A6552'}, '실행중':{bg:'#E4EEFB',fg:'#37699F'}, '완료':{bg:'#E3F3E9',fg:'#2C8355'}
 };
 var ST_LIMIT = {
-  '여유':{bg:'#E3F3E9',fg:'#2C8355',bar:'#2F9E68',pct:30},
-  '보통':{bg:'#FCF2D9',fg:'#8F7318',bar:'#D9A93B',pct:55},
-  '소진 임박':{bg:'#FDE7D2',fg:'#B4611C',bar:'#E08A38',pct:82},
+  '매우 여유':{bg:'#E3F3E9',fg:'#2C8355',bar:'#2F9E68',pct:12},
+  '여유':{bg:'#E7F5EC',fg:'#2C8355',bar:'#43AF7B',pct:25},
+  '양호':{bg:'#EEF7E8',fg:'#3C7E44',bar:'#6BB65B',pct:38},
+  '보통':{bg:'#FCF2D9',fg:'#8F7318',bar:'#D9A93B',pct:52},
+  '주의':{bg:'#FCEAD0',fg:'#9B651A',bar:'#E39A38',pct:66},
+  '부족':{bg:'#FDE2C8',fg:'#B4581C',bar:'#E47A35',pct:78},
+  '소진 임박':{bg:'#FCD6C2',fg:'#B5421B',bar:'#DC6235',pct:90},
   '한도 도달':{bg:'#FBE0DD',fg:'#B33B2E',bar:'#D05341',pct:100}
 };
 var PALETTE = ['#8E5AD1','#3D8BD9','#2F9E68','#D9773A','#C9587A','#6B7FD1','#B8842C'];
@@ -592,7 +617,24 @@ function renderChat(){
     var hd = el('div', 'mhead');
     hd.appendChild(el('span', 'mname', m.name || '비서'));
     if(m.role && !mine) hd.appendChild(el('span', 'rbadge', m.role));
-    hd.appendChild(el('span', 'mtime', fmtTime(m.ts)));
+    hd.appendChild(el('span', 'mtime', fmtTime(m.ts) + (m.edited ? ' · 수정됨' : '')));
+    if(m.__key){
+      var eb = el('button', 'mact', '✏️');
+      eb.title = '수정';
+      eb.addEventListener('click', function(){
+        var next = prompt('메시지를 수정하세요', m.text || '');
+        if(next == null) return;
+        next = next.trim();
+        if(!next) return;
+        db.ref('office/messages/' + state.room + '/' + m.__key).update({ text: next, edited: true });
+      });
+      var dbBtn = el('button', 'mact', '✕');
+      dbBtn.title = '삭제';
+      dbBtn.addEventListener('click', function(){
+        if(confirm('이 메시지를 삭제할까요?')) db.ref('office/messages/' + state.room + '/' + m.__key).remove();
+      });
+      hd.appendChild(eb); hd.appendChild(dbBtn);
+    }
     var bub = el('div', 'bubble');
     bub.innerHTML = highlightMentions(m.text || '');
     bd.appendChild(hd); bd.appendChild(bub);
@@ -749,19 +791,22 @@ function renderAssistants(){
 function addAssistant(){
   var name = ($('#newName').value || '').trim();
   if(!name){ $('#newName').focus(); return; }
+  var kind = $('#newKind').value;
+  var role = kind === 'ai' ? name : ($('#newHumanRole').value || '사원');
   var id = 'a' + Date.now();
   var idx = astList().length;
   db.ref('office/assistants/' + id).set({
     name: name,
     emoji: $('#newEmoji').value || '🟢',
-    role: ($('#newRole').value || '비서').trim(),
+    role: role,
+    kind: kind,
     color: PALETTE[idx % PALETTE.length],
     room: 'command', status: '대기중', task: '',
     order: idx + 1
   }).then(function(){
-    $('#newName').value = ''; $('#newRole').value = '';
+    $('#newName').value = '';
     $('#addAstCard').style.display = 'none';
-    toast(name + ' 비서를 추가했어요');
+    toast(name + ' (' + role + ') 추가 완료');
   });
 }
 
@@ -780,7 +825,8 @@ function renderLimits(){
         '<div class="lrow">' +
           '<div><div class="lname" data-f="name"></div><div class="lhandle" data-f="handle"></div></div>' +
           '<select class="sel" data-f="level">' +
-            '<option>여유</option><option>보통</option><option>소진 임박</option><option>한도 도달</option>' +
+            '<option>매우 여유</option><option>여유</option><option>양호</option><option>보통</option>' +
+            '<option>주의</option><option>부족</option><option>소진 임박</option><option>한도 도달</option>' +
           '</select>' +
         '</div>' +
         '<div class="bar"><i data-f="bar"></i></div>' +
@@ -826,6 +872,10 @@ function renderNotes(){
     body.appendChild(el('div', 'ntime', fmtTime(n.ts)));
     var del = el('button', 'del', '✕');
     del.addEventListener('click', function(){
+      if(state.sender !== 'me'){
+        alert('⚠️ 삭제 권한이 없습니다.\n메모 삭제는 대장님(상호)만 할 수 있습니다.');
+        return;
+      }
       if(confirm('이 메모를 삭제할까요?')) db.ref('office/notes/' + n.__key).remove();
     });
     row.appendChild(body); row.appendChild(del);
@@ -989,6 +1039,27 @@ function start(){
   $('#addAstBtn').addEventListener('click', function(){ $('#addAstCard').style.display = 'block'; $('#newName').focus(); });
   $('#newAstCancel').addEventListener('click', function(){ $('#addAstCard').style.display = 'none'; });
   $('#newAstSave').addEventListener('click', addAssistant);
+  $('#newKind').addEventListener('change', function(e){
+    $('#newHumanRole').style.display = e.target.value === 'human' ? 'block' : 'none';
+  });
+  [].forEach.call(document.querySelectorAll('#mapStyle button'), function(b){
+    b.addEventListener('click', function(){
+      state.mapStyle = b.getAttribute('data-style');
+      [].forEach.call(document.querySelectorAll('#mapStyle button'), function(x){ x.classList.toggle('on', x === b); });
+      var mw = $('#mapWrap');
+      mw.classList.toggle('clay', state.mapStyle === 'clay');
+      mw.classList.toggle('flat', state.mapStyle === 'flat');
+      toast(state.mapStyle === 'clay' ? '클레이 스타일 적용' : '기본 스타일 적용');
+    });
+  });
+  $('#motionBtn').addEventListener('click', function(){
+    state.motion = !state.motion;
+    $('#motionBtn').classList.toggle('on', state.motion);
+    $('#motionBtn').textContent = state.motion ? '✨ 움직임 ON' : '⏸️ 움직임 OFF';
+    $('#mapWrap').classList.toggle('motion', state.motion);
+  });
+  $('#roomsChip').addEventListener('click', function(){ setView('chat'); });
+  $('#onChip').addEventListener('click', function(){ setView('team'); });
   $('#noteAdd').addEventListener('click', addNote);
   try{
     firebase.initializeApp(firebaseConfig);
