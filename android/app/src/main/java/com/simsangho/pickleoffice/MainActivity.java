@@ -143,17 +143,15 @@ public class MainActivity extends Activity {
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setPriority(soundEnabled ? Notification.PRIORITY_HIGH : Notification.PRIORITY_LOW);
 
-        if (Build.VERSION.SDK_INT >= 26) {
-            /* 채널이 소리·진동을 결정: 소리 OFF면 무음 채널 사용 (미리보기는 그대로) */
-            if (!soundEnabled) {
-                b.setSilent(true);
+        /* API 26+ 는 위에서 고른 채널(소리/무음)이 소리·진동을 결정합니다 */
+        if (Build.VERSION.SDK_INT < 26) {
+            if (soundEnabled) {
+                b.setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
+            } else {
+                b.setSound(null);
+                b.setVibrate(null);
+                b.setDefaults(0);
             }
-        } else if (soundEnabled) {
-            b.setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
-        } else {
-            b.setSound(null);
-            b.setVibrate(null);
-            b.setDefaults(0);
         }
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
