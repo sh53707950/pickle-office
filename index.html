@@ -348,6 +348,10 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .mact2{border:0;background:transparent;color:#A6927F;font-size:11px;font-weight:800;cursor:pointer;padding:2px 1px;font-family:inherit}
 .mact2:hover{color:var(--brown)}
 .mreplies{margin-top:6px;border-left:2px solid #F0DFC2;padding:5px 8px;background:#FFFBF2;border-radius:0 10px 10px 0;max-width:100%}
+.mreplies-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.mreplies-hd .rl{font-size:10.5px;font-weight:900;color:#A6927F}
+.mreplies-x{border:0;background:transparent;color:#A6927F;font-size:13px;font-weight:900;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px;font-family:inherit;flex:0 0 auto}
+.mreplies-x:hover{color:#A9613A;background:#F7E9D4}
 .mreply{font-size:11.5px;color:#5E4B3B;line-height:1.45;padding:2px 0;word-break:break-word}
 .mreply b{font-weight:900;color:#7A5A2B;margin-right:4px}
 .mreply .rt{color:#BCAA97;font-size:10px;margin-left:4px}
@@ -1251,6 +1255,15 @@ function renderChat(){
     bd.appendChild(hd); bd.appendChild(bub); bd.appendChild(acts);
     if(m.__key && openReplies[m.__key]){
       var rwrap = el('div', 'mreplies');
+      var rhd = el('div', 'mreplies-hd');
+      rhd.appendChild(el('span', 'rl', '💬 댓글' + (reps.length ? ' ' + reps.length : '')));
+      var rx = el('button', 'mreplies-x', '✕');
+      rx.type = 'button';
+      rx.title = '댓글 닫기';
+      rx.setAttribute('aria-label', '댓글 닫기');
+      rx.addEventListener('click', function(){ openReplies[m.__key] = false; renderChat(); });
+      rhd.appendChild(rx);
+      rwrap.appendChild(rhd);
       if(!reps.length) rwrap.appendChild(el('div', 'mreply', '아직 댓글이 없어요.'));
       reps.forEach(function(rp){
         var r = el('div', 'mreply');
