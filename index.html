@@ -133,6 +133,12 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /* ---------- cards & room tiles ---------- */
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow2);margin-bottom:9px}
 .card.soft{background:var(--card2)}
+.list-card{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px;box-shadow:var(--shadow2);text-align:left}
+.list-card h3{font-size:13px;margin:0 0 6px;color:#4B3B2E;letter-spacing:-.02em}
+.list-card ul{margin:0;padding-left:16px;font-size:12px;color:#5E4B3B;line-height:1.55}
+.list-card li{margin:2px 0}
+.list-card .empty-mini{font-size:11.5px;color:#A6927F;padding:4px 0}
+
 .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,124px));gap:9px;margin-bottom:9px;align-items:start}
 .room-tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 8px;box-shadow:var(--shadow2);
   aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;cursor:pointer;transition:transform .12s}
@@ -389,7 +395,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div class="card soft" id="addAstCard" style="display:none">
         <div class="frow">
           <select class="sel" id="newKind" style="flex:0 0 auto">
-            <option value="human">👤 실제 사람</option>
+            <option value="human">👤 사용자</option>
             <option value="ai">🤖 AI 비서</option>
           </select>
           <select class="sel" id="newEmoji" style="width:58px;flex:0 0 auto">
@@ -419,7 +425,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:#4B3B2E">✉️ 비서실 인원 초대 (링크 공유 · 대장 승인제)</div>
         <div class="frow">
           <select class="sel" id="invKind" style="flex:0 0 auto">
-            <option value="human">👤 실제 사람</option>
+            <option value="human">👤 사용자</option>
             <option value="ai">🤖 AI 비서</option>
           </select>
           <select class="sel" id="invEmoji" style="width:58px;flex:0 0 auto">
@@ -487,7 +493,14 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
     <h1 id="gateTitle">심상호 합동 비서실</h1>
     <p id="gateText">확인하고 있어요…</p>
     <div id="gateGuestBox" style="display:none;margin-top:12px">
-      <input type="text" id="gateGuestName" placeholder="이름 (필수)" autocomplete="off" style="margin-bottom:7px;text-align:center">
+      <input type="text" id="gateGuestName" placeholder="닉네임 (필수)" autocomplete="off" style="margin-bottom:7px;text-align:center">
+      <select id="gateGuestRole" autocomplete="off" style="margin-bottom:8px;text-align:center;width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#FFFDF8">
+        <option value="부장">지위: 부장</option>
+        <option value="과장">지위: 과장</option>
+        <option value="대리">지위: 대리</option>
+        <option value="사원" selected>지위: 사원</option>
+        <option value="사용자">지위: 사용자</option>
+      </select>
       <input type="text" id="gateGuestEmail" placeholder="이메일 주소 (구글·네이버·카카오 등 모두 가능)" autocomplete="off" style="margin-bottom:8px;text-align:center">
       <button class="gate-btn" id="gateEmailJoin" style="width:100%;margin-top:0">✉️ 이메일로 입장 요청</button>
       <div style="margin:12px 0 8px;font-size:11.5px;color:#A08D7B;font-weight:700">또는</div>
@@ -530,11 +543,10 @@ var SEATS = {
   '휴식중': [{left:'73.5%', top:'63.5%'}, {left:'83.5%', top:'62%'}, {left:'80%', top:'82%'}]  // 소파 2석 + 팔걸이의자
 };
 var ROOMS = [
-  {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}},
-  {id:'lounge',  emoji:'☕', name:'라운지',   pos:{left:'56%', top:'86%'}}
+  {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}}
 ];
-var ROOM_NAME = {hall:'대회의실', lounge:'라운지'};
-var ROOM_EMOJI = {hall:'🏛️', lounge:'☕'};
+var ROOM_NAME = {hall:'대회의실'};
+var ROOM_EMOJI = {hall:'🏛️'};
 var ST_ALIST = {
   '대기중':{bg:'#F3EDE3',fg:'#7A6552'}, '작업중':{bg:'#FDEBD3',fg:'#A9601F'}, '휴식중':{bg:'#EFEDEA',fg:'#8A7B6E'}
 };
@@ -555,7 +567,7 @@ var PALETTE = ['#8E5AD1','#3D8BD9','#2F9E68','#D9773A','#C9587A','#6B7FD1','#B88
 var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A'};
 
 var state = {
-  assistants:{}, joinRequests:{}, messages:{hall:[],lounge:[]}, tasks:{}, limits:{}, notes:{},
+  assistants:{}, joinRequests:{}, messages:{hall:[]}, tasks:{}, limits:{}, notes:{},
   connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, selfProfile:null
 };
 var db = null, refs = {};
@@ -663,7 +675,7 @@ function renderMap(){
   });
   // room cards (정사각형 아이콘 1줄)
   var rc = $('#roomCards'); rc.innerHTML = '';
-  $('#roomSub').textContent = ROOMS.length + '개 방';
+  $('#roomSub').textContent = ROOMS.length + '개 방 · 리스트 2';
   ROOMS.forEach(function(r){
     var inRoom = countInRoom(r.id);
     var onCnt = inRoom.filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length;
@@ -674,6 +686,30 @@ function renderMap(){
     c.addEventListener('click', function(){ goRoom(r.id); });
     rc.appendChild(c);
   });
+  // 라운지가 있던 자리에 작업 내용 요약 / 할 일 리스트
+  var tasksList = listify(state.tasks).sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
+  var doneTasks = tasksList.filter(function(t){ return t.status === '완료'; }).slice(0, 5);
+  var todoTasks = tasksList.filter(function(t){ return t.status !== '완료'; }).slice(0, 5);
+  var sum = el('div', 'list-card');
+  sum.appendChild(el('h3', null, '📌 작업 내용 요약 (완료)'));
+  if(doneTasks.length){
+    var ul1 = document.createElement('ul');
+    doneTasks.forEach(function(t){ var li = document.createElement('li'); li.textContent = (t.title || '').slice(0, 60) + ' — ' + (t.owner || '미정'); ul1.appendChild(li); });
+    sum.appendChild(ul1);
+  }else{
+    sum.appendChild(el('div', 'empty-mini', '아직 완료된 작업이 없어요.'));
+  }
+  rc.appendChild(sum);
+  var todo = el('div', 'list-card');
+  todo.appendChild(el('h3', null, '🗒️ 앞으로 해야 할 일'));
+  if(todoTasks.length){
+    var ul2 = document.createElement('ul');
+    todoTasks.forEach(function(t){ var li = document.createElement('li'); li.textContent = '[' + (t.status || '대기') + '] ' + (t.title || '').slice(0, 60) + ' — ' + (t.owner || '미정'); ul2.appendChild(li); });
+    todo.appendChild(ul2);
+  }else{
+    todo.appendChild(el('div', 'empty-mini', '할 일이 없어요. 시원하네요 ☕'));
+  }
+  rc.appendChild(todo);
 }
 function goRoom(id){ state.room = id; setView('chat'); renderRoomPills(); renderChat(); scrollChat(); }
 
@@ -913,7 +949,7 @@ function buildAstCard(id){
         '<div class="aname"><span data-f="name"></span><span class="arole" data-f="role"></span></div>' +
         '<div class="agrid">' +
           '<label><span class="lbl">현재 방</span><select class="sel" data-f="room">' +
-            '<option value="hall">🏛️ 대회의실</option><option value="lounge">☕ 라운지</option>' +
+            '<option value="hall">🏛️ 대회의실</option>' +
           '</select></label>' +
           '<label><span class="lbl">상태</span><select class="sel" data-f="status">' +
             '<option value="대기중">대기중</option><option value="작업중">작업중</option><option value="휴식중">휴식중</option>' +
@@ -1178,9 +1214,6 @@ function seedIfNeeded(){
       m1:{sid:'orvia', name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', text:'대장님, 합동 비서실 개설 완료했어요! 대회의실에서 지시 주시면 바로 움직이겠습니다. 🟣', ts:now-600000},
       m2:{sid:'iruvia', name:'이루비아', emoji:'🔵', role:'현장 비서', color:'#3D8BD9', text:'이루비아도 자리 잡았습니다. 작업 배정은 작업실 보드에 올려 주세요! 🔵', ts:now-540000}
     });
-    db.ref('office/messages/lounge').set({
-      m1:{sid:'orvia', name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', text:'라운지에서는 잠깐 쉬어가세요 ☕', ts:now-400000}
-    });
     db.ref('office/tasks').set({
       t1:{title:'아침 브리핑 카드 정리', owner:'오르비아', status:'완료', ts:now-7200000},
       t2:{title:'핫딜헌터 15:00 응모 준비', owner:'오르비아', status:'실행중', ts:now-3600000},
@@ -1250,7 +1283,7 @@ function mountApp(){
   listenPath('office/assistants', function(s){
     state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderRoomPills(); renderChat();
   });
-  ['hall','lounge'].forEach(function(r){
+  ['hall'].forEach(function(r){
     listenPath('office/messages/' + r, function(s){
       state.messages[r] = listify(s.val());
       if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
@@ -1315,7 +1348,7 @@ function start(){
   $('#gateEmailJoin').addEventListener('click', async function(){
     var nm = ($('#gateGuestName').value || '').trim();
     var em = ($('#gateGuestEmail').value || '').trim();
-    if(!nm){ $('#gateGuestName').focus(); toast('이름을 입력하세요'); return; }
+    if(!nm){ $('#gateGuestName').focus(); toast('닉네임을 입력하세요'); return; }
     if(!em || em.indexOf('@') === -1){ $('#gateGuestEmail').focus(); toast('올바른 이메일을 입력하세요'); return; }
     try{
       localStorage.setItem('po_guest_name', nm);
@@ -1425,7 +1458,7 @@ function start(){
     try{ savedName = localStorage.getItem('po_guest_name') || ''; savedEmail = localStorage.getItem('po_guest_email') || ''; }catch(e){}
     var guestName = savedName || ($('#gateGuestName') && $('#gateGuestName').value.trim()) || qp.get('name') || user.displayName || (user.email || '새 인원').split('@')[0];
     var guestEmail = user.email || savedEmail || ($('#gateGuestEmail') && $('#gateGuestEmail').value.trim()) || '';
-    var roleHint = qp.get('role') || '사원';
+    var roleHint = ($('#gateGuestRole') && $('#gateGuestRole').value) || qp.get('role') || '사원';
     _apprRef = db.ref('office/approved/' + user.uid);
     _apprRef.on('value', function(snap){
       var v = snap.val();
