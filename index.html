@@ -894,6 +894,10 @@ function buildAstCard(id){
           '<label><span class="lbl">상태</span><select class="sel" data-f="status">' +
             '<option value="대기중">대기중</option><option value="작업중">작업중</option><option value="휴식중">휴식중</option>' +
           '</select></label>' +
+          '<label data-f="roleWrap" style="display:none"><span class="lbl">지위</span><select class="sel" data-f="roleSel">' +
+            '<option value="사원">사원</option><option value="대리">대리</option><option value="과장">과장</option>' +
+            '<option value="부장">부장</option><option value="사용자">사용자</option><option value="대장">👑 대장(승계)</option>' +
+          '</select></label>' +
         '</div>' +
       '</div>' +
       '<button class="del" data-f="del" title="삭제">✕</button>' +
@@ -905,6 +909,34 @@ function buildAstCard(id){
   });
   card.querySelector('[data-f="status"]').addEventListener('change', function(e){
     db.ref('office/assistants/' + id + '/status').set(e.target.value);
+  });
+  var roleSel = card.querySelector('[data-f="roleSel"]');
+  roleSel.addEventListener('change', function(e){
+    var nextRole = e.target.value;
+    var a = state.assistants[id] || {};
+    var nm = a.name || '인원';
+    var applyRole = async function(isPromote){
+      await db.ref('office/assistants/' + id).update({ role: nextRole, emoji: isPromote ? '👑' : '👤' });
+      try{
+        var apSnap = await db.ref('office/approved/' + id).once('value');
+        var ap = apSnap.val();
+        if(ap){
+          await db.ref('office/approved/' + id).update({ role: nextRole, isOwner: isPromote });
+          if(ap.emailHash){
+            await db.ref('office/approvedEmails/' + ap.emailHash).update({ role: nextRole, isOwner: isPromote });
+          }
+        }
+      }catch(err){}
+      toast(nm + ' 지위를 ' + nextRole + '(으)로 변경했어요');
+    };
+    if(nextRole === '대장'){
+      askConfirm(nm + '님에게 대장 지위를 승계할까요?\n(대장 권한으로 모든 메뉴를 관리하게 됩니다)', function(){
+        applyRole(true);
+      });
+      roleSel.value = a.role || '사원';
+    }else{
+      applyRole(false);
+    }
   });
   var taskIn = card.querySelector('[data-f="task"]');
   taskIn.addEventListener('change', function(e){
@@ -932,6 +964,14 @@ function renderAssistants(){
     card.querySelector('[data-f="emoji"]').textContent = a.emoji || '🟣';
     card.querySelector('[data-f="name"]').textContent = a.name || '비서';
     card.querySelector('[data-f="role"]').textContent = a.role || '비서';
+    var rw = card.querySelector('[data-f="roleWrap"]');
+    var rsel = card.querySelector('[data-f="roleSel"]');
+    if(state.isOwner && a.kind === 'human'){
+      rw.style.display = 'inline-flex';
+      if(document.activeElement !== rsel) rsel.value = a.role || '사원';
+    }else{
+      rw.style.display = 'none';
+    }
     var rs = card.querySelector('[data-f="room"]');
     if(document.activeElement !== rs) rs.value = (a.room && ROOM_NAME[a.room]) ? a.room : 'hall';
     var ss = card.querySelector('[data-f="status"]');
@@ -1111,10 +1151,10 @@ function renderJoinRequests(){
     var card = el('div', 'card soft');
     var top = el('div'); top.style.display = 'flex'; top.style.justifyContent = 'space-between'; top.style.alignItems = 'center'; top.style.gap = '8px';
     var info = el('div');
-    info.innerHTML = '<div class="aname">' + esc(r.name || '새 인원') + '</div><div style="font-size:11px;color:#8A7563">' + esc(r.email || '') + '</div>';
+    info.innerHTML = '<div class="aname">' + esc(r.name || '새 인원') + '</div><div style="font-size:11px;color:#8A7563">지위 희망: ' + esc(r.roleHint || '사원') + '</div>';
     var roleSel = document.createElement('select'); roleSel.className = 'sel';
-    ['부장','과장','대리','사원','대장님'].forEach(function(rv){
-      var o = document.createElement('option'); o.value = rv; o.textContent = rv; roleSel.appendChild(o);
+    ['부장','과장','대리','사원','사용자','대장'].forEach(function(rv){
+      var o = document.createElement('option'); o.value = rv; o.textContent = rv === '대장' ? '👑 대장(승계)' : rv; roleSel.appendChild(o);
     });
     if(r.roleHint) roleSel.value = r.roleHint;
     top.appendChild(info); top.appendChild(roleSel);
@@ -1123,21 +1163,22 @@ function renderJoinRequests(){
     var noBtn = el('button', 'btn ghost', '❌ 거절'); noBtn.style.flex = '1';
     okBtn.addEventListener('click', async function(){
       var chosenRole = roleSel.value || '사원';
+      var isPromote = chosenRole === '대장';
       var idx = astList().length;
-      var normEmail = (r.email || '').trim().toLowerCase();
-      await db.ref('office/approved/' + r.__key).set({ approved: true, email: r.email || '', name: r.name || '인원', role: chosenRole, ts: firebase.database.ServerValue.TIMESTAMP });
-      if(normEmail){
+      var eh = r.emailHash || '';
+      if(!eh && r.email){ try{ eh = await sha256Hex(String(r.email).trim().toLowerCase()); }catch(e){} }
+      await db.ref('office/approved/' + r.__key).set({ approved: true, emailHash: eh, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
+      if(eh){
         try{
-          var eh = await sha256Hex(normEmail);
-          await db.ref('office/approvedEmails/' + eh).set({ approved: true, email: normEmail, name: r.name || '인원', role: chosenRole, ts: firebase.database.ServerValue.TIMESTAMP });
+          await db.ref('office/approvedEmails/' + eh).set({ approved: true, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
         }catch(e){}
       }
-      await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', emoji: '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1 });
+      await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', emoji: isPromote ? '👑' : '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1 });
       await db.ref('office/joinRequests/' + r.__key).remove();
       toast((r.name || '인원') + ' (' + chosenRole + ') 입장을 승인했어요');
     });
     noBtn.addEventListener('click', async function(){
-      await db.ref('office/approved/' + r.__key).set({ approved: false, email: r.email || '', ts: firebase.database.ServerValue.TIMESTAMP });
+      await db.ref('office/approved/' + r.__key).set({ approved: false, ts: firebase.database.ServerValue.TIMESTAMP });
       await db.ref('office/joinRequests/' + r.__key).remove();
       toast('입장 요청을 거절했어요');
     });
@@ -1421,8 +1462,10 @@ function start(){
     _apprRef.on('value', async function(snap){
       var v = snap.val();
       if(v && v.approved === true){
-        state.selfProfile = { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68' };
-        state.sender = user.uid;
+        var promotedOwner = v.isOwner === true;
+        state.isOwner = promotedOwner;
+        state.selfProfile = promotedOwner ? null : { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68' };
+        state.sender = promotedOwner ? 'me' : user.uid;
         hideGate();
         mountApp();
       }else if(v && v.approved === false){
@@ -1432,15 +1475,19 @@ function start(){
         showGate('denied');
       }else{
         var normEm = (guestEmail || '').trim().toLowerCase();
+        var eh = '';
         if(normEm){
+          try{ eh = await sha256Hex(normEm); }catch(e){}
+        }
+        if(eh){
           try{
-            var eh = await sha256Hex(normEm);
             var eSnap = await db.ref('office/approvedEmails/' + eh).once('value');
             var ev = eSnap.val();
             if(ev && ev.approved === true){
               await db.ref('office/approved/' + user.uid).set({
-                approved: true, email: normEm, emailHash: eh,
+                approved: true, emailHash: eh,
                 name: ev.name || guestName, role: ev.role || roleHint,
+                isOwner: ev.isOwner === true,
                 ts: firebase.database.ServerValue.TIMESTAMP
               });
               return;
@@ -1448,13 +1495,13 @@ function start(){
           }catch(e){}
         }
         db.ref('office/joinRequests/' + user.uid).set({
-          uid: user.uid, email: guestEmail, name: guestName, roleHint: roleHint,
+          uid: user.uid, emailHash: eh, name: guestName, roleHint: roleHint,
           status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
         }).catch(function(){});
         $('#logoutBtn').style.display = 'none';
         setConn(false);
         detachAll();
-        showGate('pending', guestEmail ? ('요청 계정: ' + guestEmail + ' (' + guestName + ')') : '');
+        showGate('pending', guestName ? ('요청 닉네임: ' + guestName) : '');
       }
     });
   });
