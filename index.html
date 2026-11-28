@@ -56,7 +56,7 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /* 4. 휴대폰 세로모드: 최상위 메뉴를 최상단 가로 바 고정 */
 @media (max-width:600px) and (orientation:portrait){
   .workspace{flex-direction:column;gap:10px;padding:0 10px 20px}
-  .tabs{width:100%;flex:none;position:sticky;top:6px;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:5px;border-radius:16px}
+  .tabs{width:100%;flex:none;position:sticky;top:6px;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px;border-radius:16px}
   .tab{flex-direction:column;gap:2px;padding:7px 2px;font-size:10px;text-align:center}
   main{width:100%}
 }
@@ -355,53 +355,31 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
 
     <!-- 2. 회의실 -->
     <section class="view chatview" id="view-chat">
-      <div class="pills" id="roomPills"></div>
-      <div class="chathead" id="chatHead">🏛️ 대회의실</div>
+      <div class="chathead" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span id="chatHead">🏛️ 대회의실</span>
+        <button class="btn ghost" id="clearChatBtn" style="display:none;padding:5px 10px;font-size:11.5px;color:#B33B2E;border-color:#F0C9C4">🗑️ 전체 채팅 삭제</button>
+      </div>
       <div class="chatbox" id="chatBox"></div>
       <div class="composer">
         <div class="qrow" id="quickRow"></div>
         <div class="inputrow">
-          <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off" enterkeyhint="send">
+          <input type="text" id="msgInput" placeholder="@all 메시지를 입력하세요" autocomplete="off" enterkeyhint="send">
           <button class="send" id="sendBtn">전송</button>
         </div>
       </div>
     </section>
 
-    <!-- 3. 작업실 -->
-    <section class="view" id="view-work">
-      <div class="banner" style="padding:14px 15px">
-        <h1 style="font-size:16px;margin:2px 0 3px">📋 실시간 공동 작업 보드</h1>
-        <p>할 일을 올리고 담당자를 정하세요. 상태는 누구나 바꿀 수 있어요.</p>
-      </div>
-      <div class="card" style="margin-top:11px">
-        <div class="frow">
-          <input type="text" id="taskInput" placeholder="새 작업을 입력하세요" autocomplete="off">
-        </div>
-        <div class="frow" style="margin-top:7px">
-          <select class="sel" id="taskOwner" style="flex:1"></select>
-          <select class="sel" id="taskStatus" style="flex:1">
-            <option value="대기">대기</option>
-            <option value="실행중">실행중</option>
-            <option value="완료">완료</option>
-          </select>
-          <button class="btn primary" id="taskAdd">추가</button>
-        </div>
-      </div>
-      <div class="sec"><h2>진행 중인 작업</h2><span class="sub" id="taskSub"></span></div>
-      <div class="card" id="taskList"></div>
-    </section>
-
-    <!-- 4. 비서현황 -->
+    <!-- 3. 참여인원 -->
     <section class="view" id="view-team">
       <div class="banner" style="padding:14px 15px">
-        <h1 style="font-size:16px;margin:2px 0 3px">📊 비서 현황</h1>
-        <p>방·상태·현재 업무를 바꾸면 오피스 맵에 바로 반영돼요.</p>
+        <h1 style="font-size:16px;margin:2px 0 3px">📊 참여인원</h1>
+        <p>참여인원과 비서 목록, 지위·상태를 실시간으로 관리해요.</p>
       </div>
       <div id="joinReqSection" style="display:none">
         <div class="sec"><h2>🚪 입장 대기 요청</h2><span class="sub" id="joinReqSub"></span></div>
         <div id="joinReqList"></div>
       </div>
-      <div class="sec"><h2>비서 목록</h2><span class="sub" id="teamSub"></span></div>
+      <div class="sec"><h2>참여인원 목록</h2><span class="sub" id="teamSub"></span></div>
       <div id="astList"></div>
       <div class="card soft" id="addAstCard" style="display:none">
         <div class="frow">
@@ -461,21 +439,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       </div>
     </section>
 
-    <!-- 5. AI한도 -->
-    <section class="view" id="view-ai">
-      <div class="banner" style="padding:14px 15px">
-        <h1 style="font-size:16px;margin:2px 0 3px">⚡ AI 사용 한도</h1>
-        <p>계정별 오늘 사용량 상태를 함께 확인해요. 매일 04:00에 초기화됩니다.</p>
-      </div>
-      <div class="sec"><h2>계정별 상태</h2><span class="sub">04:00 초기화</span></div>
-      <div id="limitList"></div>
-      <div class="warn">
-        <span>ℹ️</span>
-        <div>표시된 상태는 <b>직접 고른 표시</b>예요. 실제 한도는 각 계정의 앱에서 확인해 주세요.</div>
-      </div>
-    </section>
-
-    <!-- 6. 메모 -->
+    <!-- 4. 메모 -->
     <section class="view" id="view-memo">
       <div class="banner" style="padding:14px 15px">
         <h1 style="font-size:16px;margin:2px 0 3px">📝 공동 메모 · 규칙</h1>
@@ -616,13 +580,38 @@ function askConfirm(msg, onYes){
   $('#confirmModal').classList.add('on');
 }
 
+/* ===================== alarm & email mask ===================== */
+var alarmOn = true;
+try{ alarmOn = localStorage.getItem('po_alarm_on') !== '0'; }catch(e){}
+function maskEmail(em){
+  em = String(em || '').trim();
+  if(!em) return '';
+  var parts = em.split('@');
+  var local = parts[0] || '';
+  var vis = local.slice(0, 3);
+  var masked = vis + '***';
+  return parts.length > 1 ? (masked + '@' + parts[1]) : masked;
+}
+function playAlarmChime(){
+  try{
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    var ctx = new Ctx();
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(880, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.3);
+  }catch(e){}
+}
+
 /* ===================== tabs / views ===================== */
 var TABS = [
   {id:'map',   ic:'🗺️', label:'오피스 맵'},
   {id:'chat',  ic:'💬', label:'회의실'},
-  {id:'work',  ic:'📋', label:'작업실'},
-  {id:'team',  ic:'📊', label:'비서현황'},
-  {id:'ai',    ic:'⚡', label:'AI한도'},
+  {id:'team',  ic:'📊', label:'참여인원'},
   {id:'memo',  ic:'📝', label:'메모'}
 ];
 function buildTabs(){
@@ -635,11 +624,25 @@ function buildTabs(){
     b.addEventListener('click', function(){ setView(t.id); });
     nav.appendChild(b);
   });
+  var ab = el('button', 'tab' + (alarmOn ? ' on' : ''));
+  ab.id = 'alarmToggleBtn';
+  ab.innerHTML = '<span class="ic">' + (alarmOn ? '🔔' : '🔕') + '</span><span>' + (alarmOn ? '알람 ON' : '알람 OFF') + '</span>';
+  ab.addEventListener('click', function(){
+    alarmOn = !alarmOn;
+    try{ localStorage.setItem('po_alarm_on', alarmOn ? '1' : '0'); }catch(e){}
+    if(alarmOn){
+      playAlarmChime();
+      if(window.Notification && Notification.permission === 'default'){ Notification.requestPermission().catch(function(){}); }
+    }
+    buildTabs();
+    toast(alarmOn ? '회의실 알람을 켰어요' : '회의실 알람을 껐어요');
+  });
+  nav.appendChild(ab);
 }
 function setView(id){
   if(!state.isOwner && id !== 'chat'){ id = 'chat'; }
   state.view = id;
-  [].forEach.call(document.querySelectorAll('#tabs .tab'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
+  [].forEach.call(document.querySelectorAll('#tabs .tab[data-view]'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
   [].forEach.call(document.querySelectorAll('.view'), function(v){ v.classList.toggle('on', v.id === 'view-' + id); });
   if(id === 'chat'){ renderChat(); scrollChat(); }
   window.scrollTo({top:0, behavior:'smooth'});
@@ -648,22 +651,13 @@ function setView(id){
 /* ===================== map ===================== */
 function renderMap(){
   var n = astList().length, on = countActive();
-  $('#mapHead').textContent = '대장님, 비서 ' + n + '명이 대기 중이에요';
+  $('#mapHead').textContent = '대장님, 참여인원 ' + n + '명이에요';
   $('#onChip').textContent = '👥 ON ' + on + '명';
 }
-function goRoom(id){ state.room = id; setView('chat'); renderRoomPills(); renderChat(); scrollChat(); }
+function goRoom(id){ state.room = id; setView('chat'); renderChat(); scrollChat(); }
 
 /* ===================== chat ===================== */
-function renderRoomPills(){
-  var row = $('#roomPills'); row.innerHTML = '';
-  ROOMS.forEach(function(r){
-    var on = countInRoom(r.id).filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length;
-    var b = el('button', 'pill' + (state.room === r.id ? ' on' : ''));
-    b.innerHTML = r.emoji + ' ' + r.name + (on ? '<span class="n">ON ' + on + '</span>' : '');
-    b.addEventListener('click', function(){ state.room = r.id; renderRoomPills(); renderChat(); scrollChat(); });
-    row.appendChild(b);
-  });
-}
+function renderRoomPills(){}
 function senderList(){
   var arr = [ME];
   astList().forEach(function(a){ arr.push({id:a.__key, name:a.name, emoji:a.emoji||'🟣', role:a.role||'비서', color:colorOf(a)}); });
@@ -774,6 +768,7 @@ function sendMessage(){
   var inp = $('#msgInput');
   var text = (inp.value || '').trim();
   if(!text) return;
+  if(!/^@\S+/.test(text)){ text = '@all ' + text; }
   if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var s = senderById();
   var toName = detectMentionTarget(text, s);
@@ -787,19 +782,9 @@ function sendMessage(){
   }).catch(function(e){ toast('전송 실패: ' + e.message); });
 }
 
-/* ===================== tasks ===================== */
-function renderTaskOwners(){
-  var sel = $('#taskOwner');
-  var cur = sel.value;
-  sel.innerHTML = '';
-  var allOpt = document.createElement('option');
-  allOpt.value = '전체'; allOpt.textContent = '👥 전체 (협업)';
-  sel.appendChild(allOpt);
-  astList().forEach(function(a){
-    var o = document.createElement('option'); o.value = a.name; o.textContent = (a.emoji||'') + ' ' + a.name; sel.appendChild(o);
-  });
-  if(cur){ sel.value = cur; }
-}
+/* ===================== tasks (removed) ===================== */
+function renderTaskOwners(){}
+function renderTasks(){}
 var workSel = {};
 var showDone = false, showArchive = false;
 function renderTasks(){
@@ -886,7 +871,7 @@ function buildAstCard(id){
     '<div class="acard">' +
       '<div class="bigav" data-f="emoji"></div>' +
       '<div style="flex:1;min-width:0">' +
-        '<div class="aname"><span data-f="name"></span><span class="arole" data-f="role"></span></div>' +
+        '<div class="aname"><span data-f="name"></span> <span class="arole" data-f="maskedEmail" style="display:none;background:#EFE8DD;color:#7A6552"></span> <span class="arole" data-f="role"></span></div>' +
         '<div class="agrid">' +
           '<label><span class="lbl">현재 방</span><select class="sel" data-f="room">' +
             '<option value="hall">🏛️ 대회의실</option>' +
@@ -963,6 +948,9 @@ function renderAssistants(){
     var a = state.assistants[id] || {};
     card.querySelector('[data-f="emoji"]').textContent = a.emoji || '🟣';
     card.querySelector('[data-f="name"]').textContent = a.name || '비서';
+    var meEl = card.querySelector('[data-f="maskedEmail"]');
+    if(a.maskedEmail){ meEl.textContent = a.maskedEmail; meEl.style.display = 'inline-block'; }
+    else{ meEl.style.display = 'none'; }
     card.querySelector('[data-f="role"]').textContent = a.role || '비서';
     var rw = card.querySelector('[data-f="roleWrap"]');
     var rsel = card.querySelector('[data-f="roleSel"]');
@@ -1167,13 +1155,14 @@ function renderJoinRequests(){
       var idx = astList().length;
       var eh = r.emailHash || '';
       if(!eh && r.email){ try{ eh = await sha256Hex(String(r.email).trim().toLowerCase()); }catch(e){} }
-      await db.ref('office/approved/' + r.__key).set({ approved: true, emailHash: eh, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
+      var me = r.maskedEmail || (r.email ? maskEmail(r.email) : '');
+      await db.ref('office/approved/' + r.__key).set({ approved: true, emailHash: eh, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
       if(eh){
         try{
-          await db.ref('office/approvedEmails/' + eh).set({ approved: true, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
+          await db.ref('office/approvedEmails/' + eh).set({ approved: true, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
         }catch(e){}
       }
-      await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', emoji: isPromote ? '👑' : '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1 });
+      await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', maskedEmail: me, emoji: isPromote ? '👑' : '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1 });
       await db.ref('office/joinRequests/' + r.__key).remove();
       toast((r.name || '인원') + ' (' + chosenRole + ') 입장을 승인했어요');
     });
@@ -1267,24 +1256,45 @@ function mountApp(){
     state.room = 'hall';
     state.view = 'chat';
   }
+  if($('#clearChatBtn')) $('#clearChatBtn').style.display = state.isOwner ? 'inline-block' : 'none';
   buildTabs();
   if(!state.isOwner){
     setView('chat');
   }
-  renderMap(); renderRoomPills(); renderSenders(); renderChat(); renderAssistants(); renderTasks(); renderNotes();
+  renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
-    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderRoomPills(); renderChat();
+    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat();
   });
+  var _chatInited = {};
+  var _lastMsgTs = {};
   ['hall'].forEach(function(r){
     listenPath('office/messages/' + r, function(s){
-      state.messages[r] = listify(s.val());
+      var list = listify(s.val()).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+      state.messages[r] = list;
+      var maxTs = list.length ? (list[list.length - 1].ts || 0) : 0;
+      if(!_chatInited[r]){
+        _chatInited[r] = true;
+        _lastMsgTs[r] = maxTs;
+      }else if(maxTs > (_lastMsgTs[r] || 0)){
+        var latest = list[list.length - 1];
+        _lastMsgTs[r] = maxTs;
+        var mySid = state.sender;
+        var fromMe = latest && (latest.sid === mySid || (state.isOwner && (latest.sid === 'me' || latest.sid === 'sangho')));
+        if(alarmOn && latest && !fromMe){
+          playAlarmChime();
+          toast('💬 ' + (latest.name || '새 메시지') + ': ' + String(latest.text || '').slice(0, 28));
+          try{
+            if(window.Notification && Notification.permission === 'granted'){
+              new Notification('합동 비서실 · ' + (latest.name || '새 대화'), { body: String(latest.text || '').slice(0, 80) });
+            }
+          }catch(e){}
+        }
+      }
       if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
     });
   });
   if(state.isOwner){
-    listenPath('office/tasks', function(s){ state.tasks = s.val() || {}; renderTasks(); });
-    listenPath('office/limits', function(s){ state.limits = s.val() || {}; renderLimits(); });
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
     listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });
   }
@@ -1294,7 +1304,8 @@ function mountApp(){
 function showGate(mode, err){
   var g = $('#gate');
   g.style.display = 'flex';
-  $('#gateSignIn').style.display = mode === 'signin' ? 'inline-block' : 'none';
+  var inWebView = /; wv\)/i.test(navigator.userAgent || '');
+  $('#gateSignIn').style.display = (mode === 'signin' && !inWebView) ? 'inline-block' : 'none';
   $('#gateOther').style.display = (mode === 'denied' || mode === 'pending') ? 'inline-block' : 'none';
   $('#gateGuestBox').style.display = mode === 'signin' ? 'block' : 'none';
   var t = $('#gateTitle'), p = $('#gateText'), e = $('#gateErr');
@@ -1334,7 +1345,7 @@ function doGoogleSignIn(){
 
 function start(){
   buildTabs();
-  renderMap(); renderRoomPills(); renderSenders(); renderChat(); renderAssistants(); renderTasks(); renderNotes();
+  renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes();
   setConn(false);
   showGate('loading');
   $('#gateSignIn').addEventListener('click', doGoogleSignIn);
@@ -1398,8 +1409,22 @@ function start(){
   });
   $('#sendBtn').addEventListener('click', sendMessage);
   $('#msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendMessage(); } });
-  $('#taskAdd').addEventListener('click', addTask);
-  $('#taskInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); addTask(); } });
+  $('#clearChatBtn').addEventListener('click', function(){
+    if(!state.isOwner || !db) return;
+    askConfirm('정말 모든 채팅 내용을 삭제할까요?\n(1/3 확인)', function(){
+      setTimeout(function(){
+        askConfirm('삭제하면 복구할 수 없습니다.\n계속 진행할까요? (2/3 확인)', function(){
+          setTimeout(function(){
+            askConfirm('마지막 확인입니다.\n지금 전체 채팅 내용을 모두 삭제할까요? (3/3 최종 확인)', function(){
+              db.ref('office/messages/' + state.room).remove().then(function(){
+                toast('모든 채팅 내용을 삭제했어요');
+              }).catch(function(e){ toast('삭제 실패: ' + e.message); });
+            });
+          }, 50);
+        });
+      }, 50);
+    });
+  });
   $('#addAstBtn').addEventListener('click', function(){ $('#addAstCard').style.display = 'block'; $('#newName').focus(); });
   $('#newAstCancel').addEventListener('click', function(){ $('#addAstCard').style.display = 'none'; });
   $('#newAstSave').addEventListener('click', addAssistant);
@@ -1476,6 +1501,7 @@ function start(){
       }else{
         var normEm = (guestEmail || '').trim().toLowerCase();
         var eh = '';
+        var me = normEm ? maskEmail(normEm) : '';
         if(normEm){
           try{ eh = await sha256Hex(normEm); }catch(e){}
         }
@@ -1485,7 +1511,7 @@ function start(){
             var ev = eSnap.val();
             if(ev && ev.approved === true){
               await db.ref('office/approved/' + user.uid).set({
-                approved: true, emailHash: eh,
+                approved: true, emailHash: eh, maskedEmail: ev.maskedEmail || me,
                 name: ev.name || guestName, role: ev.role || roleHint,
                 isOwner: ev.isOwner === true,
                 ts: firebase.database.ServerValue.TIMESTAMP
@@ -1495,7 +1521,7 @@ function start(){
           }catch(e){}
         }
         db.ref('office/joinRequests/' + user.uid).set({
-          uid: user.uid, emailHash: eh, name: guestName, roleHint: roleHint,
+          uid: user.uid, emailHash: eh, maskedEmail: me, name: guestName, roleHint: roleHint,
           status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
         }).catch(function(){});
         $('#logoutBtn').style.display = 'none';
