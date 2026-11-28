@@ -23,8 +23,20 @@ public class KeepAliveService extends Service {
     public static final String CH_SILENT = "office_msg_silent";
     private static final String CH_KEEP = "office_keepalive";
     private static final int KEEP_ID = 1;
+    /* 새 메시지 알림 ID — 상시 유지 알림(KEEP_ID=1)과 반드시 분리합니다.
+       읽음 처리(탭·onResume·채팅 화면 진입) 시 이 ID만 취소합니다. */
+    public static final int MSG_NOTIF_ID = 2001;
     private static final long WAKELOCK_MS = 10 * 60 * 1000L;
     private static final long RENEW_MS = 9 * 60 * 1000L;
+
+    /** 남아 있는 새 메시지 알림을 모두 지웁니다 (setAutoCancel 알림의 읽음 처리 보조). */
+    public static void cancelMessageNotifications(Context ctx) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(MSG_NOTIF_ID);
+        } catch (Throwable ignored) {
+        }
+    }
 
     private PowerManager.WakeLock wakeLock;
     private final Handler handler = new Handler(Looper.getMainLooper());

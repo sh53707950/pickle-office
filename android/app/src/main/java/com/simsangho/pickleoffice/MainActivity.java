@@ -5,11 +5,19 @@ import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -17,20 +25,33 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.RemoteViews;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQ = 1001;
     private static final int NOTIFY_PERM_REQ = 1002;
+    private static final int STORAGE_PERM_REQ = 1003;
+    /* 새 메시지 알림 ID — 상시 서비스 유지 알림(KeepAliveService.KEEP_ID=1)과 분리 */
+    private static final int MSG_NOTIF_ID = 2001;
     private static final String START_URL = "https://sh53707950.github.io/pickle-office/";
-    private int msgSeq = 100;
+
+    /* 웹에서 넘어온 배경색·명암 (상단 상태바를 앱 배경과 맞추기 위해) */
+    private String statusBg = null;
+    private boolean statusDark = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         setContentView(webView);
+        applyStatusBar();
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -41,7 +62,7 @@ public class MainActivity extends Activity {
         /* 사용자 터치 없이도 알람음이 재생되도록 WebView 오디오 잠금 해제 */
         ws.setMediaPlaybackRequiresUserGesture(false);
 
-        /* 새 대화가 오면 잠금화면에도 미리보기 알림을 띄우는 JS 브리지 */
+        /* 새 대화가 오면 잠금화면에도 미리보기 알림을 띄우는 JS 브리지 + 파일 저장 브리지 */
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -53,6 +74,10 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 try {
                     Intent intent = params.createIntent();
+                    /* 여러 파일 선택 모드면 시스템 선택기에 다중 선택 허용을 명시 */
+                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
                     startActivityForResult(intent, FILE_CHOOSER_REQ);
                 } catch (Exception e) {
                     filePathCallback = null;
@@ -77,6 +102,7 @@ public class MainActivity extends Activity {
 
         KeepAliveService.ensureChannels(this);
         requestNotificationPermission();
+        requestStoragePermission();
         KeepAliveService.start(this);
 
         webView.loadUrl(START_URL);
@@ -90,6 +116,73 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    /* 안드로이드 9 이하에서는 공용 Downloads 폴더 저장에 저장소 권한이 필요합니다. */
+    private void requestStoragePermission() {
+        try {
+            if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 29
+                    && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, STORAGE_PERM_REQ);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /* 상단 상태바: 앱 배경과 같은 색 + 배경 명암에 대비되는 아이콘/시계 색상 */
+    private void applyStatusBar() {
+        try {
+            boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                    == Configuration.UI_MODE_NIGHT_YES;
+            int bg;
+            boolean dark;
+            if (statusBg != null) {
+                try {
+                    bg = Color.parseColor(statusBg.startsWith("#") ? statusBg : ("#" + statusBg));
+                } catch (Throwable t) {
+                    bg = night ? 0xFF14100C : 0xFFFAF5EC;
+                }
+                dark = statusDark;
+            } else {
+                bg = night ? 0xFF14100C : 0xFFFAF5EC;
+                dark = night;
+            }
+            getWindow().setStatusBarColor(bg);
+            View dv = getWindow().getDecorView();
+            int flags = dv.getSystemUiVisibility();
+            if (dark) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;   /* 어두운 배경 → 밝은 아이콘 */
+            } else {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;    /* 밝은 배경 → 어두운 아이콘 */
+            }
+            dv.setSystemUiVisibility(flags);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applyStatusBar();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        applyStatusBar();
+        /* 앱으로 돌아오면(알림 탭 포함) 남아 있던 새 메시지 알림을 즉시 지움 */
+        KeepAliveService.cancelMessageNotifications(this);
+        if (webView != null) {
+            webView.evaluateJavascript("window.poSetNativeForeground&&window.poSetNativeForeground(true);", null);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) {
+            webView.evaluateJavascript("window.poSetNativeForeground&&window.poSetNativeForeground(false);", null);
+        }
+        super.onPause();
     }
 
     public class AndroidBridge {
@@ -114,6 +207,111 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        /* 웹이 계산한 배경색(hex)·명암을 상태바에 반영 */
+        @JavascriptInterface
+        public void setTheme(final String bgHex, final boolean darkBackground) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    statusBg = bgHex;
+                    statusDark = darkBackground;
+                    applyStatusBar();
+                }
+            });
+        }
+
+        /* 채팅 화면 진입·포그라운드 복귀 시 남은 새 메시지 알림 제거 */
+        @JavascriptInterface
+        public void clearMessageNotification() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    KeepAliveService.cancelMessageNotifications(MainActivity.this);
+                }
+            });
+        }
+
+        /* 첨부 이미지·파일을 기기 Downloads 폴더에 저장 (웹 DataURL 다운로드 대체) */
+        @JavascriptInterface
+        public void saveBase64File(String filename, String mimeType, String base64Data) {
+            try {
+                downloadBase64File(filename, mimeType, base64Data);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private String safeFileName(String raw) {
+        String name = (raw == null || raw.trim().isEmpty()) ? "pickle-file" : raw.trim();
+        name = name.replaceAll("[\\\\/:*?\"<>|\\r\\n\\t]", "_");
+        if (name.length() > 120) {
+            String ext = "";
+            int dot = name.lastIndexOf('.');
+            if (dot > 0 && dot > name.length() - 8) ext = name.substring(dot);
+            name = name.substring(0, Math.max(1, 120 - ext.length())) + ext;
+        }
+        return name;
+    }
+
+    private void downloadBase64File(final String rawName, final String rawMime, final String rawData) {
+        final String name = safeFileName(rawName);
+        final String mime = (rawMime == null || rawMime.trim().isEmpty())
+                ? "application/octet-stream" : rawMime.trim();
+        String data = rawData == null ? "" : rawData;
+        int comma = data.indexOf("base64,");
+        if (comma >= 0) data = data.substring(comma + 7);
+        final String b64 = data;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                String detail = "";
+                try {
+                    byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        ContentValues cv = new ContentValues();
+                        cv.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                        cv.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                        cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                        cv.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                        if (uri != null) {
+                            OutputStream os = getContentResolver().openOutputStream(uri);
+                            if (os != null) {
+                                os.write(bytes);
+                                os.close();
+                            }
+                            cv.clear();
+                            cv.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                            getContentResolver().update(uri, cv, null, null);
+                            ok = true;
+                        }
+                    } else {
+                        File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                        if (dir != null && !dir.exists()) dir.mkdirs();
+                        File f = new File(dir, name);
+                        FileOutputStream fos = new FileOutputStream(f);
+                        fos.write(bytes);
+                        fos.close();
+                        ok = true;
+                    }
+                } catch (Throwable t) {
+                    detail = (t.getMessage() == null) ? "" : t.getMessage();
+                }
+                final boolean success = ok;
+                final String err = detail;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        String msg = success
+                                ? ("다운로드 폴더에 저장했어요 · " + name)
+                                : ("저장하지 못했어요" + (err.isEmpty() ? "" : (" · " + err)));
+                        Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }).start();
     }
 
     private void showMessageNotification(String sender, String text, boolean soundEnabled) {
@@ -135,13 +333,29 @@ public class MainActivity extends Activity {
         b.setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle("합동 비서실 · " + who)
                 .setContentText(body)
-                .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_MESSAGE)
                 .setPriority(soundEnabled ? Notification.PRIORITY_HIGH : Notification.PRIORITY_LOW);
+
+        /* 본문은 기본 한 줄, 화면 폭을 넘으면 말줄임 없이 자동 줄바꿈.
+           사용자 지정 레이아웃(singleLine=false, maxLines 해제)을 우선 적용하고 실패하면 BigTextStyle. */
+        boolean custom = false;
+        try {
+            RemoteViews rv = new RemoteViews(getPackageName(), R.layout.notif_message);
+            rv.setTextViewText(R.id.nm_title, "합동 비서실 · " + who);
+            rv.setTextViewText(R.id.nm_text, body);
+            b.setStyle(new Notification.DecoratedCustomViewStyle())
+                    .setCustomContentView(rv)
+                    .setCustomBigContentView(rv);
+            custom = true;
+        } catch (Throwable ignored) {
+        }
+        if (!custom) {
+            b.setStyle(new Notification.BigTextStyle().bigText(body));
+        }
 
         /* API 26+ 는 위에서 고른 채널(소리/무음)이 소리·진동을 결정합니다 */
         if (Build.VERSION.SDK_INT < 26) {
@@ -156,15 +370,26 @@ public class MainActivity extends Activity {
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm == null) return;
-        if (msgSeq > 9000) msgSeq = 100;
-        nm.notify(msgSeq++, b.build());
+        /* 같은 ID를 쓰면 최신 알림 하나만 남고, 읽음 처리·탭·onResume에서 한 번에 지워집니다. */
+        nm.notify(MSG_NOTIF_ID, b.build());
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQ) {
             if (filePathCallback != null) {
-                Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                Uri[] results = null;
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    ClipData clip = data.getClipData();
+                    if (clip != null && clip.getItemCount() > 0) {
+                        results = new Uri[clip.getItemCount()];
+                        for (int i = 0; i < clip.getItemCount(); i++) {
+                            results[i] = clip.getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{data.getData()};
+                    }
+                }
                 filePathCallback.onReceiveValue(results);
                 filePathCallback = null;
             }
