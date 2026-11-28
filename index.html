@@ -127,7 +127,7 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /* ---------- cards & room tiles ---------- */
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow2);margin-bottom:9px}
 .card.soft{background:var(--card2)}
-.room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:9px;margin-bottom:9px}
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,124px));gap:9px;margin-bottom:9px;align-items:start}
 .room-tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 8px;box-shadow:var(--shadow2);
   aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;cursor:pointer;transition:transform .12s}
 .room-tile:active{transform:scale(.97)}
