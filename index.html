@@ -625,7 +625,8 @@ var TABS = [
 ];
 function buildTabs(){
   var nav = $('#tabs'); nav.innerHTML = '';
-  TABS.forEach(function(t){
+  var list = state.isOwner ? TABS : TABS.filter(function(t){ return t.id === 'chat'; });
+  list.forEach(function(t){
     var b = el('button', 'tab' + (state.view === t.id ? ' on' : ''));
     b.setAttribute('data-view', t.id);
     b.innerHTML = '<span class="ic">' + t.ic + '</span><span>' + t.label + '</span>';
@@ -634,6 +635,7 @@ function buildTabs(){
   });
 }
 function setView(id){
+  if(!state.isOwner && id !== 'chat'){ id = 'chat'; }
   state.view = id;
   [].forEach.call(document.querySelectorAll('#tabs .tab'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
   [].forEach.call(document.querySelectorAll('.view'), function(v){ v.classList.toggle('on', v.id === 'view-' + id); });
@@ -1212,8 +1214,13 @@ function mountApp(){
   if(!state.isOwner){
     if($('#addAstCard')) $('#addAstCard').style.display = 'none';
     if($('#inviteCard')) $('#inviteCard').style.display = 'none';
+    state.room = 'hall';
+    state.view = 'chat';
   }
   buildTabs();
+  if(!state.isOwner){
+    setView('chat');
+  }
   renderMap(); renderRoomPills(); renderSenders(); renderChat(); renderAssistants(); renderTasks(); renderNotes();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
@@ -1225,10 +1232,10 @@ function mountApp(){
       if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
     });
   });
-  listenPath('office/tasks', function(s){ state.tasks = s.val() || {}; renderTasks(); });
-  listenPath('office/limits', function(s){ state.limits = s.val() || {}; renderLimits(); });
-  listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
   if(state.isOwner){
+    listenPath('office/tasks', function(s){ state.tasks = s.val() || {}; renderTasks(); });
+    listenPath('office/limits', function(s){ state.limits = s.val() || {}; renderLimits(); });
+    listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
     listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });
   }
   db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
