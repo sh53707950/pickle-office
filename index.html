@@ -361,6 +361,10 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <h1 style="font-size:16px;margin:2px 0 3px">📊 비서 현황</h1>
         <p>방·상태·현재 업무를 바꾸면 오피스 맵에 바로 반영돼요.</p>
       </div>
+      <div id="joinReqSection" style="display:none">
+        <div class="sec"><h2>🚪 입장 대기 요청</h2><span class="sub" id="joinReqSub"></span></div>
+        <div id="joinReqList"></div>
+      </div>
       <div class="sec"><h2>비서 목록</h2><span class="sub" id="teamSub"></span></div>
       <div id="astList"></div>
       <div class="card soft" id="addAstCard" style="display:none">
@@ -393,7 +397,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <button class="btn wide primary" id="inviteBtn" style="flex:1">✉️ 인원 초대</button>
       </div>
       <div class="card soft" id="inviteCard" style="display:none;margin-top:9px">
-        <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:#4B3B2E">✉️ 비서실 인원 초대 (지위 선택 필수)</div>
+        <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:#4B3B2E">✉️ 비서실 인원 초대 (링크 공유 · 대장 승인제)</div>
         <div class="frow">
           <select class="sel" id="invKind" style="flex:0 0 auto">
             <option value="human">👤 실제 사람</option>
@@ -402,11 +406,10 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
           <select class="sel" id="invEmoji" style="width:58px;flex:0 0 auto">
             <option>👤</option><option>🟣</option><option>🔵</option><option>🟢</option><option>🟠</option><option>⭐</option>
           </select>
-          <input type="text" id="invName" placeholder="초대할 이름" autocomplete="off">
+          <input type="text" id="invName" placeholder="이름 (선택)" autocomplete="off">
         </div>
         <div class="frow" style="margin-top:7px">
           <select class="sel" id="invHumanRole" style="flex:1">
-            <option value="">-- 지위 선택 (필수) --</option>
             <option value="부장">부장</option>
             <option value="과장">과장</option>
             <option value="대리">대리</option>
@@ -414,11 +417,8 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
             <option value="대장님">대장님</option>
           </select>
         </div>
-        <div class="frow" id="invEmailRow" style="margin-top:7px">
-          <input type="text" id="invEmail" placeholder="초대할 Google 이메일 (예: name@gmail.com)" autocomplete="off">
-        </div>
         <div class="frow" style="margin-top:8px">
-          <button class="btn primary" id="invSave" style="flex:1">초대 생성</button>
+          <button class="btn primary" id="invSave" style="flex:1">초대 링크 만들기</button>
           <button class="btn ghost" id="invCancel">취소</button>
         </div>
         <div id="invResult" style="display:none;margin-top:10px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.5;color:#5E4B3B"></div>
@@ -467,7 +467,13 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
     <div class="gate-ava">👑</div>
     <h1 id="gateTitle">심상호 합동 비서실</h1>
     <p id="gateText">확인하고 있어요…</p>
-    <button class="gate-btn" id="gateSignIn" style="display:none">Google로 로그인</button>
+    <div id="gateGuestBox" style="display:none;margin-top:12px">
+      <input type="text" id="gateGuestName" placeholder="이름 (필수)" autocomplete="off" style="margin-bottom:7px;text-align:center">
+      <input type="text" id="gateGuestEmail" placeholder="이메일 주소 (구글·네이버·카카오 등 모두 가능)" autocomplete="off" style="margin-bottom:8px;text-align:center">
+      <button class="gate-btn" id="gateEmailJoin" style="width:100%;margin-top:0">✉️ 이메일로 입장 요청</button>
+      <div style="margin:12px 0 8px;font-size:11.5px;color:#A08D7B;font-weight:700">또는</div>
+    </div>
+    <button class="gate-btn ghost" id="gateSignIn" style="display:none">Google로 로그인 (대장님·구글 계정)</button>
     <button class="gate-btn ghost" id="gateOther" style="display:none">다른 계정으로 로그인</button>
     <p class="gate-err" id="gateErr" style="display:none"></p>
   </div>
@@ -524,8 +530,8 @@ var PALETTE = ['#8E5AD1','#3D8BD9','#2F9E68','#D9773A','#C9587A','#6B7FD1','#B88
 var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A'};
 
 var state = {
-  assistants:{}, messages:{hall:[],lounge:[]}, tasks:{}, limits:{}, notes:{},
-  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true
+  assistants:{}, joinRequests:{}, messages:{hall:[],lounge:[]}, tasks:{}, limits:{}, notes:{},
+  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false
 };
 var db = null, refs = {};
 
@@ -967,42 +973,87 @@ function addNote(){
   });
 }
 
-async function createInvite(){
+function copyText(txt, doneMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ toast(doneMsg || '링크를 복사했어요'); }).catch(function(){ fallbackCopy(txt, doneMsg); });
+  }else{
+    fallbackCopy(txt, doneMsg);
+  }
+}
+function fallbackCopy(txt, doneMsg){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(doneMsg || '링크를 복사했어요'); }catch(e){ toast('아래 주소창에서 복사해 주세요'); }
+  document.body.removeChild(ta);
+}
+function createInvite(){
   var name = ($('#invName').value || '').trim();
-  if(!name){ $('#invName').focus(); toast('초대할 이름을 입력하세요'); return; }
   var kind = $('#invKind').value;
-  var role = kind === 'ai' ? name : ($('#invHumanRole').value || '');
-  if(!role){ toast('지위를 반드시 선택해 주세요'); $('#invHumanRole').focus(); return; }
-  var email = ($('#invEmail').value || '').trim().toLowerCase();
-  if(kind === 'human' && !email){ toast('초대할 Google 이메일을 입력하세요'); $('#invEmail').focus(); return; }
-  var id = 'a' + Date.now();
-  var idx = astList().length;
-  var hash = email ? await sha256Hex(email) : '';
-  await db.ref('office/assistants/' + id).set({
-    name: name, emoji: $('#invEmoji').value || '👤', role: role, kind: kind,
-    color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1
-  });
-  await db.ref('office/invites/' + id).set({
-    name: name, role: role, kind: kind, email: email, hash: hash, ts: firebase.database.ServerValue.TIMESTAMP
-  });
-  var link = location.origin + location.pathname + '?invite=' + encodeURIComponent(name) + '&role=' + encodeURIComponent(role);
+  var role = kind === 'ai' ? (name || 'AI 비서') : ($('#invHumanRole').value || '사원');
+  var link = location.origin + location.pathname + '?invite=1' + (role ? '&role=' + encodeURIComponent(role) : '') + (name ? '&name=' + encodeURIComponent(name) : '');
   var box = $('#invResult');
   box.style.display = 'block';
   box.innerHTML =
-    '<b>✅ ' + esc(name) + ' (' + esc(role) + ') 초대 생성 완료</b><br>' +
-    '초대 링크: <span style="word-break:break-all;color:#8B4A26">' + esc(link) + '</span><br>' +
-    (email ? ('<div style="margin-top:6px;padding:7px;background:#FFF7EA;border-radius:8px">' +
-      '<b>🔐 다른 Google 계정 로그인 허용 안내</b><br>' +
-      '이메일: <code>' + esc(email) + '</code><br>' +
-      '해시: <code style="word-break:break-all;font-size:10.5px">' + esc(hash) + '</code><br>' +
-      '실제 로그인을 열려면 오르비아에게 <b>"' + esc(email) + ' 합동 비서실 로그인 허용해 줘"</b>라고 말씀하세요!</div>') : '') +
-    '<button class="btn ghost" id="invCopyBtn" style="margin-top:8px;width:100%">📋 초대 링크 + 허용 안내 복사</button>';
-  $('#invCopyBtn').addEventListener('click', function(){
-    var txt = '[심상호 합동 비서실 초대]\n이름: ' + name + ' (' + role + ')\n링크: ' + link + (email ? ('\n이메일: ' + email + '\n해시: ' + hash) : '');
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast('초대 정보를 복사했어요'); });
+    '<b>✅ 초대 링크가 준비됐어요</b> (' + esc(role) + ')<br>' +
+    '<input type="text" id="invLinkBox" readonly value="' + esc(link) + '" style="margin-top:6px;font-size:11.5px;background:#FFFBF4">' +
+    '<div style="display:flex;gap:6px;margin-top:8px">' +
+      '<button class="btn primary" id="invShareBtn" style="flex:1">📤 공유하기 (모바일·PC)</button>' +
+      '<button class="btn ghost" id="invCopyBtn" style="flex:1">📋 링크 복사</button>' +
+    '</div>' +
+    '<div style="margin-top:6px;font-size:11px;color:#8A7563">상대방이 Google 로그인하면 <b>비서현황 &gt; 입장 대기 요청</b>에서 대장님이 승인·거절할 수 있어요.</div>';
+  $('#invLinkBox').addEventListener('click', function(){ this.select(); });
+  $('#invCopyBtn').addEventListener('click', function(){ copyText(link, '초대 링크를 복사했어요'); });
+  $('#invShareBtn').addEventListener('click', function(){
+    if(navigator.share){
+      navigator.share({ title:'심상호 합동 비서실 초대', text:'합동 비서실에 초대합니다. 링크를 열어 Google 로그인 후 승인을 기다려 주세요.', url:link })
+        .catch(function(err){ if(err && err.name !== 'AbortError') copyText(link, '초대 링크를 복사했어요'); });
+    }else{
+      copyText(link, '초대 링크를 복사했어요');
+    }
   });
-  $('#invName').value = ''; $('#invEmail').value = '';
-  toast(name + ' (' + role + ') 초대 완료');
+  $('#invName').value = '';
+  toast('초대 링크 생성 완료');
+}
+function renderJoinRequests(){
+  var sec = $('#joinReqSection'), box = $('#joinReqList');
+  if(!sec || !box) return;
+  var items = listify(state.joinRequests).sort(function(a,b){ return (b.ts||0) - (a.ts||0); });
+  if(!state.isOwner || !items.length){ sec.style.display = 'none'; box.innerHTML = ''; return; }
+  sec.style.display = 'block';
+  $('#joinReqSub').textContent = items.length + '명 대기';
+  box.innerHTML = '';
+  items.forEach(function(r){
+    var card = el('div', 'card soft');
+    var top = el('div'); top.style.display = 'flex'; top.style.justifyContent = 'space-between'; top.style.alignItems = 'center'; top.style.gap = '8px';
+    var info = el('div');
+    info.innerHTML = '<div class="aname">' + esc(r.name || '새 인원') + '</div><div style="font-size:11px;color:#8A7563">' + esc(r.email || '') + '</div>';
+    var roleSel = document.createElement('select'); roleSel.className = 'sel';
+    ['부장','과장','대리','사원','대장님'].forEach(function(rv){
+      var o = document.createElement('option'); o.value = rv; o.textContent = rv; roleSel.appendChild(o);
+    });
+    if(r.roleHint) roleSel.value = r.roleHint;
+    top.appendChild(info); top.appendChild(roleSel);
+    var btns = el('div', 'frow'); btns.style.marginTop = '8px';
+    var okBtn = el('button', 'btn primary', '✅ 입장 승인'); okBtn.style.flex = '1';
+    var noBtn = el('button', 'btn ghost', '❌ 거절'); noBtn.style.flex = '1';
+    okBtn.addEventListener('click', async function(){
+      var chosenRole = roleSel.value || '사원';
+      var idx = astList().length;
+      await db.ref('office/approved/' + r.__key).set({ approved: true, email: r.email || '', name: r.name || '인원', role: chosenRole, ts: firebase.database.ServerValue.TIMESTAMP });
+      await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', emoji: '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1 });
+      await db.ref('office/joinRequests/' + r.__key).remove();
+      toast((r.name || '인원') + ' (' + chosenRole + ') 입장을 승인했어요');
+    });
+    noBtn.addEventListener('click', async function(){
+      await db.ref('office/approved/' + r.__key).set({ approved: false, email: r.email || '', ts: firebase.database.ServerValue.TIMESTAMP });
+      await db.ref('office/joinRequests/' + r.__key).remove();
+      toast('입장 요청을 거절했어요');
+    });
+    btns.appendChild(okBtn); btns.appendChild(noBtn);
+    card.appendChild(top); card.appendChild(btns);
+    box.appendChild(card);
+  });
 }
 
 /* ===================== seeding ===================== */
@@ -1095,6 +1146,9 @@ function mountApp(){
   listenPath('office/tasks', function(s){ state.tasks = s.val() || {}; renderTasks(); });
   listenPath('office/limits', function(s){ state.limits = s.val() || {}; renderLimits(); });
   listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
+  if(state.isOwner){
+    listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });
+  }
   db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
 }
 
@@ -1102,15 +1156,19 @@ function showGate(mode, err){
   var g = $('#gate');
   g.style.display = 'flex';
   $('#gateSignIn').style.display = mode === 'signin' ? 'inline-block' : 'none';
-  $('#gateOther').style.display = mode === 'denied' ? 'inline-block' : 'none';
+  $('#gateOther').style.display = (mode === 'denied' || mode === 'pending') ? 'inline-block' : 'none';
+  $('#gateGuestBox').style.display = mode === 'signin' ? 'block' : 'none';
   var t = $('#gateTitle'), p = $('#gateText'), e = $('#gateErr');
   e.style.display = 'none';
   if(mode === 'signin'){
     t.textContent = '심상호 합동 비서실';
-    p.textContent = '허용된 Google 계정으로 로그인해 주세요.';
+    p.textContent = '초대받으셨나요? 어떤 이메일(네이버·카카오·구글 등)로든 이름과 이메일을 입력해 입장 요청을 보낼 수 있어요.';
+  }else if(mode === 'pending'){
+    t.textContent = '입장 승인을 기다리고 있어요';
+    p.textContent = '대장님(상호)이 비서현황에서 승인하면 자동으로 입장됩니다.';
   }else if(mode === 'denied'){
     t.textContent = '들어올 수 없는 계정이에요';
-    p.textContent = '이 계정은 합동 비서실 허용 목록에 없습니다. 허용된 계정으로 다시 로그인해 주세요.';
+    p.textContent = '대장님이 입장을 거절했거나 접근 권한이 없습니다. 다른 계정으로 다시 로그인해 주세요.';
   }else if(mode === 'error'){
     t.textContent = '로그인에 문제가 생겼어요';
     p.textContent = '잠시 후 다시 시도해 주세요.';
@@ -1141,7 +1199,26 @@ function start(){
   setConn(false);
   showGate('loading');
   $('#gateSignIn').addEventListener('click', doGoogleSignIn);
-  $('#gateOther').addEventListener('click', function(){ auth.signOut(); });
+  $('#gateEmailJoin').addEventListener('click', async function(){
+    var nm = ($('#gateGuestName').value || '').trim();
+    var em = ($('#gateGuestEmail').value || '').trim();
+    if(!nm){ $('#gateGuestName').focus(); toast('이름을 입력하세요'); return; }
+    if(!em || em.indexOf('@') === -1){ $('#gateGuestEmail').focus(); toast('올바른 이메일을 입력하세요'); return; }
+    try{
+      localStorage.setItem('po_guest_name', nm);
+      localStorage.setItem('po_guest_email', em);
+    }catch(e){}
+    showGate('loading');
+    try{
+      await auth.signInAnonymously();
+    }catch(err){
+      showGate('error', '입장 요청 실패: ' + ((err && err.message) || err));
+    }
+  });
+  $('#gateOther').addEventListener('click', function(){
+    try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); }catch(e){}
+    auth.signOut();
+  });
   $('#logoutBtn').addEventListener('click', function(){ auth.signOut(); });
   $('#sendBtn').addEventListener('click', sendMessage);
   $('#msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendMessage(); } });
@@ -1177,7 +1254,6 @@ function start(){
   $('#invKind').addEventListener('change', function(e){
     var isH = e.target.value === 'human';
     $('#invHumanRole').style.display = isH ? 'block' : 'none';
-    $('#invEmailRow').style.display = isH ? 'flex' : 'none';
   });
   $('#invSave').addEventListener('click', createInvite);
   $('#cmNo').addEventListener('click', function(){ _confirmCb = null; $('#confirmModal').classList.remove('on'); });
@@ -1193,27 +1269,55 @@ function start(){
     showGate('error', '초기화 실패: ' + (e && e.message ? e.message : e));
     return;
   }
+  var _apprRef = null;
   auth.onAuthStateChanged(async function(user){
+    if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
     if(!user){
+      state.isOwner = false;
       $('#logoutBtn').style.display = 'none';
       setConn(false);
       showGate('signin');
       return;
     }
-    var ok = false;
+    var isOwner = false;
     try{
       var h = await sha256Hex(user.email || '');
-      ok = ALLOWED_EMAIL_HASHES.indexOf(h) !== -1;
-    }catch(e){ ok = false; }
-    if(!ok){
-      $('#logoutBtn').style.display = 'none';
-      setConn(false);
-      detachAll();
-      showGate('denied');
+      isOwner = ALLOWED_EMAIL_HASHES.indexOf(h) !== -1;
+    }catch(e){ isOwner = false; }
+    state.isOwner = isOwner;
+    if(isOwner){
+      hideGate();
+      mountApp();
       return;
     }
-    hideGate();
-    mountApp();
+    var qp = new URLSearchParams(location.search);
+    var savedName = '', savedEmail = '';
+    try{ savedName = localStorage.getItem('po_guest_name') || ''; savedEmail = localStorage.getItem('po_guest_email') || ''; }catch(e){}
+    var guestName = savedName || ($('#gateGuestName') && $('#gateGuestName').value.trim()) || qp.get('name') || user.displayName || (user.email || '새 인원').split('@')[0];
+    var guestEmail = user.email || savedEmail || ($('#gateGuestEmail') && $('#gateGuestEmail').value.trim()) || '';
+    var roleHint = qp.get('role') || '사원';
+    _apprRef = db.ref('office/approved/' + user.uid);
+    _apprRef.on('value', function(snap){
+      var v = snap.val();
+      if(v && v.approved === true){
+        hideGate();
+        mountApp();
+      }else if(v && v.approved === false){
+        $('#logoutBtn').style.display = 'none';
+        setConn(false);
+        detachAll();
+        showGate('denied');
+      }else{
+        db.ref('office/joinRequests/' + user.uid).set({
+          uid: user.uid, email: guestEmail, name: guestName, roleHint: roleHint,
+          status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
+        }).catch(function(){});
+        $('#logoutBtn').style.display = 'none';
+        setConn(false);
+        detachAll();
+        showGate('pending', guestEmail ? ('요청 계정: ' + guestEmail + ' (' + guestName + ')') : '');
+      }
+    });
   });
 }
 start();
