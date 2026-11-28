@@ -977,6 +977,14 @@ function start(){
   $('#gateSignIn').addEventListener('click', doGoogleSignIn);
   $('#gateOther').addEventListener('click', function(){ auth.signOut(); });
   $('#logoutBtn').addEventListener('click', function(){ auth.signOut(); });
+  $('#sendBtn').addEventListener('click', sendMessage);
+  $('#msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendMessage(); } });
+  $('#taskAdd').addEventListener('click', addTask);
+  $('#taskInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); addTask(); } });
+  $('#addAstBtn').addEventListener('click', function(){ $('#addAstCard').style.display = 'block'; $('#newName').focus(); });
+  $('#newAstCancel').addEventListener('click', function(){ $('#addAstCard').style.display = 'none'; });
+  $('#newAstSave').addEventListener('click', addAssistant);
+  $('#noteAdd').addEventListener('click', addNote);
   try{
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
