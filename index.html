@@ -174,6 +174,10 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .empty{text-align:center;color:#B3A291;font-size:12.5px;padding:34px 10px}
 .composer{position:sticky;bottom:0;padding:9px 0 calc(8px + env(safe-area-inset-bottom));margin-top:8px;
   background:linear-gradient(180deg,rgba(250,245,236,0) 0%,var(--bg) 20%)}
+/* 채팅 화면: 입력창이 대화 마지막 줄을 가리지 않도록 남는 높이에 맞춤 */
+.view.on.chatview{overflow:hidden}
+.view.on.chatview .chatbox{min-height:96px}
+.view.on.chatview .composer{position:static;flex:0 0 auto}
 .srow{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
 .srow::-webkit-scrollbar{display:none}
 .schip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:11.5px;
