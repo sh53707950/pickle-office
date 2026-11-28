@@ -116,15 +116,10 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .motion .pin:nth-child(2){animation-delay:.5s}
 .motion .pin:nth-child(3){animation-delay:1s}
 /* ---------- status zones (라운지/오피스맵 지정구역) ---------- */
-.zones{position:absolute;inset:0;z-index:1;pointer-events:none}
-.zone{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;
-  border:none;background:transparent;padding:0;pointer-events:none;max-width:160px}
-.zone .zl{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.93);
-  border:1px solid rgba(90,68,51,.4);border-radius:999px;padding:2px 9px;font-size:10px;font-weight:900;color:#5A4433;white-space:nowrap}
-.zp{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:130px}
-.zp-item{display:flex;flex-direction:column;align-items:center;gap:1px}
-.zname{font-size:9px;font-weight:800;color:#5A4433;background:rgba(255,255,255,.85);border-radius:8px;padding:0 4px;letter-spacing:-.02em}
-@media (prefers-reduced-motion: reduce){ .zones .pin{animation:none!important} }
+.seats{position:absolute;inset:0;z-index:1;pointer-events:none}
+.seat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
+.seat .zname{font-size:9px;font-weight:800;color:#5A4433;background:rgba(255,255,255,.8);border-radius:8px;padding:0 4px;letter-spacing:-.02em}
+@media (prefers-reduced-motion: reduce){ .seats .pin{animation:none!important} }
 
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .legend{display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:11px;color:#9A8775;font-weight:700}
@@ -328,7 +323,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       </div>
       <div class="mapwrap clay motion" id="mapWrap">
         <img src="office-map.jpg" alt="합동 비서실 3D 클레이 오피스 맵">
-        <div id="zones" class="zones"></div>
+        <div id="seats" class="seats"></div>
         <div id="pins"></div>
       </div>
       <div class="legend">
@@ -527,11 +522,12 @@ var firebaseConfig = {
   appId: "1:211119980904:web:36be97fd1b5a426cee16dd"
 };
 
-var STATUS_ZONES = [
-  {id:'work', icon:'🟡', label:'작업존', status:'작업중', pos:{left:'56%', top:'26%'}},
-  {id:'wait', icon:'🟢', label:'대기존', status:'대기중', pos:{left:'22%', top:'63%'}},
-  {id:'rest', icon:'⚪', label:'휴식존', status:'휴식중', pos:{left:'73%', top:'61%'}}
-];
+// office-map.jpg 속 실제 자리 위치 (좌표는 그림 기준 %)
+var SEATS = {
+  '작업중': [{left:'57%', top:'30.5%'}, {left:'76%', top:'46%'}],           // 책상 의자 2석
+  '대기중': [{left:'11%', top:'56%'}, {left:'25.5%', top:'51.5%'}, {left:'46.5%', top:'65%'}, {left:'38%', top:'68.5%'}], // 회의 테이블 의자
+  '휴식중': [{left:'73.5%', top:'63.5%'}, {left:'83.5%', top:'62%'}, {left:'80%', top:'82%'}]  // 소파 2석 + 팔걸이의자
+};
 var ROOMS = [
   {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}},
   {id:'lounge',  emoji:'☕', name:'라운지',   pos:{left:'56%', top:'86%'}}
@@ -638,24 +634,25 @@ function renderMap(){
     wrap.appendChild(b);
     pins.appendChild(wrap);
   });
-  // status zones (작업중/대기중/휴식중 지정 구역)
-  var zl = $('#zones'); zl.innerHTML = '';
-  STATUS_ZONES.forEach(function(z){
-    var zDiv = el('div', 'zone');
-    zDiv.style.left = z.pos.left; zDiv.style.top = z.pos.top;
-    var zp = el('div', 'zp');
-    var inZone = astList().filter(function(a){ return (a.status || '대기중') === z.status; });
-    inZone.forEach(function(a){
-      var item = el('div', 'zp-item');
-      var p = el('div', 'pin ' + (z.status === '작업중' ? 'st-work' : z.status === '휴식중' ? 'st-rest' : ''));
+  // office-map.jpg 속 실제 자리에 비서 핀 배치 (작업중/대기중/휴식중)
+  var seats = $('#seats'); seats.innerHTML = '';
+  ['작업중','대기중','휴식중'].forEach(function(st){
+    var inStatus = astList().filter(function(a){ return (a.status || '대기중') === st; });
+    var slots = SEATS[st] || [];
+    inStatus.forEach(function(a, idx){
+      var slot = slots[idx % Math.max(slots.length, 1)];
+      if(!slot) return;
+      var overflow = Math.floor(idx / slots.length);
+      var item = el('div', 'seat');
+      item.style.left = 'calc(' + slot.left + ' + ' + (overflow * 34) + 'px)';
+      item.style.top = slot.top;
+      var p = el('div', 'pin ' + (st === '작업중' ? 'st-work' : st === '휴식중' ? 'st-rest' : ''));
       p.innerHTML = esc(a.emoji || '🟣') + '<span class="sd"></span>';
-      p.title = a.name + ' · ' + z.status;
+      p.title = a.name + ' · ' + st;
       item.appendChild(p);
       item.appendChild(el('div', 'zname', a.name));
-      zp.appendChild(item);
+      seats.appendChild(item);
     });
-    zDiv.appendChild(zp);
-    zl.appendChild(zDiv);
   });
   // room cards (정사각형 아이콘 1줄)
   var rc = $('#roomCards'); rc.innerHTML = '';
