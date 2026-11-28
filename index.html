@@ -51,6 +51,22 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
   .tabs{width:88px;flex:0 0 88px;padding:6px;border-radius:16px}
   .tab{flex-direction:column;gap:3px;padding:8px 4px;font-size:10.5px;text-align:center}
 }
+/* 4. 휴대폰 세로모드: 최상위 메뉴를 최상단 가로 바 고정 */
+@media (max-width:600px) and (orientation:portrait){
+  .workspace{flex-direction:column;gap:10px;padding:0 10px 20px}
+  .tabs{width:100%;flex:none;position:sticky;top:6px;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;padding:5px;border-radius:16px}
+  .tab{flex-direction:column;gap:2px;padding:7px 2px;font-size:10px;text-align:center}
+  main{width:100%}
+}
+/* 4. 휴대폰 가로모드: 최상위 메뉴 왼쪽 고정 */
+@media (max-width:920px) and (orientation:landscape){
+  .workspace{flex-direction:row;gap:10px;padding:0 12px 16px}
+  .tabs{width:112px;flex:0 0 112px;position:sticky;top:8px;display:flex;flex-direction:column;padding:6px}
+  .tab{flex-direction:row;gap:6px;padding:8px 7px;font-size:11px;text-align:left}
+}
+@media (max-height:520px){
+  .chatbox{min-height:130px;max-height:calc(100dvh - 185px)}
+}
 
 /* ---------- views ---------- */
 .view{display:none;padding:0 0 28px;min-height:0}
@@ -108,9 +124,24 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .sec h2{font-size:13.5px;margin:0;letter-spacing:-.02em;color:#54402F}
 .sec .sub{font-size:11px;font-weight:700;color:#A6927F}
 
-/* ---------- cards ---------- */
+/* ---------- cards & room tiles ---------- */
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow2);margin-bottom:9px}
 .card.soft{background:var(--card2)}
+.room-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:9px;margin-bottom:9px}
+.room-tile{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 8px;box-shadow:var(--shadow2);
+  aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;cursor:pointer;transition:transform .12s}
+.room-tile:active{transform:scale(.97)}
+.room-tile .rt-ic{font-size:28px;line-height:1}
+.room-tile .rt-name{font-size:13px;font-weight:900;color:#4B3B2E;letter-spacing:-.02em}
+.room-tile .rt-cnt{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EAF6EF;color:#1F7A50}
+
+/* ---------- confirm modal ---------- */
+#confirmModal{position:fixed;inset:0;z-index:1100;background:rgba(46,32,20,.42);display:none;align-items:center;justify-content:center;padding:20px}
+#confirmModal.on{display:flex}
+.cmodal{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;max-width:320px;width:100%;box-shadow:0 14px 36px rgba(46,32,20,.22);text-align:center}
+.cmodal p{margin:0 0 14px;font-size:14px;font-weight:800;color:#4B3B2E;line-height:1.5;white-space:pre-wrap}
+.cmodal .cbtns{display:flex;gap:8px;justify-content:center}
+.cmodal .cbtns button{flex:1;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900;cursor:pointer}
 
 /* ---------- chat ---------- */
 .pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
@@ -265,7 +296,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
           <button data-style="clay" class="on">🧸 클레이</button>
         </div>
         <button class="chip on" id="motionBtn">✨ 움직임 ON</button>
-        <button class="chip g" id="roomsChip">🟢 3개 방 가동</button>
+        <button class="chip g" id="roomsChip">🟢 2개 방 가동</button>
         <button class="chip" id="onChip">👥 ON 2명</button>
       </div>
       <div class="mapwrap clay motion" id="mapWrap">
@@ -277,14 +308,14 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <span><i style="background:#E8A33D"></i>작업중</span>
         <span><i style="background:#B8A797"></i>휴식중</span>
       </div>
-      <div class="sec"><h2>방 미리보기</h2><span class="sub" id="roomSub">3개 방</span></div>
-      <div id="roomCards"></div>
+      <div class="sec"><h2>방 미리보기</h2><span class="sub" id="roomSub">2개 방</span></div>
+      <div class="room-grid" id="roomCards"></div>
     </section>
 
     <!-- 2. 회의실 -->
     <section class="view chatview" id="view-chat">
       <div class="pills" id="roomPills"></div>
-      <div class="chathead" id="chatHead">🎯 지휘실</div>
+      <div class="chathead" id="chatHead">🏛️ 대회의실</div>
       <div class="chatbox" id="chatBox"></div>
       <div class="composer">
         <div class="srow" id="senderRow"></div>
@@ -353,7 +384,41 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
           <button class="btn ghost" id="newAstCancel">취소</button>
         </div>
       </div>
-      <button class="btn wide ghost" id="addAstBtn" style="margin-top:4px">＋ 비서 추가</button>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn wide ghost" id="addAstBtn" style="flex:1">＋ 비서 추가</button>
+        <button class="btn wide primary" id="inviteBtn" style="flex:1">✉️ 인원 초대</button>
+      </div>
+      <div class="card soft" id="inviteCard" style="display:none;margin-top:9px">
+        <div style="font-size:13px;font-weight:900;margin-bottom:8px;color:#4B3B2E">✉️ 비서실 인원 초대 (지위 선택 필수)</div>
+        <div class="frow">
+          <select class="sel" id="invKind" style="flex:0 0 auto">
+            <option value="human">👤 실제 사람</option>
+            <option value="ai">🤖 AI 비서</option>
+          </select>
+          <select class="sel" id="invEmoji" style="width:58px;flex:0 0 auto">
+            <option>👤</option><option>🟣</option><option>🔵</option><option>🟢</option><option>🟠</option><option>⭐</option>
+          </select>
+          <input type="text" id="invName" placeholder="초대할 이름" autocomplete="off">
+        </div>
+        <div class="frow" style="margin-top:7px">
+          <select class="sel" id="invHumanRole" style="flex:1">
+            <option value="">-- 지위 선택 (필수) --</option>
+            <option value="부장">부장</option>
+            <option value="과장">과장</option>
+            <option value="대리">대리</option>
+            <option value="사원">사원</option>
+            <option value="대장님">대장님</option>
+          </select>
+        </div>
+        <div class="frow" id="invEmailRow" style="margin-top:7px">
+          <input type="text" id="invEmail" placeholder="초대할 Google 이메일 (예: name@gmail.com)" autocomplete="off">
+        </div>
+        <div class="frow" style="margin-top:8px">
+          <button class="btn primary" id="invSave" style="flex:1">초대 생성</button>
+          <button class="btn ghost" id="invCancel">취소</button>
+        </div>
+        <div id="invResult" style="display:none;margin-top:10px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.5;color:#5E4B3B"></div>
+      </div>
     </section>
 
     <!-- 5. AI한도 -->
@@ -403,6 +468,15 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
     <p class="gate-err" id="gateErr" style="display:none"></p>
   </div>
 </div>
+<div id="confirmModal">
+  <div class="cmodal">
+    <p id="cmText">삭제할까요?</p>
+    <div class="cbtns">
+      <button class="btn ghost" id="cmNo">아니요</button>
+      <button class="btn primary" id="cmYes">네</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -422,11 +496,10 @@ var firebaseConfig = {
 
 var ROOMS = [
   {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}},
-  {id:'command', emoji:'🎯', name:'지휘실',   pos:{left:'42%', top:'15%'}},
   {id:'lounge',  emoji:'☕', name:'라운지',   pos:{left:'56%', top:'86%'}}
 ];
-var ROOM_NAME = {hall:'대회의실', command:'지휘실', lounge:'라운지'};
-var ROOM_EMOJI = {hall:'🏛️', command:'🎯', lounge:'☕'};
+var ROOM_NAME = {hall:'대회의실', lounge:'라운지'};
+var ROOM_EMOJI = {hall:'🏛️', lounge:'☕'};
 var ST_ALIST = {
   '대기중':{bg:'#F3EDE3',fg:'#7A6552'}, '작업중':{bg:'#FDEBD3',fg:'#A9601F'}, '휴식중':{bg:'#EFEDEA',fg:'#8A7B6E'}
 };
@@ -447,8 +520,8 @@ var PALETTE = ['#8E5AD1','#3D8BD9','#2F9E68','#D9773A','#C9587A','#6B7FD1','#B88
 var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A'};
 
 var state = {
-  assistants:{}, messages:{hall:[],command:[],lounge:[]}, tasks:{}, limits:{}, notes:{},
-  connected:false, view:'map', room:'command', sender:'me', mapStyle:'clay', motion:true
+  assistants:{}, messages:{hall:[],lounge:[]}, tasks:{}, limits:{}, notes:{},
+  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true
 };
 var db = null, refs = {};
 
@@ -474,9 +547,15 @@ function listify(obj){
 function byOrder(a,b){ return (a.order||99) - (b.order||99) || String(a.name||'').localeCompare(String(b.name||'')); }
 function astList(){ return listify(state.assistants).sort(byOrder); }
 function astByName(name){ return astList().filter(function(a){ return a.name === name; })[0]; }
-function countInRoom(room){ return astList().filter(function(a){ return (a.room||'command') === room; }); }
+function countInRoom(room){ return astList().filter(function(a){ return (a.room||'hall') === room; }); }
 function countActive(){ return astList().filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length; }
 function colorOf(a){ return (a && a.color) || '#8E5AD1'; }
+var _confirmCb = null;
+function askConfirm(msg, onYes){
+  _confirmCb = onYes;
+  $('#cmText').textContent = msg;
+  $('#confirmModal').classList.add('on');
+}
 
 /* ===================== tabs / views ===================== */
 var TABS = [
@@ -531,23 +610,16 @@ function renderMap(){
     }
     pins.appendChild(wrap);
   });
-  // room cards
+  // room cards (정사각형 아이콘 1줄)
   var rc = $('#roomCards'); rc.innerHTML = '';
   $('#roomSub').textContent = ROOMS.length + '개 방';
   ROOMS.forEach(function(r){
     var inRoom = countInRoom(r.id);
-    var c = el('div', 'card'); c.style.cursor = 'pointer';
-    var head = el('div'); head.style.display = 'flex'; head.style.alignItems = 'center'; head.style.gap = '8px';
-    var ic = el('div', 'bigav', r.emoji); ic.style.width = '34px'; ic.style.height = '34px'; ic.style.fontSize = '16px';
-    var mid = el('div'); mid.style.flex = '1'; mid.style.minWidth = '0';
-    var nm = el('div', 'ttitle', r.name); nm.style.fontSize = '13.5px';
-    var sub = el('div'); sub.style.fontSize = '11px'; sub.style.color = '#A6927F'; sub.style.fontWeight = '700';
-    sub.textContent = inRoom.length ? inRoom.map(function(a){ return a.name + ' · ' + (a.status || '대기중'); }).join('  /  ') : '아직 비어 있어요';
-    mid.appendChild(nm); mid.appendChild(sub);
-    var right = el('div'); right.style.fontSize = '11.5px'; right.style.fontWeight = '900'; right.style.color = '#1F7A50';
-    right.textContent = 'ON ' + inRoom.filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length + '명';
-    head.appendChild(ic); head.appendChild(mid); head.appendChild(right);
-    c.appendChild(head);
+    var onCnt = inRoom.filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length;
+    var c = el('div', 'room-tile');
+    c.appendChild(el('div', 'rt-ic', r.emoji));
+    c.appendChild(el('div', 'rt-name', r.name));
+    c.appendChild(el('div', 'rt-cnt', 'ON ' + onCnt + '명'));
     c.addEventListener('click', function(){ goRoom(r.id); });
     rc.appendChild(c);
   });
@@ -631,7 +703,7 @@ function renderChat(){
       var dbBtn = el('button', 'mact', '✕');
       dbBtn.title = '삭제';
       dbBtn.addEventListener('click', function(){
-        if(confirm('이 메시지를 삭제할까요?')) db.ref('office/messages/' + state.room + '/' + m.__key).remove();
+        askConfirm('이 메시지를 삭제할까요?', function(){ db.ref('office/messages/' + state.room + '/' + m.__key).remove(); });
       });
       hd.appendChild(eb); hd.appendChild(dbBtn);
     }
@@ -709,7 +781,7 @@ function renderTasks(){
     var del = el('button', 'del', '✕');
     del.title = '삭제';
     del.addEventListener('click', function(){
-      if(confirm('이 작업을 삭제할까요?\n\n' + (t.title || ''))) db.ref('office/tasks/' + t.__key).remove();
+      askConfirm('이 작업을 삭제할까요?\n\n' + (t.title || ''), function(){ db.ref('office/tasks/' + t.__key).remove(); });
     });
     row.appendChild(tick); row.appendChild(body); row.appendChild(del);
     box.appendChild(row);
@@ -736,7 +808,7 @@ function buildAstCard(id){
         '<div class="aname"><span data-f="name"></span><span class="arole" data-f="role"></span></div>' +
         '<div class="agrid">' +
           '<label><span class="lbl">현재 방</span><select class="sel" data-f="room">' +
-            '<option value="hall">🏛️ 대회의실</option><option value="command">🎯 지휘실</option><option value="lounge">☕ 라운지</option>' +
+            '<option value="hall">🏛️ 대회의실</option><option value="lounge">☕ 라운지</option>' +
           '</select></label>' +
           '<label><span class="lbl">상태</span><select class="sel" data-f="status">' +
             '<option value="대기중">대기중</option><option value="작업중">작업중</option><option value="휴식중">휴식중</option>' +
@@ -760,7 +832,7 @@ function buildAstCard(id){
   taskIn.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); taskIn.blur(); } });
   card.querySelector('[data-f="del"]').addEventListener('click', function(){
     var nm = (state.assistants[id] && state.assistants[id].name) || '이 비서';
-    if(confirm(nm + '를 목록에서 삭제할까요?')) db.ref('office/assistants/' + id).remove();
+    askConfirm(nm + '를 목록에서 삭제할까요?', function(){ db.ref('office/assistants/' + id).remove(); });
   });
   return card;
 }
@@ -778,7 +850,7 @@ function renderAssistants(){
     card.querySelector('[data-f="name"]').textContent = a.name || '비서';
     card.querySelector('[data-f="role"]').textContent = a.role || '비서';
     var rs = card.querySelector('[data-f="room"]');
-    if(document.activeElement !== rs) rs.value = a.room || 'command';
+    if(document.activeElement !== rs) rs.value = (a.room && ROOM_NAME[a.room]) ? a.room : 'hall';
     var ss = card.querySelector('[data-f="status"]');
     if(document.activeElement !== ss) ss.value = a.status || '대기중';
     var ti = card.querySelector('[data-f="task"]');
@@ -801,7 +873,7 @@ function addAssistant(){
     role: role,
     kind: kind,
     color: PALETTE[idx % PALETTE.length],
-    room: 'command', status: '대기중', task: '',
+    room: 'hall', status: '대기중', task: '',
     order: idx + 1
   }).then(function(){
     $('#newName').value = '';
@@ -876,7 +948,7 @@ function renderNotes(){
         alert('⚠️ 삭제 권한이 없습니다.\n메모 삭제는 대장님(상호)만 할 수 있습니다.');
         return;
       }
-      if(confirm('이 메모를 삭제할까요?')) db.ref('office/notes/' + n.__key).remove();
+      askConfirm('이 메모를 삭제할까요?', function(){ db.ref('office/notes/' + n.__key).remove(); });
     });
     row.appendChild(body); row.appendChild(del);
     box.appendChild(row);
@@ -891,6 +963,44 @@ function addNote(){
   });
 }
 
+async function createInvite(){
+  var name = ($('#invName').value || '').trim();
+  if(!name){ $('#invName').focus(); toast('초대할 이름을 입력하세요'); return; }
+  var kind = $('#invKind').value;
+  var role = kind === 'ai' ? name : ($('#invHumanRole').value || '');
+  if(!role){ toast('지위를 반드시 선택해 주세요'); $('#invHumanRole').focus(); return; }
+  var email = ($('#invEmail').value || '').trim().toLowerCase();
+  if(kind === 'human' && !email){ toast('초대할 Google 이메일을 입력하세요'); $('#invEmail').focus(); return; }
+  var id = 'a' + Date.now();
+  var idx = astList().length;
+  var hash = email ? await sha256Hex(email) : '';
+  await db.ref('office/assistants/' + id).set({
+    name: name, emoji: $('#invEmoji').value || '👤', role: role, kind: kind,
+    color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1
+  });
+  await db.ref('office/invites/' + id).set({
+    name: name, role: role, kind: kind, email: email, hash: hash, ts: firebase.database.ServerValue.TIMESTAMP
+  });
+  var link = location.origin + location.pathname + '?invite=' + encodeURIComponent(name) + '&role=' + encodeURIComponent(role);
+  var box = $('#invResult');
+  box.style.display = 'block';
+  box.innerHTML =
+    '<b>✅ ' + esc(name) + ' (' + esc(role) + ') 초대 생성 완료</b><br>' +
+    '초대 링크: <span style="word-break:break-all;color:#8B4A26">' + esc(link) + '</span><br>' +
+    (email ? ('<div style="margin-top:6px;padding:7px;background:#FFF7EA;border-radius:8px">' +
+      '<b>🔐 다른 Google 계정 로그인 허용 안내</b><br>' +
+      '이메일: <code>' + esc(email) + '</code><br>' +
+      '해시: <code style="word-break:break-all;font-size:10.5px">' + esc(hash) + '</code><br>' +
+      '실제 로그인을 열려면 오르비아에게 <b>"' + esc(email) + ' 합동 비서실 로그인 허용해 줘"</b>라고 말씀하세요!</div>') : '') +
+    '<button class="btn ghost" id="invCopyBtn" style="margin-top:8px;width:100%">📋 초대 링크 + 허용 안내 복사</button>';
+  $('#invCopyBtn').addEventListener('click', function(){
+    var txt = '[심상호 합동 비서실 초대]\n이름: ' + name + ' (' + role + ')\n링크: ' + link + (email ? ('\n이메일: ' + email + '\n해시: ' + hash) : '');
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast('초대 정보를 복사했어요'); });
+  });
+  $('#invName').value = ''; $('#invEmail').value = '';
+  toast(name + ' (' + role + ') 초대 완료');
+}
+
 /* ===================== seeding ===================== */
 function seedIfNeeded(){
   var metaRef = db.ref('office/meta/seeded');
@@ -898,15 +1008,12 @@ function seedIfNeeded(){
     if(err || !committed) return;
     var now = Date.now();
     db.ref('office/assistants').set({
-      orvia: {name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', room:'command', status:'작업중', task:'아침 브리핑 카드 정리', order:1},
+      orvia: {name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', room:'hall', status:'작업중', task:'아침 브리핑 카드 정리', order:1},
       iruvia:{name:'이루비아', emoji:'🔵', role:'현장 비서', color:'#3D8BD9', room:'hall',    status:'대기중', task:'오르비아룸 주문 확인', order:2}
     });
-    db.ref('office/messages/command').set({
-      m1:{sid:'orvia', name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', text:'대장님, 합동 비서실 개설 완료했어요! 지휘실에서 지시 주시면 바로 움직이겠습니다. 🟣', ts:now-600000},
-      m2:{sid:'iruvia', name:'이루비아', emoji:'🔵', role:'현장 비서', color:'#3D8BD9', text:'이루비아도 자리 잡았습니다. 작업 배정은 작업실 보드에 올려 주세요! 🔵', ts:now-540000}
-    });
     db.ref('office/messages/hall').set({
-      m1:{sid:'iruvia', name:'이루비아', emoji:'🔵', role:'현장 비서', color:'#3D8BD9', text:'대회의실이에요. 긴 안건은 여기서 천천히 같이 정리해요.', ts:now-480000}
+      m1:{sid:'orvia', name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', text:'대장님, 합동 비서실 개설 완료했어요! 대회의실에서 지시 주시면 바로 움직이겠습니다. 🟣', ts:now-600000},
+      m2:{sid:'iruvia', name:'이루비아', emoji:'🔵', role:'현장 비서', color:'#3D8BD9', text:'이루비아도 자리 잡았습니다. 작업 배정은 작업실 보드에 올려 주세요! 🔵', ts:now-540000}
     });
     db.ref('office/messages/lounge').set({
       m1:{sid:'orvia', name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', text:'라운지에서는 잠깐 쉬어가세요 ☕', ts:now-400000}
@@ -975,7 +1082,7 @@ function mountApp(){
   listenPath('office/assistants', function(s){
     state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderRoomPills(); renderChat();
   });
-  ['hall','command','lounge'].forEach(function(r){
+  ['hall','lounge'].forEach(function(r){
     listenPath('office/messages/' + r, function(s){
       state.messages[r] = listify(s.val());
       if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
@@ -1061,6 +1168,19 @@ function start(){
   $('#roomsChip').addEventListener('click', function(){ setView('chat'); });
   $('#onChip').addEventListener('click', function(){ setView('team'); });
   $('#noteAdd').addEventListener('click', addNote);
+  $('#inviteBtn').addEventListener('click', function(){ $('#inviteCard').style.display = 'block'; $('#invName').focus(); });
+  $('#invCancel').addEventListener('click', function(){ $('#inviteCard').style.display = 'none'; });
+  $('#invKind').addEventListener('change', function(e){
+    var isH = e.target.value === 'human';
+    $('#invHumanRole').style.display = isH ? 'block' : 'none';
+    $('#invEmailRow').style.display = isH ? 'flex' : 'none';
+  });
+  $('#invSave').addEventListener('click', createInvite);
+  $('#cmNo').addEventListener('click', function(){ _confirmCb = null; $('#confirmModal').classList.remove('on'); });
+  $('#cmYes').addEventListener('click', function(){
+    var cb = _confirmCb; _confirmCb = null; $('#confirmModal').classList.remove('on');
+    if(cb) cb();
+  });
   try{
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
