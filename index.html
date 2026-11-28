@@ -361,9 +361,15 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       </div>
       <div class="chatbox" id="chatBox"></div>
       <div class="composer">
-        <div class="qrow" id="quickRow"></div>
         <div class="inputrow">
-          <input type="text" id="msgInput" placeholder="@all 메시지를 입력하세요" autocomplete="off" enterkeyhint="send">
+          <select id="mentionSel" class="sel" aria-label="대화 대상" style="flex:0 0 auto;width:auto;padding:8px 6px;font-size:12px;border-radius:12px;background:#FFFDF8">
+            <option value="@all">@all</option>
+            <option value="@오르비아">@오르비아</option>
+            <option value="@이루비아">@이루비아</option>
+          </select>
+          <input type="file" id="fileInput" style="display:none" accept="image/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip,.apk">
+          <button class="btn ghost" id="fileBtn" type="button" title="파일 첨부" style="flex:0 0 auto;padding:8px 10px;border-radius:12px">📎</button>
+          <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off" enterkeyhint="send">
           <button class="send" id="sendBtn">전송</button>
         </div>
       </div>
@@ -673,21 +679,11 @@ function senderById(){
   if(nick) base = { id: base.id, name: nick, emoji: base.emoji, role: base.role, color: base.color };
   return base;
 }
-function renderSenders(){
-  // 로그인한 본인 계정 기준으로만 대화에 참여합니다 (이전 수동 선택 칩 제거).
-  var q = $('#quickRow'); q.innerHTML = '';
-  var quick = [['@all','@all']];
-  astList().forEach(function(a){ quick.push(['@' + a.name, '@' + a.name]); });
-  quick.forEach(function(pair){
-    var b = el('button', 'q', pair[1]);
-    b.addEventListener('click', function(){ insertMention(pair[0]); });
-    q.appendChild(b);
-  });
-}
+function renderSenders(){}
 function insertMention(txt){
-  var inp = $('#msgInput');
-  inp.value = (inp.value ? inp.value.replace(/\s+$/,'') + ' ' : '') + txt + ' ';
-  inp.focus();
+  var sel = $('#mentionSel');
+  if(sel && (txt === '@all' || txt === '@오르비아' || txt === '@이루비아')){ sel.value = txt; }
+  $('#msgInput').focus();
 }
 function renderChat(){
   var head = $('#chatHead');
@@ -727,6 +723,25 @@ function renderChat(){
       bub.textContent = '🔒 ' + m.to + '에게만 보인 메시지예요';
     }else{
       bub.innerHTML = highlightMentions(m.text || '');
+      if(m.file && m.file.data){
+        var fbox = el('div'); fbox.style.marginTop = m.text ? '7px' : '0';
+        if(String(m.file.type || '').indexOf('image/') === 0){
+          var im = document.createElement('img');
+          im.src = m.file.data;
+          im.alt = m.file.name || '첨부 이미지';
+          im.style.cssText = 'max-width:220px;max-height:220px;border-radius:10px;display:block;cursor:pointer';
+          im.addEventListener('click', function(){ var a = document.createElement('a'); a.href = m.file.data; a.download = m.file.name || 'image.png'; a.click(); });
+          fbox.appendChild(im);
+        }else{
+          var dl = document.createElement('a');
+          dl.href = m.file.data;
+          dl.download = m.file.name || 'file';
+          dl.textContent = '📎 ' + (m.file.name || '첨부파일');
+          dl.style.cssText = 'display:inline-block;padding:6px 10px;border-radius:10px;background:#FFF4E0;color:#6B4B1E;font-size:12px;font-weight:800;text-decoration:none';
+          fbox.appendChild(dl);
+        }
+        bub.appendChild(fbox);
+      }
     }
     bd.appendChild(hd); bd.appendChild(bub);
     row.appendChild(av); row.appendChild(bd);
@@ -768,7 +783,8 @@ function sendMessage(){
   var inp = $('#msgInput');
   var text = (inp.value || '').trim();
   if(!text) return;
-  if(!/^@\S+/.test(text)){ text = '@all ' + text; }
+  var target = ($('#mentionSel') && $('#mentionSel').value) || '@all';
+  if(!/^@\S+/.test(text)){ text = target + ' ' + text; }
   if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var s = senderById();
   var toName = detectMentionTarget(text, s);
@@ -780,6 +796,30 @@ function sendMessage(){
   db.ref('office/messages/' + state.room).push(msg).then(function(){
     inp.value = ''; scrollChat();
   }).catch(function(e){ toast('전송 실패: ' + e.message); });
+}
+function sendFileMessage(file){
+  if(!file) return;
+  if(file.size > 2 * 1024 * 1024){ toast('파일은 2MB 이하만 올릴 수 있어요'); return; }
+  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var target = ($('#mentionSel') && $('#mentionSel').value) || '@all';
+    var inp = $('#msgInput');
+    var raw = (inp.value || '').trim();
+    var text = raw ? (/^@\S+/.test(raw) ? raw : (target + ' ' + raw)) : (target + ' 📎 ' + file.name);
+    var s = senderById();
+    var msg = {
+      sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '',
+      color: s.color || '#8E5AD1', text: text,
+      file: { name: file.name, type: file.type || 'application/octet-stream', data: reader.result },
+      ts: firebase.database.ServerValue.TIMESTAMP,
+      to: detectMentionTarget(text, s) || null
+    };
+    db.ref('office/messages/' + state.room).push(msg).then(function(){
+      inp.value = ''; scrollChat(); toast('파일을 올렸어요');
+    }).catch(function(e){ toast('파일 전송 실패: ' + e.message); });
+  };
+  reader.readAsDataURL(file);
 }
 
 /* ===================== tasks (removed) ===================== */
@@ -1409,6 +1449,12 @@ function start(){
   });
   $('#sendBtn').addEventListener('click', sendMessage);
   $('#msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendMessage(); } });
+  $('#fileBtn').addEventListener('click', function(){ $('#fileInput').click(); });
+  $('#fileInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if(f) sendFileMessage(f);
+    e.target.value = '';
+  });
   $('#clearChatBtn').addEventListener('click', function(){
     if(!state.isOwner || !db) return;
     askConfirm('정말 모든 채팅 내용을 삭제할까요?\n(1/3 확인)', function(){
