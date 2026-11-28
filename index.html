@@ -115,6 +115,18 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .motion .pin{animation:bob 2.8s ease-in-out infinite}
 .motion .pin:nth-child(2){animation-delay:.5s}
 .motion .pin:nth-child(3){animation-delay:1s}
+/* ---------- status zones (라운지/오피스맵 지정구역) ---------- */
+.zones{position:absolute;inset:0;z-index:1;pointer-events:none}
+.zone{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;
+  border:1.5px dashed rgba(90,68,51,.6);border-radius:16px;background:rgba(255,251,243,.42);
+  padding:16px 30px 8px;pointer-events:auto;max-width:150px}
+.zone .zl{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.93);
+  border:1px solid rgba(90,68,51,.4);border-radius:999px;padding:2px 9px;font-size:10px;font-weight:900;color:#5A4433;white-space:nowrap}
+.zp{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:130px}
+.zp-item{display:flex;flex-direction:column;align-items:center;gap:1px}
+.zname{font-size:9px;font-weight:800;color:#5A4433;background:rgba(255,255,255,.85);border-radius:8px;padding:0 4px;letter-spacing:-.02em}
+@media (prefers-reduced-motion: reduce){ .zones .pin{animation:none!important} }
+
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .legend{display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:11px;color:#9A8775;font-weight:700}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
@@ -305,6 +317,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       </div>
       <div class="mapwrap clay motion" id="mapWrap">
         <img src="office-map.jpg" alt="합동 비서실 3D 클레이 오피스 맵">
+        <div id="zones" class="zones"></div>
         <div id="pins"></div>
       </div>
       <div class="legend">
@@ -504,6 +517,11 @@ var firebaseConfig = {
   appId: "1:211119980904:web:36be97fd1b5a426cee16dd"
 };
 
+var STATUS_ZONES = [
+  {id:'work', icon:'🟡', label:'작업존', status:'작업중', pos:{left:'56%', top:'26%'}},
+  {id:'wait', icon:'🟢', label:'대기존', status:'대기중', pos:{left:'22%', top:'63%'}},
+  {id:'rest', icon:'⚪', label:'휴식존', status:'휴식중', pos:{left:'73%', top:'61%'}}
+];
 var ROOMS = [
   {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}},
   {id:'lounge',  emoji:'☕', name:'라운지',   pos:{left:'56%', top:'86%'}}
@@ -608,17 +626,27 @@ function renderMap(){
     b.innerHTML = r.emoji + ' ' + r.name + (inRoom.length ? '<span class="n">' + inRoom.length + '</span>' : '');
     b.addEventListener('click', function(){ goRoom(r.id); });
     wrap.appendChild(b);
-    if(inRoom.length){
-      var pr = el('div', 'rp');
-      inRoom.forEach(function(a){
-        var p = el('div', 'pin ' + (a.status === '작업중' ? 'st-work' : a.status === '휴식중' ? 'st-rest' : ''));
-        p.innerHTML = esc(a.emoji || '🟣') + '<span class="sd"></span>';
-        p.title = a.name + ' · ' + (a.status || '대기중');
-        pr.appendChild(p);
-      });
-      wrap.appendChild(pr);
-    }
     pins.appendChild(wrap);
+  });
+  // status zones (작업중/대기중/휴식중 지정 구역)
+  var zl = $('#zones'); zl.innerHTML = '';
+  STATUS_ZONES.forEach(function(z){
+    var zDiv = el('div', 'zone');
+    zDiv.style.left = z.pos.left; zDiv.style.top = z.pos.top;
+    zDiv.appendChild(el('div', 'zl', z.icon + ' ' + z.label));
+    var zp = el('div', 'zp');
+    var inZone = astList().filter(function(a){ return (a.status || '대기중') === z.status; });
+    inZone.forEach(function(a){
+      var item = el('div', 'zp-item');
+      var p = el('div', 'pin ' + (z.status === '작업중' ? 'st-work' : z.status === '휴식중' ? 'st-rest' : ''));
+      p.innerHTML = esc(a.emoji || '🟣') + '<span class="sd"></span>';
+      p.title = a.name + ' · ' + z.status;
+      item.appendChild(p);
+      item.appendChild(el('div', 'zname', a.name));
+      zp.appendChild(item);
+    });
+    zDiv.appendChild(zp);
+    zl.appendChild(zDiv);
   });
   // room cards (정사각형 아이콘 1줄)
   var rc = $('#roomCards'); rc.innerHTML = '';
