@@ -320,7 +320,6 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
     <div class="ava">👑</div>
     <div class="titles">
       <div class="t1">심상호 합동 비서실</div>
-      <div class="t2"><span class="dot"></span>상호님 전용</div>
     </div>
     <div class="conn off" id="conn"><span class="dot"></span><span id="connText">연결 중...</span></div>
     <button class="logout" id="nicknameBtn" style="display:inline-block;margin-right:6px">✏️ 닉네임</button>
@@ -514,7 +513,8 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <option value="사용자">지위: 사용자</option>
       </select>
       <input type="text" id="gateGuestEmail" placeholder="이메일 주소 (구글·네이버·카카오 등 모두 가능)" autocomplete="off" style="margin-bottom:8px;text-align:center">
-      <button class="gate-btn" id="gateEmailJoin" style="width:100%;margin-top:0">✉️ 이메일로 입장 요청</button>
+      <button class="gate-btn" id="gateEmailJoin" style="width:100%;margin-top:0">✉️ 새 입장 요청 (닉네임·이메일)</button>
+      <button class="gate-btn ghost" id="gateExistingLogin" style="width:100%;margin-top:6px">🔑 기존 승인 이메일로 로그인</button>
       <div style="margin:12px 0 8px;font-size:11.5px;color:#A08D7B;font-weight:700">또는</div>
     </div>
     <button class="gate-btn ghost" id="gateSignIn" style="display:none">Google로 로그인 (대장님·구글 계정)</button>
@@ -1124,7 +1124,14 @@ function renderJoinRequests(){
     okBtn.addEventListener('click', async function(){
       var chosenRole = roleSel.value || '사원';
       var idx = astList().length;
+      var normEmail = (r.email || '').trim().toLowerCase();
       await db.ref('office/approved/' + r.__key).set({ approved: true, email: r.email || '', name: r.name || '인원', role: chosenRole, ts: firebase.database.ServerValue.TIMESTAMP });
+      if(normEmail){
+        try{
+          var eh = await sha256Hex(normEmail);
+          await db.ref('office/approvedEmails/' + eh).set({ approved: true, email: normEmail, name: r.name || '인원', role: chosenRole, ts: firebase.database.ServerValue.TIMESTAMP });
+        }catch(e){}
+      }
       await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', emoji: '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', status: '대기중', task: '', order: idx + 1 });
       await db.ref('office/joinRequests/' + r.__key).remove();
       toast((r.name || '인원') + ' (' + chosenRole + ') 입장을 승인했어요');
@@ -1306,11 +1313,33 @@ function start(){
       showGate('error', '입장 요청 실패: ' + ((err && err.message) || err));
     }
   });
+  $('#gateExistingLogin').addEventListener('click', async function(){
+    var em = ($('#gateGuestEmail').value || '').trim().toLowerCase();
+    if(!em || em.indexOf('@') === -1){ $('#gateGuestEmail').focus(); toast('기존에 승인받은 이메일을 입력하세요'); return; }
+    try{
+      localStorage.setItem('po_guest_email', em);
+      localStorage.removeItem('po_guest_name');
+    }catch(e){}
+    showGate('loading');
+    try{
+      await auth.signInAnonymously();
+    }catch(err){
+      showGate('error', '로그인 실패: ' + ((err && err.message) || err));
+    }
+  });
   $('#gateOther').addEventListener('click', function(){
     try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); }catch(e){}
+    if(_apprRef){ _apprRef.off(); _apprRef = null; }
     auth.signOut();
   });
-  $('#logoutBtn').addEventListener('click', function(){ auth.signOut(); });
+  $('#logoutBtn').addEventListener('click', function(){
+    try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); }catch(e){}
+    if(_apprRef){ _apprRef.off(); _apprRef = null; }
+    state.isOwner = false;
+    state.selfProfile = null;
+    detachAll();
+    auth.signOut().then(function(){ toast('로그아웃 되었어요'); }).catch(function(){});
+  });
   $('#nicknameBtn').addEventListener('click', function(){
     var cur = myNickname();
     var next = prompt('닉네임을 입력하세요 (비우면 기본값)', cur || '');
@@ -1389,7 +1418,7 @@ function start(){
     var guestEmail = user.email || savedEmail || ($('#gateGuestEmail') && $('#gateGuestEmail').value.trim()) || '';
     var roleHint = ($('#gateGuestRole') && $('#gateGuestRole').value) || qp.get('role') || '사원';
     _apprRef = db.ref('office/approved/' + user.uid);
-    _apprRef.on('value', function(snap){
+    _apprRef.on('value', async function(snap){
       var v = snap.val();
       if(v && v.approved === true){
         state.selfProfile = { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68' };
@@ -1402,6 +1431,22 @@ function start(){
         detachAll();
         showGate('denied');
       }else{
+        var normEm = (guestEmail || '').trim().toLowerCase();
+        if(normEm){
+          try{
+            var eh = await sha256Hex(normEm);
+            var eSnap = await db.ref('office/approvedEmails/' + eh).once('value');
+            var ev = eSnap.val();
+            if(ev && ev.approved === true){
+              await db.ref('office/approved/' + user.uid).set({
+                approved: true, email: normEm, emailHash: eh,
+                name: ev.name || guestName, role: ev.role || roleHint,
+                ts: firebase.database.ServerValue.TIMESTAMP
+              });
+              return;
+            }
+          }catch(e){}
+        }
         db.ref('office/joinRequests/' + user.uid).set({
           uid: user.uid, email: guestEmail, name: guestName, roleHint: roleHint,
           status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
