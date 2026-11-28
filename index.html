@@ -392,7 +392,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
           <button class="btn ghost" id="newAstCancel">취소</button>
         </div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:4px">
+      <div id="teamActions" style="display:flex;gap:8px;margin-top:4px">
         <button class="btn wide ghost" id="addAstBtn" style="flex:1">＋ 비서 추가</button>
         <button class="btn wide primary" id="inviteBtn" style="flex:1">✉️ 인원 초대</button>
       </div>
@@ -531,7 +531,7 @@ var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A
 
 var state = {
   assistants:{}, joinRequests:{}, messages:{hall:[],lounge:[]}, tasks:{}, limits:{}, notes:{},
-  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false
+  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, selfProfile:null
 };
 var db = null, refs = {};
 
@@ -653,18 +653,24 @@ function senderList(){
   return arr;
 }
 function senderById(id){
+  if(!state.isOwner && state.selfProfile) return state.selfProfile;
   var found = null;
   senderList().forEach(function(s){ if(s.id === id) found = s; });
   return found || ME;
 }
 function renderSenders(){
   var row = $('#senderRow'); row.innerHTML = '';
-  senderList().forEach(function(s){
-    var b = el('button', 'schip' + (state.sender === s.id ? ' on' : ''));
-    b.textContent = s.emoji + ' ' + s.name + (s.id === 'me' ? ' (대장님)' : '');
-    b.addEventListener('click', function(){ state.sender = s.id; renderSenders(); });
-    row.appendChild(b);
-  });
+  if(!state.isOwner && state.selfProfile){
+    var meChip = el('span', 'schip on', state.selfProfile.emoji + ' ' + state.selfProfile.name + ' (' + state.selfProfile.role + ')');
+    row.appendChild(meChip);
+  }else{
+    senderList().forEach(function(s){
+      var b = el('button', 'schip' + (state.sender === s.id ? ' on' : ''));
+      b.textContent = s.emoji + ' ' + s.name + (s.id === 'me' ? ' (대장님)' : '');
+      b.addEventListener('click', function(){ state.sender = s.id; renderSenders(); });
+      row.appendChild(b);
+    });
+  }
   var q = $('#quickRow'); q.innerHTML = '';
   var quick = [['@all','@all']];
   astList().forEach(function(a){ quick.push(['@' + a.name, '@' + a.name]); });
@@ -840,7 +846,9 @@ function buildAstCard(id){
     db.ref('office/assistants/' + id + '/task').set(e.target.value);
   });
   taskIn.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); taskIn.blur(); } });
-  card.querySelector('[data-f="del"]').addEventListener('click', function(){
+  var delBtn = card.querySelector('[data-f="del"]');
+  if(!state.isOwner){ delBtn.style.display = 'none'; }
+  delBtn.addEventListener('click', function(){
     var nm = (state.assistants[id] && state.assistants[id].name) || '이 비서';
     askConfirm(nm + '를 목록에서 삭제할까요?', function(){ db.ref('office/assistants/' + id).remove(); });
   });
@@ -954,7 +962,7 @@ function renderNotes(){
     body.appendChild(el('div', 'ntime', fmtTime(n.ts)));
     var del = el('button', 'del', '✕');
     del.addEventListener('click', function(){
-      if(state.sender !== 'me'){
+      if(!state.isOwner || state.sender !== 'me'){
         alert('⚠️ 삭제 권한이 없습니다.\n메모 삭제는 대장님(상호)만 할 수 있습니다.');
         return;
       }
@@ -1001,7 +1009,7 @@ function createInvite(){
       '<button class="btn primary" id="invShareBtn" style="flex:1">📤 공유하기 (모바일·PC)</button>' +
       '<button class="btn ghost" id="invCopyBtn" style="flex:1">📋 링크 복사</button>' +
     '</div>' +
-    '<div style="margin-top:6px;font-size:11px;color:#8A7563">상대방이 Google 로그인하면 <b>비서현황 &gt; 입장 대기 요청</b>에서 대장님이 승인·거절할 수 있어요.</div>';
+    '<div style="margin-top:6px;font-size:11px;color:#8A7563">상대방이 초대 링크에서 이름·이메일 입력(또는 Google 로그인)으로 입장 요청하면 <b>비서현황 &gt; 입장 대기 요청</b>에서 대장님이 승인·거절할 수 있어요.</div>';
   $('#invLinkBox').addEventListener('click', function(){ this.select(); });
   $('#invCopyBtn').addEventListener('click', function(){ copyText(link, '초대 링크를 복사했어요'); });
   $('#invShareBtn').addEventListener('click', function(){
@@ -1131,6 +1139,11 @@ function detachAll(){
 }
 function mountApp(){
   detachAll();
+  if($('#teamActions')) $('#teamActions').style.display = state.isOwner ? 'flex' : 'none';
+  if(!state.isOwner){
+    if($('#addAstCard')) $('#addAstCard').style.display = 'none';
+    if($('#inviteCard')) $('#inviteCard').style.display = 'none';
+  }
   buildTabs();
   renderMap(); renderRoomPills(); renderSenders(); renderChat(); renderAssistants(); renderTasks(); renderNotes();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
@@ -1286,6 +1299,8 @@ function start(){
     }catch(e){ isOwner = false; }
     state.isOwner = isOwner;
     if(isOwner){
+      state.selfProfile = null;
+      state.sender = 'me';
       hideGate();
       mountApp();
       return;
@@ -1300,6 +1315,8 @@ function start(){
     _apprRef.on('value', function(snap){
       var v = snap.val();
       if(v && v.approved === true){
+        state.selfProfile = { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68' };
+        state.sender = user.uid;
         hideGate();
         mountApp();
       }else if(v && v.approved === false){
