@@ -133,6 +133,20 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /* ---------- cards & room tiles ---------- */
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 14px;box-shadow:var(--shadow2);margin-bottom:9px}
 .card.soft{background:var(--card2)}
+.cal-cover{
+  position:absolute;left:55%;top:48%;width:33%;height:40%;
+  display:flex;flex-direction:column;
+  background:#FFFFFF;border-radius:14px;border:1px solid var(--line);
+  box-shadow:0 6px 18px rgba(27,18,9,.35);
+  z-index:6;overflow:hidden;
+}
+.cal-cover .cc-head{display:flex;align-items:center;gap:6px;padding:6px 9px;background:#FFF4E0;border-bottom:1px solid var(--line);font-size:11px;font-weight:900;color:#6B4B1E}
+.cal-cover .cc-head a{margin-left:auto;color:#1D63A8;font-size:10px;text-decoration:none}
+.cal-cover iframe{flex:1;border:0;width:100%;min-width:0;background:#fff}
+.week-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow2);margin-top:-2px}
+.week-card iframe{border:0;width:100%;height:260px;border-radius:12px;background:#fff}
+.week-card h3{font-size:13px;margin:0 0 8px;color:#4B3B2E}
+.week-card .wk-note{font-size:11px;color:#A6927F;margin-top:6px}
 .list-card{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px;box-shadow:var(--shadow2);text-align:left}
 .list-card h3{font-size:13px;margin:0 0 6px;color:#4B3B2E;letter-spacing:-.02em}
 .list-card ul{margin:0;padding-left:16px;font-size:12px;color:#5E4B3B;line-height:1.55}
@@ -332,11 +346,21 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
         <img src="office-map.jpg" alt="합동 비서실 3D 클레이 오피스 맵">
         <div id="seats" class="seats"></div>
         <div id="pins"></div>
+        <div class="cal-cover" id="calCover" aria-label="구글캘린더">
+          <div class="cc-head">🗓 캘린더 <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">캘린더 열기 ↗</a></div>
+          <iframe title="Google Calendar (월간)" src="https://calendar.google.com/calendar/embed?src=sh53707950%40gmail.com&ctz=Asia%2FSeoul&mode=MONTH&showTitle=0&showNav=1&showDate=0&showTabs=0&showPrint=0&showCalendars=0&showTz=0&wkst=1"></iframe>
+        </div>
       </div>
       <div class="legend">
         <span><i style="background:#2F9E68"></i>대기중</span>
         <span><i style="background:#E8A33D"></i>작업중</span>
         <span><i style="background:#B8A797"></i>휴식중</span>
+      </div>
+      <div class="sec"><h2>🗓 구글캘린더 · 일주일 단위</h2><span class="sub">다음 7일 일정</span></div>
+      <div class="week-card">
+        <h3>📅 일정 리스트 (일주일 단위)</h3>
+        <iframe title="Google Calendar (일주일 일정)" src="https://calendar.google.com/calendar/embed?src=sh53707950%40gmail.com&ctz=Asia%2FSeoul&mode=AGENDA&showTitle=0&showNav=0&showDate=0&showTabs=0&showPrint=0&showCalendars=0&showTz=0&wkst=1"></iframe>
+        <div class="wk-note">· 내 구글캘린더(sh53707950@gmail.com) 기준이에요. 공유 범위는 공개 설정대로 따르고, 여기서는 캘린더만 불러옵니다 (별도 로그인 필요).</div>
       </div>
       <div class="sec"><h2>방 미리보기</h2><span class="sub" id="roomSub">2개 방</span></div>
       <div class="room-grid" id="roomCards"></div>
@@ -653,12 +677,11 @@ function renderMap(){
   var groups = {
     hall_work: list.filter(function(a){ return (a.room || 'hall') === 'hall' && (a.status || '대기중') === '작업중'; }),
     hall_idle: list.filter(function(a){ return (a.room || 'hall') === 'hall' && (a.status || '대기중') !== '작업중'; }),
-    lounge:    list.filter(function(a){ return (a.room || 'hall') === 'lounge'; })
   };
   var plan = [];
   groups.hall_work.forEach(function(a){ plan.push({ a: a, slot: SEATS['작업중'][plan.filter(function(p){ return p.slotGroup === 'work'; }).length % SEATS['작업중'].length], group: 'work' }); });
   groups.hall_idle.forEach(function(a){ plan.push({ a: a, slot: SEATS['대기중'][plan.filter(function(p){ return p.slotGroup === 'wait'; }).length % SEATS['대기중'].length], group: 'wait' }); });
-  groups.lounge.forEach(function(a){ plan.push({ a: a, slot: SEATS['휴식중'][plan.filter(function(p){ return p.slotGroup === 'rest'; }).length % SEATS['휴식중'].length], group: 'rest' }); });
+  list.filter(function(a){ return (a.status || '대기중') === '휴식중'; }).forEach(function(a){ plan.push({ a: a, slot: SEATS['대기중'][plan.filter(function(p){ return p.slotGroup === 'wait'; }).length % SEATS['대기중'].length], group: 'wait' }); });
   var counts = { work: 0, wait: 0, rest: 0 };
   plan.forEach(function(rec){
     var overflowIdx = counts[rec.group]++;
