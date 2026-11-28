@@ -107,8 +107,8 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .rb .n{font-size:9.5px;font-weight:900;background:#EAF6EF;color:#1F7A50;border-radius:999px;padding:1px 5px}
 .mapwrap.clay .rb{border-radius:14px 14px 14px 4px}
 .rp{display:flex;gap:3px}
-.pin{width:25px;height:25px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;position:relative;
-  box-shadow:0 3px 8px rgba(58,28,8,.30);border:1.5px solid #fff;line-height:1}
+.pin{width:27px;height:27px;border-radius:50%;background:transparent;display:grid;place-items:center;font-size:16px;position:relative;
+  box-shadow:none;border:none;line-height:1}
 .pin .sd{position:absolute;right:-1px;bottom:-1px;width:8px;height:8px;border-radius:50%;border:1.5px solid #fff;background:var(--green)}
 .pin.st-work .sd{background:#E8A33D}
 .pin.st-rest .sd{background:#B8A797}
@@ -118,8 +118,7 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /* ---------- status zones (라운지/오피스맵 지정구역) ---------- */
 .zones{position:absolute;inset:0;z-index:1;pointer-events:none}
 .zone{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;
-  border:1.5px dashed rgba(90,68,51,.6);border-radius:16px;background:rgba(255,251,243,.42);
-  padding:16px 30px 8px;pointer-events:auto;max-width:150px}
+  border:none;background:transparent;padding:0;pointer-events:none;max-width:160px}
 .zone .zl{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.93);
   border:1px solid rgba(90,68,51,.4);border-radius:999px;padding:2px 9px;font-size:10px;font-weight:900;color:#5A4433;white-space:nowrap}
 .zp{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:130px}
@@ -265,6 +264,18 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
   padding:11px 12px;font-size:11.5px;line-height:1.5;color:#8A6A45;margin-top:12px}
 .warn b{color:#7A4A25}
 .foot{text-align:center;font-size:10.5px;color:#C0B1A1;padding:18px 0 6px;font-weight:700}
+.bubble.locked{background:#F1EDE6!important;color:#8B7B6A!important;font-size:11px!important;font-weight:700!important;text-align:center}
+.rbadge.to{background:#E9EFFC;color:#3F5A8F;border-radius:999px;padding:1px 6px;font-size:9.5px;font-weight:800}
+
+.tbar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #F0E6D8}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:10.5px;font-weight:800;color:#5E4B3B;cursor:pointer;font-family:inherit}
+.tbtn.danger{color:#B33B2E;border-color:#E8C0AF}
+.tchk{align-self:center;width:16px;height:16px;flex:0 0 auto}
+.tsec{font-size:11.5px;font-weight:900;color:#8A6A45;margin:4px 0 6px}
+
+.nlock{font-size:12px;margin-right:4px}
+.del.lockbtn{color:#8B6A1F}
+
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:rgba(70,53,39,.94);
   color:#fff;font-size:12.5px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 8px 20px rgba(0,0,0,.2)}
@@ -335,7 +346,6 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div class="chathead" id="chatHead">🏛️ 대회의실</div>
       <div class="chatbox" id="chatBox"></div>
       <div class="composer">
-        <div class="srow" id="senderRow"></div>
         <div class="qrow" id="quickRow"></div>
         <div class="inputrow">
           <input type="text" id="msgInput" placeholder="메시지를 입력하세요" autocomplete="off" enterkeyhint="send">
@@ -633,7 +643,6 @@ function renderMap(){
   STATUS_ZONES.forEach(function(z){
     var zDiv = el('div', 'zone');
     zDiv.style.left = z.pos.left; zDiv.style.top = z.pos.top;
-    zDiv.appendChild(el('div', 'zl', z.icon + ' ' + z.label));
     var zp = el('div', 'zp');
     var inZone = astList().filter(function(a){ return (a.status || '대기중') === z.status; });
     inZone.forEach(function(a){
@@ -680,25 +689,12 @@ function senderList(){
   astList().forEach(function(a){ arr.push({id:a.__key, name:a.name, emoji:a.emoji||'🟣', role:a.role||'비서', color:colorOf(a)}); });
   return arr;
 }
-function senderById(id){
-  if(!state.isOwner && state.selfProfile) return state.selfProfile;
-  var found = null;
-  senderList().forEach(function(s){ if(s.id === id) found = s; });
-  return found || ME;
+function senderById(){
+  if(state.isOwner){ return { id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A' }; }
+  return state.selfProfile || { id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A' };
 }
 function renderSenders(){
-  var row = $('#senderRow'); row.innerHTML = '';
-  if(!state.isOwner && state.selfProfile){
-    var meChip = el('span', 'schip on', state.selfProfile.emoji + ' ' + state.selfProfile.name + ' (' + state.selfProfile.role + ')');
-    row.appendChild(meChip);
-  }else{
-    senderList().forEach(function(s){
-      var b = el('button', 'schip' + (state.sender === s.id ? ' on' : ''));
-      b.textContent = s.emoji + ' ' + s.name + (s.id === 'me' ? ' (대장님)' : '');
-      b.addEventListener('click', function(){ state.sender = s.id; renderSenders(); });
-      row.appendChild(b);
-    });
-  }
+  // 로그인한 본인 계정 기준으로만 대화에 참여합니다 (이전 수동 선택 칩 제거).
   var q = $('#quickRow'); q.innerHTML = '';
   var quick = [['@all','@all']];
   astList().forEach(function(a){ quick.push(['@' + a.name, '@' + a.name]); });
@@ -724,8 +720,10 @@ function renderChat(){
     box.appendChild(el('div', 'empty', '아직 메시지가 없어요.\n첫 메시지를 보내 보세요.'));
     return;
   }
+  var myName = state.isOwner ? '대장님' : ((state.selfProfile && state.selfProfile.name) || '');
+  var mySid = state.sender;
   msgs.forEach(function(m){
-    var mine = m.sid === 'me' || m.sid === 'sangho';
+    var mine = m.sid === 'me' || m.sid === 'sangho' || m.sid === mySid;
     var row = el('div', 'msg' + (mine ? ' me' : ''));
     var av = el('div', 'av', m.emoji || '🟣');
     av.style.background = 'color-mix(in srgb, ' + (m.color || '#8E5AD1') + ' 14%, #FFF7EF)';
@@ -733,8 +731,9 @@ function renderChat(){
     var hd = el('div', 'mhead');
     hd.appendChild(el('span', 'mname', m.name || '비서'));
     if(m.role && !mine) hd.appendChild(el('span', 'rbadge', m.role));
+    if(m.to) hd.appendChild(el('span', 'rbadge to', '→ ' + m.to));
     hd.appendChild(el('span', 'mtime', fmtTime(m.ts) + (m.edited ? ' · 수정됨' : '')));
-    if(m.__key){
+    if(m.__key && (m.sid === mySid || m.sid === 'me' || m.sid === 'sangho' || state.isOwner)){
       var eb = el('button', 'mact', '✏️');
       eb.title = '수정';
       eb.addEventListener('click', function(){
@@ -752,7 +751,12 @@ function renderChat(){
       hd.appendChild(eb); hd.appendChild(dbBtn);
     }
     var bub = el('div', 'bubble');
-    bub.innerHTML = highlightMentions(m.text || '');
+    if(!canSeeMessage(m, myName, mySid)){
+      bub.classList.add('locked');
+      bub.textContent = '🔒 ' + m.to + '에게만 보인 메시지예요';
+    }else{
+      bub.innerHTML = highlightMentions(m.text || '');
+    }
     bd.appendChild(hd); bd.appendChild(bub);
     row.appendChild(av); row.appendChild(bd);
     box.appendChild(row);
@@ -767,15 +771,39 @@ function scrollChat(){
   requestAnimationFrame(function(){ box.scrollTop = box.scrollHeight; });
   setTimeout(function(){ box.scrollTop = box.scrollHeight; }, 60);
 }
+function detectMentionTarget(text, senderSelf){
+  var my = senderSelf && senderSelf.name;
+  var names = astList().map(function(a){ return a.name; });
+  var m = String(text).match(/[@＠]([가-힣A-Za-z0-9_]+)/g) || [];
+  var hit = null;
+  m.forEach(function(tok){
+    var nm = tok.replace(/^[@＠]/, '');
+    if(nm === 'all' || nm === 'ALL') return;
+    if(names.indexOf(nm) !== -1){ hit = nm; }
+  });
+  // 본인 멘션은 대상 지정에서 제외 (@나를 부른 건 나에게 온 것)
+  if(hit && my && hit === my) hit = null;
+  return hit;
+}
+function canSeeMessage(m, meName, mySid){
+  if(!m.to) return true;
+  if(state.isOwner) return true; // 대장님 계정은 모든 메시지 확인 가능
+  if(m.sid === mySid) return true;
+  if(meName && m.to === meName) return true;
+  return false;
+}
+
 function sendMessage(){
   var inp = $('#msgInput');
   var text = (inp.value || '').trim();
   if(!text) return;
   if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
-  var s = senderById(state.sender);
+  var s = senderById();
+  var toName = detectMentionTarget(text, s);
   var msg = {
     sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '',
-    color: s.color || '#8E5AD1', text: text, ts: firebase.database.ServerValue.TIMESTAMP
+    color: s.color || '#8E5AD1', text: text, ts: firebase.database.ServerValue.TIMESTAMP,
+    to: toName || null
   };
   db.ref('office/messages/' + state.room).push(msg).then(function(){
     inp.value = ''; scrollChat();
@@ -795,17 +823,34 @@ function renderTaskOwners(){
   });
   if(cur){ sel.value = cur; }
 }
+var workSel = {};
+var showDone = false, showArchive = false;
 function renderTasks(){
   var box = $('#taskList'); box.innerHTML = '';
   var items = listify(state.tasks).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   var done = items.filter(function(t){ return t.status === '완료'; }).length;
-  $('#taskSub').textContent = items.length ? ('전체 ' + items.length + ' · 완료 ' + done) : '';
-  if(!items.length){
-    box.appendChild(el('div', 'empty', '아직 작업이 없어요.\n위에서 첫 작업을 추가해 보세요.'));
-    return;
-  }
-  items.forEach(function(t){
+  var archived = items.filter(function(t){ return !!t.archived; }).length;
+  $('#taskSub').textContent = items.length ? ('전체 ' + items.length + ' · 완료 ' + done + ' · 보관 ' + archived) : '';
+  var active = items.filter(function(t){ return !t.archived && (showDone || t.status !== '완료'); });
+  var arch = items.filter(function(t){ return !!t.archived && showArchive; });
+  // toolbar
+  var tb = el('div', 'tbar');
+  function toolBtn(label, cls, fn){ var b = el('button', 'tbtn' + (cls ? ' ' + cls : ''), label); b.addEventListener('click', fn); return b; }
+  tb.appendChild(toolBtn(showDone ? ('완료 숨김 (' + done + ')') : ('완료 보기 (' + done + ')'), '', function(){ showDone = !showDone; renderTasks(); }));
+  tb.appendChild(toolBtn(showArchive ? ('보관 닫기 (' + archived + ')') : ('보관 보기 (' + archived + ')'), '', function(){ showArchive = !showArchive; renderTasks(); }));
+  var selCount = Object.keys(workSel).filter(function(k){ return workSel[k]; }).length;
+  tb.appendChild(toolBtn('보관 (' + selCount + ')', '', function(){
+    Object.keys(workSel).forEach(function(k){ if(workSel[k]){ db.ref('office/tasks/' + k + '/archived').set(true); workSel[k] = false; } });
+  }));
+  tb.appendChild(toolBtn('선택 삭제 (' + selCount + ')', 'danger', function(){ if(!selCount){ toast('삭제할 작업을 선택해 주세요'); return; } askConfirm(selCount + '건의 작업을 삭제할까요?', function(){ Object.keys(workSel).forEach(function(k){ if(workSel[k]){ db.ref('office/tasks/' + k).remove(); workSel[k] = false; } }); }); }));
+  tb.appendChild(toolBtn('전체 삭제', 'danger', function(){ if(!items.length){ toast('삭제할 작업이 없어요'); return; } askConfirm('모든 작업을 삭제할까요? 이 동작은 되돌릴 수 없어요.', function(){ db.ref('office/tasks').remove().then(function(){ workSel = {}; }); }); }));
+  box.appendChild(tb);
+  function rowOf(t, inArchive){
     var row = el('div', 'task');
+    var chk = document.createElement('input'); chk.type = 'checkbox'; chk.className = 'tchk';
+    chk.checked = !!workSel[t.__key];
+    chk.addEventListener('change', function(){ workSel[t.__key] = chk.checked; renderTasks(); });
+    row.appendChild(chk);
     var st = t.status || '대기';
     var tick = el('button', 'tick' + (st === '완료' ? ' done' : st === '실행중' ? ' run' : ''));
     tick.textContent = st === '완료' ? '✓' : st === '실행중' ? '▶' : '';
@@ -816,20 +861,35 @@ function renderTasks(){
     var body = el('div', 'tbody');
     var title = el('div', 'ttitle' + (st === '완료' ? ' done' : ''), t.title || '');
     var meta = el('div', 'tmeta');
-    var owner = el('span', 'tag', '👤 ' + (t.owner || '미정'));
+    meta.appendChild(el('span', 'tag', '👤 ' + (t.owner || '미정')));
     var sTag = el('span', 'tag', st);
     var c = ST_TASK[st] || ST_TASK['대기'];
     sTag.style.background = c.bg; sTag.style.color = c.fg;
-    meta.appendChild(owner); meta.appendChild(sTag);
+    meta.appendChild(sTag);
+    if(t.archived) meta.appendChild(el('span', 'tag', '보관'));
     body.appendChild(title); body.appendChild(meta);
+    var act = el('button', 'del', inArchive ? '↺' : '📁');
+    act.title = inArchive ? '보관 해제' : '보관';
+    act.addEventListener('click', function(){ db.ref('office/tasks/' + t.__key + '/archived').set(inArchive ? false : true); });
     var del = el('button', 'del', '✕');
     del.title = '삭제';
     del.addEventListener('click', function(){
       askConfirm('이 작업을 삭제할까요?\n\n' + (t.title || ''), function(){ db.ref('office/tasks/' + t.__key).remove(); });
     });
-    row.appendChild(tick); row.appendChild(body); row.appendChild(del);
-    box.appendChild(row);
-  });
+    row.appendChild(tick); row.appendChild(body); row.appendChild(act); row.appendChild(del);
+    return row;
+  }
+  if(showArchive){
+    var ah = el('div', 'tsec', '📦 보관된 작업');
+    box.appendChild(ah);
+    if(!arch.length){ box.appendChild(el('div', 'empty', '보관된 작업이 없어요.')); }
+    arch.forEach(function(t){ box.appendChild(rowOf(t, true)); });
+  }
+  if(!active.length && !showArchive){
+    box.appendChild(el('div', 'empty', '진행 중인 작업이 없어요.\n위에서 첫 작업을 추가해 보세요.'));
+    return;
+  }
+  active.forEach(function(t){ box.appendChild(rowOf(t, false)); });
 }
 function addTask(){
   var inp = $('#taskInput');
@@ -986,10 +1046,21 @@ function renderNotes(){
   items.forEach(function(n){
     var row = el('div', 'note');
     var body = el('div'); body.style.flex = '1'; body.style.minWidth = '0';
+    if(n.locked){ var lk = el('span', 'nlock', '🔒'); lk.title = '잠긴 메모'; body.appendChild(lk); }
     body.appendChild(el('div', 'ntext', n.text || ''));
     body.appendChild(el('div', 'ntime', fmtTime(n.ts)));
+    if(state.isOwner){
+      var lock = el('button', 'del lockbtn', n.locked ? '🔒' : '🔓');
+      lock.title = n.locked ? '잠금 해제' : '잠금';
+      lock.addEventListener('click', function(){ db.ref('office/notes/' + n.__key + '/locked').set(!n.locked); });
+      row.appendChild(lock);
+    }
     var del = el('button', 'del', '✕');
     del.addEventListener('click', function(){
+      if(n.locked){
+        toast('🔒 잠긴 메모는 잠금을 풀기 전에는 삭제할 수 없어요');
+        return;
+      }
       if(!state.isOwner || state.sender !== 'me'){
         alert('⚠️ 삭제 권한이 없습니다.\n메모 삭제는 대장님(상호)만 할 수 있습니다.');
         return;
