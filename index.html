@@ -116,7 +116,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .chathead{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#8A7563;margin:6px 2px 8px}
 .chathead b{color:#54402F;font-weight:900;font-size:12.5px}
 .chatbox{background:#FFFDF9;border:1px solid var(--line);border-radius:20px;padding:13px 11px 6px;
-  flex:1 1 auto;min-height:170px;overflow-y:auto;scroll-behavior:smooth;box-shadow:var(--shadow2)}
+  flex:1 1 auto;min-height:220px;max-height:calc(100dvh - 300px);overflow-y:auto;scroll-behavior:smooth;box-shadow:var(--shadow2)}
 .msg{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
 .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;flex:0 0 auto;
   background:#FFF4E8;box-shadow:inset 0 0 0 1px #F2E3D3;line-height:1}
@@ -605,7 +605,9 @@ function highlightMentions(text){
 }
 function scrollChat(){
   var box = $('#chatBox');
-  if(box) setTimeout(function(){ box.scrollTop = box.scrollHeight; }, 60);
+  if(!box) return;
+  requestAnimationFrame(function(){ box.scrollTop = box.scrollHeight; });
+  setTimeout(function(){ box.scrollTop = box.scrollHeight; }, 60);
 }
 function sendMessage(){
   var inp = $('#msgInput');
@@ -627,6 +629,9 @@ function renderTaskOwners(){
   var sel = $('#taskOwner');
   var cur = sel.value;
   sel.innerHTML = '';
+  var allOpt = document.createElement('option');
+  allOpt.value = '전체'; allOpt.textContent = '👥 전체 (협업)';
+  sel.appendChild(allOpt);
   astList().forEach(function(a){
     var o = document.createElement('option'); o.value = a.name; o.textContent = (a.emoji||'') + ' ' + a.name; sel.appendChild(o);
   });
