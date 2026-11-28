@@ -771,12 +771,8 @@ function detectMentionTarget(text, senderSelf){
   if(hit && my && hit === my) hit = null;
   return hit;
 }
-function canSeeMessage(m, meName, mySid){
-  if(!m.to) return true;
-  if(state.isOwner) return true; // 대장님 계정은 모든 메시지 확인 가능
-  if(m.sid === mySid) return true;
-  if(meName && m.to === meName) return true;
-  return false;
+function canSeeMessage(){
+  return true;
 }
 
 function sendMessage(){
@@ -913,9 +909,6 @@ function buildAstCard(id){
       '<div style="flex:1;min-width:0">' +
         '<div class="aname"><span data-f="name"></span> <span class="arole" data-f="maskedEmail" style="display:none;background:#EFE8DD;color:#7A6552"></span> <span class="arole" data-f="role"></span></div>' +
         '<div class="agrid">' +
-          '<label><span class="lbl">현재 방</span><select class="sel" data-f="room">' +
-            '<option value="hall">🏛️ 대회의실</option>' +
-          '</select></label>' +
           '<label><span class="lbl">상태</span><select class="sel" data-f="status">' +
             '<option value="대기중">대기중</option><option value="작업중">작업중</option><option value="휴식중">휴식중</option>' +
           '</select></label>' +
@@ -928,10 +921,6 @@ function buildAstCard(id){
       '<button class="del" data-f="del" title="삭제">✕</button>' +
     '</div>' +
     '<div class="atask"><span class="lbl">현재 업무</span><input class="memo-in" type="text" data-f="task" placeholder="예: 핫딜헌터 15:00 응모 준비"></div>';
-
-  card.querySelector('[data-f="room"]').addEventListener('change', function(e){
-    db.ref('office/assistants/' + id + '/room').set(e.target.value);
-  });
   card.querySelector('[data-f="status"]').addEventListener('change', function(e){
     db.ref('office/assistants/' + id + '/status').set(e.target.value);
   });
@@ -1000,8 +989,6 @@ function renderAssistants(){
     }else{
       rw.style.display = 'none';
     }
-    var rs = card.querySelector('[data-f="room"]');
-    if(document.activeElement !== rs) rs.value = (a.room && ROOM_NAME[a.room]) ? a.room : 'hall';
     var ss = card.querySelector('[data-f="status"]');
     if(document.activeElement !== ss) ss.value = a.status || '대기중';
     var ti = card.querySelector('[data-f="task"]');
