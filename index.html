@@ -298,6 +298,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#BFB0A0}
       <div class="t2"><span class="dot"></span>상호님 전용</div>
     </div>
     <div class="conn off" id="conn"><span class="dot"></span><span id="connText">연결 중...</span></div>
+    <button class="logout" id="nicknameBtn" style="display:inline-block;margin-right:6px">✏️ 닉네임</button>
     <button class="logout" id="logoutBtn" style="display:none">로그아웃</button>
   </header>
 
@@ -634,25 +635,31 @@ function renderMap(){
     wrap.appendChild(b);
     pins.appendChild(wrap);
   });
-  // office-map.jpg 속 실제 자리에 비서 핀 배치 (작업중/대기중/휴식중)
+  // 이미지의 실제 자리에 비서 핀 배치 — 방(대회의실/라운지) 기준, 작업중이면 책상 의자
   var seats = $('#seats'); seats.innerHTML = '';
-  ['작업중','대기중','휴식중'].forEach(function(st){
-    var inStatus = astList().filter(function(a){ return (a.status || '대기중') === st; });
-    var slots = SEATS[st] || [];
-    inStatus.forEach(function(a, idx){
-      var slot = slots[idx % Math.max(slots.length, 1)];
-      if(!slot) return;
-      var overflow = Math.floor(idx / slots.length);
-      var item = el('div', 'seat');
-      item.style.left = 'calc(' + slot.left + ' + ' + (overflow * 34) + 'px)';
-      item.style.top = slot.top;
-      var p = el('div', 'pin ' + (st === '작업중' ? 'st-work' : st === '휴식중' ? 'st-rest' : ''));
-      p.innerHTML = esc(a.emoji || '🟣') + '<span class="sd"></span>';
-      p.title = a.name + ' · ' + st;
-      item.appendChild(p);
-      item.appendChild(el('div', 'zname', a.name));
-      seats.appendChild(item);
-    });
+  var list = astList();
+  var groups = {
+    hall_work: list.filter(function(a){ return (a.room || 'hall') === 'hall' && (a.status || '대기중') === '작업중'; }),
+    hall_idle: list.filter(function(a){ return (a.room || 'hall') === 'hall' && (a.status || '대기중') !== '작업중'; }),
+    lounge:    list.filter(function(a){ return (a.room || 'hall') === 'lounge'; })
+  };
+  var plan = [];
+  groups.hall_work.forEach(function(a){ plan.push({ a: a, slot: SEATS['작업중'][plan.filter(function(p){ return p.slotGroup === 'work'; }).length % SEATS['작업중'].length], group: 'work' }); });
+  groups.hall_idle.forEach(function(a){ plan.push({ a: a, slot: SEATS['대기중'][plan.filter(function(p){ return p.slotGroup === 'wait'; }).length % SEATS['대기중'].length], group: 'wait' }); });
+  groups.lounge.forEach(function(a){ plan.push({ a: a, slot: SEATS['휴식중'][plan.filter(function(p){ return p.slotGroup === 'rest'; }).length % SEATS['휴식중'].length], group: 'rest' }); });
+  var counts = { work: 0, wait: 0, rest: 0 };
+  plan.forEach(function(rec){
+    var overflowIdx = counts[rec.group]++;
+    var item = el('div', 'seat');
+    item.style.left = 'calc(' + rec.slot.left + ' + ' + ((overflowIdx % 3) * 34) + 'px)';
+    item.style.top = rec.slot.top;
+    var st = rec.a.status || '대기중';
+    var p = el('div', 'pin ' + (st === '작업중' ? 'st-work' : st === '휴식중' ? 'st-rest' : ''));
+    p.innerHTML = esc(rec.a.emoji || '🟣') + '<span class="sd"></span>';
+    p.title = rec.a.name + ' · ' + (rec.a.room === 'lounge' ? '라운지' : '대회의실') + ' · ' + st;
+    item.appendChild(p);
+    item.appendChild(el('div', 'zname', rec.a.name));
+    seats.appendChild(item);
   });
   // room cards (정사각형 아이콘 1줄)
   var rc = $('#roomCards'); rc.innerHTML = '';
@@ -686,9 +693,15 @@ function senderList(){
   astList().forEach(function(a){ arr.push({id:a.__key, name:a.name, emoji:a.emoji||'🟣', role:a.role||'비서', color:colorOf(a)}); });
   return arr;
 }
+function myNickname(){
+  try{ return (localStorage.getItem('po_nickname') || '').trim(); }catch(e){ return ''; }
+}
 function senderById(){
-  if(state.isOwner){ return { id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A' }; }
-  return state.selfProfile || { id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A' };
+  var nick = myNickname();
+  if(state.isOwner){ return { id:'me', name: nick || '상호', emoji:'👑', role: nick ? '사용자 닉네임' : '대장님', color:'#A9613A' }; }
+  var base = state.selfProfile || { id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A' };
+  if(nick) base = { id: base.id, name: nick, emoji: base.emoji, role: base.role, color: base.color };
+  return base;
 }
 function renderSenders(){
   // 로그인한 본인 계정 기준으로만 대화에 참여합니다 (이전 수동 선택 칩 제거).
@@ -730,22 +743,13 @@ function renderChat(){
     if(m.role && !mine) hd.appendChild(el('span', 'rbadge', m.role));
     if(m.to) hd.appendChild(el('span', 'rbadge to', '→ ' + m.to));
     hd.appendChild(el('span', 'mtime', fmtTime(m.ts) + (m.edited ? ' · 수정됨' : '')));
-    if(m.__key && (m.sid === mySid || m.sid === 'me' || m.sid === 'sangho' || state.isOwner)){
-      var eb = el('button', 'mact', '✏️');
-      eb.title = '수정';
-      eb.addEventListener('click', function(){
-        var next = prompt('메시지를 수정하세요', m.text || '');
-        if(next == null) return;
-        next = next.trim();
-        if(!next) return;
-        db.ref('office/messages/' + state.room + '/' + m.__key).update({ text: next, edited: true });
-      });
+    if(m.__key && state.isOwner){
       var dbBtn = el('button', 'mact', '✕');
-      dbBtn.title = '삭제';
+      dbBtn.title = '삭제 (대장님만)';
       dbBtn.addEventListener('click', function(){
-        askConfirm('이 메시지를 삭제할까요?', function(){ db.ref('office/messages/' + state.room + '/' + m.__key).remove(); });
+        askConfirm('이 메시지를 삭제할까요? (대장님만 삭제할 수 있어요)', function(){ db.ref('office/messages/' + state.room + '/' + m.__key).remove(); });
       });
-      hd.appendChild(eb); hd.appendChild(dbBtn);
+      hd.appendChild(dbBtn);
     }
     var bub = el('div', 'bubble');
     if(!canSeeMessage(m, myName, mySid)){
@@ -1329,6 +1333,21 @@ function start(){
     auth.signOut();
   });
   $('#logoutBtn').addEventListener('click', function(){ auth.signOut(); });
+  $('#nicknameBtn').addEventListener('click', function(){
+    var cur = myNickname();
+    var next = prompt('닉네임을 입력하세요 (비우면 기본값)', cur || '');
+    if(next == null) return;
+    next = next.trim();
+    if(next.length > 20){ toast('닉네임은 20자 이내로 해주세요'); return; }
+    try{
+      if(next) localStorage.setItem('po_nickname', next); else localStorage.removeItem('po_nickname');
+    }catch(e){}
+    if(!state.isOwner && state.selfProfile && state.selfProfile.id && db){
+      db.ref('office/approved/' + state.selfProfile.id + '/name').set(next || (state.selfProfile.roleHint || '인원')).catch(function(){});
+    }
+    toast(next ? ('닉네임을 "' + next + '"(으)로 바꿨어요') : '닉네임을 기본값으로 되돌렸어요');
+    renderSenders(); renderChat();
+  });
   $('#sendBtn').addEventListener('click', sendMessage);
   $('#msgInput').addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); sendMessage(); } });
   $('#taskAdd').addEventListener('click', addTask);
