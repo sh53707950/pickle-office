@@ -194,19 +194,6 @@ public class MainActivity extends Activity {
         public void notifyNewMessage(String sender, String text, boolean soundEnabled) {
             try {
                 showMessageNotification(sender, text, soundEnabled);
-                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA);
-                String nowStr = sdf.format(new java.util.Date());
-                OfficeWidgetProvider.saveState(MainActivity.this, null, null, sender, text, nowStr, null);
-                OfficeWidgetProvider.updateAllWidgets(MainActivity.this);
-            } catch (Throwable ignored) {
-            }
-        }
-
-        @JavascriptInterface
-        public void updateWidget(String orbiaStatus, String iruviaStatus, String lastSender, String lastText, String lastTime, String todaySchedule) {
-            try {
-                OfficeWidgetProvider.saveState(MainActivity.this, orbiaStatus, iruviaStatus, lastSender, lastText, lastTime, todaySchedule);
-                OfficeWidgetProvider.updateAllWidgets(MainActivity.this);
             } catch (Throwable ignored) {
             }
         }
@@ -411,12 +398,34 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
+    /* 시스템 뒤로가기: 열린 첨부 이미지 뷰어·메시지 팝업·모달을 먼저 닫고,
+       닫을 것이 없을 때만 WebView 기록을 거슬러 가거나 앱을 종료합니다. */
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        try {
+            webView.evaluateJavascript("(window.poHandleBack&&window.poHandleBack())?1:0", new ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String value) {
+                    boolean handled = value != null && value.indexOf('1') >= 0;
+                    if (handled) return;
+                    if (webView.canGoBack()) {
+                        webView.goBack();
+                    } else {
+                        doDefaultBack();
+                    }
+                }
+            });
+        } catch (Throwable t) {
+            if (webView.canGoBack()) webView.goBack(); else doDefaultBack();
+        }
+    }
+
+    /* 웹이 처리하지 않은 뒤로가기의 기본 동작(앱 종료) */
+    private void doDefaultBack() {
+        super.onBackPressed();
     }
 }
