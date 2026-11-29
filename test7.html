@@ -720,7 +720,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 <script>
 (function(){
   var now = Date.now();
-  var store = {
+  var seed = {
     '.info/connected': true,
     'office/assistants': {
       orvia: {name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', room:'hall', order:1, status:'작업중'},
@@ -734,6 +734,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
     'office/schedule': {},
     'office/limits': {},
     'office/joinRequests': {},
+    'office/tasks': {},
     'office/messages/hall': {
       m1: {sid:'orbia', name:'오르비아', emoji:'🟣', role:'총괄 비서', color:'#8E5AD1', text:'@all 대회의실 개편 7건 진행 상황 공유드립니다.', ts: now - 900000,
         replies: {r1: {sid:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A', text:'확인했습니다. 새벽에 배포해 주세요.', ts: now - 800000}}},
@@ -744,6 +745,18 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         files: [{name:'현장.png', type:'image/png', data:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAWElEQVR42u3RMQEAAAgDoJnc/9G2gH0mE11OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC8zwFIAAGlQ1uXAAAAAElFTkSuQmCC'}]}
     }
   };
+  var store = {};
+  function assignPath(obj, path, val){
+    var parts = String(path).split('/');
+    var cur = obj;
+    for(var i = 0; i < parts.length - 1; i++){
+      if(!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = val;
+  }
+  Object.keys(seed).forEach(function(k){ assignPath(store, k, seed[k]); });
+
   window.__writes = [];
   var listeners = [];
 
@@ -784,8 +797,8 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   }
   function notify(path){
     listeners.forEach(function(l){
-      if(l.path === path || path.indexOf(l.path + '/') === 0 || l.path.indexOf(path + '/') === 0){
-        try{ l.cb(snap(l.path)); }catch(e){}
+      if(l.path === path || String(path).indexOf(l.path + '/') === 0 || l.path.indexOf(path + '/') === 0){
+        try{ l.cb(snap(l.path)); }catch(e){ window.__cbErr = String(e && e.stack || e); }
       }
     });
   }
@@ -793,7 +806,10 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
     path = String(path || '');
     var api = {
       on: function(ev, cb){
-        if(cb){ listeners.push({path: path, cb: cb}); setTimeout(function(){ try{ cb(snap(path)); }catch(e){} }, 0); }
+        if(cb){
+          listeners.push({path: path, cb: cb});
+          setTimeout(function(){ try{ cb(snap(path)); }catch(e){ window.__cbErr = String(e && e.stack || e); } }, 0);
+        }
         return api;
       },
       off: function(){ return api; },
