@@ -138,7 +138,10 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .week-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:13px 14px;box-shadow:var(--shadow);margin-top:11px}
 .week-card .wk-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .week-card .wk-head h3{font-size:14px;margin:0;color:#4B3B2E}
-.week-card .wk-head a{margin-left:auto;color:#1D63A8;font-size:11.5px;font-weight:800;text-decoration:none}
+.week-card .wk-head a{margin-left:8px;color:#1D63A8;font-size:11.5px;font-weight:800;text-decoration:none;white-space:nowrap}
+.week-card .wk-head .wk-sync{margin-left:auto;flex:0 0 auto;font-family:inherit;font-size:11.5px;font-weight:900;padding:5px 10px;border-radius:999px;border:1px solid #E7C8A3;background:#FFF8EC;color:#7A5A2B;cursor:pointer;white-space:nowrap;line-height:1.2}
+.week-card .wk-head .wk-sync:active{transform:scale(.96)}
+.week-card .wk-head .wk-sync[disabled]{opacity:.55;cursor:default}
 .week-card .wk-scroll{max-height:440px;overflow-y:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
 .week-card .wk-weekh{font-size:11.5px;font-weight:900;color:#8A6A45;background:#FFF8EC;padding:7px 11px;border-bottom:1px solid #F2E2C8;position:sticky;top:0;z-index:1}
 .week-card .wk-day{padding:9px 11px;border-bottom:1px dashed #F0E6D8}
@@ -438,6 +441,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
       <div class="week-card" id="weekCard">
         <div class="wk-head">
           <h3>📅 주간 일정 리스트</h3>
+          <button class="wk-sync" id="weekSyncBtn" type="button" title="일정을 지금 새로 불러오고 캘린더 재동기화를 요청합니다">🔄 동기화</button>
           <a href="https://calendar.google.com/calendar/u/0/r" target="_blank" rel="noopener">캘린더 열기 ↗</a>
         </div>
         <div class="wk-scroll" id="weekList"></div>
@@ -964,6 +968,47 @@ function renderWeekSchedule(){
       ? ('· 마지막 동기화 ' + fmtDateTime(state.schedule.updatedAt) + ' · 매일 04:30 자동 동기화 (sh53707950@gmail.com 기준)')
       : '· 매일 04:30 자동 동기화 (sh53707950@gmail.com 기준)';
   }
+}
+/* ===================== 주간 일정 수동 동기화 ===================== */
+var _weekSyncBusy = false, _weekSyncLastAt = 0, _weekSyncCoolMs = 60000;
+function manualSyncSchedule(){
+  if(_weekSyncBusy) return;
+  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  var btn = document.getElementById('weekSyncBtn');
+  _weekSyncBusy = true;
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ 동기화'; }
+  function done(){
+    _weekSyncBusy = false;
+    if(btn){ btn.disabled = false; btn.textContent = '🔄 동기화'; }
+  }
+  /* ① 비서실 서버(office/schedule)에서 최신 일정을 즉시 다시 읽어 화면 갱신 */
+  db.ref('office/schedule').once('value').then(function(snap){
+    state.schedule = snap.val() || null;
+    renderWeekSchedule();
+  }).catch(function(e){
+    toast('일정 새로고침 실패: ' + ((e && e.message) || e));
+  }).then(function(){
+    /* ② 구글 캘린더 재동기화 요청 (중복 연타 방지 쿨다운) */
+    if(Date.now() - _weekSyncLastAt < _weekSyncCoolMs){
+      toast('일정 새로고침 및 캘린더 재동기화 요청 완료(최대 5분 내 반영)');
+      done();
+      return;
+    }
+    _weekSyncLastAt = Date.now();
+    var s = senderById();
+    db.ref('office/messages/hall').push({
+      sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '',
+      color: s.color || '#A9613A',
+      text: '@all 📅 주간 일정 수동 동기화 요청합니다.',
+      ts: firebase.database.ServerValue.TIMESTAMP, to: null
+    }).then(function(){
+      toast('일정 새로고침 및 캘린더 재동기화 요청 완료(최대 5분 내 반영)');
+      done();
+    }).catch(function(e){
+      toast('재동기화 요청 실패: ' + ((e && e.message) || e));
+      done();
+    });
+  });
 }
 /* ===================== 일정 공유 (이번 주 / 하루 선택) ===================== */
 function buildShareTextForWeek(){
@@ -2299,6 +2344,7 @@ function start(){
   $('#pfLeave').addEventListener('click', doLeave);
   $('#sendBtn').addEventListener('click', sendMessage);
   $('#shareScheduleBtn').addEventListener('click', openShareModal);
+  if($('#weekSyncBtn')) $('#weekSyncBtn').addEventListener('click', manualSyncSchedule);
   $('#optWeek').addEventListener('click', function(){ shareMode = 'week'; paintShareModal(); });
   $('#optDay').addEventListener('click', function(){ shareMode = 'day'; paintShareModal(); });
   [].forEach.call(document.querySelectorAll('#shareModal .qbtn'), function(b){
