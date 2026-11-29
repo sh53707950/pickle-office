@@ -194,6 +194,19 @@ public class MainActivity extends Activity {
         public void notifyNewMessage(String sender, String text, boolean soundEnabled) {
             try {
                 showMessageNotification(sender, text, soundEnabled);
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA);
+                String nowStr = sdf.format(new java.util.Date());
+                OfficeWidgetProvider.saveState(MainActivity.this, null, null, sender, text, nowStr, null);
+                OfficeWidgetProvider.updateAllWidgets(MainActivity.this);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void updateWidget(String orbiaStatus, String iruviaStatus, String lastSender, String lastText, String lastTime, String todaySchedule) {
+            try {
+                OfficeWidgetProvider.saveState(MainActivity.this, orbiaStatus, iruviaStatus, lastSender, lastText, lastTime, todaySchedule);
+                OfficeWidgetProvider.updateAllWidgets(MainActivity.this);
             } catch (Throwable ignored) {
             }
         }
