@@ -2290,6 +2290,7 @@ function renderNotes(){
           editedBy: senderById().name || ''
         }).then(function(){
           editingNote = null;
+          renderNotes();
           toast('메모를 수정했어요');
         }).catch(function(e){
           sv.disabled = false; sv.textContent = '저장';
