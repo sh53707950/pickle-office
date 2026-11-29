@@ -2201,13 +2201,43 @@ function mountApp(){
   if(!state.isOwner){
     setView('chat');
   }
+  function pushAndroidWidget(){
+    try{
+      if(!(window.AndroidBridge && window.AndroidBridge.updateWidget)) return;
+      var ast = state.assistants || {};
+      var orbSt = (ast.orbia && ast.orbia.status) || (ast.orvia && ast.orvia.status) || '대기중';
+      var iruSt = (ast.iruvia && ast.iruvia.status) || '대기중';
+      var msgs = (state.messages && state.messages.hall) || [];
+      var last = msgs.length ? msgs[msgs.length - 1] : null;
+      var sender = last ? (last.name || '') : '';
+      var txt = last ? String(last.text || '').replace(/\s+/g, ' ').trim() : '';
+      if(!txt && last){
+        var fl = msgFilesOf(last);
+        if(fl.length) txt = '📎 ' + (fl.length > 1 ? ('파일 ' + fl.length + '개') : (fl[0].name || '첨부파일'));
+      }
+      txt = txt.slice(0, 100);
+      var tStr = '';
+      if(last && last.ts){
+        var dt = new Date(last.ts);
+        tStr = pad2(dt.getHours()) + ':' + pad2(dt.getMinutes());
+      }
+      var now = new Date();
+      var todayKey = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+      var days = (state.schedule && state.schedule.days) || {};
+      var todayList = listify(days[todayKey]);
+      var schedText = todayList.length
+        ? todayList.map(function(ev){ return (ev.start ? (ev.start + ' ') : '') + (ev.title || ''); }).join(' · ')
+        : '오늘 예정된 일정 없음';
+      window.AndroidBridge.updateWidget(orbSt, iruSt, sender, txt, tStr || '대기 중', schedText);
+    }catch(e){}
+  }
   renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderWeekSchedule();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
-    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat();
+    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget();
   });
   listenPath('office/schedule', function(s){
-    state.schedule = s.val() || null; renderWeekSchedule();
+    state.schedule = s.val() || null; renderWeekSchedule(); pushAndroidWidget();
   });
   var _chatInited = {};
   var _lastMsgTs = {};
@@ -2215,6 +2245,7 @@ function mountApp(){
     listenPath('office/messages/' + r, function(s){
       var list = listify(s.val()).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
       state.messages[r] = list;
+      pushAndroidWidget();
       var maxTs = list.length ? (list[list.length - 1].ts || 0) : 0;
       if(!_chatInited[r]){
         _chatInited[r] = true;
