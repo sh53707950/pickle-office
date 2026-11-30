@@ -21,6 +21,7 @@ import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -49,6 +50,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            createWebView();
+        } catch (Throwable t) {
+            Toast.makeText(this, "화면을 열지 못했어요. 앱을 다시 실행해 주세요.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        try { KeepAliveService.ensureChannels(this); } catch (Throwable ignored) {}
+        requestNotificationPermission();
+        requestStoragePermission();
+        KeepAliveService.start(this);
+    }
+
+    /* WebView 생성·설정을 한 곳으로 모아, 렌더러가 죽었을 때(onRenderProcessGone) 안전하게 다시 만들 수 있게 함 */
+    private void createWebView() {
         webView = new WebView(this);
         setContentView(webView);
         applyStatusBar();
@@ -68,44 +84,105 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
-                if (filePathCallback != null) {
-                    filePathCallback.onReceiveValue(null);
-                }
-                filePathCallback = callback;
                 try {
+                    if (filePathCallback != null) {
+                        filePathCallback.onReceiveValue(null);
+                    }
+                    filePathCallback = callback;
                     Intent intent = params.createIntent();
                     /* 여러 파일 선택 모드면 시스템 선택기에 다중 선택 허용을 명시 */
                     if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
                         intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                     }
                     startActivityForResult(intent, FILE_CHOOSER_REQ);
-                } catch (Exception e) {
+                    return true;
+                } catch (Throwable e) {
+                    /* 선택기를 열지 못해도 앱이 죽지 않게: 웹에는 빈 결과를 돌려줍니다 */
+                    try {
+                        if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                    } catch (Throwable ignored) {}
                     filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "파일 선택기를 열지 못했어요", Toast.LENGTH_SHORT).show();
                     return false;
                 }
-                return true;
             }
         });
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String host = uri.getHost() != null ? uri.getHost() : "";
-                if (host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
-                        || host.endsWith("google.com") || host.endsWith("gstatic.com")) {
-                    return false;
+                return handleExternalUrl(request);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                try {
+                    return handleExternalUrlString(url);
+                } catch (Throwable t) {
+                    return true;
                 }
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                return true;
+            }
+
+            /* 메모리 부족 등으로 WebView 렌더러가 죽으면 앱 전체가 튕기지 않고 WebView만 다시 만듭니다 */
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                return recoverWebView();
             }
         });
 
-        KeepAliveService.ensureChannels(this);
-        requestNotificationPermission();
-        requestStoragePermission();
-        KeepAliveService.start(this);
-
         webView.loadUrl(START_URL);
+    }
+
+    private boolean handleExternalUrl(WebResourceRequest request) {
+        try {
+            Uri uri = request.getUrl();
+            String host = uri.getHost() != null ? uri.getHost() : "";
+            if (host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
+                    || host.endsWith("google.com") || host.endsWith("gstatic.com")) {
+                return false;
+            }
+            Intent i = new Intent(Intent.ACTION_VIEW, uri);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            return true;
+        } catch (Throwable t) {
+            return true;   /* 외부 앱을 열지 못해도 앱이 죽지 않게 */
+        }
+    }
+
+    private boolean handleExternalUrlString(String url) {
+        Uri uri = Uri.parse(url);
+        String host = uri.getHost() != null ? uri.getHost() : "";
+        if (host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
+                || host.endsWith("google.com") || host.endsWith("gstatic.com")) {
+            return false;
+        }
+        Intent i = new Intent(Intent.ACTION_VIEW, uri);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(i);
+        return true;
+    }
+
+    /* 죽은 WebView를 치우고 새 WebView로 복구 (true = 앱을 종료하지 않고 처리함) */
+    private boolean recoverWebView() {
+        try {
+            if (webView != null) {
+                try { webView.setVisibility(View.GONE); } catch (Throwable ignored) {}
+                try {
+                    android.view.ViewGroup parent = (android.view.ViewGroup) webView.getParent();
+                    if (parent != null) parent.removeView(webView);
+                } catch (Throwable ignored) {}
+                try { webView.destroy(); } catch (Throwable ignored) {}
+            }
+        } catch (Throwable ignored) {
+        }
+        webView = null;
+        try {
+            createWebView();
+            Toast.makeText(this, "화면을 다시 불러왔어요", Toast.LENGTH_SHORT).show();
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private void requestNotificationPermission() {
@@ -377,20 +454,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == FILE_CHOOSER_REQ) {
-            if (filePathCallback != null) {
-                Uri[] results = null;
-                if (resultCode == Activity.RESULT_OK && data != null) {
-                    ClipData clip = data.getClipData();
-                    if (clip != null && clip.getItemCount() > 0) {
-                        results = new Uri[clip.getItemCount()];
-                        for (int i = 0; i < clip.getItemCount(); i++) {
-                            results[i] = clip.getItemAt(i).getUri();
+            try {
+                if (filePathCallback != null) {
+                    Uri[] results = null;
+                    if (resultCode == Activity.RESULT_OK && data != null) {
+                        ClipData clip = data.getClipData();
+                        if (clip != null && clip.getItemCount() > 0) {
+                            results = new Uri[clip.getItemCount()];
+                            for (int i = 0; i < clip.getItemCount(); i++) {
+                                results[i] = clip.getItemAt(i).getUri();
+                            }
+                        } else if (data.getData() != null) {
+                            results = new Uri[]{data.getData()};
                         }
-                    } else if (data.getData() != null) {
-                        results = new Uri[]{data.getData()};
                     }
+                    filePathCallback.onReceiveValue(results);
                 }
-                filePathCallback.onReceiveValue(results);
+            } catch (Throwable ignored) {
+            } finally {
                 filePathCallback = null;
             }
             return;

@@ -62,42 +62,69 @@ public class KeepAliveService extends Service {
 
     public static void ensureChannels(Context ctx) {
         if (Build.VERSION.SDK_INT < 26) return;
-        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
 
-        NotificationChannel keep = new NotificationChannel(CH_KEEP, "비서실 연결 유지", NotificationManager.IMPORTANCE_MIN);
-        keep.setDescription("화면이 꺼져도 새 메시지를 받도록 연결을 유지합니다.");
-        keep.setShowBadge(false);
-        nm.createNotificationChannel(keep);
+            NotificationChannel keep = new NotificationChannel(CH_KEEP, "비서실 연결 유지", NotificationManager.IMPORTANCE_MIN);
+            keep.setDescription("화면이 꺼져도 새 메시지를 받도록 연결을 유지합니다.");
+            keep.setShowBadge(false);
+            nm.createNotificationChannel(keep);
 
-        NotificationChannel sound = new NotificationChannel(CH_SOUND, "새 메시지 (소리)", NotificationManager.IMPORTANCE_HIGH);
-        sound.setDescription("합동 비서실 새 메시지 알림 · 소리와 진동");
-        sound.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        sound.enableVibration(true);
-        sound.setVibrationPattern(new long[]{0, 250, 150, 250});
-        nm.createNotificationChannel(sound);
+            NotificationChannel sound = new NotificationChannel(CH_SOUND, "새 메시지 (소리)", NotificationManager.IMPORTANCE_HIGH);
+            sound.setDescription("합동 비서실 새 메시지 알림 · 소리와 진동");
+            sound.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            sound.enableVibration(true);
+            sound.setVibrationPattern(new long[]{0, 250, 150, 250});
+            nm.createNotificationChannel(sound);
 
-        NotificationChannel silent = new NotificationChannel(CH_SILENT, "새 메시지 (무음)", NotificationManager.IMPORTANCE_HIGH);
-        silent.setDescription("합동 비서실 새 메시지 알림 · 미리보기만, 소리 없음");
-        silent.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        silent.setSound(null, null);
-        silent.enableVibration(false);
-        nm.createNotificationChannel(silent);
+            NotificationChannel silent = new NotificationChannel(CH_SILENT, "새 메시지 (무음)", NotificationManager.IMPORTANCE_HIGH);
+            silent.setDescription("합동 비서실 새 메시지 알림 · 미리보기만, 소리 없음");
+            silent.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            silent.setSound(null, null);
+            silent.enableVibration(false);
+            nm.createNotificationChannel(silent);
+        } catch (Throwable ignored) {
+            /* 채널 생성 실패(권한·시스템 제한)는 조용히 넘기고 서비스는 계속 동작 */
+        }
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
-        ensureChannels(this);
-        startForeground(KEEP_ID, buildKeepNotification());
+        try {
+            ensureChannels(this);
+        } catch (Throwable ignored) {
+        }
+        /* 포그라운드 진입 실패(Android 12+ 백그라운드 시작 제한, 알림 권한 없음 등)로 앱이 죽지 않게 방어 */
+        try {
+            startForeground(KEEP_ID, buildKeepNotification());
+        } catch (Throwable t) {
+            try { stopSelf(); } catch (Throwable ignored) {}
+            return;
+        }
         acquireWake();
-        handler.postDelayed(renew, RENEW_MS);
+        try { handler.postDelayed(renew, RENEW_MS); } catch (Throwable ignored) {}
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        acquireWake();
-        return START_STICKY;
+        /* 앱을 닫으면 시스템이 백그라운드에서 자동 재시작하지 않도록 NOT_STICKY */
+        try {
+            acquireWake();
+        } catch (Throwable ignored) {
+        }
+        return START_NOT_STICKY;
+    }
+
+    /* Android 14/15: dataSync 포그라운드 서비스의 6시간 제한 초과 시 시스템이 호출합니다.
+       (compileSdk 34 에는 아직 정의가 없어 @Override 없이 둡니다 — API 35 기기에서만 호출됨) */
+    public void onTimeout(int startId) {
+        try { stopSelf(startId); } catch (Throwable ignored) {}
+    }
+
+    public void onTimeout(int startId, int fgsType) {
+        try { stopSelf(startId); } catch (Throwable ignored) {}
     }
 
     private Notification buildKeepNotification() {
