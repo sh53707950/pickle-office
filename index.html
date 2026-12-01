@@ -490,6 +490,15 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .scrollbottom{position:absolute;right:18px;bottom:106px;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid #E7D6BF;background:#fff;color:#8B5A2B;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(90,60,30,.2);display:none;align-items:center;justify-content:center;font-family:inherit}
 .scrollbottom.on{display:flex}
 .note textarea{margin-top:2px}
+/* ========== 12-01: 대회의실 상단 대장 전용 탭 · 말풍선 텍스트 선택 ========== */
+.chattop{display:none;flex:0 0 auto;gap:3px;margin:2px 2px 5px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow2)}
+.chattop.on{display:flex}
+.chattop .cttb{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:11px;padding:6px 1px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:10px;font-weight:800;color:var(--ink2);cursor:pointer;white-space:nowrap;line-height:1.15}
+.chattop .cttb .ic{font-size:15px;line-height:1}
+.chattop .cttb.on{background:linear-gradient(180deg,#A9613A,#8B4A26);color:#fff;box-shadow:0 3px 9px rgba(139,74,38,.28)}
+.chattop .cttb:active{transform:scale(.97)}
+.bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mtextsel{width:100%;min-height:130px;max-height:40dvh;border:1px solid var(--line);border-radius:12px;background:#FFFDF8;color:#463527;padding:10px 11px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </head>
 <body>
@@ -531,10 +540,10 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 
     <!-- 2. 회의실 -->
     <section class="view chatview" id="view-chat">
+      <div class="chattop" id="chatTopTabs" aria-label="대장님 전용 화면 전환"></div>
       <div class="chathead" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <div style="display:flex;align-items:center;gap:6px;min-width:0">
           <button class="ch-back" id="chatBackBtn" type="button" aria-label="오피스 맵으로" title="오피스 맵으로">←</button>
-          <span id="chatHead">🏛️ 대회의실</span>
         </div>
         <div style="display:flex;gap:5px;align-items:center">
           <button class="btn ghost" id="chatSearchBtn" style="padding:5px 10px;font-size:11.5px;color:#7A5A2B;border-color:#E7C8A3;background:#FFF8EC" title="채팅 내용 검색">🔍 검색</button>
@@ -737,6 +746,20 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
       <div><label class="lbl">종료(선택)</label><input type="time" id="svEnd"></div>
     </div>
     <div class="mrow"><button class="btn primary" id="svSave" style="flex:1">저장</button><button class="btn ghost" data-close="saveModal" style="flex:1">취소</button></div>
+  </div>
+</div>
+
+<!-- 메시지 → 📋 텍스트 선택 모달 (12-01) -->
+<div id="textSelModal" class="modal">
+  <div class="msheet">
+    <div class="mhead2"><b>📋 텍스트 선택</b><button class="mclose" type="button" data-close="textSelModal">✕</button></div>
+    <p class="mdesc" id="tsWho"></p>
+    <textarea id="tsText" class="mtextsel" readonly spellcheck="false" aria-label="메시지 본문"></textarea>
+    <div class="mrow">
+      <button class="btn primary" id="tsCopy" type="button" style="flex:1">📋 복사</button>
+      <button class="btn ghost" id="tsSelect" type="button" style="flex:1">전체 선택</button>
+      <button class="btn ghost" type="button" data-close="textSelModal" style="flex:1">닫기</button>
+    </div>
   </div>
 </div>
 
@@ -985,18 +1008,49 @@ function buildTabs(){
   var ab = el('button', 'tab' + (alarmOn ? ' on' : ''));
   ab.id = 'alarmToggleBtn';
   ab.innerHTML = '<span class="ic">' + (alarmOn ? '🔔' : '🔕') + '</span><span>' + (alarmOn ? '알람 ON' : '알람 OFF') + '</span>';
-  ab.addEventListener('click', function(){
-    unlockAudio();                                   /* 🔊 사용자 터치에서 오디오 잠금 해제 */
-    alarmOn = !alarmOn;
-    try{ localStorage.setItem('po_alarm_on', alarmOn ? '1' : '0'); }catch(e){}
-    if(alarmOn){
-      playAlarmChime();
-      if(window.Notification && Notification.permission === 'default'){ Notification.requestPermission().catch(function(){}); }
-    }
-    buildTabs();
-    toast(alarmOn ? '🔔 알람 소리를 켰어요 (팝업은 항상 표시)' : '🔕 알람 소리만 껐어요 · 팝업은 계속 표시돼요');
-  });
+  ab.addEventListener('click', toggleAlarm);
   nav.appendChild(ab);
+  renderChatTopTabs();   /* 12-01: 대화의실 상단 대장 전용 탭도 같은 상태로 동기화 */
+}
+/* 12-01: 알람 소리 ON/OFF 공통 로직 — 하단탭(alarmToggleBtn)·대화의실 상단탭이 함께 쓴다 */
+function toggleAlarm(){
+  unlockAudio();                                   /* 🔊 사용자 터치에서 오디오 잠금 해제 */
+  alarmOn = !alarmOn;
+  try{ localStorage.setItem('po_alarm_on', alarmOn ? '1' : '0'); }catch(e){}
+  if(alarmOn){
+    playAlarmChime();
+    if(window.Notification && Notification.permission === 'default'){ Notification.requestPermission().catch(function(){}); }
+  }
+  buildTabs();
+  toast(alarmOn ? '🔔 알람 소리를 켰어요 (팝업은 항상 표시)' : '🔕 알람 소리만 껐어요 · 팝업은 계속 표시돼요');
+}
+/* 12-01: 전체화면 대화의실이 하단 탭을 덮어도 화면 전환이 되도록 — 대장님에게만 상단 버튼 줄을 그린다 */
+var CHAT_TOP_TABS = [
+  {id:'map',  ic:'🗺️', label:'오피스 맵'},
+  {id:'chat', ic:'💬', label:'회의실'},
+  {id:'team', ic:'📊', label:'참여인원'},
+  {id:'memo', ic:'📝', label:'메모'}
+];
+function renderChatTopTabs(){
+  var wrap = $('#chatTopTabs');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  if(!state.isOwner){ wrap.classList.remove('on'); return; }
+  CHAT_TOP_TABS.forEach(function(t){
+    var b = el('button', 'cttb' + (state.view === t.id ? ' on' : ''));
+    b.type = 'button';
+    b.setAttribute('data-view', t.id);
+    b.innerHTML = '<span class="ic">' + t.ic + '</span><span>' + t.label + '</span>';
+    b.addEventListener('click', function(){ setView(t.id); });
+    wrap.appendChild(b);
+  });
+  var ab = el('button', 'cttb' + (alarmOn ? ' on' : ''));
+  ab.type = 'button';
+  ab.id = 'chatAlarmBtn';
+  ab.innerHTML = '<span class="ic">' + (alarmOn ? '🔔' : '🔕') + '</span><span>' + (alarmOn ? '알람 ON' : '알람 OFF') + '</span>';
+  ab.addEventListener('click', toggleAlarm);
+  wrap.appendChild(ab);
+  wrap.classList.add('on');
 }
 var _poScrollY = 0;
 /* 전체화면 회의실: 주소창 접힘·키보드 높이에 맞춰 화면 높이를 고정 */
@@ -1025,6 +1079,7 @@ function setView(id){
   if(!state.isOwner && id !== 'chat'){ id = 'chat'; }
   state.view = id;
   [].forEach.call(document.querySelectorAll('#tabs .tab[data-view]'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
+  [].forEach.call(document.querySelectorAll('#chatTopTabs .cttb[data-view]'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
   [].forEach.call(document.querySelectorAll('.view'), function(v){ v.classList.toggle('on', v.id === 'view-' + id); });
   var body = document.body, root = document.documentElement;
   if(id === 'chat'){
@@ -1249,6 +1304,16 @@ function doShareSchedule(){
 function cleanMsgTitle(text){
   return String(text || '').replace(/^@\S+\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 80);
 }
+function openTextSelect(m){
+  var ta = document.getElementById('tsText');
+  if(!ta) return;
+  ta.value = String((m && m.text) || '');            /* textContent만 사용 → XSS 안전 */
+  ta.scrollTop = 0;
+  var who = document.getElementById('tsWho');
+  if(who) who.textContent = (m && m.name ? m.name : '비서') + ' · ' + fmtTime(m && m.ts);
+  ovOpenModal('textSelModal');
+  setTimeout(function(){ try{ ta.focus(); ta.setSelectionRange(0, 0); }catch(e){} }, 80);
+}
 function openSaveSchedule(m){
   svMsgKey = (m && m.__key) || null;
   var t = document.getElementById('svTitle');
@@ -1344,8 +1409,7 @@ function openLightboxByData(data){
   openLightbox(list, idx);
 }
 function renderChat(){
-  var head = $('#chatHead');
-  head.innerHTML = '<b>' + ROOM_EMOJI[state.room] + ' ' + ROOM_NAME[state.room] + '</b>';
+  /* 12-01: 채팅 헤더의 '🏛️ 대회의실' 제목 삭제 — 뒤로가기·검색·일정 공유·전체 채팅 삭제만 유지 */
   var box = $('#chatBox');
   var all = (state.messages[state.room] || []).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   var q = searchQuery.trim().toLowerCase();
@@ -1431,17 +1495,20 @@ function renderChat(){
       }
     }
     var reps = listify(m.replies).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
-    var acts = el('div', 'macts');
-    var rBtn = el('button', 'mact2', '💬 댓글' + (reps.length ? ' ' + reps.length : ''));
-    rBtn.type = 'button';
-    rBtn.title = '이 메시지의 댓글 보기·접기';
-    rBtn.addEventListener('click', function(){
-      if(!m.__key) return;
-      openReplies[m.__key] = !openReplies[m.__key];
-      renderChat();
-    });
-    acts.appendChild(rBtn);
-    bd.appendChild(hd); bd.appendChild(bub); bd.appendChild(acts);
+    /* 12-01: 말풍선 아래 💬 댓글 버튼은 삭제. 이미 달린 댓글의 펌침 머리글만 남긴다. */
+    bd.appendChild(hd); bd.appendChild(bub);
+    if(reps.length && m.__key && !openReplies[m.__key]){
+      var acts = el('div', 'macts');
+      var rBtn = el('button', 'mact2', '💬 댓글 ' + reps.length + '개 보기');
+      rBtn.type = 'button';
+      rBtn.title = '이 메시지의 댓글 보기';
+      rBtn.addEventListener('click', function(){
+        openReplies[m.__key] = true;
+        renderChat();
+      });
+      acts.appendChild(rBtn);
+      bd.appendChild(acts);
+    }
     bindMsgPopup(bub, m);
     bindMsgPopup(hd, m);
     if(m.__key && openReplies[m.__key]){
@@ -1455,7 +1522,7 @@ function renderChat(){
       rx.addEventListener('click', function(){ openReplies[m.__key] = false; renderChat(); });
       rhd.appendChild(rx);
       rwrap.appendChild(rhd);
-      if(!reps.length) rwrap.appendChild(el('div', 'mreply', '아직 댓글이 없어요. 말풍선을 길게 누르거나 💬 댓글로 답장을 남겨 보세요.'));
+      if(!reps.length) rwrap.appendChild(el('div', 'mreply', '아직 댓글이 없어요. 말풍선을 1초간 길게 누르면 답장(댓글)을 남길 수 있어요.'));
       reps.forEach(function(rp){
         var r = el('div', 'mreply' + (rp.pid ? ' sub' : ''));
         if(rp.pid) r.appendChild(el('span', 'mrtg', '↳ ' + (rp.pname || '댓글') + '에게'));
@@ -1534,7 +1601,7 @@ function replyFileBox(rp){
   });
   return box;
 }
-var _lpAt = 0, LP_MS = 2000;   /* 메시지 팝업은 2초 길게 누를 때만 열림 */
+var _lpAt = 0, LP_MS = 1000;   /* 12-01: 1초 길게 누르면 메시지 메뉴가 바로 열림 */
 function bindMsgPopup(node, m){
   if(!node) return;
   var timer = null, sx = 0, sy = 0;
@@ -1577,6 +1644,7 @@ function openMsgMenu(m){
   }
   mb('💬', '답장(댓글)', '', function(){ closeMsgMenu(); startReply(m); });
   mb('📅', '일정저장', '', function(){ closeMsgMenu(); openSaveSchedule(m); });
+  if(String(m.text || '').trim()) mb('📋', '텍스트 선택', '', function(){ closeMsgMenu(); openTextSelect(m); });
   if(String(m.text || '').trim()) mb('📋', '복사', '', function(){ closeMsgMenu(); copyText(String(m.text || ''), '메시지를 복사했어요'); });
   var mine = (m.sid === 'me' || m.sid === 'sangho' || m.sid === state.sender);
   if(state.isOwner || mine){
@@ -2901,6 +2969,15 @@ function start(){
   });
   $('#shareGo').addEventListener('click', doShareSchedule);
   $('#svSave').addEventListener('click', saveScheduleFromMessage);
+  if($('#tsCopy')) $('#tsCopy').addEventListener('click', function(){
+    var ta = document.getElementById('tsText'); if(!ta) return;
+    copyText(ta.value, '메시지 본문을 복사했어요');
+  });
+  if($('#tsSelect')) $('#tsSelect').addEventListener('click', function(){
+    var ta = document.getElementById('tsText'); if(!ta) return;
+    try{ ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    toast('전체 선택했어요. 길게 눌러 복사할 수 있어요');
+  });
   [].forEach.call(document.querySelectorAll('[data-close]'), function(b){
     b.addEventListener('click', function(){
       ovCloseById(b.getAttribute('data-close'));
