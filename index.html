@@ -1643,15 +1643,16 @@ function openMsgMenu(m){
     card.appendChild(b);
   }
   mb('💬', '답장(댓글)', '', function(){ closeMsgMenu(); startReply(m); });
-  mb('📅', '일정저장', '', function(){ closeMsgMenu(); openSaveSchedule(m); });
-  if(String(m.text || '').trim()) mb('📋', '텍스트 선택', '', function(){ closeMsgMenu(); openTextSelect(m); });
+  mb('📅', '일정저장', '', function(){ runAfterMenuClose(function(){ openSaveSchedule(m); }); });
+  if(String(m.text || '').trim()) mb('📋', '텍스트 선택', '', function(){ runAfterMenuClose(function(){ openTextSelect(m); }); });
   if(String(m.text || '').trim()) mb('📋', '복사', '', function(){ closeMsgMenu(); copyText(String(m.text || ''), '메시지를 복사했어요'); });
   var mine = (m.sid === 'me' || m.sid === 'sangho' || m.sid === state.sender);
   if(state.isOwner || mine){
     mb('🗑️', '삭제', 'danger', function(){
-      closeMsgMenu();
-      askConfirm('이 메시지를 삭제할까요?' + (state.isOwner ? '\n(대장님은 모든 메시지를 삭제할 수 있어요)' : ''), function(){
-        db.ref('office/messages/' + state.room + '/' + m.__key).remove().catch(function(e){ toast('삭제 실패: ' + ((e && e.message) || e)); });
+      runAfterMenuClose(function(){
+        askConfirm('이 메시지를 삭제할까요?' + (state.isOwner ? '\n(대장님은 모든 메시지를 삭제할 수 있어요)' : ''), function(){
+          db.ref('office/messages/' + state.room + '/' + m.__key).remove().catch(function(e){ toast('삭제 실패: ' + ((e && e.message) || e)); });
+        });
       });
     });
   }
@@ -1665,6 +1666,24 @@ function closeMsgMenu(){
   if(ovIsTop('menu')){ ovCloseTop(); return; }
   var mm = $('#msgMenu'); if(mm) mm.classList.remove('on');
   for(var i = _ovStack.length - 1; i >= 0; i--){ if(_ovStack[i].name === 'menu'){ _ovStack.splice(i, 1); break; } }
+}
+/* 팝업 닫기(history.back)가 끝난 뒤에 다음 화면을 연다.
+   바로 열면 뒤로가기 이벤트가 새로 연 모달을 닫아 버리는 경합이 생긴다. */
+function runAfterMenuClose(fn){
+  var hasMenu = false;
+  for(var i = _ovStack.length - 1; i >= 0; i--){ if(_ovStack[i].name === 'menu'){ hasMenu = true; break; } }
+  if(!hasMenu){ fn(); return; }
+  var done = false, guard = null;
+  function fire(){
+    if(done) return;
+    done = true;
+    window.removeEventListener('popstate', fire);
+    if(guard) clearTimeout(guard);
+    setTimeout(fn, 0);            /* ovPopNow가 스택을 정리한 다음 티켓에서 연다 */
+  }
+  window.addEventListener('popstate', fire);
+  guard = setTimeout(fire, 400);   /* popstate가 오지 않는 환경 대비 */
+  closeMsgMenu();
 }
 /* ===================== ＋ 하단 시트 (답할 비서 · 파일·미디어 첨부) ===================== */
 var mentionTarget = '@all';
