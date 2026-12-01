@@ -1944,7 +1944,8 @@ function jumpToMessage(key, replyKey, q){
   if(!key) return;
   if(!document.getElementById('msg-' + key)){ toast('메시지를 찾지 못했어요'); return; }
   jumpTarget = { key: key, replyKey: replyKey || null, q: String(q || searchQuery || '').trim() };
-  openReplies[key] = true;
+  var parent = (state.messages[state.room] || []).filter(function(x){ return x && x.__key === key; })[0];
+  openReplies[key] = !!(parent && listify(parent.replies).length);   /* 댓글이 있을 때만 댓글 영역 펼침 */
   searchOn = false;
   searchQuery = '';
   var bar = $('#chatSearch');
