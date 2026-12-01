@@ -2192,14 +2192,10 @@ function composeDlName(){
   var typed = inp ? String(inp.value || '').trim() : '';
   var sp = splitFileName(dlPending.name);
   if(!typed) return dlPending.name;
-  var safe = typed.replace(/[\\/:*?"<>|\r\n\t]/g, '_').replace(/^\.+/, '').trim();
+  var safe = typed.replace(/[\\/:*?"<>|\r\n\t]/g, '_').replace(/^\.+/, '').replace(/[.\s]+$/, '').trim();
   if(!safe) return dlPending.name;
   if(/\.[A-Za-z0-9]{2,8}$/.test(safe)) return safe;   /* 직접 확장자를 쓴 경우 그대로 */
   return safe + sp.ext;
-}
-function cancelDlSave(){
-  dlPending = null;
-  toast('저장을 취소했어요');
 }
 function confirmDlSave(){
   if(!dlPending) return;
