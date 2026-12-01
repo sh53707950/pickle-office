@@ -1312,7 +1312,7 @@ function openTextSelect(m){
   var who = document.getElementById('tsWho');
   if(who) who.textContent = (m && m.name ? m.name : '비서') + ' · ' + fmtTime(m && m.ts);
   ovOpenModal('textSelModal');
-  setTimeout(function(){ try{ ta.focus(); ta.setSelectionRange(0, 0); }catch(e){} }, 80);
+  setTimeout(function(){ try{ ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; }catch(e){} }, 80);
 }
 function openSaveSchedule(m){
   svMsgKey = (m && m.__key) || null;
