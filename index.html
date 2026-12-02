@@ -621,6 +621,56 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .trblock.open .trblock-b{-webkit-line-clamp:unset;display:block}
 .trblock .trmore{border:0;background:transparent;color:#A9613A;font:inherit;font-size:10px;font-weight:900;
   padding:2px 0 0;cursor:pointer}
+
+/* ============================================================
+   v1.6 (2026-12-03) · 참여자 체험단 공개 · 웹 가로/세로 회전 대응
+   ============================================================ */
+/* ① 체험단 보기 전용 표시 */
+.trro{flex:0 0 auto;display:none;align-items:center;font-size:11px;font-weight:900;color:#7A5A2B;background:#FFF4E2;
+  border:1px solid #EED9BB;border-radius:12px;padding:0 10px;white-space:nowrap}
+.trcard.ro{cursor:default}
+.trcard.ro:active{transform:none}
+/* ② 노치·홈바 안전영역: 가로·세로 어느 쪽에서도 헤더와 입력줄이 화면 밖으로 나가지 않게 */
+.top{padding-top:calc(14px + env(safe-area-inset-top));
+  padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px, env(safe-area-inset-right))}
+.workspace{padding-left:max(10px, env(safe-area-inset-left));padding-right:max(10px, env(safe-area-inset-right))}
+.view.on.chatview{padding-left:max(10px, env(safe-area-inset-left));padding-right:max(10px, env(safe-area-inset-right))}
+.view.on.chatview .composer{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+/* ③ 낮은 화면(휴대폰 가로모드·태블릿 가로): 여백과 카드 높이를 줄여 겹침 방지 */
+@media (orientation:landscape) and (max-height:600px){
+  .top{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px}
+  .ava{width:38px;height:38px;font-size:19px}
+  .t1{font-size:14.5px}
+  .banner{padding:11px 13px;border-radius:16px}
+  .banner h1{font-size:15.5px;margin:5px 0 3px}
+  .banner p{font-size:11px;line-height:1.4}
+  .chips{margin-top:6px}
+  .chip{padding:5px 9px;font-size:10.5px}
+  .mapbar{margin-top:7px;padding:7px 9px 8px}
+  .mapbar .mb-stats{margin-top:5px}
+  .week-card{margin-top:8px;padding:10px 11px}
+  .week-card .wk-scroll{max-height:34vh}
+  .trstats{margin-top:8px}
+  .trstat{padding:6px 2px}
+  .trstat b{font-size:16px}
+  .trsearch{margin-top:7px}
+  .trcard{margin-top:7px;padding:10px 12px}
+  .view.on.chatview #chatNotice{padding:4px 9px;font-size:10.5px;margin-bottom:4px}
+  .view.on.chatview .chatbox{padding:8px 8px 4px}
+}
+/* ④ 아주 낮은 화면: 왼쪽 탭을 더 좁혀 채팅 폭을 확보 */
+@media (orientation:landscape) and (max-height:470px){
+  .tabs{width:96px;flex:0 0 96px;top:6px;padding:5px;gap:3px;border-radius:14px}
+  .tab{flex-direction:row;gap:5px;padding:6px 5px;font-size:10.5px}
+  .tab .ic{font-size:14px}
+  #chatNotice .cn-sub{display:none}
+  .view.on.chatview .chatbox{border-radius:12px}
+}
+/* ⑤ 세로모드 소형 화면 */
+@media (max-width:380px) and (orientation:portrait){
+  .banner h1{font-size:16.5px}
+  .trstat b{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -629,7 +679,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.5</span></div>
+      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.6</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -673,7 +723,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 
     <!-- 2. 회의실 -->
     <section class="view chatview" id="view-chat">
-      <div class="chattop" id="chatTopTabs" aria-label="대장님 전용 화면 전환"></div>
+      <div class="chattop" id="chatTopTabs" aria-label="화면 전환"></div>
       <div class="chathead" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <div style="display:flex;align-items:center;gap:6px;min-width:0">
           <button class="ch-back" id="chatBackBtn" type="button" aria-label="오피스 맵으로" title="오피스 맵으로">←</button>
@@ -717,7 +767,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
     <section class="view" id="view-trials">
       <div class="banner" style="padding:14px 15px">
         <h1 style="font-size:16px;margin:2px 0 3px">🧪 체험단 신청·당첨 관리</h1>
-        <p>신청·당첨 현황을 여기서 정리해요. 카드를 누르면 수정·삭제할 수 있어요.<br><span style="font-size:11px;color:#A6927F">· 신청 내용·사연은 v1.5(12/2)부터 기록된 건부터 카드에 표시되고, 완료 건은 30일 보관 뒤 자동 정리됩니다.</span></p>
+        <p>신청·당첨 현황을 이 화면에서 함께 확인해요. <span id="trOwnerOnly">카드를 누르면 수정·삭제할 수 있어요.</span><br><span style="font-size:11px;color:#A6927F">· v1.6(12/3)부터 참여인원 모두가 이 화면을 볼 수 있어요. 신청 내용·사연은 v1.5(12/2)부터 기록된 건부터 카드에 표시되고, 완료 건은 30일 보관 뒤 자동 정리됩니다.</span></p>
       </div>
       <div class="trstats" id="trStats">
         <div class="trstat" data-k="all"><b id="trCAll">0</b><span>전체</span></div>
@@ -727,6 +777,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
       </div>
       <div class="trsearch">
         <input type="text" id="trSearch" placeholder="상품명·플랫폼·키워드 검색" autocomplete="off" enterkeyhint="search">
+        <span class="trro" id="trReadOnly">👀 보기 전용</span>
         <button class="btn primary" id="trAdd" type="button">＋ 추가</button>
       </div>
       <div class="trfilters">
@@ -742,7 +793,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">심상호 합동 비서실 v1.5 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">심상호 합동 비서실 v1.6 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -833,7 +884,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">심상호 합동 비서실 v1.5 · Firebase 실시간 동기화</div>
+      <div class="foot">심상호 합동 비서실 v1.6 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1032,7 +1083,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.5';   /* v1.5 — 화면·빌드 버전 동기화용 */
+var PO_VERSION = '1.6';   /* v1.6 — 화면·빌드 버전 동기화용 */
 /* ===================== data ===================== */
 var firebaseConfig = {
   apiKey: "AIzaSyDRyswOALNJblVulyYjJxqCwYsEOVNGu44",
@@ -1221,9 +1272,11 @@ var TABS = [
   {id:'team',  ic:'📊', label:'참여인원'},
   {id:'memo',  ic:'📝', label:'메모'}
 ];
+/* v1.6: 대장이 아니어도 오피스맵·회의실·체험단 메뉴는 볼 수 있다 */
+var PUBLIC_TABS = ['map','chat','trials'];
 function buildTabs(){
   var nav = $('#tabs'); nav.innerHTML = '';
-  var list = state.isOwner ? TABS : TABS.filter(function(t){ return t.id === 'chat'; });
+  var list = state.isOwner ? TABS : TABS.filter(function(t){ return PUBLIC_TABS.indexOf(t.id) !== -1; });
   list.forEach(function(t){
     var b = el('button', 'tab' + (state.view === t.id ? ' on' : ''));
     b.setAttribute('data-view', t.id);
@@ -1262,8 +1315,9 @@ function renderChatTopTabs(){
   var wrap = $('#chatTopTabs');
   if(!wrap) return;
   wrap.innerHTML = '';
-  if(!state.isOwner){ wrap.classList.remove('on'); return; }
-  CHAT_TOP_TABS.forEach(function(t){
+  var list = state.isOwner ? CHAT_TOP_TABS : CHAT_TOP_TABS.filter(function(t){ return PUBLIC_TABS.indexOf(t.id) !== -1; });
+  if(!list.length){ wrap.classList.remove('on'); return; }
+  list.forEach(function(t){
     var b = el('button', 'cttb' + (state.view === t.id ? ' on' : ''));
     b.type = 'button';
     b.setAttribute('data-view', t.id);
@@ -1303,7 +1357,7 @@ function bindViewport(){
   applyViewportHeight();
 }
 function setView(id){
-  if(!state.isOwner && id !== 'chat'){ id = 'chat'; }
+  if(!state.isOwner && PUBLIC_TABS.indexOf(id) === -1){ id = 'chat'; }
   state.view = id;
   [].forEach.call(document.querySelectorAll('#tabs .tab[data-view]'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
   [].forEach.call(document.querySelectorAll('#chatTopTabs .cttb[data-view]'), function(b){ b.classList.toggle('on', b.getAttribute('data-view') === id); });
@@ -3175,7 +3229,7 @@ function renderMapTrials(){
   var rec = document.getElementById('mbRecent');
   if(!rec) return;
   rec.innerHTML = '';
-  if(!all.length){ rec.textContent = '아직 등록된 체험단이 없어요. 🧪 탭에서 추가할 수 있어요.'; return; }
+  if(!all.length){ rec.textContent = state.isOwner ? '아직 등록된 체험단이 없어요. 🧪 탭에서 추가할 수 있어요.' : '아직 등록된 체험단이 없어요. 등록되면 여기에 바로 보여요.'; return; }
   var top = on.slice().sort(function(a, b){
     var da = trDaysLeft(a.due), db2 = trDaysLeft(b.due);
     if(da === null) da = 99999; if(db2 === null) db2 = 99999;
@@ -3256,7 +3310,7 @@ function renderTrials(){
   if(!box) return;
   box.innerHTML = '';
   if(!all.length){
-    box.appendChild(el('div', 'trempty', '아직 등록된 체험단이 없어요.\n＋ 추가로 신청 내역을 등록해 보세요.'));
+    box.appendChild(el('div', 'trempty', state.isOwner ? '아직 등록된 체험단이 없어요.\n＋ 추가로 신청 내역을 등록해 보세요.' : '아직 등록된 체험단이 없어요.'));
     return;
   }
   var items = trSorted(trFiltered(all));
@@ -3293,8 +3347,15 @@ function renderTrials(){
       }
     }
     if(t.note){ card.appendChild(el('div', 'trnote', t.note)); }
-    card.addEventListener('click', function(){ openTrialsModal(t.__key); });
-    card.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openTrialsModal(t.__key); } });
+    if(state.isOwner){
+      card.addEventListener('click', function(){ openTrialsModal(t.__key); });
+      card.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openTrialsModal(t.__key); } });
+    }else{
+      /* v1.6: 참여자는 카드를 눌러도 수정창이 열리지 않는다 (내용만 확인) */
+      card.classList.add('ro');
+      card.removeAttribute('role');
+      card.removeAttribute('tabindex');
+    }
     box.appendChild(card);
   });
 }
@@ -3407,7 +3468,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v1.4 (2026-12-02)');
+  info.push('앱 버전: v1.6 (2026-12-03)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var lv = document.getElementById('pfLeave');
@@ -3594,6 +3655,10 @@ function mountApp(){
   if(!state.isOwner){
     if($('#addAstCard')) $('#addAstCard').style.display = 'none';
     if($('#inviteCard')) $('#inviteCard').style.display = 'none';
+    /* v1.6: 참여자는 체험단을 보기만 한다 (추가·수정·삭제·30일 자동 정리는 대장 전용 유지) */
+    if($('#trAdd')) $('#trAdd').style.display = 'none';
+    if($('#trReadOnly')) $('#trReadOnly').style.display = 'inline-flex';
+    if($('#trOwnerOnly')) $('#trOwnerOnly').style.display = 'none';
     state.room = 'hall';
     state.view = 'chat';
   }
@@ -3990,6 +4055,20 @@ start();
 try{ pushThemeToAndroid(); }catch(e){}
 document.addEventListener('visibilitychange', function(){ if(!document.hidden){ pushThemeToAndroid(); } });
 window.addEventListener('orientationchange', function(){ setTimeout(pushThemeToAndroid, 300); });
+/* v1.6: 가로/세로 회전 — 화면 높이·입력창·채팅 스크롤을 회전 뒤 상태로 다시 맞춘다 (WebView 상태 유지) */
+function poOnRotate(){
+  applyViewportHeight();
+  autosizeMsg();
+  if(state.view === 'chat'){ setTimeout(scrollChat, 60); }
+}
+window.addEventListener('orientationchange', function(){ setTimeout(poOnRotate, 320); });
+/* 주소창 접힘처럼 높이만 바뀌는 resize에서는 채팅 스크롤을 건드리지 않는다 (bindViewport가 높이만 다시 맞춤) */
+try{
+  var _poLandMq = window.matchMedia('(orientation: landscape)');
+  if(_poLandMq && _poLandMq.addEventListener){
+    _poLandMq.addEventListener('change', function(){ setTimeout(poOnRotate, 320); });
+  }
+}catch(e){}
 
 </script>
 </body>
