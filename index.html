@@ -56,7 +56,7 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 /* 4. 휴대폰 세로모드: 최상위 메뉴를 최상단 가로 바 고정 */
 @media (max-width:600px) and (orientation:portrait){
   .workspace{flex-direction:column;gap:10px;padding:0 10px 20px}
-  .tabs{width:100%;flex:none;position:sticky;top:6px;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px;border-radius:16px}
+  .tabs{width:100%;flex:none;position:sticky;top:6px;z-index:30;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:3px;padding:5px;border-radius:16px}
   .tab{flex-direction:column;gap:2px;padding:7px 2px;font-size:10px;text-align:center}
   main{width:100%}
 }
@@ -518,6 +518,58 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .chattop .cttb:active{transform:scale(.97)}
 .bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mtextsel{width:100%;min-height:130px;max-height:40dvh;border:1px solid var(--line);border-radius:12px;background:#FFFDF8;color:#463527;padding:10px 11px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* ============================================================
+   v1.4 (2026-12-02) · ① 답글 → 최신글 원글 카드  ② 체험단 관리
+   ============================================================ */
+/* ① 최신글로 올라온 답글 말풍선의 원글 미리보기 카드 ( 탭하면 원글로 이동 ) */
+.qcard{display:flex;gap:7px;align-items:flex-start;border:1px solid #EADCC8;background:#FFF8EC;border-radius:11px;padding:7px 9px;margin-bottom:6px;cursor:pointer;max-width:100%}
+.qcard:active{background:#FFF1DE}
+.qcard .qic{font-size:12px;flex:0 0 auto;line-height:1.45}
+.qcard .qbd{min-width:0;flex:1}
+.qcard .qn{font-size:10.5px;font-weight:900;color:#8A6A45;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qcard .qt{font-size:11px;color:#6E5B4A;margin-top:1px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.qcard .qgo{font-size:10px;font-weight:900;color:#A9613A;flex:0 0 auto;align-self:center;white-space:nowrap}
+/* ② 체험단 신청·당첨 관리 */
+.trstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:11px}
+.trstat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 2px;text-align:center;box-shadow:var(--shadow2)}
+.trstat b{display:block;font-size:19px;line-height:1.15;color:#3F2E1E;letter-spacing:-.03em}
+.trstat span{display:block;font-size:9.5px;font-weight:800;color:#A6927F;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trstat.warn{background:#FFF2EA;border-color:#F5D6C4}
+.trstat.warn b{color:#C2542A}
+.trsearch{display:flex;gap:7px;margin-top:10px}
+.trsearch input{flex:1;min-width:0;border:1px solid var(--line);border-radius:13px;background:#FFFDF8;padding:10px 12px;font:inherit;font-size:12.5px;color:#463527;outline:none}
+.trsearch .btn{flex:0 0 auto;padding:0 14px;font-size:12.5px}
+.trfilters{display:flex;gap:7px;margin-top:8px;align-items:center}
+.trftabs{flex:1;min-width:0;display:flex;gap:2px;background:#F3EBDF;border-radius:12px;padding:3px}
+.trftabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px 0;font:inherit;font-size:11.5px;font-weight:900;color:#8A7563;cursor:pointer}
+.trftabs button.on{background:#fff;color:#4B3B2E;box-shadow:0 2px 6px rgba(139,79,41,.12)}
+#trSort{flex:0 0 auto;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 6px;font:inherit;font-size:11.5px;font-weight:900;color:#7A5A2B;outline:none}
+.trcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-top:9px;box-shadow:var(--shadow2);cursor:pointer;transition:transform .1s}
+.trcard:active{transform:scale(.99)}
+.trcard.done{opacity:.7}
+.trtop{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.trtag{font-size:10px;font-weight:900;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap}
+.trtag.p11{background:#FFECEC;color:#C0392B;border-color:#F8D4D1}
+.trtag.pssg{background:#FFF6DA;color:#9A6B00;border-color:#F2E2AE}
+.trtag.phot{background:#F1ECFB;color:#6B4FA8;border-color:#E2D8F6}
+.trtag.petc{background:#EEF2F4;color:#5B6B75;border-color:#DCE4E8}
+.trtag.st_on{background:#E8F5EC;color:#2F7D50;border-color:#CFE8D9}
+.trtag.st_done{background:#F1EDE7;color:#8A7563;border-color:#E5DCD0}
+.trtag.rs_wait{background:#FFF8E6;color:#9A7B20;border-color:#F0E4BC}
+.trtag.rs_win{background:#E7F5EC;color:#1E7A45;border-color:#CBE9D7}
+.trtag.rs_lose{background:#FBEDEC;color:#A64437;border-color:#F2D6D2}
+.trtitle{font-size:13.5px;font-weight:900;color:#3F2E1E;line-height:1.35;letter-spacing:-.02em;word-break:break-word}
+.trmeta{font-size:11px;color:#8A7563;margin-top:3px;line-height:1.45;word-break:break-word}
+.trmeta b{color:#7A5A2B;font-weight:800}
+.trnote{margin-top:5px;font-size:11px;color:#6E5B4A;background:#FFFBF2;border:1px dashed #F0E3D0;border-radius:9px;padding:5px 8px;line-height:1.45;word-break:break-word}
+.trempty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:18px 14px;text-align:center;color:#A6927F;font-size:12px;margin-top:10px;line-height:1.6}
+.trdel{width:100%;margin-top:12px;border:1px solid #F0C9C4;background:#FFF6F4;color:#B33B2E;border-radius:12px;padding:10px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
+.msheet textarea{width:100%;min-height:62px;border:1px solid var(--line);background:#FFFDF8;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;color:#463527;outline:none;resize:vertical}
+.msheet select{width:100%;border:1px solid var(--line);background:#FFFDF8;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;color:#463527;outline:none}
+.trfrm{margin-top:9px}
+.trfrm .lbl{margin-top:8px}
+@media (max-width:380px){ .trstat b{font-size:17px} .trstat span{font-size:9px} }
 </style>
 </head>
 <body>
@@ -526,7 +578,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.3</span></div>
+      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.4</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -598,7 +650,39 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
       </div>
     </section>
 
-    <!-- 3. 참여인원 -->
+    <!-- 3. 체험단 신청·당첨 관리 (v1.4) -->
+    <section class="view" id="view-trials">
+      <div class="banner" style="padding:14px 15px">
+        <h1 style="font-size:16px;margin:2px 0 3px">🧪 체험단 신청·당첨 관리</h1>
+        <p>신청·당첨 현황을 여기서 정리해요. 카드를 누르면 수정·삭제할 수 있어요.</p>
+      </div>
+      <div class="trstats" id="trStats">
+        <div class="trstat" data-k="all"><b id="trCAll">0</b><span>전체</span></div>
+        <div class="trstat" data-k="on"><b id="trCOn">0</b><span>진행중</span></div>
+        <div class="trstat" data-k="done"><b id="trCDone">0</b><span>완료</span></div>
+        <div class="trstat warn" data-k="soon"><b id="trCSoon">0</b><span>7일 내 마감</span></div>
+      </div>
+      <div class="trsearch">
+        <input type="text" id="trSearch" placeholder="상품명·플랫폼·키워드 검색" autocomplete="off" enterkeyhint="search">
+        <button class="btn primary" id="trAdd" type="button">＋ 추가</button>
+      </div>
+      <div class="trfilters">
+        <div class="trftabs" id="trFilterTabs">
+          <button type="button" data-f="all" class="on">전체</button>
+          <button type="button" data-f="on">진행중</button>
+          <button type="button" data-f="done">완료</button>
+        </div>
+        <select id="trSort" aria-label="정렬">
+          <option value="due">마감일순</option>
+          <option value="applied">신청일순</option>
+          <option value="status">상태순</option>
+        </select>
+      </div>
+      <div id="trList"></div>
+      <div class="foot">심상호 합동 비서실 v1.4 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+    </section>
+
+    <!-- 4. 참여인원 -->
     <section class="view" id="view-team">
       <div class="banner" style="padding:14px 15px">
         <h1 style="font-size:16px;margin:2px 0 3px">📊 참여인원</h1>
@@ -769,6 +853,41 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   </div>
 </div>
 
+<!-- 🧪 체험단 추가·수정 모달 (v1.4) -->
+<div id="trModal" class="modal">
+  <div class="msheet">
+    <div class="mhead2"><b id="trModalTitle">🧪 체험단 추가</b><button class="mclose" type="button" data-close="trModal">✕</button></div>
+    <p class="mdesc" id="trModalDesc">모르는 항목은 비워 두세요. 마감일을 비우면 '미확인'으로 저장돼요.</p>
+    <label class="lbl">플랫폼</label>
+    <select id="trFPlatform">
+      <option value="11번가">11번가</option>
+      <option value="SSG">SSG (이마트몰)</option>
+      <option value="핫딜헌터">핫딜헌터</option>
+      <option value="기타">기타</option>
+    </select>
+    <label class="lbl">상품명</label>
+    <input type="text" id="trFTitle" placeholder="상품명 (필수)" autocomplete="off" maxlength="80">
+    <div class="mrow2">
+      <div><label class="lbl">상태</label><select id="trFStatus"><option value="진행중">진행중</option><option value="완료">완료</option></select></div>
+      <div><label class="lbl">당첨 여부</label><select id="trFResult"><option value="대기">대기</option><option value="당첨">당첨</option><option value="미당첨">미당첨</option></select></div>
+    </div>
+    <div class="mrow2">
+      <div><label class="lbl">신청일</label><input type="date" id="trFApplied"></div>
+      <div><label class="lbl">마감일</label><input type="date" id="trFDue"></div>
+    </div>
+    <div class="mrow2">
+      <div><label class="lbl">발표일</label><input type="date" id="trFAnnounce"></div>
+      <div><label class="lbl">키워드</label><input type="text" id="trFKeyword" placeholder="예: 소이허니" autocomplete="off" maxlength="60"></div>
+    </div>
+    <label class="lbl">미션 (리뷰 조건)</label>
+    <input type="text" id="trFMission" placeholder="예: 상품평 100자 + 사진 1장" autocomplete="off" maxlength="120">
+    <label class="lbl">메모</label>
+    <textarea id="trFNote" placeholder="확인한 내용·주의사항" maxlength="400"></textarea>
+    <div class="mrow"><button class="btn primary" id="trSave" type="button" style="flex:1">저장</button><button class="btn ghost" type="button" data-close="trModal" style="flex:1">취소</button></div>
+    <button class="trdel" id="trDelete" type="button" style="display:none">🗑 이 항목 삭제</button>
+  </div>
+</div>
+
 <!-- 메시지 → 📋 텍스트 선택 모달 (12-01) -->
 <div id="textSelModal" class="modal">
   <div class="msheet">
@@ -888,7 +1007,7 @@ var PALETTE = ['#8E5AD1','#3D8BD9','#2F9E68','#D9773A','#C9587A','#6B7FD1','#B88
 var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A'};
 
 var state = {
-  assistants:{}, joinRequests:{}, messages:{hall:[]}, tasks:{}, limits:{}, notes:{},
+  assistants:{}, joinRequests:{}, messages:{hall:[]}, tasks:{}, limits:{}, notes:{}, trials:{},
   schedule:null,
   connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, selfProfile:null
 };
@@ -1030,6 +1149,7 @@ function hideTopBubble(){
 var TABS = [
   {id:'map',   ic:'🗺️', label:'오피스 맵'},
   {id:'chat',  ic:'💬', label:'회의실'},
+  {id:'trials',ic:'🧪', label:'체험단'},
   {id:'team',  ic:'📊', label:'참여인원'},
   {id:'memo',  ic:'📝', label:'메모'}
 ];
@@ -1066,6 +1186,7 @@ function toggleAlarm(){
 var CHAT_TOP_TABS = [
   {id:'map',  ic:'🗺️', label:'오피스 맵'},
   {id:'chat', ic:'💬', label:'회의실'},
+  {id:'trials', ic:'🧪', label:'체험단'},
   {id:'team', ic:'📊', label:'참여인원'},
   {id:'memo', ic:'📝', label:'메모'}
 ];
@@ -1128,6 +1249,7 @@ function setView(id){
   }else{
     body.classList.remove('po-chatlock'); root.classList.remove('po-chatlock');
     applyViewportHeight();
+    if(id === 'trials') renderTrials();
     try{ window.scrollTo(0, _poScrollY || 0); }catch(e){}
   }
 }
@@ -1449,7 +1571,7 @@ function openLightboxByData(data){
 function renderChat(){
   /* 12-01: 채팅 헤더의 '🏛️ 대회의실' 제목 삭제 — 뒤로가기·검색·일정 공유·전체 채팅 삭제만 유지 */
   var box = $('#chatBox');
-  var all = (state.messages[state.room] || []).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+  var all = (state.messages[state.room] || []).filter(function(m){ return m && typeof m === 'object'; }).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   var q = searchQuery.trim().toLowerCase();
   var msgs = q ? all.filter(function(m){ return m && !m.sys && msgMatches(m, q); }) : all;
   if($('#chatSearchCount')) $('#chatSearchCount').textContent = q ? (msgs.length + '건') : '';
@@ -1473,6 +1595,7 @@ function renderChat(){
     box.appendChild(more);
   }
   msgs.forEach(function(m){
+    if(!m || typeof m !== 'object') return;   /* v1.4: 비정상 DB 항목은 그리지 않는다 (빈 말풍선 방지) */
     if(m && m.sys){
       var srow = el('div', 'msg sysrow');
       var sbd = el('div', 'bd');
@@ -1538,7 +1661,9 @@ function renderChat(){
     }
     var reps = listify(m.replies).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
     /* 12-01: 말풍선 아래 💬 댓글 버튼은 삭제. 이미 달린 댓글의 펌침 머리글만 남긴다. */
-    bd.appendChild(hd); bd.appendChild(bub);
+    bd.appendChild(hd);
+    if(m.replyTo && m.replyTo.key) bd.appendChild(replyQuoteCard(m));   /* v1.4: 원글 링크 카드 */
+    bd.appendChild(bub);
     if(reps.length && m.__key && !openReplies[m.__key]){
       var acts = el('div', 'macts');
       var rBtn = el('button', 'mact2', '💬 댓글 ' + reps.length + '개 보기');
@@ -1835,6 +1960,44 @@ function pushReplyTo(key, base, text, files, parent){
   obj.ts = firebase.database.ServerValue.TIMESTAMP;
   return db.ref('office/messages/' + state.room + '/' + key + '/replies').push(obj);
 }
+/* v1.4: 답글을 대회의실 맨 아래 새 말풍선으로도 등록. 원글 키·미리보기를 replyTo에 담는다.
+   답글 → 새 메시지 → (그 새 메시지에 또 답글)로 이어질 때만 다시 올라가므로 무한 루프가 없다. */
+function postReplyLatest(rt, base, text, fileCount){
+  if(!db || !rt || !rt.key) return Promise.resolve();
+  var parent = (state.messages[state.room] || []).filter(function(x){ return x && x.__key === rt.key; })[0] || null;
+  var pv = '';
+  if(parent){
+    var pt = String(parent.text || '').replace(/\s+/g, ' ').trim();
+    if(!pt){ var pf = msgFilesOf(parent); if(pf.length) pt = '📎 ' + (pf[0].name || '첨부파일'); }
+    pv = pt.slice(0, 90);
+  }
+  var body = String(text || '').trim();
+  if(!body) body = fileCount ? ('📎 파일 ' + fileCount + '개') : '(내용 없음)';
+  var obj = {
+    sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
+    text: body, ts: firebase.database.ServerValue.TIMESTAMP, to: null,
+    replyTo: { key: rt.key, name: (parent && parent.name) || rt.name || '비서', text: pv,
+               parent: (rt.parent && rt.parent.name) || '' }
+  };
+  return db.ref('office/messages/' + state.room).push(obj).catch(function(){});
+}
+/* v1.4: 최신글로 올라온 답글 말풍선에 붙는 원글 카드 (탭하면 원글 위치로 이동) */
+function replyQuoteCard(m){
+  var r = m.replyTo || {};
+  var c = el('div', 'qcard');
+  c.setAttribute('role', 'link');
+  c.setAttribute('tabindex', '0');
+  c.setAttribute('title', '원글 메시지로 이동');
+  c.appendChild(el('span', 'qic', '↩'));
+  var b = el('div', 'qbd');
+  b.appendChild(el('span', 'qn', (r.name || '비서') + ' 님 메시지' + (r.parent ? (' · ' + r.parent + ' 님 댓글') : '') + '에 남긴 댓글'));
+  b.appendChild(el('span', 'qt', String(r.text || '').slice(0, 140) || '원글 미리보기가 없어요'));
+  c.appendChild(b);
+  c.appendChild(el('span', 'qgo', '원글로 →'));
+  c.addEventListener('click', function(ev){ ev.stopPropagation(); jumpToMessage(r.key, null, ''); });
+  c.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); jumpToMessage(r.key, null, ''); } });
+  return c;
+}
 /* ===================== 겹쳐 보이는 화면(뷰어·팝업·모달) 뒤로가기 스택 ===================== */
 function ovPush(name, closeFn){
   _ovStack.push({ name: name, close: closeFn });
@@ -1940,9 +2103,30 @@ function paintSearchResults(all, q){
   box.classList.add('on');
 }
 /* 검색 결과 → 해당 메시지(댓글이면 부모 메시지+댓글 펼치기)로 이동하고 검색어를 강조 */
+/* v1.4: 지정한 메시지가 화면에 나올 때까지 이전 대화를 더 불러온다 (최대 8회 · +120건씩) */
+function ensureMsgLoaded(key, cb){
+  if(!db){ cb(false); return; }
+  var r = state.room, tries = 0;
+  (function step(){
+    if(document.getElementById('msg-' + key)){ cb(true); return; }
+    if(tries >= 8){ cb(false); return; }
+    tries++;
+    msgLimit[r] = Math.min((msgLimit[r] || MSG_PAGE) + 120, 2000);
+    bindRoomMessages(r);
+    setTimeout(step, 350);
+  })();
+}
 function jumpToMessage(key, replyKey, q){
   if(!key) return;
-  if(!document.getElementById('msg-' + key)){ toast('메시지를 찾지 못했어요'); return; }
+  if(!document.getElementById('msg-' + key)){
+    /* v1.4: 아직 불러오지 않은 오래된 원글이면 ‘이전 대화’를 더 불러와 찾는다 */
+    toast('원글을 불러오고 있어요…');
+    ensureMsgLoaded(key, function(ok){
+      if(ok){ jumpToMessage(key, replyKey, q); return; }
+      toast('오래된 메시지라 찾지 못했어요. 대화 위쪽의 “↑ 이전 대화 더보기”를 눌러 주세요.');
+    });
+    return;
+  }
   jumpTarget = { key: key, replyKey: replyKey || null, q: String(q || searchQuery || '').trim() };
   var parent = (state.messages[state.room] || []).filter(function(x){ return x && x.__key === key; })[0];
   openReplies[key] = !!(parent && listify(parent.replies).length);   /* 댓글이 있을 때만 댓글 영역 펼침 */
@@ -2064,9 +2248,13 @@ function doSend(){
   }
   chain.then(function(){
     _sending = false;
-    if(rt) cancelReply();
+    if(rt){
+      /* v1.4: 답글은 원글 댓글에 달리면서 대회의실 최신 메시지로도 올린다 (원글 카드 포함) */
+      postReplyLatest(rt, base, text, files.length);
+      cancelReply();
+    }
     scrollChat();
-    toast(rt ? '댓글을 남겼어요' : (files.length ? ('파일 ' + files.length + '개를 보냈어요') : ''));
+    toast(rt ? '댓글을 남겼어요 · 최신글로도 올렸어요' : (files.length ? ('파일 ' + files.length + '개를 보냈어요') : ''));
   }).catch(function(e){
     _sending = false;
     if(inp && !inp.value && raw) inp.value = raw;
@@ -2831,6 +3019,190 @@ function seedIfNeeded(){
   });
 }
 
+/* ===================== v1.4: 체험단 신청·당첨 관리 ===================== */
+var TR_PLAT = ['11번가','SSG','핫딜헌터','기타'];
+var trFilter = 'all', trSort = 'due', trQuery = '', trEditKey = null, _trTimer = null;
+function trToday(){ var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function trParse(d){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); if(!m) return null; return new Date(+m[1], +m[2] - 1, +m[3]); }
+/* 마감까지 남은 일수 (날짜를 모르면 null) */
+function trDaysLeft(due){ var p = trParse(due); if(!p) return null; return Math.round((p - trToday()) / 86400000); }
+function trItems(){
+  var out = [];
+  Object.keys(state.trials || {}).forEach(function(k){
+    var t = state.trials[k];
+    if(!t || typeof t !== 'object') return;       /* 비정상 DB 항목 방어 */
+    t.__key = k; out.push(t);
+  });
+  return out;
+}
+function trPlatClass(p){ return p === '11번가' ? 'p11' : (p === 'SSG' ? 'pssg' : (p === '핫딜헌터' ? 'phot' : 'petc')); }
+function trShortDate(d){ var s = String(d || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5).replace('-', '/') : ''; }
+function trDueText(t){
+  var s = trShortDate(t.due);
+  if(!s) return '미확인';
+  var d = trDaysLeft(t.due);
+  if(t.status === '완료' || d === null) return s;
+  if(d < 0) return s + ' (지남)';
+  if(d === 0) return s + ' (오늘)';
+  return s + ' (D-' + d + ')';
+}
+function trSorted(items){
+  var list = items.slice();
+  if(trSort === 'applied'){
+    list.sort(function(a, b){ return String(b.applied || '') .localeCompare(String(a.applied || '')) || String(b.updatedAt || 0).localeCompare(String(a.updatedAt || 0)); });
+  }else if(trSort === 'status'){
+    list.sort(function(a, b){
+      var sa = a.status === '완료' ? 1 : 0, sb = b.status === '완료' ? 1 : 0;
+      if(sa !== sb) return sa - sb;
+      var da = trDaysLeft(a.due), db = trDaysLeft(b.due);
+      if(da === null) da = 99999; if(db === null) db = 99999;
+      return da - db;
+    });
+  }else{
+    list.sort(function(a, b){
+      var da = trDaysLeft(a.due), db = trDaysLeft(b.due);
+      if(da === null) da = 99999; if(db === null) db = 99999;
+      return da - db || String(a.title || '').localeCompare(String(b.title || ''));
+    });
+  }
+  return list;
+}
+function trFiltered(items){
+  var q = trQuery.trim().toLowerCase();
+  return items.filter(function(t){
+    if(trFilter === 'on' && t.status === '완료') return false;
+    if(trFilter === 'done' && t.status !== '완료') return false;
+    if(!q) return true;
+    var hay = [t.title, t.platform, t.keyword, t.mission, t.note].map(function(v){ return String(v || ''); }).join(' ').toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+}
+function renderTrials(){
+  var all = trItems();
+  var on = all.filter(function(t){ return t.status !== '완료'; }).length;
+  var done = all.length - on;
+  var soon = all.filter(function(t){ var d = trDaysLeft(t.due); return t.status !== '완료' && d !== null && d >= 0 && d <= 7; }).length;
+  if($('#trCAll')) $('#trCAll').textContent = all.length;
+  if($('#trCOn')) $('#trCOn').textContent = on;
+  if($('#trCDone')) $('#trCDone').textContent = done;
+  if($('#trCSoon')) $('#trCSoon').textContent = soon;
+  var box = $('#trList');
+  if(!box) return;
+  box.innerHTML = '';
+  if(!all.length){
+    box.appendChild(el('div', 'trempty', '아직 등록된 체험단이 없어요.\n＋ 추가로 신청 내역을 등록해 보세요.'));
+    return;
+  }
+  var items = trSorted(trFiltered(all));
+  if(!items.length){
+    box.appendChild(el('div', 'trempty', '조건에 맞는 체험단이 없어요.\n검색어나 탭을 바꿔 보세요.'));
+    return;
+  }
+  items.forEach(function(t){
+    var card = el('div', 'trcard' + (t.status === '완료' ? ' done' : ''));
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    var top = el('div', 'trtop');
+    top.appendChild(el('span', 'trtag ' + trPlatClass(t.platform), t.platform || '기타'));
+    top.appendChild(el('span', 'trtag ' + (t.status === '완료' ? 'st_done' : 'st_on'), t.status || '진행중'));
+    var rs = t.result || '대기';
+    top.appendChild(el('span', 'trtag ' + (rs === '당첨' ? 'rs_win' : (rs === '미당첨' ? 'rs_lose' : 'rs_wait')),
+      rs === '당첨' ? '✓ 당첨' : (rs === '미당첨' ? '✗ 미당첨' : '⏳ 대기')));
+    card.appendChild(top);
+    card.appendChild(el('div', 'trtitle', t.title || '(상품명 없음)'));
+    var m1 = el('div', 'trmeta');
+    m1.innerHTML = '📅 마감 <b>' + esc(trDueText(t)) + '</b> · 발표 ' + esc(trShortDate(t.announce) || '미확인');
+    card.appendChild(m1);
+    if(t.keyword){ var mk = el('div', 'trmeta'); mk.innerHTML = '🔎 <b>' + esc(t.keyword) + '</b>'; card.appendChild(mk); }
+    if(t.mission){ var mm = el('div', 'trmeta'); mm.innerHTML = '🎯 ' + esc(t.mission); card.appendChild(mm); }
+    if(t.note){ card.appendChild(el('div', 'trnote', t.note)); }
+    card.addEventListener('click', function(){ openTrialsModal(t.__key); });
+    card.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openTrialsModal(t.__key); } });
+    box.appendChild(card);
+  });
+}
+function openTrialsModal(key){
+  if(!state.isOwner){ toast('대장님만 수정할 수 있어요'); return; }
+  trEditKey = key || null;
+  var t = key ? (state.trials[key] || {}) : {};
+  var set = function(id, v){ var e = document.getElementById(id); if(e) e.value = v || ''; };
+  if($('#trModalTitle')) $('#trModalTitle').textContent = key ? '🧪 체험단 수정' : '🧪 체험단 추가';
+  if($('#trModalDesc')) $('#trModalDesc').textContent = key ? '내용을 고친 뒤 저장을 누르면 바로 반영돼요.' : '모르는 항목은 비워 두세요. 마감일을 비우면 \'미확인\'으로 저장돼요.';
+  set('trFPlatform', t.platform || '11번가');
+  set('trFTitle', t.title || '');
+  set('trFStatus', t.status || '진행중');
+  set('trFResult', t.result || '대기');
+  set('trFApplied', trParse(t.applied) ? t.applied : (key ? '' : ymd(new Date())));
+  set('trFDue', trParse(t.due) ? t.due : '');
+  set('trFAnnounce', trParse(t.announce) ? t.announce : '');
+  set('trFKeyword', t.keyword || '');
+  set('trFMission', t.mission || '');
+  set('trFNote', t.note || '');
+  if($('#trDelete')) $('#trDelete').style.display = key ? 'block' : 'none';
+  ovOpenModal('trModal');
+}
+function saveTrial(){
+  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  var title = String(($('#trFTitle') || {}).value || '').trim();
+  if(!title){ toast('상품명을 입력하세요'); try{ $('#trFTitle').focus(); }catch(e){} return; }
+  var val = function(id){ var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
+  var obj = {
+    platform: val('trFPlatform') || '기타',
+    title: title.slice(0, 80),
+    keyword: val('trFKeyword').slice(0, 60),
+    mission: val('trFMission').slice(0, 120),
+    due: val('trFDue') || '미확인',
+    status: val('trFStatus') === '완료' ? '완료' : '진행중',
+    result: val('trFResult') || '대기',
+    announce: val('trFAnnounce') || '미확인',
+    applied: val('trFApplied') || ymd(new Date()),
+    note: val('trFNote').slice(0, 400),
+    owner: state.sender || 'me',
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  };
+  var op = trEditKey ? db.ref('office/trials/' + trEditKey).update(obj) : db.ref('office/trials').push(obj);
+  op.then(function(){
+    ovCloseById('trModal');
+    toast(trEditKey ? '체험단 항목을 수정했어요' : '체험단 항목을 추가했어요');
+    trEditKey = null;
+  }).catch(function(e){ toast('저장 실패: ' + ((e && e.message) || e)); });
+}
+function deleteTrial(){
+  if(!trEditKey){ return; }
+  var t = state.trials[trEditKey] || {};
+  var key = trEditKey;
+  askConfirm('이 체험단 항목을 삭제할까요?\n\n' + (t.title || ''), function(){
+    db.ref('office/trials/' + key).remove().then(function(){
+      ovCloseById('trModal');
+      trEditKey = null;
+      toast('삭제했어요');
+    }).catch(function(e){ toast('삭제 실패: ' + ((e && e.message) || e)); });
+  });
+}
+function bindTrials(){
+  if($('#trAdd')) $('#trAdd').addEventListener('click', function(){ openTrialsModal(null); });
+  if($('#trSave')) $('#trSave').addEventListener('click', saveTrial);
+  if($('#trDelete')) $('#trDelete').addEventListener('click', deleteTrial);
+  if($('#trSearch')) $('#trSearch').addEventListener('input', function(){
+    clearTimeout(_trTimer);
+    _trTimer = setTimeout(function(){
+      trQuery = String(($('#trSearch') || {}).value || '');
+      renderTrials();
+    }, 140);
+  });
+  [].forEach.call(document.querySelectorAll('#trFilterTabs button'), function(b){
+    b.addEventListener('click', function(){
+      trFilter = b.getAttribute('data-f') || 'all';
+      [].forEach.call(document.querySelectorAll('#trFilterTabs button'), function(x){ x.classList.toggle('on', x === b); });
+      renderTrials();
+    });
+  });
+  if($('#trSort')) $('#trSort').addEventListener('change', function(){
+    trSort = $('#trSort').value || 'due';
+    renderTrials();
+  });
+}
+
 /* ===================== 프로필 · 로그아웃 · 탈퇴 ===================== */
 function postSystem(text){
   if(!db) return Promise.resolve();
@@ -2849,7 +3221,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v1.3 (2026-12-02)');
+  info.push('앱 버전: v1.4 (2026-12-02)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var lv = document.getElementById('pfLeave');
@@ -2983,7 +3355,9 @@ function loadOlderMessages(r){
   }, 160);
 }
 function onRoomMessages(r, s){
-  var list = listify(s.val()).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+  var list = listify(s.val()).filter(function(m){
+    return m && typeof m === 'object' && (m.text || m.files || m.sys);   /* v1.4: 비정상 항목 무시 */
+  }).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   state.messages[r] = list;
   if(typeof _pushWidget === 'function'){ try{ _pushWidget(); }catch(e){} }
   var maxTs = list.length ? (list[list.length - 1].ts || 0) : 0;
@@ -3074,7 +3448,7 @@ function mountApp(){
     }catch(e){}
   }
   _pushWidget = pushAndroidWidget;
-  renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderWeekSchedule();
+  renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderTrials(); renderWeekSchedule();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
     state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget();
@@ -3086,6 +3460,7 @@ function mountApp(){
   if(state.isOwner){
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
     listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });
+    listenPath('office/trials', function(s){ state.trials = s.val() || {}; renderTrials(); });
   }
   db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
 }
@@ -3178,6 +3553,7 @@ function start(){
   $('#pfLogout').addEventListener('click', doLogout);
   $('#pfLeave').addEventListener('click', doLeave);
   $('#sendBtn').addEventListener('click', sendMessage);
+  bindTrials();   /* v1.4: 체험단 페이지 입력·필터·정렬 */
   $('#shareScheduleBtn').addEventListener('click', openShareModal);
   if($('#weekSyncBtn')) $('#weekSyncBtn').addEventListener('click', manualSyncSchedule);
   $('#optWeek').addEventListener('click', function(){ shareMode = 'week'; paintShareModal(); });
