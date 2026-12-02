@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pickle-office-v1';
+const CACHE_NAME = 'pickle-office-v15';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
