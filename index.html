@@ -717,7 +717,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
     <section class="view" id="view-trials">
       <div class="banner" style="padding:14px 15px">
         <h1 style="font-size:16px;margin:2px 0 3px">🧪 체험단 신청·당첨 관리</h1>
-        <p>신청·당첨 현황을 여기서 정리해요. 카드를 누르면 수정·삭제할 수 있어요.</p>
+        <p>신청·당첨 현황을 여기서 정리해요. 카드를 누르면 수정·삭제할 수 있어요.<br><span style="font-size:11px;color:#A6927F">· 신청 내용·사연은 v1.5(12/2)부터 기록된 건부터 카드에 표시되고, 완료 건은 30일 보관 뒤 자동 정리됩니다.</span></p>
       </div>
       <div class="trstats" id="trStats">
         <div class="trstat" data-k="all"><b id="trCAll">0</b><span>전체</span></div>
@@ -3817,7 +3817,17 @@ function start(){
     if(e.isComposing || e.keyCode === 229) return;          /* 한글 조합 중에는 전송하지 않음 */
     var isPC = false;
     try{ isPC = window.matchMedia('(hover: hover) and (pointer: fine)').matches; }catch(err){ isPC = false; }
-    if(e.altKey || e.shiftKey || !isPC) return;             /* 줄바꿈 */
+    if(e.altKey){
+      /* Alt+Enter: 브라우저·OS에 따라 무시되므로 직접 한 줄을 넣는다 */
+      e.preventDefault();
+      var t = e.target, st = (t.selectionStart == null ? t.value.length : t.selectionStart);
+      var en = (t.selectionEnd == null ? st : t.selectionEnd);
+      t.value = t.value.slice(0, st) + '\n' + t.value.slice(en);
+      t.selectionStart = t.selectionEnd = st + 1;
+      autosizeMsg();
+      return;
+    }
+    if(e.shiftKey || !isPC) return;                         /* Shift+Enter·휴대폰 Enter = 줄바꿈 */
     e.preventDefault();
     if(_sending) return;
     doSend();
