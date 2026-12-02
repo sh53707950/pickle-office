@@ -535,8 +535,8 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .trstat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 2px;text-align:center;box-shadow:var(--shadow2)}
 .trstat b{display:block;font-size:19px;line-height:1.15;color:#3F2E1E;letter-spacing:-.03em}
 .trstat span{display:block;font-size:9.5px;font-weight:800;color:#A6927F;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trstat.warn{background:#FFF2EA;border-color:#F5D6C4}
-.trstat.warn b{color:#C2542A}
+.trstat.soon{background:#FFF2EA;border-color:#F5D6C4}
+.trstat.soon b{color:#C2542A}
 .trsearch{display:flex;gap:7px;margin-top:10px}
 .trsearch input{flex:1;min-width:0;border:1px solid var(--line);border-radius:13px;background:#FFFDF8;padding:10px 12px;font:inherit;font-size:12.5px;color:#463527;outline:none}
 .trsearch .btn{flex:0 0 auto;padding:0 14px;font-size:12.5px}
@@ -660,7 +660,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         <div class="trstat" data-k="all"><b id="trCAll">0</b><span>전체</span></div>
         <div class="trstat" data-k="on"><b id="trCOn">0</b><span>진행중</span></div>
         <div class="trstat" data-k="done"><b id="trCDone">0</b><span>완료</span></div>
-        <div class="trstat warn" data-k="soon"><b id="trCSoon">0</b><span>7일 내 마감</span></div>
+        <div class="trstat soon" data-k="soon"><b id="trCSoon">0</b><span>7일 내 마감</span></div>
       </div>
       <div class="trsearch">
         <input type="text" id="trSearch" placeholder="상품명·플랫폼·키워드 검색" autocomplete="off" enterkeyhint="search">
@@ -2145,7 +2145,7 @@ function jumpToMessage(key, replyKey, q){
       var rn = document.getElementById('rpl-' + key + '-' + replyKey);
       if(rn){ try{ rn.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){ rn.scrollIntoView(); } }
     }
-    toast('검색어가 있는 위치로 이동했어요');
+    toast(q ? '검색어가 있는 위치로 이동했어요' : '원글 위치로 이동했어요');
     clearTimeout(_jumpTimer);
     _jumpTimer = setTimeout(function(){
       jumpTarget = null;
