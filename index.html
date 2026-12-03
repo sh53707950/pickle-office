@@ -1230,7 +1230,7 @@ var PO_NOTICES = [
     items: [
       '합동비서실 이름을 「HO그룹 총괄비서실」로 바꿨어요.',
       '입장 승인·로그인 전에는 공지사항과 안내문만 보입니다. (오피스맵·회의실·체험단·참여인원·메모는 승인된 사람만)',
-      '공지사항은 제목을 누르면 내용이 펼쳐지고, 안드로이드 앱 v1.9(versionCode 10)를 바로 내려받을 수 있어요.',
+      '공지사항은 처음에 모두 접힌 상태이고, 제목을 누르면 내용이 펼쳐져요. 안드로이드 앱 v1.9(versionCode 10)도 여기서 바로 내려받을 수 있어요.',
       '오피스맵 위의 「🟢 1개 방 가동 · 👥 참여인원」 칩은 삭제했어요.',
       '웹은 늘 최신이라 앱 없이도 그대로 쓸 수 있어요.'
     ],
@@ -1682,7 +1682,7 @@ function buildNoticeList(host, opts){
     return;
   }
   list.forEach(function(n, idx){
-    var isOpen = (idx === 0 && opts.openFirst !== false);   /* 최신 1건은 기본 펼침 */
+    var isOpen = false;   /* v1.9: 공지는 화면에 들어올 때 항상 접힌 상태 — 제목을 눌러야 펼쳐진다 (지시 -P7txIs9Pkcuvy9rgxDG) */
     var card = el('div', 'ntc' + (isOpen ? ' open' : ''));
     var head = document.createElement('button');
     head.type = 'button';
@@ -1724,11 +1724,11 @@ function renderNotice(){
   var ver = document.getElementById('ncVer');
   var newest = allNotices()[0];
   if(ver) ver.textContent = 'v' + ((newest && newest.version) || PO_VERSION);
-  buildNoticeList(document.getElementById('ncList'), { openFirst: true });
+  buildNoticeList(document.getElementById('ncList'), { openFirst: false });
   renderPublicNotice();
 }
 function renderPublicNotice(){
-  buildNoticeList(document.getElementById('pubNoticeList'), { openFirst: true });
+  buildNoticeList(document.getElementById('pubNoticeList'), { openFirst: false });
 }
 
 /* ===================== v1.9: 입장 승인·로그인 전 공지사항 전용 화면 ===================== */
