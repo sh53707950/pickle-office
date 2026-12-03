@@ -1,27 +1,26 @@
 plugins {
-        id 'com.android.application'
+    id 'com.android.application'
 }
 
 android {
-        namespace 'com.simsangho.pickleoffice'
-        compileSdk 34
+    namespace 'com.simsangho.pickleoffice'
+    compileSdk 34
 
-        defaultConfig {
-                    applicationId "com.simsangho.pickleoffice"
-                    minSdk 24
-                    targetSdk 34
-                    versionCode 7
-                    versionName "1.6"
-        }
+    defaultConfig {
+        applicationId "com.simsangho.pickleoffice"
+        minSdk 24
+        targetSdk 34
+        versionCode 8
+        versionName "1.7"
+    }
 
-        buildTypes {
-                    release {
-                                    minifyEnabled false
-                    }
+    buildTypes {
+        release {
+            minifyEnabled false
         }
-        compileOptions {
-                    sourceCompatibility JavaVersion.VERSION_17
-                    targetCompatibility JavaVersion.VERSION_17
-        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }
-
