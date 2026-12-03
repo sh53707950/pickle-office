@@ -72,14 +72,14 @@ public class KeepAliveService extends Service {
             nm.createNotificationChannel(keep);
 
             NotificationChannel sound = new NotificationChannel(CH_SOUND, "새 메시지 (소리)", NotificationManager.IMPORTANCE_HIGH);
-            sound.setDescription("합동 비서실 새 메시지 알림 · 소리와 진동");
+            sound.setDescription("HO그룹 총괄비서실 새 메시지 알림 · 소리와 진동");
             sound.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             sound.enableVibration(true);
             sound.setVibrationPattern(new long[]{0, 250, 150, 250});
             nm.createNotificationChannel(sound);
 
             NotificationChannel silent = new NotificationChannel(CH_SILENT, "새 메시지 (무음)", NotificationManager.IMPORTANCE_HIGH);
-            silent.setDescription("합동 비서실 새 메시지 알림 · 미리보기만, 소리 없음");
+            silent.setDescription("HO그룹 총괄비서실 새 메시지 알림 · 미리보기만, 소리 없음");
             silent.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             silent.setSound(null, null);
             silent.enableVibration(false);
@@ -140,7 +140,7 @@ public class KeepAliveService extends Service {
             b = new Notification.Builder(this);
         }
         b.setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("합동 비서실")
+                .setContentTitle("HO그룹 총괄비서실")
                 .setContentText("새 메시지 알림 연결 유지 중")
                 .setContentIntent(pi)
                 .setOngoing(true)

@@ -408,7 +408,7 @@ public class MainActivity extends Activity {
             b = new Notification.Builder(this);
         }
         b.setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("합동 비서실 · " + who)
+                .setContentTitle("HO그룹 총괄비서실 · " + who)
                 .setContentText(body)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
@@ -422,7 +422,7 @@ public class MainActivity extends Activity {
         boolean custom = false;
         try {
             RemoteViews rv = new RemoteViews(getPackageName(), R.layout.notif_message);
-            rv.setTextViewText(R.id.nm_title, "합동 비서실 · " + who);
+            rv.setTextViewText(R.id.nm_title, "HO그룹 총괄비서실 · " + who);
             rv.setTextViewText(R.id.nm_text, body);
             b.setStyle(new Notification.DecoratedCustomViewStyle())
                     .setCustomContentView(rv)
