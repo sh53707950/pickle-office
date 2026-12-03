@@ -792,10 +792,7 @@ body.public-mode .app{display:none}
   <main>
     <!-- 1. 오피스 맵 -->
     <section class="view on" id="view-map">
-      <div class="chips">
-        <button class="chip g" id="roomsChip">🟢 1개 방 가동</button>
-        <button class="chip" id="onChip">👥 참여인원</button>
-      </div>
+      <!-- v1.9: 상단 칩(🟢 1개 방 가동 · 👥 참여인원) 삭제 — 대회의실 지시 -P7twOP6G5L8nCW2sh_k -->
       <!-- v1.9: 오피스맵 상단 공지사항 — 리스트(아코디언) 형식, 최신 공지 기본 펼침 -->
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
@@ -1234,6 +1231,7 @@ var PO_NOTICES = [
       '합동비서실 이름을 「HO그룹 총괄비서실」로 바꿨어요.',
       '입장 승인·로그인 전에는 공지사항과 안내문만 보입니다. (오피스맵·회의실·체험단·참여인원·메모는 승인된 사람만)',
       '공지사항은 제목을 누르면 내용이 펼쳐지고, 안드로이드 앱 v1.9(versionCode 10)를 바로 내려받을 수 있어요.',
+      '오피스맵 위의 「🟢 1개 방 가동 · 👥 참여인원」 칩은 삭제했어요.',
       '웹은 늘 최신이라 앱 없이도 그대로 쓸 수 있어요.'
     ],
     files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.9.apk', name: 'HO그룹_총괄비서실_v1.9.apk', size: '약 28KB' }],
@@ -1607,7 +1605,6 @@ function bindSwipeTabs(){
 
 /* ===================== map ===================== */
 function renderMap(){
-  $('#onChip').textContent = '👥 참여인원';
   renderMapTrials();
   var bar = document.getElementById('mapTrialBar');
   if(bar && !bar.__bound){
@@ -3854,7 +3851,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v1.8 (2026-12-03)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-03)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var lv = document.getElementById('pfLeave');
@@ -4093,7 +4090,7 @@ function mountApp(){
   listenPath('office/schedule', function(s){
     state.schedule = s.val() || null; renderWeekSchedule(); pushAndroidWidget();
   });
-  /* v1.8: 공지사항은 로그인한 모든 참여자(비서·게스트)가 본다 — 없으면 기본값 v1.8 표시 */
+  /* v1.9: 공지사항은 로그인한 모든 참여자(비서·게스트)가 본다 — 없으면 기본 공지 표시 */
   listenPath('office/notice', function(s){ state.notice = s.val() || null; renderNotice(); });
   ['hall'].forEach(function(r){ bindRoomMessages(r); });
   if(state.isOwner){
@@ -4147,7 +4144,7 @@ function doGoogleSignIn(){
 }
 
 function start(){
-  buildTabs();
+  /* v1.9: 입장 승인 전에는 내부 탭을 그리지 않는다 — 탭은 승인 후 mountApp()에서 생성 */
   renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes();
   setConn(false);
   renderPublicNotice();
@@ -4334,8 +4331,7 @@ function start(){
   $('#newKind').addEventListener('change', function(e){
     $('#newHumanRole').style.display = e.target.value === 'human' ? 'block' : 'none';
   });
-  $('#roomsChip').addEventListener('click', function(){ setView('chat'); });
-  $('#onChip').addEventListener('click', function(){ setView('team'); });
+  /* v1.9: 오피스맵 상단 칩(🟢 1개 방 가동 · 👥 참여인원) 삭제 — 대회의실 지시 -P7twOP6G5L8nCW2sh_k */
   $('#noteAdd').addEventListener('click', addNote);
   /* 채팅 검색 */
   if($('#chatSearchBtn')) $('#chatSearchBtn').addEventListener('click', function(){ toggleChatSearch(); });

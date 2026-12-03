@@ -15,6 +15,7 @@
   - 다운로드 주소: https://sh53707950.github.io/pickle-office/app/HO그룹_총괄비서실_v1.9.apk
   - 기본값(`PO_NOTICES`)으로 로그인 전에도 즉시 표시되고, Firebase RTDB `office/notice` 값이 읽히면 그 공지를 목록 맨 위에 반영
 - 📦 서비스워커 캐시 `pickle-office-v19` · `.apk`·`app/` 경로는 캐시 우회 유지
+- 🧹 오피스맵 최상단 칩(「🟢 1개 방 가동」·「👥 참여인원」) 삭제 — 대회의실 지시 `-P7twOP6G5L8nCW2sh_k`
 - 안드로이드 앱 versionCode 10 / versionName 1.9
 
 ## v1.8 변경 (2026-12-03)
