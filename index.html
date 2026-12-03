@@ -870,6 +870,8 @@ body.public-mode .app{display:none}
   .mapwrap{filter:brightness(.9) saturate(.96)}
   .banner:after{background:radial-gradient(circle,rgba(255,228,190,.10),rgba(255,255,255,0) 70%)}
   .eyebrow{background:rgba(255,255,255,.07)}
+  /* 안내 띠는 어두운 화면에서 흰 글자 대비를 조금 더 확보하려고 한 단계 진한 갈색을 쓴다 (4.5:1 이상) */
+  #chatNotice{background:linear-gradient(135deg,#8B4A26,#A2592A);border-color:#7C4526}
   .mapwrap.clay img{filter:saturate(1.02) contrast(1.0) brightness(.94)}
   .mapwrap.flat img{filter:saturate(.82) contrast(.97) brightness(.96)}
 }
