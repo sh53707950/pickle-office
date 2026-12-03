@@ -1,6 +1,6 @@
 {
-  "name": "심상호 합동 비서실",
-  "short_name": "합동비서실",
+  "name": "HO그룹 총괄비서실",
+  "short_name": "HO그룹 총괄비서실",
   "description": "오르비아 · 이루비아 실시간 협업 비서실",
   "start_url": "./",
   "scope": "./",
