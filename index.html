@@ -721,11 +721,6 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   <main>
     <!-- 1. 오피스 맵 -->
     <section class="view on" id="view-map">
-      <div class="banner">
-        <span class="eyebrow">👑 심상호 합동 비서실 본부</span>
-        <h1 id="mapHead">대장님, 비서 2명이 대기 중이에요</h1>
-        <p>방을 눌러 들어가 보세요. 방마다 비서들이 일하고 있어요.</p>
-      </div>
       <div class="chips">
         <button class="chip g" id="roomsChip">🟢 1개 방 가동</button>
         <button class="chip" id="onChip">👥 참여인원</button>
@@ -811,10 +806,6 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 
     <!-- 3. 체험단 신청·당첨 관리 (v1.4 · v1.5 보완) -->
     <section class="view" id="view-trials">
-      <div class="banner" style="padding:14px 15px">
-        <h1 style="font-size:16px;margin:2px 0 3px">🧪 체험단 신청·당첨 관리</h1>
-        <p>신청·당첨 현황을 이 화면에서 함께 확인해요. <span id="trOwnerOnly">카드를 누르면 수정·삭제할 수 있어요.</span><br><span style="font-size:11px;color:#A6927F">· v1.6(12/3)부터 참여인원 모두가 이 화면을 볼 수 있어요. 신청 내용·사연은 v1.5(12/2)부터 기록된 건부터 카드에 표시되고, 완료 건은 30일 보관 뒤 자동 정리됩니다.</span></p>
-      </div>
       <div class="trstats" id="trStats">
         <div class="trstat" data-k="all"><b id="trCAll">0</b><span>전체</span></div>
         <div class="trstat" data-k="on"><b id="trCOn">0</b><span>진행중</span></div>
@@ -844,10 +835,6 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 
     <!-- 4. 참여인원 -->
     <section class="view" id="view-team">
-      <div class="banner" style="padding:14px 15px">
-        <h1 style="font-size:16px;margin:2px 0 3px">📊 참여인원</h1>
-        <p>참여인원과 비서 목록, 지위를 실시간으로 관리해요.</p>
-      </div>
       <div id="joinReqSection" style="display:none">
         <div class="sec"><h2>🚪 입장 대기 요청</h2><span class="sub" id="joinReqSub"></span></div>
         <div id="joinReqList"></div>
@@ -1497,8 +1484,6 @@ function bindSwipeTabs(){
 
 /* ===================== map ===================== */
 function renderMap(){
-  var n = astList().length;
-  $('#mapHead').textContent = '대장님, 참여인원 ' + n + '명이에요';
   $('#onChip').textContent = '👥 참여인원';
   renderMapTrials();
   var bar = document.getElementById('mapTrialBar');
@@ -3818,7 +3803,6 @@ function mountApp(){
     /* v1.6: 참여자는 체험단을 보기만 한다 (추가·수정·삭제·30일 자동 정리는 대장 전용 유지) */
     if($('#trAdd')) $('#trAdd').style.display = 'none';
     if($('#trReadOnly')) $('#trReadOnly').style.display = 'inline-flex';
-    if($('#trOwnerOnly')) $('#trOwnerOnly').style.display = 'none';
     state.room = 'hall';
     state.view = 'chat';
   }
