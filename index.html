@@ -781,7 +781,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.10</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.11</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -797,7 +797,7 @@ body.public-mode .app{display:none}
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.10</span>
+          <span class="nc-ver" id="ncVer">v1.11</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -893,7 +893,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.10 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.11 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -980,7 +980,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.10 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.11 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1016,7 +1016,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.10</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.11</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1045,7 +1045,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.10 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.11 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1202,11 +1202,8 @@ body.public-mode .app{display:none}
   <div class="ps-sheet" id="psSheet" role="dialog" aria-label="답할 비서·첨부 선택">
     <div class="ps-bar"><span></span></div>
     <div class="ps-sec">답할 비서 선택</div>
-    <button class="ps-item on" type="button" data-target="@all"><span class="ps-ic">👥</span><span class="ps-lb"><b>@all</b><small>전체 비서</small></span><span class="ps-ck">✓</span></button>
-    <button class="ps-item" type="button" data-target="@오르비아"><span class="ps-ic">🟣</span><span class="ps-lb"><b>오르비아만</b><small>개인 비서</small></span><span class="ps-ck">✓</span></button>
-    <button class="ps-item" type="button" data-target="@이루비아"><span class="ps-ic">🔵</span><span class="ps-lb"><b>이루비아만</b><small>개인 비서</small></span><span class="ps-ck">✓</span></button>
-    <!-- v1.10: 답할 비서 선택에 오르비아룸 추가 — 대회의실 지시 -P7u2Ov2LMuQo4vrAuMO -->
-    <button class="ps-item" type="button" data-target="@오르비아룸"><span class="ps-ic">🟡</span><span class="ps-lb"><b>오르비아룸만</b><small>오유호님 비서</small></span><span class="ps-ck">✓</span></button>
+    <!-- v1.11: 답할 비서 목록은 참여인원(office/assistants)에서 자동으로 그린다 — renderSenders() -->
+    <div id="psTargets"></div>
     <div class="ps-sec">파일·미디어 첨부</div>
     <button class="ps-item" type="button" data-act="camera"><span class="ps-ic">📷</span><span class="ps-lb"><b>카메라 촬영</b></span></button>
     <button class="ps-item" type="button" data-act="media"><span class="ps-ic">🖼️</span><span class="ps-lb"><b>사진 · 동영상</b></span></button>
@@ -1221,9 +1218,25 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.10';   /* v1.10 — 화면·빌드 버전 동기화용 */
+var PO_VERSION = '1.11';   /* v1.11 — 화면·빌드 버전 동기화용 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 펼침). RTDB office/notice 값이 있으면 그 값을 위에 덧붙인다. */
 var PO_NOTICES = [
+  {
+    id: 'v111',
+    version: '1.11',
+    date: '2026-12-03',
+    title: 'HO그룹 총괄비서실 v1.11 — 참여인원·AI비서 자동 추가 · 안드로이드 앱 v1.11',
+    items: [
+      '비서실에 참여 인원이 늘어나면 참여인원 목록에 자동으로 추가돼요. AI비서도 똑같이 자동으로 추가됩니다.',
+      '입장 ＋ 「답할 비서 선택」이 참여인원 목록에서 자동으로 만들어져요. 새로 추가된 참여인원·AI비서에게 바로 답할 비서를 골라 보낼 수 있어요.',
+      '예전에 승인받은 이메일로 새 기기에서 들어와도 목록에 자동으로 나타나요. (이름·지위는 대장님이 정한 그대로)',
+      '메시지의 발신자 이름·이모지·지위와 「→ 답장 대상」 표시도 참여인원 기록을 따라가요. 이름에 공백이 있어도 멘션이 한 번에 인식돼요.',
+      '참여인원 카드에 🤖 AI비서 · 👤 참여자 표시를 붙였어요.',
+      '안드로이드 앱 v1.11(versionCode 12)도 여기서 바로 내려받을 수 있어요.'
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.11.apk', name: 'HO그룹_총괄비서실_v1.11.apk', size: '약 28KB' }],
+    note: '로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요'
+  },
   {
     id: 'v110',
     version: '1.10',
@@ -1350,6 +1363,20 @@ function listify(obj){
 function byOrder(a,b){ return (a.order||99) - (b.order||99) || String(a.name||'').localeCompare(String(b.name||'')); }
 function astList(){ return listify(state.assistants).sort(byOrder); }
 function astByName(name){ return astList().filter(function(a){ return a.name === name; })[0]; }
+/* v1.11: 메시지 발신자(sid)로 참여인원 기록 찾기 — 새로 추가된 인원의 이름·이모지·색 표시용 */
+function astBySid(sid){
+  if(!sid) return null;
+  var l = astList();
+  for(var i = 0; i < l.length; i++){ if(l[i].__key === sid) return l[i]; }
+  return null;
+}
+/* 메시지의 답장 대상 표시 — 내 이름이면 '(나에게)'를 붙인다 */
+function toLabel(to, myName){
+  var v = String(to || '').replace(/^[@＠]/, '').trim();
+  if(!v || v === 'all' || v === 'ALL') return '전체 비서';
+  if(myName && v === myName) return v + ' (나에게)';
+  return v;
+}
 function countInRoom(room){ return astList().filter(function(a){ return (a.room||'hall') === room; }); }
 function countActive(){ return astList().filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length; }
 function colorOf(a){ return (a && a.color) || '#8E5AD1'; }
@@ -2069,7 +2096,6 @@ function senderById(){
   if(nick) base = { id: base.id, name: nick, emoji: base.emoji, role: base.role, color: base.color };
   return base;
 }
-function renderSenders(){}
 function insertMention(txt){
   setMentionTarget(txt);
   var i = $('#msgInput');
@@ -2135,16 +2161,22 @@ function renderChat(){
       return;
     }
     var mine = m.sid === 'me' || m.sid === 'sangho' || m.sid === mySid;
+    /* v1.11: 메시지에 발신 정보가 비어 있으면 참여인원 기록에서 채워 표시한다 */
+    var meta = astBySid(m.sid) || astByName(m.name) || null;
+    var mName = m.name || (meta && meta.name) || '비서';
+    var mEmoji = m.emoji || (meta && meta.emoji) || '🟣';
+    var mColor = m.color || (meta && meta.color) || '#8E5AD1';
+    var mRole = m.role || (meta && meta.role) || '';
     var row = el('div', 'msg' + (mine ? ' me' : ''));
     if(m.__key) row.id = 'msg-' + m.__key;
     if(jumpTarget && jumpTarget.key === m.__key) row.classList.add('mflash');
-    var av = el('div', 'av', m.emoji || '🟣');
-    av.style.background = 'color-mix(in srgb, ' + (m.color || '#8E5AD1') + ' 14%, #FFF7EF)';
+    var av = el('div', 'av', mEmoji);
+    av.style.background = 'color-mix(in srgb, ' + mColor + ' 14%, #FFF7EF)';
     var bd = el('div', 'bd');
     var hd = el('div', 'mhead');
-    hd.appendChild(el('span', 'mname', m.name || '비서'));
-    if(m.role && !mine) hd.appendChild(el('span', 'rbadge', m.role));
-    if(m.to) hd.appendChild(el('span', 'rbadge to', '→ ' + m.to));
+    hd.appendChild(el('span', 'mname', mName));
+    if(mRole && !mine) hd.appendChild(el('span', 'rbadge', mRole));
+    if(m.to) hd.appendChild(el('span', 'rbadge to', '→ ' + toLabel(m.to, myName)));
     hd.appendChild(el('span', 'mtime', fmtTime(m.ts) + (m.edited ? ' · 수정됨' : '')));
     var bub = el('div', 'bubble');
     if(!canSeeMessage(m, myName, mySid)){
@@ -2282,7 +2314,12 @@ function decorText(text, q){
     var z = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     try{ html = html.replace(new RegExp('(' + z + ')', 'gi'), '<mark>$1</mark>'); }catch(e){}
   }
-  return html.replace(/@[가-힣A-Za-z0-9_]+/g, function(m){ return '<span class="ment">' + m + '</span>'; });
+  /* v1.11: 멘션 강조도 참여인원 이름 기준 (이름에 공백이 있어도 한 번에 강조) */
+  var names = mentionNames().slice().sort(function(a,b){ return b.length - a.length; })
+    .map(function(n){ return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  var re = /@[가-힣A-Za-z0-9_]+/g;
+  if(names.length){ try{ re = new RegExp('[@＠](' + names.join('|') + ')(?![가-힣A-Za-z0-9_])', 'g'); }catch(e){} }
+  return html.replace(re, function(m){ return '<span class="ment">' + m + '</span>'; });
 }
 function msgMatches(m, q){
   if(!q) return true;
@@ -2397,12 +2434,72 @@ function runAfterMenuClose(fn){
 }
 /* ===================== ＋ 하단 시트 (답할 비서 · 파일·미디어 첨부) ===================== */
 var mentionTarget = '@all';
-var MENTION_TXT = { '@all': '전체 비서', '@오르비아': '오르비아만', '@이루비아': '이루비아만', '@오르비아룸': '오르비아룸만' };
-/* v1.10: 답할 비서 선택 — 오르비아룸 추가 (지시 -P7u2Ov2LMuQo4vrAuMO) */
-var MENTION_TARGETS = ['@오르비아', '@이루비아', '@오르비아룸'];
-var MENTION_NAMES = ['오르비아', '이루비아', '오르비아룸'];   /* 직위·참여인원 목록에 없어도 멘션 대상으로 인식 */
+/* v1.11: 답할 비서 선택은 참여인원(office/assistants)에서 자동으로 만든다
+   — 새 참여인원이 승인되거나 새 AI비서가 추가되면 목록·멘션·답장 대상에 바로 붙는다 */
+var MENTION_LEGACY = ['오르비아', '이루비아', '오르비아룸'];   /* 참여인원 기록이 잠시 비어도 계속 인식하는 예전 이름 */
+var MENTION_PLACEHOLDER = ['새 인원', '인원', '비서'];          /* 승인 기본값으로 생긴 자리표시 이름은 답할 비서 목록에서 제외 */
+function selfName(){
+  var s = senderById();
+  return (s && s.name) || '';
+}
+function selfId(){
+  var s = senderById();
+  return (s && s.id) || '';
+}
+/* 답할 비서 후보: 나를 뺀 참여인원 전부(AI비서·사람 모두) — 같은 이름은 한 번만, order 순 */
+function mentionCandidates(){
+  var me = selfId(), myName = selfName();
+  var seen = {}, out = [];
+  astList().forEach(function(a){
+    var nm = String(a.name || '').trim();
+    if(!nm) return;
+    if(me !== 'me' && a.__key === me) return;               /* 내 기록은 대상에서 뺀다 */
+    if(me !== 'me' && nm === myName) return;
+    if(MENTION_PLACEHOLDER.indexOf(nm) !== -1) return;
+    if(seen[nm]) return;
+    seen[nm] = true;
+    out.push({ key: a.__key, name: nm, emoji: a.emoji || '🟣',
+      sub: a.kind === 'human' ? ((a.role || '참여자') + ' · 참여자') : '개인 비서',
+      value: '@' + nm });
+  });
+  return out;
+}
+/* 멘션으로 인식할 이름 (답할 비서 후보 + 내 이름 + 예전 이름) */
+function mentionNames(){
+  var names = mentionCandidates().map(function(c){ return c.name; });
+  var my = selfName();
+  if(my && names.indexOf(my) === -1) names.push(my);
+  MENTION_LEGACY.forEach(function(nm){ if(names.indexOf(nm) === -1) names.push(nm); });
+  return names;
+}
+function mentionLabel(v){
+  v = String(v || '');
+  if(v === '@all' || !v) return '전체 비서';
+  return v.replace(/^@/, '') + '만';
+}
+/* 답할 비서 선택 버튼을 참여인원 기준으로 다시 그린다 (바뀐 게 없으면 표시만 갱신) */
+function renderSenders(){
+  var box = $('#psTargets');
+  if(!box) return;
+  var cands = mentionCandidates();
+  var values = ['@all'].concat(cands.map(function(c){ return c.value; }));
+  if(values.indexOf(mentionTarget) === -1) mentionTarget = '@all';   /* 사라진 대상은 @all로 되돌림 */
+  var sig = values.join('|');
+  if(box.__sig !== sig){
+    box.__sig = sig;
+    var html = '<button class="ps-item" type="button" data-target="@all"><span class="ps-ic">👥</span><span class="ps-lb"><b>@all</b><small>전체 비서</small></span><span class="ps-ck">✓</span></button>';
+    cands.forEach(function(c){
+      html += '<button class="ps-item" type="button" data-target="' + esc(c.value) + '"><span class="ps-ic">' + esc(c.emoji) + '</span><span class="ps-lb"><b>' + esc(c.name + '만') + '</b><small>' + esc(c.sub) + '</small></span><span class="ps-ck">✓</span></button>';
+    });
+    box.innerHTML = html;
+  }
+  [].forEach.call(box.querySelectorAll('.ps-item[data-target]'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-target') === mentionTarget);
+  });
+}
 function setMentionTarget(v){
-  mentionTarget = (MENTION_TARGETS.indexOf(v) !== -1) ? v : '@all';
+  var ok = mentionCandidates().map(function(c){ return c.value; });
+  mentionTarget = (v === '@all' || ok.indexOf(v) !== -1) ? v : '@all';
   [].forEach.call(document.querySelectorAll('#plusSheet .ps-item[data-target]'), function(b){
     b.classList.toggle('on', b.getAttribute('data-target') === mentionTarget);
   });
@@ -2410,6 +2507,7 @@ function setMentionTarget(v){
 function openPlusSheet(){
   var s = $('#plusSheet');
   if(!s) return;
+  renderSenders();
   setMentionTarget(mentionTarget);
   s.classList.add('on');
   s.setAttribute('aria-hidden', 'false');
@@ -2452,19 +2550,21 @@ function bindPlusSheet(){
     sheet.addEventListener('pointerup', endDrag);
     sheet.addEventListener('pointercancel', endDrag);
   }
-  [].forEach.call(document.querySelectorAll('#plusSheet .ps-item'), function(b){
-    b.addEventListener('click', function(){
-      var tg = b.getAttribute('data-target');
-      if(tg){ setMentionTarget(tg); closePlusSheet(); toast('답할 비서: ' + (MENTION_TXT[mentionTarget] || '전체 비서')); return; }
-      var act = b.getAttribute('data-act');
-      /* 파일 선택기는 사용자 터치(제스처) 안에서 바로 열어야 함 → 먼저 열고 닫기 */
-      try{
-        if(act === 'camera' && $('#cameraInput')) $('#cameraInput').click();
-        else if(act === 'media' && $('#mediaInput')) $('#mediaInput').click();
-        else if(act === 'file' && $('#fileInput')) $('#fileInput').click();
-      }catch(e){}
-      closePlusSheet();
-    });
+  /* v1.11: 답할 비서 버튼은 renderSenders()가 다시 그린다 — 버튼별 핸들러 대신 시트 하나에 위임 */
+  var psHost = $('#plusSheet');
+  if(psHost) psHost.addEventListener('click', function(e){
+    var b = (e.target && e.target.closest) ? e.target.closest('.ps-item') : null;
+    if(!b) return;
+    var tg = b.getAttribute('data-target');
+    if(tg){ setMentionTarget(tg); closePlusSheet(); toast('답할 비서: ' + mentionLabel(mentionTarget)); return; }
+    var act = b.getAttribute('data-act');
+    /* 파일 선택기는 사용자 터치(제스처) 안에서 바로 열어야 함 → 먼저 열고 닫기 */
+    try{
+      if(act === 'camera' && $('#cameraInput')) $('#cameraInput').click();
+      else if(act === 'media' && $('#mediaInput')) $('#mediaInput').click();
+      else if(act === 'file' && $('#fileInput')) $('#fileInput').click();
+    }catch(err){}
+    closePlusSheet();
   });
 }
 function renderReplyBanner(){
@@ -2712,7 +2812,12 @@ function bindScrollBottom(){
   });
 }
 function highlightMentions(text){
-  return esc(text).replace(/@[가-힣A-Za-z0-9_]+/g, function(m){ return '<span class="ment">' + m + '</span>'; });
+  var html = esc(text);
+  var names = mentionNames().slice().sort(function(a,b){ return b.length - a.length; })
+    .map(function(n){ return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  var re = /[@＠][가-힣A-Za-z0-9_]+/g;
+  if(names.length){ try{ re = new RegExp('[@＠](' + names.join('|') + ')(?![가-힣A-Za-z0-9_])', 'g'); }catch(e){} }
+  return html.replace(re, function(m){ return '<span class="ment">' + m + '</span>'; });
 }
 function scrollChat(){
   if(Date.now() < _jumpHold) return;   /* 12-02: 검색 이동 직후에는 맨아래로 끌어내리지 않음 */
@@ -2722,18 +2827,17 @@ function scrollChat(){
   setTimeout(function(){ box.scrollTop = box.scrollHeight; }, 60);
 }
 function detectMentionTarget(text, senderSelf){
-  var my = senderSelf && senderSelf.name;
-  var names = astList().map(function(a){ return a.name; });
-  MENTION_NAMES.forEach(function(nm){ if(names.indexOf(nm) === -1) names.push(nm); });   /* v1.10: 오르비아룸 포함 */
-  var m = String(text).match(/[@＠]([가-힣A-Za-z0-9_]+)/g) || [];
+  /* v1.11: 참여인원·AI비서 이름을 그대로 대상으로 쓰다 (이름에 공백이 있어도 인식) */
+  var my = (senderSelf && senderSelf.name) || selfName();
+  var t = String(text || '');
+  var names = mentionNames().slice().sort(function(a,b){ return b.length - a.length; });   /* 긴 이름 먼저 */
   var hit = null;
-  m.forEach(function(tok){
-    var nm = tok.replace(/^[@＠]/, '');
-    if(nm === 'all' || nm === 'ALL') return;
-    if(names.indexOf(nm) !== -1){ hit = nm; }
+  names.forEach(function(nm){
+    if(hit) return;
+    if(nm === my) return;                       /* 본인 멘션은 대상에서 제외 */
+    var re = new RegExp('[@＠]' + nm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![가-힣A-Za-z0-9_])');
+    if(re.test(t)) hit = nm;
   });
-  // 본인 멘션은 대상 지정에서 제외 (@나를 부른 건 나에게 온 것)
-  if(hit && my && hit === my) hit = null;
   return hit;
 }
 function canSeeMessage(){
@@ -3204,7 +3308,7 @@ function buildAstCard(id){
     '<div class="acard">' +
       '<div class="bigav" data-f="emoji"></div>' +
       '<div style="flex:1;min-width:0">' +
-        '<div class="aname"><span data-f="name"></span> <span class="arole" data-f="maskedEmail" style="display:none;background:#EFE8DD;color:#7A6552"></span> <span class="arole" data-f="role"></span></div>' +
+        '<div class="aname"><span data-f="name"></span> <span class="arole" data-f="kind" style="display:none"></span> <span class="arole" data-f="maskedEmail" style="display:none;background:#EFE8DD;color:#7A6552"></span> <span class="arole" data-f="role"></span></div>' +
         '<div class="agrid" data-f="roleWrap" style="display:none">' +
           '<label style="grid-column:1/-1"><span class="lbl">지위</span><select class="sel" data-f="roleSel">' +
             '<option value="사원">사원</option><option value="대리">대리</option><option value="과장">과장</option>' +
@@ -3266,6 +3370,15 @@ function renderAssistants(){
     if(a.maskedEmail){ meEl.textContent = a.maskedEmail; meEl.style.display = 'inline-block'; }
     else{ meEl.style.display = 'none'; }
     card.querySelector('[data-f="role"]').textContent = a.role || '비서';
+    /* v1.11: AI비서·사람 참여자를 목록에서 바로 구분 */
+    var kEl = card.querySelector('[data-f="kind"]');
+    if(kEl){
+      var isHuman = a.kind === 'human';
+      kEl.textContent = isHuman ? '👤 참여자' : '🤖 AI비서';
+      kEl.style.background = isHuman ? '#EAF2FF' : '#F3EDFF';
+      kEl.style.color = isHuman ? '#3F5A8F' : '#6B4AA8';
+      kEl.style.display = 'inline-block';
+    }
     var rw = card.querySelector('[data-f="roleWrap"]');
     var rsel = card.querySelector('[data-f="roleSel"]');
     if(state.isOwner && a.kind === 'human'){
@@ -3299,6 +3412,46 @@ function addAssistant(){
     $('#addAstCard').style.display = 'none';
     toast(name + ' (' + role + ') 추가 완료');
   });
+}
+
+/* v1.11: 승인된 참여자가 들어올 때 참여인원 목록에 자기 기록이 없으면 자동으로 만든다
+   — 예전에 승인된 이메일로 새 기기에서 들어와 uid가 바뀌어도 목록·답할 비서에 바로 나타난다 */
+var _ensuringSelf = false, _selfEnsured = false;
+function ensureSelfAssistant(){
+  if(!db || state.isOwner || _ensuringSelf || _selfEnsured) return;
+  var s = state.selfProfile || null;
+  var uid = (s && s.id) || '';
+  if(!uid || uid === 'me') return;
+  _ensuringSelf = true;
+  db.ref('office/assistants/' + uid).once('value').then(function(snap){
+    _ensuringSelf = false;
+    _selfEnsured = true;
+    var cur = snap.val();
+    var role = (s && s.role) || '사원';
+    var nm = String((s && s.name) || '').trim();
+    if(!cur){
+      var cnt = astList().length;
+      return db.ref('office/assistants/' + uid).set({
+        name: (nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) ? nm : (nm || '참여인원'),
+        maskedEmail: (s && s.maskedEmail) || '',
+        emoji: role === '대장' ? '👑' : '👤',
+        role: role,
+        kind: 'human',
+        color: PALETTE[cnt % PALETTE.length],
+        room: 'hall',
+        order: cnt + 1
+      });
+    }
+    /* 이미 있으면 비어 있는 정보만 채운다 — 대장님이 정한 이름은 그대로 둔다 */
+    var patch = {};
+    var curName = String(cur.name || '').trim();
+    if((!curName || MENTION_PLACEHOLDER.indexOf(curName) !== -1) && nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) patch.name = nm;
+    if(!cur.maskedEmail && s && s.maskedEmail) patch.maskedEmail = s.maskedEmail;
+    if(cur.kind == null && role !== '대장') patch.kind = 'human';
+    if(role && !cur.kind && cur.role !== role) patch.role = role;   /* AI비서 기록은 건드리지 않는다 */
+    if(!Object.keys(patch).length) return null;
+    return db.ref('office/assistants/' + uid).update(patch);
+  }).catch(function(){ _ensuringSelf = false; });
 }
 
 /* ===================== limits ===================== */
@@ -3886,6 +4039,8 @@ function saveNickname(){
   }catch(e){}
   if(!state.isOwner && state.selfProfile && state.selfProfile.id && db){
     db.ref('office/approved/' + state.selfProfile.id + '/name').set(next || '인원').catch(function(){});
+    /* v1.11: 닉네임을 바꾸면 참여인원 목록·답할 비서 이름도 같이 바뀐다 (빈 값이면 기존 이름 유지) */
+    if(next) db.ref('office/assistants/' + state.selfProfile.id + '/name').set(next).catch(function(){});
     state.selfProfile.name = next || state.selfProfile.name;
   }
   var m = document.getElementById('profileModal');
@@ -4105,7 +4260,7 @@ function mountApp(){
   renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderTrials(); renderWeekSchedule(); renderNotice();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
-    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget();
+    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget(); ensureSelfAssistant();
   });
   listenPath('office/schedule', function(s){
     state.schedule = s.val() || null; renderWeekSchedule(); pushAndroidWidget();
@@ -4434,7 +4589,7 @@ function start(){
       if(v && v.approved === true){
         var promotedOwner = v.isOwner === true;
         state.isOwner = promotedOwner;
-        state.selfProfile = promotedOwner ? null : { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68' };
+        state.selfProfile = promotedOwner ? null : { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68', maskedEmail: v.maskedEmail || '' };
         state.sender = promotedOwner ? 'me' : user.uid;
         hideGate();
         hidePublic();
