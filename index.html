@@ -4135,7 +4135,12 @@ function doGoogleSignIn(){
   provider.setCustomParameters({ prompt: 'select_account' });
   auth.signInWithPopup(provider).catch(function(err){
     var code = (err && err.code) || '';
-    if(code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment'){
+    /* v1.9: 로그인 창을 그냥 닫은 경우에는 오류 화면 대신 공지사항 화면으로 돌아간다 */
+    if(code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request'){
+      showPublic();
+      return;
+    }
+    if(code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment'){
       auth.signInWithRedirect(provider).catch(function(e2){ showGate('error', (e2 && e2.message) || ''); });
       return;
     }
