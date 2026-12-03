@@ -17,14 +17,14 @@
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:src="@mipmap/ic_launcher"
-            android:contentDescription="합동 비서실" />
+            android:contentDescription="HO그룹 총괄비서실" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="6dp"
-            android:text="합동 비서실"
+            android:text="HO그룹 총괄비서실"
             android:textColor="#1A1D26"
             android:textSize="14sp"
             android:textStyle="bold" />

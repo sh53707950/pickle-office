@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 합동 비서실 새 메시지 알림 본문: 기본 한 줄, 폭을 넘으면 말줄임 없이 자동 줄바꿈 -->
+<!-- HO그룹 총괄비서실 새 메시지 알림 본문: 기본 한 줄, 폭을 넘으면 말줄임 없이 자동 줄바꿈 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
