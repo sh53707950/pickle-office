@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v1.12: 기기 시스템 테마가 다크일 때 (index.html 다크 팔레트 --bg #100E0B와 같은 색) -->
+<!-- v1.12: 기기 시스템 테마가 다크일 때 (index.html 다크 팔레트의 배경색 #100E0B와 같은 색) -->
 <resources>
     <color name="po_window_bg">#100E0B</color>
     <color name="po_web_bg">#100E0B</color>
