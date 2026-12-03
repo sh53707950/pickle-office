@@ -621,6 +621,35 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   padding:2px 0 0;cursor:pointer}
 
 /* ============================================================
+   v1.8 (2026-12-03) · 오피스맵 상단 공지사항 · 최신 안드로이드 앱 다운로드
+   ============================================================ */
+.noticecard{margin-top:9px;background:linear-gradient(180deg,#FFF6E6 0%,#FFFDF8 62%);border:1px solid #EFD9B4;
+  border-radius:16px;padding:10px 12px 11px;box-shadow:var(--shadow2)}
+.noticecard .nc-top{display:flex;align-items:center;gap:6px}
+.noticecard .nc-badge{font-size:10.5px;font-weight:900;color:#8A5A2B;background:#FFECC9;border:1px solid #EBD3A6;
+  border-radius:99px;padding:2px 8px;letter-spacing:-.01em}
+.noticecard .nc-ver{font-size:10.5px;font-weight:900;color:#fff;background:#A9613A;border-radius:99px;padding:2px 7px}
+.noticecard .nc-new{font-size:10px;font-weight:900;color:#B33B2E}
+.noticecard .nc-title{margin-top:7px;font-size:13.5px;font-weight:900;color:#3F2E1E;line-height:1.35;letter-spacing:-.02em;word-break:break-word}
+.noticecard .nc-list{margin:5px 0 0;padding:0 0 0 2px;list-style:none}
+.noticecard .nc-list li{position:relative;padding-left:11px;font-size:11.5px;color:#6E5B4A;line-height:1.5;word-break:break-word}
+.noticecard .nc-list li:before{content:'·';position:absolute;left:2px;color:#C08A4E;font-weight:900}
+.noticecard .nc-dl{display:flex;align-items:center;gap:8px;margin-top:9px;background:#A9613A;border-radius:12px;
+  padding:9px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(169,97,58,.24)}
+.noticecard .nc-dl:active{transform:scale(.995)}
+.noticecard .nc-dl-ic{font-size:16px;color:#fff}
+.noticecard .nc-dl-tx{display:flex;flex-direction:column;min-width:0}
+.noticecard .nc-dl-tx b{font-size:12.5px;color:#fff;font-weight:900;letter-spacing:-.02em}
+.noticecard .nc-dl-tx span{font-size:10px;color:#FBE6D2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noticecard .nc-note{margin-top:6px;font-size:10.5px;color:#A08468;line-height:1.45}
+@media (orientation:landscape) and (max-height:600px){
+  .noticecard{margin-top:7px;padding:8px 10px 9px}
+  .noticecard .nc-title{font-size:12.5px;margin-top:5px}
+  .noticecard .nc-list li{font-size:10.5px}
+  .noticecard .nc-dl{margin-top:6px;padding:7px 10px}
+}
+
+/* ============================================================
    v1.7 (2026-12-03) · 좌·우 스와이프 탭 이동 · 입력창 위 전송 안내 문구 제거
    ============================================================ */
 /* (v1.7) 입력창 위 줄바꿈·전송 안내(.cn-sub)는 삭제 — 남은 5분 안내만 한 줄로 */
@@ -681,7 +710,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.7</span></div>
+      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.8</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -700,6 +729,21 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
       <div class="chips">
         <button class="chip g" id="roomsChip">🟢 1개 방 가동</button>
         <button class="chip" id="onChip">👥 참여인원</button>
+      </div>
+      <!-- v1.8: 오피스맵 상단 공지사항 — 최신 앱 안내·다운로드 (기본값 v1.8, office/notice 있으면 실시간 반영) -->
+      <div class="noticecard" id="mapNotice">
+        <div class="nc-top">
+          <span class="nc-badge">📢 공지사항</span>
+          <span class="nc-ver" id="ncVer">v1.8</span>
+          <span class="nc-new">NEW</span>
+        </div>
+        <div class="nc-title" id="ncTitle">합동 비서실 안드로이드 앱 v1.8 나왔어요</div>
+        <ul class="nc-list" id="ncList"></ul>
+        <a class="nc-dl" id="ncDl" href="app/%EC%8B%AC%EC%83%81%ED%98%B8_%ED%95%A9%EB%8F%99%EB%B9%84%EC%84%9C%EC%8B%A4_v1.8.apk" download="심상호_합동비서실_v1.8.apk" rel="noopener">
+          <span class="nc-dl-ic">⬇</span>
+          <span class="nc-dl-tx"><b>안드로이드 앱 내려받기</b><span id="ncFile">심상호_합동비서실_v1.8.apk · 약 28KB</span></span>
+        </a>
+        <div class="nc-note" id="ncNote">로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요</div>
       </div>
       <!-- v1.5: 체험단 진행내역 실시간 요약 (office/trials) -->
       <div class="mapbar" id="mapTrialBar" role="button" tabindex="0" aria-label="체험단 진행내역 열기" title="체험단 진행내역 열기">
@@ -795,7 +839,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">심상호 합동 비서실 v1.7 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">심상호 합동 비서실 v1.8 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -886,7 +930,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">심상호 합동 비서실 v1.7 · Firebase 실시간 동기화</div>
+      <div class="foot">심상호 합동 비서실 v1.8 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1085,7 +1129,20 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.7';   /* v1.7 — 화면·빌드 버전 동기화용 */
+var PO_VERSION = '1.8';   /* v1.8 — 화면·빌드 버전 동기화용 */
+/* v1.8: 오피스맵 상단 공지 기본값 (RTDB office/notice 값이 있으면 그 값으로 덮어씀) */
+var PO_NOTICE = {
+  version: '1.8',
+  title: '합동 비서실 안드로이드 앱 v1.8 나왔어요',
+  items: [
+    '오피스맵 위 공지사항에서 최신 앱을 바로 내려받을 수 있어요',
+    '안드로이드 앱 v1.8 (versionCode 9) — 이 공지·다운로드 포함',
+    '웹은 늘 최신이라 앱 없이도 그대로 쓸 수 있어요'
+  ],
+  apkUrl: 'app/심상호_합동비서실_v1.8.apk',
+  fileName: '심상호_합동비서실_v1.8.apk',
+  size: '약 28KB'
+};
 /* ===================== data ===================== */
 var firebaseConfig = {
   apiKey: "AIzaSyDRyswOALNJblVulyYjJxqCwYsEOVNGu44",
@@ -1129,7 +1186,7 @@ var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A
 
 var state = {
   assistants:{}, joinRequests:{}, messages:{hall:[]}, tasks:{}, limits:{}, notes:{}, trials:{},
-  schedule:null,
+  notice:null, schedule:null,
   connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, selfProfile:null
 };
 var db = null, refs = {};
@@ -1453,6 +1510,48 @@ function renderMap(){
   }
 }
 function goRoom(id){ state.room = id; setView('chat'); renderChat(); scrollChat(); }
+
+/* v1.8: 오피스맵 상단 공지사항 — 기본값(PO_NOTICE) + RTDB office/notice 실시간 반영 */
+function noticeItems(raw){
+  var out = [];
+  if(Array.isArray(raw)) out = raw;
+  else if(raw && typeof raw === 'object'){
+    Object.keys(raw).sort(function(a,b){
+      var na = parseInt(a,10), nb = parseInt(b,10);
+      if(isNaN(na) || isNaN(nb)) return 0;
+      return na - nb;
+    }).forEach(function(k){ out.push(raw[k]); });
+  }
+  return out.filter(function(v){ return v !== null && v !== undefined && String(v).trim() !== ''; });
+}
+function renderNotice(){
+  var card = document.getElementById('mapNotice');
+  if(!card) return;
+  var d = (state.notice && typeof state.notice === 'object') ? state.notice : null;
+  var ver = String((d && (d.version || d.ver)) || PO_NOTICE.version);
+  var title = String((d && (d.title || d.headline)) || PO_NOTICE.title);
+  var items = noticeItems(d && (d.items || d.changes));
+  if(!items.length) items = PO_NOTICE.items.slice();
+  var url = String((d && (d.apkUrl || d.url || d.apk)) || PO_NOTICE.apkUrl);
+  var fileName = String((d && (d.fileName || d.file)) || PO_NOTICE.fileName);
+  var size = String((d && d.size) || PO_NOTICE.size);
+  var note = String((d && (d.note || d.help)) || '로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요');
+  var set = function(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; };
+  set('ncVer', 'v' + ver);
+  set('ncTitle', title);
+  var list = document.getElementById('ncList');
+  if(list){
+    list.innerHTML = '';
+    items.forEach(function(t){ var li = document.createElement('li'); li.textContent = String(t); list.appendChild(li); });
+  }
+  var a = document.getElementById('ncDl');
+  if(a){
+    try{ a.href = encodeURI(url); }catch(e){ a.href = url; }
+    a.setAttribute('download', fileName);
+  }
+  set('ncFile', fileName + (size ? ' · ' + size : ''));
+  set('ncNote', note);
+}
 
 /* ===================== 주간 일정 (Firebase RTDB office/schedule 직접 렌더링) ===================== */
 var WEEK_DOW = ['일','월','화','수','목','금','토'];
@@ -3529,7 +3628,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v1.7 (2026-12-03)');
+  info.push('앱 버전: v1.8 (2026-12-03)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var lv = document.getElementById('pfLeave');
@@ -3760,7 +3859,7 @@ function mountApp(){
     }catch(e){}
   }
   _pushWidget = pushAndroidWidget;
-  renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderTrials(); renderWeekSchedule();
+  renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderTrials(); renderWeekSchedule(); renderNotice();
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
     state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget();
@@ -3768,6 +3867,8 @@ function mountApp(){
   listenPath('office/schedule', function(s){
     state.schedule = s.val() || null; renderWeekSchedule(); pushAndroidWidget();
   });
+  /* v1.8: 공지사항은 로그인한 모든 참여자(비서·게스트)가 본다 — 없으면 기본값 v1.8 표시 */
+  listenPath('office/notice', function(s){ state.notice = s.val() || null; renderNotice(); });
   ['hall'].forEach(function(r){ bindRoomMessages(r); });
   if(state.isOwner){
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
