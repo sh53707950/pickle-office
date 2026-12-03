@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
     private void createWebView() {
         webView = new WebView(this);
         setContentView(webView);
+        applyWebBackground();
         applyStatusBar();
 
         WebSettings ws = webView.getSettings();
@@ -77,6 +78,13 @@ public class MainActivity extends Activity {
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
         /* 사용자 터치 없이도 알람음이 재생되도록 WebView 오디오 잠금 해제 */
         ws.setMediaPlaybackRequiresUserGesture(false);
+        /* v1.12: 기기 시스템 테마(라이트/다크) 대응.
+           웹(index.html)이 자체 다크 팔레트를 쓰므로 WebView의 자동 다크 변환은 끈다
+           (두 번 어두워지면 글자·그림 대비가 깨진다). */
+        try {
+            if (Build.VERSION.SDK_INT >= 33) ws.setAlgorithmicDarkeningAllowed(false);
+        } catch (Throwable ignored) {
+        }
 
         /* 새 대화가 오면 잠금화면에도 미리보기 알림을 띄우는 JS 브리지 + 파일 저장 브리지 */
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
@@ -206,6 +214,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* v1.12: 페이지가 그려지기 전(콜드 스타트) WebView 바탕색 — 기기 테마에 맞춰 흰색/검은색 번쩍임을 없앤다 */
+    private void applyWebBackground() {
+        try {
+            if (webView == null) return;
+            int bg = getColor(R.color.po_web_bg);
+            webView.setBackgroundColor(bg);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /* 상단 상태바: 앱 배경과 같은 색 + 배경 명암에 대비되는 아이콘/시계 색상 */
     private void applyStatusBar() {
         try {
@@ -240,7 +258,13 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        /* v1.12: 실행 중 기기 테마(라이트↔다크)가 바뀌어도 액티비티를 다시 만들지 않고
+           상태바·WebView 바탕색을 새 테마에 맞춘다. 웹 화면 색은 웹의 CSS 미디어 쿼리가 알아서 바뀐다. */
+        applyWebBackground();
         applyStatusBar();
+        if (webView != null) {
+            webView.evaluateJavascript("try{(function(){var f=window.pushThemeToAndroid;if(typeof f==='function')f();})()}catch(e){}", null);
+        }
     }
 
     @Override

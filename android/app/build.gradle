@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+/* v1.12: 배포 APK는 디버거가 붙지 않게(debuggable=false) 빌드한다.
+   서명 키(~/.android/debug.keystore)가 있는 환경에서는 release 변형도 그 키로 서명해
+   덮어쓰기 설치가 가능한 APK를 만든다. (GitHub Actions는 이 파일을 고칠 수 없어
+   debug 변형을 빌드하되 debuggable=false로 낸다 — 아래 debug 블록 참고) */
+def signingKeystore = new File(System.getProperty("user.home"), ".android/debug.keystore")
+
 android {
     namespace 'com.simsangho.pickleoffice'
     compileSdk 34
@@ -10,13 +16,32 @@ android {
         applicationId "com.simsangho.pickleoffice"
         minSdk 24
         targetSdk 34
-        versionCode 12
-        versionName "1.11"
+        versionCode 13
+        versionName "1.12"
+    }
+
+    signingConfigs {
+        if (signingKeystore.exists()) {
+            ci {
+                storeFile signingKeystore
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            debuggable false
+            if (signingKeystore.exists()) {
+                signingConfig signingConfigs.ci
+            }
+        }
+        debug {
+            /* v1.12: 배포용으로 debug 변형을 빌드하더라도 디버거(JDWP)는 붙지 않게 한다 */
+            debuggable false
         }
     }
     compileOptions {

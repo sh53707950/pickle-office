@@ -1,10 +1,27 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.11 · 2026-12-03)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.12 · 2026-12-04)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
 - 회의실 실시간 채팅 (Firebase Realtime Database)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.12 변경 (2026-12-04)
+
+- 🔄 **웹에서 기기 회전을 꺼도 화면이 돌던 오류 수정** (지시 `-P7w0hEaGa6Yo1Vagd0L`)
+  - 원인: `manifest.json`의 `"orientation": "any"` — 홈 화면에 설치한 PWA(standalone)는 이 값이 있으면 기기 자동 회전 잠금을 무시하고 화면을 돌렸습니다. **키 자체를 삭제**해 기기 회전 설정을 그대로 따르게 했습니다.
+  - 웹 코드에는 `screen.orientation.lock()`·강제 회전 코드가 없고, 안드로이드 앱도 `screenOrientation="user"`(기기 설정 존중)라 앱 쪽 수정은 필요 없었습니다.
+  - 서비스워커 캐시 이름을 `pickle-office-v112`로 올려, 홈 화면 앱에 남아 있던 옛 manifest가 갱신되게 했습니다.
+- 🌙 **기기 시스템 테마(라이트/다크) 대응** (지시 `-P7w0sIazPph3Yud4Auz`)
+  - `color-scheme: light dark`, `meta[name="theme-color"]` 2개(라이트/다크 미디어), `@media (prefers-color-scheme: dark)` 다크 팔레트 추가
+  - 하드코딩 색 300여 곳을 CSS 변수 토큰(`--s-` 배경 · `--t-` 글자 · `--l-` 선)으로 바꾸고, **라이트 값은 기존 색 그대로** 두어 기존 화면 색감은 바뀌지 않습니다.
+  - 실행 중 기기 테마가 바뀌면 `matchMedia('(prefers-color-scheme: dark)')` 변경 이벤트로 상태바 색·`theme-color`를 즉시 갱신합니다.
+  - 안드로이드: `PoTheme`(values/values-night) + `windowBackground`·상태바 색, `onConfigurationChanged`에서 WebView 바탕색·상태바 재적용, WebView 자동 다크 변환(`setAlgorithmicDarkeningAllowed(false)`) 차단
+- 🔒 **배포 APK 보안** — `debug`·`release` 두 빌드 모두 `debuggable false`(디버거 미부착). 서명 키가 있는 환경에서 `assembleRelease`를 돌리면 그 키로 서명된 APK가 나옵니다.
+- 📢 공지사항에 v1.12 항목·안드로이드 앱 v1.12 다운로드 버튼 추가
+  - 다운로드 주소: https://sh53707950.github.io/pickle-office/app/HO그룹_총괄비서실_v1.12.apk
+- 📦 서비스워커 캐시 `pickle-office-v112`
+- 안드로이드 앱 versionCode 13 / versionName 1.12
 
 ## v1.11 변경 (2026-12-03)
 

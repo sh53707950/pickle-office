@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.12: 라이트 테마 기준 색 (다크 값은 values-night/colors.xml) -->
+<resources>
+    <color name="po_window_bg">#FAF5EC</color>
+    <color name="po_web_bg">#FAF5EC</color>
+    <color name="po_bar_bg">#FAF5EC</color>
+</resources>

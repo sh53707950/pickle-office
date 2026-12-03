@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.12: 웹 화면의 라이트/다크를 따라가는 앱 테마. 앱이 색을 직접 지정하므로 시스템 강제 다크(forceDark)는 끈다. -->
+<resources>
+    <style name="PoTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/po_window_bg</item>
+        <item name="android:statusBarColor">@color/po_bar_bg</item>
+        <item name="android:navigationBarColor">@color/po_bar_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>
