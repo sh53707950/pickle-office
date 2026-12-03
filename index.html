@@ -586,11 +586,9 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .view.on.chatview .composer{padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 .view.on.chatview .chathead{margin-bottom:5px}
 /* ② 안내 문구: 채팅방 상단 고정 (작게) */
-.view.on.chatview #chatNotice{flex:0 0 auto;flex-wrap:wrap;gap:2px 7px;margin:0 2px 5px;padding:5px 10px;
+.view.on.chatview #chatNotice{flex:0 0 auto;margin:0 2px 5px;padding:5px 10px;
   border-radius:10px;font-size:11.5px;line-height:1.3;box-shadow:0 2px 7px rgba(139,74,38,.22)}
 #chatNotice .cn-main{white-space:normal}
-#chatNotice .cn-sub{font-size:10px;font-weight:800;opacity:.95;background:rgba(255,255,255,.18);
-  border-radius:999px;padding:1px 7px;white-space:nowrap}
 /* ③ 말풍선 아래 댓글 버튼 (피클 채팅방식) */
 .mreplybar{display:flex;gap:6px;align-items:center;margin-top:3px;flex-wrap:wrap}
 .mreplybar button{border:0;background:transparent;color:#A0876F;font:inherit;font-size:10.5px;font-weight:800;
@@ -621,6 +619,11 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .trblock.open .trblock-b{-webkit-line-clamp:unset;display:block}
 .trblock .trmore{border:0;background:transparent;color:#A9613A;font:inherit;font-size:10px;font-weight:900;
   padding:2px 0 0;cursor:pointer}
+
+/* ============================================================
+   v1.7 (2026-12-03) · 좌·우 스와이프 탭 이동 · 입력창 위 전송 안내 문구 제거
+   ============================================================ */
+/* (v1.7) 입력창 위 줄바꿈·전송 안내(.cn-sub)는 삭제 — 남은 5분 안내만 한 줄로 */
 
 /* ============================================================
    v1.6 (2026-12-03) · 참여자 체험단 공개 · 웹 가로/세로 회전 대응
@@ -663,7 +666,6 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   .tabs{width:96px;flex:0 0 96px;top:6px;padding:5px;gap:3px;border-radius:14px}
   .tab{flex-direction:row;gap:5px;padding:6px 5px;font-size:10.5px}
   .tab .ic{font-size:14px}
-  #chatNotice .cn-sub{display:none}
   .view.on.chatview .chatbox{border-radius:12px}
 }
 /* ⑤ 세로모드 소형 화면 */
@@ -679,7 +681,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.6</span></div>
+      <div class="t1">합동 비서실 <span class="ver" id="verBadge">v1.7</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -734,8 +736,8 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
           <button class="btn ghost" id="clearChatBtn" style="display:none;padding:5px 10px;font-size:11.5px;color:#B33B2E;border-color:#F0C9C4">🗑️ 전체 채팅 삭제</button>
         </div>
       </div>
-      <!-- v1.5: 안내 문구를 채팅방 상단으로 이동 -->
-      <div id="chatNotice"><span class="cn-main">⏱️ AI 비서는 최대 5분 이내에 확인 후 답장합니다.</span><span class="cn-sub">PC: Enter 전송 · Alt+Enter 줄바꿈</span></div>
+      <!-- v1.5: 안내 문구를 채팅방 상단으로 이동 · v1.7: 줄바꿈·전송 안내(cn-sub) 삭제 -->
+      <div id="chatNotice"><span class="cn-main">⏱️ AI 비서는 최대 5분 이내에 확인 후 답장합니다.</span></div>
       <div class="chatsearch" id="chatSearch">
         <input type="text" id="chatSearchInput" placeholder="본문·작성자·댓글·파일명 검색" autocomplete="off" enterkeyhint="search">
         <span class="cscount" id="chatSearchCount"></span>
@@ -793,7 +795,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">심상호 합동 비서실 v1.6 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">심상호 합동 비서실 v1.7 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -884,7 +886,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">심상호 합동 비서실 v1.6 · Firebase 실시간 동기화</div>
+      <div class="foot">심상호 합동 비서실 v1.7 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1083,7 +1085,7 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.6';   /* v1.6 — 화면·빌드 버전 동기화용 */
+var PO_VERSION = '1.7';   /* v1.7 — 화면·빌드 버전 동기화용 */
 /* ===================== data ===================== */
 var firebaseConfig = {
   apiKey: "AIzaSyDRyswOALNJblVulyYjJxqCwYsEOVNGu44",
@@ -1375,6 +1377,65 @@ function setView(id){
     if(id === 'trials') renderTrials();
     try{ window.scrollTo(0, _poScrollY || 0); }catch(e){}
   }
+}
+
+/* ===================== v1.7: 화면 좌·우 스와이프로 탭 이동 ===================== */
+var _swX = 0, _swY = 0, _swAt = 0, _swOn = false;
+/* 화면에 실제로 그려진 탭만 순서대로 (대장=전체 5개, 참여자=PUBLIC_TABS 3개) */
+function swipeTabs(){
+  var out = [];
+  [].forEach.call(document.querySelectorAll('#tabs .tab[data-view]'), function(b){
+    var id = b.getAttribute('data-view');
+    if(id && out.indexOf(id) === -1) out.push(id);
+  });
+  return out;
+}
+/* 스와이프를 무시해야 하는 곳: 입력·선택·편집 요소, 열린 창, 가로 스크롤 영역, 글자 선택 */
+function swipeSkip(el){
+  if(!el || el.nodeType !== 1) return true;
+  if(el.closest && el.closest('input,textarea,select,option,[contenteditable="true"],video,audio')) return true;
+  if(el.closest && el.closest('.modal.on,#plusSheet.on,#lightbox.on,#msgMenu')) return true;
+  if(window.getSelection && String(window.getSelection())) return true;
+  var n = el;
+  while(n && n.nodeType === 1 && n !== document.body && n !== document.documentElement){
+    if(n.hasAttribute && n.hasAttribute('data-noswipe')) return true;
+    var st = null;
+    try{ st = window.getComputedStyle(n); }catch(e){}
+    if(st){
+      var ox = st.overflowX;
+      if((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 4) return true;
+    }
+    n = n.parentNode;
+  }
+  return false;
+}
+function bindSwipeTabs(){
+  document.addEventListener('touchstart', function(e){
+    _swOn = false;
+    if(e.touches.length !== 1) return;                 /* 두 손가락(핀치)은 무시 */
+    if(swipeSkip(e.target)) return;
+    var t = e.touches[0];
+    _swX = t.clientX; _swY = t.clientY; _swAt = Date.now(); _swOn = true;
+  }, {passive:true});
+  document.addEventListener('touchcancel', function(){ _swOn = false; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(!_swOn) return;
+    _swOn = false;
+    var t = e.changedTouches && e.changedTouches[0];
+    if(!t) return;
+    if(Date.now() - _swAt > 900) return;                /* 천천히 끌면 스크롤로 본다 */
+    var dx = t.clientX - _swX, dy = t.clientY - _swY;
+    if(Math.abs(dx) < 60) return;                       /* 수평 이동이 충분할 때만 */
+    if(Math.abs(dx) <= Math.abs(dy) * 1.5) return;      /* 세로 스크롤보다 뚜렷할 때만 */
+    if(window.getSelection && String(window.getSelection())) return;
+    var list = swipeTabs();
+    var cur = list.indexOf(state.view);
+    if(list.length < 2 || cur === -1) return;
+    var step = dx < 0 ? 1 : -1;                         /* 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전 */
+    var next = (cur + step + list.length) % list.length; /* 보이는 탭 목록 안에서만 순환 */
+    if(next === cur) return;
+    setView(list[next]);
+  }, {passive:true});
 }
 
 /* ===================== map ===================== */
@@ -3468,7 +3529,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v1.6 (2026-12-03)');
+  info.push('앱 버전: v1.7 (2026-12-03)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var lv = document.getElementById('pfLeave');
@@ -3952,6 +4013,7 @@ function start(){
   if($('#msgMenu')) $('#msgMenu').addEventListener('click', function(e){ if(e.target === this) closeMsgMenu(); });
   bindScrollBottom();
   bindViewport();
+  bindSwipeTabs();   /* v1.7: 좌·우 스와이프로 탭 이동 */
   $('#inviteBtn').addEventListener('click', function(){ $('#inviteCard').style.display = 'block'; $('#invName').focus(); });
   $('#invCancel').addEventListener('click', function(){ $('#inviteCard').style.display = 'none'; });
   $('#invKind').addEventListener('change', function(e){
