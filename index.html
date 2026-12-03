@@ -698,6 +698,16 @@ body.public-mode .app{display:none}
 .ntc-items li{position:relative;padding-left:11px;font-size:11.5px;color:var(--t-6e5b4a);line-height:1.55;word-break:break-word}
 .ntc-items li:before{content:'·';position:absolute;left:2px;color:var(--t-c08a4e);font-weight:900}
 .ntc-empty{padding:14px;text-align:center;font-size:12px;color:var(--t-a08d7b);background:var(--s-fff);border:1px solid var(--line);border-radius:14px}
+/* v1.13: 공지 5개 초과분 컨테이너 + 더보기 버튼 */
+.ntc-extra{display:none;flex-direction:column;gap:7px}
+.ntc-extra.open{display:flex}
+.ntc-more{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:1px;padding:9px 10px;
+  border:1px dashed var(--l-e7d3b4);border-radius:12px;background:var(--s-fffaf2);color:var(--t-7a5a2b);
+  font-family:inherit;font-size:12px;font-weight:900;letter-spacing:-.02em;cursor:pointer}
+.ntc-more:active{transform:scale(.995)}
+.ntc-more-n{font-size:10.5px;font-weight:800;color:var(--t-b08a62);background:var(--s-ffecc9);border:1px solid var(--l-ebd3a6);border-radius:99px;padding:1px 6px}
+.ntc-more-ar{font-size:11px;color:var(--t-a08468);transition:transform .18s}
+.ntc-more.open .ntc-more-ar{transform:rotate(180deg)}
 .nc-dl{display:flex;align-items:center;gap:8px;margin-top:9px;background:var(--s-a9613a);border-radius:12px;
   padding:9px 12px;text-decoration:none;box-shadow:0 3px 10px rgba(169,97,58,.24)}
 .nc-dl:active{transform:scale(.995)}
@@ -709,6 +719,8 @@ body.public-mode .app{display:none}
 .noticecard .nc-hint{margin-left:auto;font-size:10px;font-weight:800;color:var(--t-b08a62);white-space:nowrap}
 .noticecard .noticelist{margin-top:9px;gap:6px}
 .noticecard .ntc{box-shadow:none;border-color:var(--l-efdfc6);background:var(--s-fff)}
+.noticecard .ntc-extra{gap:6px}
+.noticecard .ntc-more{padding:8px 9px;font-size:11.5px;background:var(--s-fffbf4)}
 .noticecard .ntc.open{background:var(--s-fff)}
 @media (max-width:420px){
   .noticecard .nc-hint{display:none}
@@ -884,7 +896,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.12</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.13</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -900,7 +912,7 @@ body.public-mode .app{display:none}
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.12</span>
+          <span class="nc-ver" id="ncVer">v1.13</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -996,7 +1008,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.12 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.13 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1083,7 +1095,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.12 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.13 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1119,7 +1131,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.12</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.13</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1148,7 +1160,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.12 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.13 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1166,6 +1178,14 @@ body.public-mode .app{display:none}
     <div class="mhead2"><b>👑 프로필 수정</b><button class="mclose" data-close="profileModal">✕</button></div>
     <label class="lbl">닉네임</label>
     <input type="text" id="pfNickname" placeholder="닉네임 (비우면 기본값)" autocomplete="off" maxlength="20">
+    <!-- v1.13: 화면 방향(회전) 설정 — 기기 회전 잠금을 무시하는 브라우저·홈 화면 앱에서 직접 고정 -->
+    <label class="lbl" style="margin-top:12px">화면 방향</label>
+    <select id="pfOrient">
+      <option value="auto">기기 설정 따름 (권장)</option>
+      <option value="portrait">세로 고정</option>
+      <option value="landscape">가로 고정</option>
+    </select>
+    <div class="pf-info" id="pfOrientInfo">기기 회전 잠금을 따르지 않는 브라우저·홈 화면 앱에서는 여기서 화면을 고정할 수 있어요.</div>
     <div class="pf-info" id="pfInfo"></div>
     <div class="mrow"><button class="btn primary" id="pfSave" style="flex:1">저장</button><button class="btn ghost" data-close="profileModal" style="flex:1">닫기</button></div>
     <div class="pf-foot">
@@ -1321,9 +1341,24 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.12';   /* v1.12 — 화면·빌드 버전 동기화용 (기기 회전 오류·시스템 테마 대응) */
-/* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 펼침). RTDB office/notice 값이 있으면 그 값을 위에 덧붙인다. */
+var PO_VERSION = '1.13';   /* v1.13 — 웹 화면 방향(회전) 설정 · 공지 5개 노출 + 더보기 */
+/* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v113',
+    version: '1.13',
+    date: '2026-12-04',
+    title: 'HO그룹 총괄비서실 v1.13 — 웹 화면 고정 · 공지 5개 + 더보기 · 안드로이드 앱 v1.13',
+    items: [
+      '웹에서 기기 회전 잠금이 무시되던 문제를 정리했어요. 홈 화면 앱은 이미 설치된 것이 자동 갱신되기까지 시간이 걸려서, 바로 고정하려면 👑 프로필 → 「화면 방향」에서 「세로 고정」을 골라 주세요.',
+      '화면 방향은 「기기 설정 따름 · 세로 고정 · 가로 고정」 세 가지이고, 고른 값은 이 기기에 저장돼 다시 열어도 그대로예요.',
+      '공지사항은 처음에 5개까지만 보이고, 「더보기」를 누르면 나머지 공지가 펼쳐져요.',
+      '공지 내용은 지금처럼 제목을 눌러 펼치는 접힌 상태를 유지합니다.',
+      '안드로이드 앱 v1.13(versionCode 14)도 여기서 바로 내려받을 수 있어요.'
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.13.apk', name: 'HO그룹_총괄비서실_v1.13.apk', size: '약 27KB' }],
+    note: '로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요'
+  },
   {
     id: 'v112',
     version: '1.12',
@@ -1820,28 +1855,42 @@ function rtdbNotices(){
   });
   return out;
 }
-/* 최신순 목록: RTDB 공지 → 기본 공지(PO_NOTICES). 같은 버전·제목은 한 번만. */
+/* 최신순 목록: RTDB 공지 + 기본 공지(PO_NOTICES). 같은 버전·제목은 한 번만.
+   v1.13: 키 순서에 기대지 않고 버전(숫자) 내림차순으로 정렬한다 — RTDB 공지와 기본 공지가 섞여도 최신이 맨 위. */
+function noticeVerNum(n){
+  var v = String((n && (n.version || n.ver)) || '').replace(/[^0-9.]/g, '');
+  if(!v) return -1;
+  var p = v.split('.'), num = 0, mul = 100;
+  for(var i = 0; i < p.length && i < 2; i++){ num += (parseInt(p[i], 10) || 0) * mul; mul = mul / 10; }
+  return num;   /* 1.13 → 113, 1.9 → 109 */
+}
 function allNotices(){
   var rt = rtdbNotices();
   var seen = {};
   rt.forEach(function(n){ seen[(n.version || '') + '|' + (n.title || '')] = true; });
   var base = PO_NOTICES.filter(function(n){ return !seen[(n.version || '') + '|' + (n.title || '')]; });
-  return rt.concat(base);
+  return rt.concat(base).map(function(n, i){ return { n: n, i: i, v: noticeVerNum(n) }; })
+    .sort(function(a, b){ return (b.v - a.v) || (a.i - b.i); })
+    .map(function(x){ return x.n; });
 }
 function noticeHref(url){
   var u = String(url || '');
   try{ return encodeURI(u); }catch(e){ return u; }
 }
-/* 공지 리스트(아코디언) — 제목(버튼)을 누르면 내용이 펼쳐지고 다시 누르면 접힌다 */
+/* 공지 리스트(아코디언) — 제목(버튼)을 누르면 내용이 펼쳐지고 다시 누르면 접힌다.
+   v1.13: 기본 노출은 최대 5개(NOTICE_LIMIT), 6개 이상이면 「더보기」로 나머지를 펼친다. (지시 -P7xoDRmESizzxSUHdYg) */
+var NOTICE_LIMIT = 5;
 function buildNoticeList(host, opts){
   if(!host) return;
   opts = opts || {};
   var list = allNotices();
+  var limit = (opts.limit > 0) ? opts.limit : NOTICE_LIMIT;
   host.innerHTML = '';
   if(!list.length){
     host.appendChild(el('div', 'ntc-empty', '아직 등록된 공지사항이 없어요.'));
     return;
   }
+  var extra = el('div', 'ntc-extra');
   list.forEach(function(n, idx){
     var isOpen = false;   /* v1.9: 공지는 화면에 들어올 때 항상 접힌 상태 — 제목을 눌러야 펼쳐진다 (지시 -P7txIs9Pkcuvy9rgxDG) */
     var card = el('div', 'ntc' + (isOpen ? ' open' : ''));
@@ -1878,8 +1927,25 @@ function buildNoticeList(host, opts){
     });
     card.appendChild(head);
     card.appendChild(body);
-    host.appendChild(card);
+    (idx < limit ? host : extra).appendChild(card);
   });
+  if(list.length > limit){
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'ntc-more';
+    more.setAttribute('aria-expanded', 'false');
+    more.innerHTML = '<span class="ntc-more-tx">더보기</span><span class="ntc-more-n">' + (list.length - limit) + '개</span><span class="ntc-more-ar">▾</span>';
+    more.addEventListener('click', function(){
+      var on = !extra.classList.contains('open');
+      extra.classList.toggle('open', on);
+      more.classList.toggle('open', on);
+      more.setAttribute('aria-expanded', on ? 'true' : 'false');
+      var tx = more.querySelector('.ntc-more-tx');
+      if(tx) tx.textContent = on ? '접기' : '더보기';
+    });
+    host.appendChild(extra);
+    host.appendChild(more);
+  }
 }
 function renderNotice(){
   var ver = document.getElementById('ncVer');
@@ -4161,6 +4227,8 @@ function openProfile(){
   info.push('앱 버전: v' + PO_VERSION + ' (2026-12-04)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
+  var orientSel = document.getElementById('pfOrient');
+  if(orientSel) orientSel.value = poOrientGet();
   var lv = document.getElementById('pfLeave');
   if(lv) lv.style.display = 'inline-block';
   ovOpenModal('profileModal');
@@ -4791,6 +4859,56 @@ try{
     _poLandMq.addEventListener('change', function(){ setTimeout(poOnRotate, 320); });
   }
 }catch(e){}
+
+/* ===================== v1.13: 화면 방향(회전) 설정 =====================
+   웹에서는 기기의 '자동 회전 잠금' 상태를 읽을 수 있는 API가 없다. 홈 화면 앱(PWA)은
+   manifest.json 에 orientation 키가 없으면 기기 설정을 따르고(v1.12), 브라우저 탭은 OS가 제어한다.
+   그래도 브라우저·설치본에 따라 잠금이 무시되는 경우가 있어, 화면 방향을 직접 고를 수 있게 둔다.
+   Screen Orientation API 의 lock() 은 설치된 웹앱(PWA)에서 동작하고 일반 탭에서는 막하려고 하면 거절된다. */
+var PO_ORIENT_KEY = 'po_orient';
+function poOrientGet(){
+  try{ var v = localStorage.getItem(PO_ORIENT_KEY); return (v === 'portrait' || v === 'landscape') ? v : 'auto'; }catch(e){ return 'auto'; }
+}
+function poOrientApply(mode){
+  mode = (mode === 'portrait' || mode === 'landscape') ? mode : 'auto';
+  var so = null;
+  try{ so = (typeof screen !== 'undefined') ? screen.orientation : null; }catch(e){ so = null; }
+  function fail(kind){ return { ok: false, kind: kind }; }
+  try{
+    if(mode === 'auto'){
+      if(so && typeof so.unlock === 'function') so.unlock();
+      return Promise.resolve({ ok: true, kind: 'auto' });
+    }
+    if(!so || typeof so.lock !== 'function') return Promise.resolve(fail('unsupported'));
+    /* lock()는 Promise를 돌려주기도, 동기로 던지기도 한다 */
+    return Promise.resolve(so.lock(mode)).then(function(){ return { ok: true, kind: 'locked' }; }, function(){ return fail('blocked'); });
+  }catch(e){ return Promise.resolve(fail('blocked')); }
+}
+function poOrientHint(res, mode){
+  if(!res || res.kind === 'auto') return '기기 회전 설정을 그대로 따라요.';
+  if(res.kind === 'locked') return '화면을 ' + (mode === 'portrait' ? '세로' : '가로') + '(으)로 고정했어요.';
+  if(res.kind === 'unsupported') return '이 브라우저는 화면 고정을 지원하지 않아요. 홈 화면 앱·안드로이드 앱에서 적용됩니다.';
+  return '지금 화면(브라우저 탭)에서는 고정이 제한돼요. 홈 화면 앱·안드로이드 앱에서는 적용됩니다.';
+}
+function poOrientSave(mode){
+  mode = (mode === 'portrait' || mode === 'landscape') ? mode : 'auto';
+  try{ localStorage.setItem(PO_ORIENT_KEY, mode); }catch(e){}
+  return poOrientApply(mode).then(function(res){
+    var hint = document.getElementById('pfOrientInfo');
+    if(hint) hint.textContent = poOrientHint(res, mode);
+    return res;
+  });
+}
+try{
+  var _pfOrient = document.getElementById('pfOrient');
+  if(_pfOrient){ _pfOrient.addEventListener('change', function(){ poOrientSave(_pfOrient.value); }); }
+}catch(e){}
+try{ poOrientApply(poOrientGet()); }catch(e){}
+/* 화면을 떠났다 돌아오면 고정이 풀려 있을 수 있어 다시 적용한다 (자동 모드면 아무것도 하지 않음) */
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) return;
+  try{ var _m = poOrientGet(); if(_m !== 'auto') poOrientApply(_m); }catch(e){}
+});
 
 </script>
 </body>
