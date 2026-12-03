@@ -3329,9 +3329,13 @@ function pushThemeToAndroid(){
       dark = ((0.299 * (+m[1]) + 0.587 * (+m[2]) + 0.114 * (+m[3])) / 255) < 0.5;
       hex = '#' + [m[1], m[2], m[3]].map(function(v){ var h = (+v).toString(16); return h.length < 2 ? ('0' + h) : h; }).join('');
     }
-    /* v1.12: 라이트/다크 두 개의 theme-color meta를 모두 지금 배경색으로 맞춘다 */
+    /* v1.12: 라이트/다크 두 개의 theme-color meta 중 지금 테마에 해당하는 것만 지금 배경색으로 맞춘다 */
+    var isDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var metas = document.querySelectorAll('meta[name="theme-color"]');
-    for(var i=0;i<metas.length;i++) metas[i].setAttribute('content', hex);
+    for(var i=0;i<metas.length;i++){
+      var mm = metas[i].getAttribute('media') || '';
+      if(!mm || (mm.indexOf('dark') >= 0) === isDark) metas[i].setAttribute('content', hex);
+    }
     document.documentElement.style.backgroundColor = hex;   /* 스크롤 바깥(오버스크롤) 영역도 같은 색으로 */
     if(window.AndroidBridge && window.AndroidBridge.setTheme) window.AndroidBridge.setTheme(hex, dark);
   }catch(e){}
