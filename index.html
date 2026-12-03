@@ -781,7 +781,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.9</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.10</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -797,7 +797,7 @@ body.public-mode .app{display:none}
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.9</span>
+          <span class="nc-ver" id="ncVer">v1.10</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -893,7 +893,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.9 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.10 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -980,7 +980,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.9 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.10 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1016,7 +1016,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.9</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.10</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1045,7 +1045,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.9 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.10 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1205,6 +1205,8 @@ body.public-mode .app{display:none}
     <button class="ps-item on" type="button" data-target="@all"><span class="ps-ic">👥</span><span class="ps-lb"><b>@all</b><small>전체 비서</small></span><span class="ps-ck">✓</span></button>
     <button class="ps-item" type="button" data-target="@오르비아"><span class="ps-ic">🟣</span><span class="ps-lb"><b>오르비아만</b><small>개인 비서</small></span><span class="ps-ck">✓</span></button>
     <button class="ps-item" type="button" data-target="@이루비아"><span class="ps-ic">🔵</span><span class="ps-lb"><b>이루비아만</b><small>개인 비서</small></span><span class="ps-ck">✓</span></button>
+    <!-- v1.10: 답할 비서 선택에 오르비아룸 추가 — 대회의실 지시 -P7u2Ov2LMuQo4vrAuMO -->
+    <button class="ps-item" type="button" data-target="@오르비아룸"><span class="ps-ic">🟡</span><span class="ps-lb"><b>오르비아룸만</b><small>오유호님 비서</small></span><span class="ps-ck">✓</span></button>
     <div class="ps-sec">파일·미디어 첨부</div>
     <button class="ps-item" type="button" data-act="camera"><span class="ps-ic">📷</span><span class="ps-lb"><b>카메라 촬영</b></span></button>
     <button class="ps-item" type="button" data-act="media"><span class="ps-ic">🖼️</span><span class="ps-lb"><b>사진 · 동영상</b></span></button>
@@ -1219,9 +1221,23 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.9';   /* v1.9 — 화면·빌드 버전 동기화용 */
+var PO_VERSION = '1.10';   /* v1.10 — 화면·빌드 버전 동기화용 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 펼침). RTDB office/notice 값이 있으면 그 값을 위에 덧붙인다. */
 var PO_NOTICES = [
+  {
+    id: 'v110',
+    version: '1.10',
+    date: '2026-12-03',
+    title: 'HO그룹 총괄비서실 v1.10 — 답할 비서에 오르비아룸 · 참여인원 오피스맵 체험단 공개 · 안드로이드 앱 v1.10',
+    items: [
+      '대회의실 ＋ 답할 비서 선택에 「오르비아룸」(@오르비아룸)을 추가했어요.',
+      '승인된 참여인원도 오피스맵의 🧪 체험단 진행내역과 체험단 목록을 볼 수 있어요. (추가·수정·삭제는 대장님만)',
+      '안드로이드 앱 v1.10(versionCode 11)도 여기서 바로 내려받을 수 있어요.',
+      '공지사항은 처음에 모두 접힌 상태이고, 제목을 누르면 내용이 펼쳐져요.'
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.10.apk', name: 'HO그룹_총괄비서실_v1.10.apk', size: '약 28KB' }],
+    note: '로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요'
+  },
   {
     id: 'v19',
     version: '1.9',
@@ -2381,9 +2397,12 @@ function runAfterMenuClose(fn){
 }
 /* ===================== ＋ 하단 시트 (답할 비서 · 파일·미디어 첨부) ===================== */
 var mentionTarget = '@all';
-var MENTION_TXT = { '@all': '전체 비서', '@오르비아': '오르비아만', '@이루비아': '이루비아만' };
+var MENTION_TXT = { '@all': '전체 비서', '@오르비아': '오르비아만', '@이루비아': '이루비아만', '@오르비아룸': '오르비아룸만' };
+/* v1.10: 답할 비서 선택 — 오르비아룸 추가 (지시 -P7u2Ov2LMuQo4vrAuMO) */
+var MENTION_TARGETS = ['@오르비아', '@이루비아', '@오르비아룸'];
+var MENTION_NAMES = ['오르비아', '이루비아', '오르비아룸'];   /* 직위·참여인원 목록에 없어도 멘션 대상으로 인식 */
 function setMentionTarget(v){
-  mentionTarget = (v === '@오르비아' || v === '@이루비아') ? v : '@all';
+  mentionTarget = (MENTION_TARGETS.indexOf(v) !== -1) ? v : '@all';
   [].forEach.call(document.querySelectorAll('#plusSheet .ps-item[data-target]'), function(b){
     b.classList.toggle('on', b.getAttribute('data-target') === mentionTarget);
   });
@@ -2705,6 +2724,7 @@ function scrollChat(){
 function detectMentionTarget(text, senderSelf){
   var my = senderSelf && senderSelf.name;
   var names = astList().map(function(a){ return a.name; });
+  MENTION_NAMES.forEach(function(nm){ if(names.indexOf(nm) === -1) names.push(nm); });   /* v1.10: 오르비아룸 포함 */
   var m = String(text).match(/[@＠]([가-힣A-Za-z0-9_]+)/g) || [];
   var hit = null;
   m.forEach(function(tok){
@@ -4092,11 +4112,13 @@ function mountApp(){
   });
   /* v1.9: 공지사항은 로그인한 모든 참여자(비서·게스트)가 본다 — 없으면 기본 공지 표시 */
   listenPath('office/notice', function(s){ state.notice = s.val() || null; renderNotice(); });
+  /* v1.10: 승인된 참여인원도 오피스맵·🧪 체험단의 진행내역을 볼 수 있다 (지시 -P7u2d2WVGoyWcZJ6x1y)
+     읽기는 로그인 사용자 전체 허용(office/trials .read: auth != null), 추가·수정·삭제는 계속 대장 전용 */
+  listenPath('office/trials', function(s){ state.trials = s.val() || {}; renderTrials(); renderMapTrials(); });
   ['hall'].forEach(function(r){ bindRoomMessages(r); });
   if(state.isOwner){
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
     listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });
-    listenPath('office/trials', function(s){ state.trials = s.val() || {}; renderTrials(); });
   }
   db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
 }
