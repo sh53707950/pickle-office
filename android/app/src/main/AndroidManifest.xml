@@ -13,12 +13,13 @@
         android:label="합동비서실"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
-        <!-- v1.6: 화면 방향 고정 해제(fullSensor) — 세로·가로 모두 센서 회전.
+        <!-- v1.7: 화면 방향은 기기 설정을 따른다(user) — 기기의 자동 회전이 켜져 있을 때만 화면이 돈다.
+             v1.6의 fullSensor는 자동 회전이 꺼져 있어도 강제로 돌아갔다.
              회전해도 Activity를 다시 만들지 않아 WebView(로그인·채팅 스크롤·입력 중인 글)가 유지된다. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="fullSensor"
+            android:screenOrientation="user"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
             <intent-filter>
