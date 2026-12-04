@@ -1,0 +1,46 @@
+# v1.14: 고정 키스토어 서명용 워크플로 (그대로 .github/workflows/build-apk.yml 로 옮겨 쓰세요)
+#
+# 이 저장소의 GitHub App 연결에는 `workflows` 권한이 없어 .github/workflows/ 파일을
+# 직접 푸시할 수 없습니다. 대장님(또는 @simsangho2 연결)이 GitHub 웹 편집으로
+# .github/workflows/build-apk.yml 내용을 아래로 바꾸면, 다음 빌드부터 secrets의
+# 고정 키스토어로 서명되어 앱을 지우지 않고 덮어쓰기 업데이트할 수 있습니다.
+#
+# 필요한 secrets (Settings → Secrets and variables → Actions):
+#   PO_KEYSTORE_BASE64, PO_KEYSTORE_PASSWORD, PO_KEY_ALIAS, PO_KEY_PASSWORD
+# secrets가 없으면 build.gradle이 디버그 키로 서명해 빌드는 그대로 성공합니다.
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build Debug APK
+        working-directory: android
+        env:
+          PO_KEYSTORE_BASE64: ${{ secrets.PO_KEYSTORE_BASE64 }}
+          PO_KEYSTORE_PASSWORD: ${{ secrets.PO_KEYSTORE_PASSWORD }}
+          PO_KEY_ALIAS: ${{ secrets.PO_KEY_ALIAS }}
+          PO_KEY_PASSWORD: ${{ secrets.PO_KEY_PASSWORD }}
+        run: gradle assembleDebug --no-daemon
+      - name: Copy APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk pickle-office.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pickle-office-apk
+          path: pickle-office.apk

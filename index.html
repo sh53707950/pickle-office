@@ -517,6 +517,15 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .chattop .cttb .ic{font-size:15px;line-height:1}
 .chattop .cttb.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));color:var(--t-fff);box-shadow:0 3px 9px rgba(139,74,38,.28)}
 .chattop .cttb:active{transform:scale(.97)}
+/* v1.14: 채팅방 선택 칩 (대장님 계정에서만 노출) */
+.roompills{display:none;flex:0 0 auto;gap:5px;margin:0 2px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.roompills::-webkit-scrollbar{display:none}
+.roompills.on{display:flex}
+.roompills .rpill{flex:0 0 auto;border:1px solid var(--line);background:var(--s-fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.roompills .rpill.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));color:var(--t-fff);border-color:transparent;box-shadow:0 3px 9px rgba(139,74,38,.28)}
+.roompills .rpill:active{transform:scale(.97)}
+/* v1.14: 댓글 버튼의 새 댓글 배지 */
+.mreplybar .newrep{color:var(--t-b33b2e);font-weight:900}
 .bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mtextsel{width:100%;min-height:130px;max-height:40dvh;border:1px solid var(--line);border-radius:12px;background:var(--s-fffdf8);color:var(--t-463527);padding:10px 11px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
@@ -912,7 +921,7 @@ body.public-mode .app{display:none}
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.13</span>
+          <span class="nc-ver" id="ncVer">v1.14</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -953,6 +962,8 @@ body.public-mode .app{display:none}
           <button class="btn ghost" id="clearChatBtn" style="display:none;padding:5px 10px;font-size:11.5px;color:var(--t-b33b2e);border-color:var(--l-f0c9c4)">🗑️ 전체 채팅 삭제</button>
         </div>
       </div>
+      <!-- v1.14: 방 선택 칩 (대장님만) — 🏛️ 대회의실 / 🤖 AI비서 전용방 -->
+      <div class="roompills" id="roomPills" role="tablist" aria-label="채팅방 선택"></div>
       <!-- v1.5: 안내 문구를 채팅방 상단으로 이동 · v1.7: 줄바꿈·전송 안내(cn-sub) 삭제 -->
       <div id="chatNotice"><span class="cn-main">⏱️ AI 비서는 최대 5분 이내에 확인 후 답장합니다.</span></div>
       <div class="chatsearch" id="chatSearch">
@@ -1341,9 +1352,25 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.13';   /* v1.13 — 웹 화면 방향(회전) 설정 · 공지 5개 노출 + 더보기 */
+var PO_VERSION = '1.14';   /* v1.14 — 🤖 AI비서 전용방 · 대댓글도 신규메시지(미러) · 방별 알림 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v114',
+    version: '1.14',
+    date: '2026-12-04',
+    title: 'HO그룹 총괄비서실 v1.14 — 🤖 AI비서 전용방 · 대댓글도 신규메시지 · 안드로이드 앱 v1.14',
+    items: [
+      '회의실 위에 방 선택 칩이 생겼어요. 「🏛️ 대회의실」과 「🤖 AI비서 전용방」을 눌러 오갈 수 있어요.',
+      '🤖 AI비서 전용방은 대장님만 열람·입장할 수 있어요. 참여인원(손님)에게는 목록에도 보이지 않고, 서버에서도 읽기가 막혀 있어요.',
+      'AI비서 전용방에는 비서 셋(오르비아·이루비아·오르비아룸)과 대장님만 글을 남길 수 있어요. 3인 협업 중간 조율은 이 방에서 합니다.',
+      '댓글에 비서가 대댓글을 달아도 회의실 채팅창에 신규 메시지로 함께 보여요. 알림 문구에는 「○○님 메시지에 댓글 · 이름」처럼 누가 어디에 달았는지 나옵니다.',
+      '새 댓글이 붙은 말풍선은 댓글 칸이 자동으로 펼쳐지고, 접혀 있으면 「새 댓글 N」 표시가 붙어요.',
+      '안드로이드 앱 v1.14(versionCode 15)도 여기서 바로 내려받을 수 있어요.'
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.14.apk', name: 'HO그룹_총괄비서실_v1.14.apk', size: '약 30KB' }],
+    note: '로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요'
+  },
   {
     id: 'v113',
     version: '1.13',
@@ -1452,10 +1479,12 @@ var SEATS = {
   '휴식중': [{left:'73.5%', top:'63.5%'}, {left:'83.5%', top:'62%'}, {left:'80%', top:'82%'}]  // 소파 2석 + 팔걸이의자
 };
 var ROOMS = [
-  {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}}
+  {id:'hall',    emoji:'🏛️', name:'대회의실', pos:{left:'20%', top:'31%'}},
+  /* v1.14: AI비서 전용방 — 대장님만 열람·입장(서버 규칙으로도 읽기 제한) */
+  {id:'ai_room', emoji:'🤖', name:'AI비서 전용방', ownerOnly:true}
 ];
-var ROOM_NAME = {hall:'대회의실'};
-var ROOM_EMOJI = {hall:'🏛️'};
+var ROOM_NAME = {hall:'대회의실', ai_room:'AI비서 전용방'};
+var ROOM_EMOJI = {hall:'🏛️', ai_room:'🤖'};
 var ST_ALIST = {
   '대기중':{bg:'var(--s-f3ede3)',fg:'var(--t-7a6552)'}, '작업중':{bg:'var(--s-fdebd3)',fg:'var(--t-a9601f)'}, '휴식중':{bg:'var(--s-efedea)',fg:'var(--t-8a7b6e)'}
 };
@@ -1476,7 +1505,7 @@ var PALETTE = ['#8E5AD1','#3D8BD9','#2F9E68','#D9773A','#C9587A','#6B7FD1','#B88
 var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A'};
 
 var state = {
-  assistants:{}, joinRequests:{}, messages:{hall:[]}, tasks:{}, limits:{}, notes:{}, trials:{},
+  assistants:{}, joinRequests:{}, messages:{hall:[], ai_room:[]}, tasks:{}, limits:{}, notes:{}, trials:{},
   notice:null, schedule:null,
   connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, selfProfile:null
 };
@@ -1811,7 +1840,13 @@ function renderMap(){
     bar.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); go(); } });
   }
 }
-function goRoom(id){ state.room = id; setView('chat'); renderChat(); scrollChat(); }
+function goRoom(id){
+  if(ROOM_NAME[id] === undefined) id = 'hall';
+  if(id === 'ai_room' && !state.isOwner){ toast('AI비서 전용방은 대장님만 열 수 있어요'); return; }
+  state.room = id;
+  if(!state.messages[id]) state.messages[id] = [];
+  setView('chat'); renderChat(); scrollChat();
+}
 
 /* v1.9: 공지사항 — 기본값(PO_NOTICES) + RTDB office/notice 실시간 반영 · 리스트(아코디언) 표시 */
 function noticeItems(raw){
@@ -2265,7 +2300,26 @@ function saveScheduleFromMessage(){
 }
 
 /* ===================== chat ===================== */
-function renderRoomPills(){}
+/* v1.14: 방 선택 칩 — 대장님에게만 대회의실·AI비서 전용방을 보여준다 (손님은 목록에도 보이지 않는다) */
+function renderRoomPills(){
+  var wrap = $('#roomPills');
+  if(!wrap) return;
+  var list = ROOMS.filter(function(r){ return !r.ownerOnly || state.isOwner; });
+  if(!state.isOwner || list.length < 2){ wrap.innerHTML = ''; wrap.classList.remove('on'); return; }
+  wrap.innerHTML = '';
+  list.forEach(function(r){
+    var on = state.room === r.id;
+    var b = el('button', 'rpill' + (on ? ' on' : ''), (r.emoji || '💬') + ' ' + (r.name || r.id));
+    b.type = 'button';
+    b.setAttribute('data-room', r.id);
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.title = r.ownerOnly ? (r.name + ' — 대장님만 열람') : r.name;
+    b.addEventListener('click', function(){ if(state.room !== r.id) goRoom(r.id); });
+    wrap.appendChild(b);
+  });
+  wrap.classList.add('on');
+}
 function senderList(){
   var arr = [ME];
   astList().forEach(function(a){ arr.push({id:a.__key, name:a.name, emoji:a.emoji||'🟣', role:a.role||'비서', color:colorOf(a)}); });
@@ -2310,6 +2364,7 @@ function openLightboxByData(data){
   openLightbox(list, idx);
 }
 function renderChat(){
+  renderRoomPills();
   /* 12-01: 채팅 헤더의 '🏛️ 대회의실' 제목 삭제 — 뒤로가기·검색·일정 공유·전체 채팅 삭제만 유지 */
   var box = $('#chatBox');
   var all = (state.messages[state.room] || []).filter(function(m){ return m && typeof m === 'object'; }).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
@@ -2420,11 +2475,14 @@ function renderChat(){
       addBtn.addEventListener('click', function(ev){ ev.stopPropagation(); startReply(m); });
       bar.appendChild(addBtn);
       if(reps.length){
-        var tog = el('button', '', (openReplies[m.__key] ? '💬 댓글 접기' : '💬 댓글 ' + reps.length + '개'));
+        var _nr = newReplies[m.__key] || 0;
+        var tog = el('button', '', (openReplies[m.__key] ? '💬 댓글 접기' : ('💬 댓글 ' + reps.length + '개' + (_nr ? ' · 새 ' + _nr : ''))));
         tog.type = 'button';
+        if(_nr && !openReplies[m.__key]) tog.title = '새 댓글 ' + _nr + '개가 달렸어요';
         tog.addEventListener('click', function(ev){
           ev.stopPropagation();
           openReplies[m.__key] = !openReplies[m.__key];
+          if(openReplies[m.__key]) delete newReplies[m.__key];
           renderChat();
         });
         bar.appendChild(tog);
@@ -2785,11 +2843,14 @@ function pushReplyTo(key, base, text, files, parent){
   if(files && files.length) obj.files = files;
   if(parent && parent.key){ obj.pid = parent.key; obj.pname = parent.name || ''; }
   obj.ts = firebase.database.ServerValue.TIMESTAMP;
-  return db.ref('office/messages/' + state.room + '/' + key + '/replies').push(obj);
+  var ref = db.ref('office/messages/' + state.room + '/' + key + '/replies').push(obj);
+  /* v1.14: 미러 메시지가 같은 댓글을 가리킬 수 있게 방금 만든 댓글 키를 남긴다 (중복 알림 방지) */
+  if(ref && ref.key) pushReplyTo._lastKey = ref.key;
+  return ref;
 }
 /* v1.4: 답글을 대회의실 맨 아래 새 말풍선으로도 등록. 원글 키·미리보기를 replyTo에 담는다.
    답글 → 새 메시지 → (그 새 메시지에 또 답글)로 이어질 때만 다시 올라가므로 무한 루프가 없다. */
-function postReplyLatest(rt, base, text, fileCount){
+function postReplyLatest(rt, base, text, fileCount, replyKey){
   if(!db || !rt || !rt.key) return Promise.resolve();
   var parent = (state.messages[state.room] || []).filter(function(x){ return x && x.__key === rt.key; })[0] || null;
   var pv = '';
@@ -2804,7 +2865,7 @@ function postReplyLatest(rt, base, text, fileCount){
     sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
     text: body, ts: firebase.database.ServerValue.TIMESTAMP, to: null,
     replyTo: { key: rt.key, name: (parent && parent.name) || rt.name || '비서', text: pv,
-               parent: (rt.parent && rt.parent.name) || '' }
+               parent: (rt.parent && rt.parent.name) || '', replyKey: replyKey || '' }
   };
   return db.ref('office/messages/' + state.room).push(obj).catch(function(){});
 }
@@ -3025,7 +3086,9 @@ function detectMentionTarget(text, senderSelf){
   });
   return hit;
 }
-function canSeeMessage(){
+function canSeeMessage(m, myName, mySid){
+  /* v1.14: AI비서 전용방은 대장님만 열람 — 화면에서도 한 번 더 막는다 (실제 읽기는 서버 규칙이 차단) */
+  if(state.room === 'ai_room' && !state.isOwner) return false;
   return true;
 }
 
@@ -3056,6 +3119,7 @@ function doSend(){
   });
   if(cur.length) batches.push(cur);
   var chain = Promise.resolve();
+  pushReplyTo._lastKey = null;   /* v1.14: 이번 전송의 첫 댓글 키(미러 연결용) */
   if(!batches.length){
     chain = chain.then(function(){
       if(rt) return pushReplyTo(rt.key, base, text, null, rt.parent);
@@ -3082,7 +3146,7 @@ function doSend(){
     _sending = false;
     if(rt){
       /* v1.4: 답글은 원글 댓글에 달리면서 대회의실 최신 메시지로도 올린다 (원글 카드 포함) */
-      postReplyLatest(rt, base, text, files.length);
+      postReplyLatest(rt, base, text, files.length, pushReplyTo._lastKey);
       cancelReply();
     }
     scrollChat();
@@ -4362,6 +4426,49 @@ function loadOlderMessages(r){
     if(box) box.scrollTop = Math.max(0, box.scrollHeight - prevH);
   }, 160);
 }
+/* ===================== v1.14: 방별 새 메시지·새 댓글 알림 ===================== */
+var _lastReplyTs = {};   /* 방별로 마지막으로 본 댓글·대댓글 시각 */
+var _lastNotifyAt = {};  /* 방별 마지막 알림 시각 (댓글+미러 중복 알림 방지) */
+var newReplies = {};     /* 원글 키별 새 댓글 수 배지 */
+var NOTIFY_DEDUPE_MS = 6000;
+
+function roomLabelOf(r){ return (ROOM_EMOJI[r] || '💬') + ' ' + (ROOM_NAME[r] || '회의실'); }
+function isMySid(sid){
+  if(sid === 'me' || sid === 'sangho' || sid === state.sender) return true;
+  return !!(state.selfProfile && sid && sid === state.selfProfile.id);
+}
+/* 목록 안에서 가장 최근 댓글(대댓글 포함) 1건을 골라낸다 — ts 하나로 댓글·대댓글을 함께 판정 */
+function latestReplyOf(list){
+  var best = null;
+  list.forEach(function(m){
+    listify(m.replies).forEach(function(rp){
+      if(rp && rp.ts && (!best || rp.ts > best.ts)) best = { ts: rp.ts, parent: m, rp: rp };
+    });
+  });
+  return best;
+}
+function previewOf(m){
+  var t = String((m && m.text) || '').replace(/^@\S+\s*/, '').replace(/\s+/g, ' ').trim();
+  if(!t){
+    var fl = msgFilesOf(m);
+    if(fl.length) t = '📎 ' + (fl.length > 1 ? ('파일 ' + fl.length + '개') : (fl[0].name || '첨부파일'));
+  }
+  return t.slice(0, 140);
+}
+/* 알림 1건 — 방 이름·원글 정보를 함께 보내고, 누르면 그 방의 원글로 이동한다 */
+function notifyArrival(r, who, preview, jump){
+  _lastNotifyAt[r] = Date.now();
+  if(appIsForeground()) return;                    /* 화면을 보고 있는 중에는 팝업·알림을 띄우지 않음 */
+  showTopBubble(who, preview, r);                  /* 📢 알람 OFF여도 팝업·미리보기는 표시 */
+  if(alarmOn) playAlarmChime();                    /* 🔕 알람 ON/OFF는 소리만 제어 */
+  try{ if(window.AndroidBridge && window.AndroidBridge.notifyNewMessage) window.AndroidBridge.notifyNewMessage(who, preview, !!alarmOn); }catch(e){}
+  try{
+    if(window.Notification && Notification.permission === 'granted'){
+      _poNotif = new Notification('HO그룹 총괄비서실 · ' + roomLabelOf(r), { body: who + ' · ' + preview, silent: !alarmOn, tag: 'po-' + r });
+      _poNotif.onclick = function(){ try{ window.focus(); }catch(e){} if(typeof jump === 'function') jump(); };
+    }
+  }catch(e){}
+}
 function onRoomMessages(r, s){
   var list = listify(s.val()).filter(function(m){
     return m && typeof m === 'object' && (m.text || m.files || m.sys);   /* v1.4: 비정상 항목 무시 */
@@ -4369,35 +4476,54 @@ function onRoomMessages(r, s){
   state.messages[r] = list;
   if(typeof _pushWidget === 'function'){ try{ _pushWidget(); }catch(e){} }
   var maxTs = list.length ? (list[list.length - 1].ts || 0) : 0;
+  var rep = latestReplyOf(list);
+  var repTs = rep ? rep.ts : 0;
   if(!_chatInited[r]){
     _chatInited[r] = true;
     _lastMsgTs[r] = maxTs;
-  }else if(maxTs > (_lastMsgTs[r] || 0)){
-    var latest = list[list.length - 1];
-    _lastMsgTs[r] = maxTs;
-    var mySid = state.sender;
-    var fromMe = latest && (latest.sid === mySid || (state.isOwner && (latest.sid === 'me' || latest.sid === 'sangho')));
-    if(latest && !fromMe){
-      var who = latest.name || '새 메시지';
-      var preview = String(latest.text || '').replace(/^@\S+\s*/, '').replace(/\s+/g, ' ').trim();
-      if(!preview){
-        var _fl = msgFilesOf(latest);
-        if(_fl.length) preview = '📎 ' + (_fl.length > 1 ? ('파일 ' + _fl.length + '개') : (_fl[0].name || '첨부파일'));
+    _lastReplyTs[r] = repTs;
+  }else{
+    var topNew = maxTs > (_lastMsgTs[r] || 0);
+    var repNew = repTs > (_lastReplyTs[r] || 0);
+    if(topNew){
+      var latest = list[list.length - 1];
+      var fromMe = latest && isMySid(latest.sid);
+      /* v1.14: 방금 댓글 알림을 띄웠으면 그 댓글의 미러 메시지는 중복 알림하지 않는다 */
+      var dupByReply = !!(latest && latest.replyTo && (Date.now() - (_lastNotifyAt[r] || 0) < NOTIFY_DEDUPE_MS));
+      if(latest && !fromMe && !dupByReply){
+        var who = latest.name || '새 메시지';
+        if(latest.replyTo && latest.replyTo.key){
+          who = (latest.replyTo.parent ? (latest.replyTo.parent + '님 댓글에 답글') : ((latest.replyTo.name || '비서') + '님 메시지에 댓글'))
+              + ' · ' + (latest.name || '비서');
+        }
+        var jumpKey = (latest.replyTo && latest.replyTo.key) || latest.__key;
+        notifyArrival(r, who, previewOf(latest), (function(rr, kk){ return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); }; })(r, jumpKey));
       }
-      preview = preview.slice(0, 140);
-      /* 🔕 화면을 보고 있는 중(포그라운드)에는 팝업·알림을 띄우지 않음 */
-      if(!appIsForeground()){
-        showTopBubble(who, preview, r);           /* 📢 알람 OFF여도 팝업·미리보기는 표시 */
-        if(alarmOn){ playAlarmChime(); }             /* 🔕 알람 ON/OFF는 소리만 제어 */
-        try{ if(window.AndroidBridge && window.AndroidBridge.notifyNewMessage) window.AndroidBridge.notifyNewMessage(who, preview, !!alarmOn); }catch(e){}
-        try{
-          if(window.Notification && Notification.permission === 'granted'){
-            _poNotif = new Notification('HO그룹 총괄비서실 · ' + who, { body: preview, silent: !alarmOn, tag: 'po-hall' });
-          }
-        }catch(e){}
+      _lastMsgTs[r] = maxTs;
+    }
+    if(repNew && rep){
+      var rp = rep.rp, par = rep.parent;
+      var mineRep = isMySid(rp.sid);
+      /* 이미 같은 댓글을 가리키는 미러 메시지가 있으면(발신 이중 기록) 알림은 한 번만 띄운다 */
+      var mirrored = list.some(function(m){
+        if(!m.replyTo) return false;
+        if(m.replyTo.replyKey && m.replyTo.replyKey === rp.__key) return true;
+        return m.replyTo.key === (par && par.__key) && Math.abs((m.ts || 0) - rp.ts) < NOTIFY_DEDUPE_MS && String(m.text || '') === String(rp.text || '');
+      });
+      if(!mineRep && par && par.__key){
+        if(state.room === r && state.view === 'chat'){ openReplies[par.__key] = true; }
+        else { newReplies[par.__key] = (newReplies[par.__key] || 0) + 1; }
       }
+      var quiet = (Date.now() - (_lastNotifyAt[r] || 0) < NOTIFY_DEDUPE_MS);
+      if(!mineRep && !mirrored && !quiet){
+        var rwho = rp.pid ? ((rp.pname || '댓글') + '님 댓글에 답글 · ' + (rp.name || '비서'))
+                          : (((par && par.name) || '비서') + '님 메시지에 댓글 · ' + (rp.name || '비서'));
+        notifyArrival(r, rwho, previewOf(rp), (function(rr, kk){ return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); }; })(r, par && par.__key));
+      }
+      _lastReplyTs[r] = repTs;
     }
   }
+  renderRoomPills();
   if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
 }
 function mountApp(){
@@ -4444,6 +4570,14 @@ function mountApp(){
         if(fl.length) txt = '📎 ' + (fl.length > 1 ? ('파일 ' + fl.length + '개') : (fl[0].name || '첨부파일'));
       }
       txt = txt.slice(0, 100);
+      /* v1.14: 위젯 최신글도 댓글·대댓글까지 반영 (대회의실 기준) */
+      var _wrep = latestReplyOf(msgs);
+      if(_wrep && _wrep.ts > ((last && last.ts) || 0)){
+        var _whead = _wrep.rp.pid ? ((_wrep.rp.pname || '댓글') + '님 댓글에 답글') : '댓글';
+        sender = ((_wrep.parent && _wrep.parent.name) || '비서');
+        txt = ('💬 ' + _whead + ' · ' + (_wrep.rp.name || '') + ': ' + previewOf(_wrep.rp)).slice(0, 100);
+        last = _wrep.rp;
+      }
       var tStr = '';
       if(last && last.ts){
         var dt = new Date(last.ts);
@@ -4473,7 +4607,11 @@ function mountApp(){
   /* v1.10: 승인된 참여인원도 오피스맵·🧪 체험단의 진행내역을 볼 수 있다 (지시 -P7u2d2WVGoyWcZJ6x1y)
      읽기는 로그인 사용자 전체 허용(office/trials .read: auth != null), 추가·수정·삭제는 계속 대장 전용 */
   listenPath('office/trials', function(s){ state.trials = s.val() || {}; renderTrials(); renderMapTrials(); });
-  ['hall'].forEach(function(r){ bindRoomMessages(r); });
+  /* v1.14: 대장님만 🤖 AI비서 전용방까지 구독한다 (손님은 대회의실만) */
+  ['hall'].concat(state.isOwner ? ['ai_room'] : []).forEach(function(r){
+    if(!state.messages[r]) state.messages[r] = [];
+    bindRoomMessages(r);
+  });
   if(state.isOwner){
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
     listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });

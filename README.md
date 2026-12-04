@@ -1,10 +1,35 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.12 · 2026-12-04)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.14 · 2026-12-04)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
-- 회의실 실시간 채팅 (Firebase Realtime Database)
+- 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님 전용)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.14 변경 (2026-12-04)
+
+- 🤖 **AI비서 전용방 신설** — RTDB `office/messages/ai_room` (시안 `-P7yLhuhkmcdzq-ceprS` · 승인 `-P7yQucsJjOfDpir_AE6`)
+  - 회의실 위 **방 선택 칩**(`🏛️ 대회의실` · `🤖 AI비서 전용방`)을 대장님 계정에만 보여 줍니다. 손님 계정에는 칩도, 방 목록도 보이지 않습니다.
+  - **서버에서도 막았습니다**: `office/messages`의 최상위 `.read`를 방별(`$room`)로 옮기고, `ai_room`은 대장 이메일(`sh53707950@gmail.com`)·승계 대장만 읽고 쓸 수 있게 했습니다. 쓰기는 비서 셋이 REST(DB secret)로 하므로 규칙과 무관합니다.
+  - 중간 조율은 이 방에서, 대회의실에는 최종 결과만 남기는 운영으로 씁니다.
+- 💬 **비서 대댓글도 신규 메시지로** (지시 `-P7yK_QRFWdL0i3elnia`)
+  - 발신 이중 기록: 댓글·대댓글 저장(`replies`)과 함께 `replyTo`(+`replyKey`)를 담은 최상위 메시지를 항상 함께 올립니다.
+  - 수신 보완: 미러가 없는 댓글도 **댓글 ts**로 신규 판정합니다(원글별 댓글 최대 ts 비교). 같은 댓글을 가리키는 미러가 있으면 알림은 한 번만 띄웁니다(±6초·같은 내용 중복 억제).
+  - 알림 문구는 `○○님 메시지에 댓글 · 이름` / `○○님 댓글에 답글 · 이름`이고, 누르면 그 방의 원글 위치로 이동합니다.
+  - 새 댓글이 붙은 말풍선은 자동 펼침, 다른 방에 있으면 `💬 댓글 N개 · 새 N` 배지가 붙습니다. 안드로이드 위젯 최신글도 댓글·대댓글까지 반영합니다.
+  - 알림 tag는 방별(`po-hall` · `po-ai_room`)로 분리했습니다.
+- 🔐 **고정 키스토어 서명 준비** — `android/app/build.gradle`이 `PO_KEYSTORE_BASE64`·`PO_KEYSTORE_FILE`·`PO_KEYSTORE_PASSWORD`·`PO_KEY_ALIAS`·`PO_KEY_PASSWORD`를 읽어 release/debug 두 변형을 같은 키로 서명합니다. 키가 없으면 지금처럼 디버그 키로 서명해 빌드는 성공합니다. 배포 APK는 두 변형 모두 `debuggable=false` 유지.
+  - ⚠️ GitHub App에 `workflows` 권한이 없어 `.github/workflows/build-apk.yml`은 아직 못 바꿉니다. secrets를 빌드에 넘기는 워크플로는 `ci/build-apk.workflow.yml`에 그대로 준비해 두었습니다(대장님 웹 편집 또는 `@simsangho2` 연결 후 붙여넣기).
+- 📢 공지사항 v1.14 항목 · 안드로이드 앱 v1.14 다운로드 버튼 추가
+  - 다운로드 주소: https://sh53707950.github.io/pickle-office/app/HO그룹_총괄비서실_v1.14.apk
+- 📦 서비스워커 캐시 `pickle-office-v114`
+- 안드로이드 앱 versionCode 15 / versionName 1.14
+
+## v1.13 변경 (2026-12-04)
+
+- 🔄 웹 화면 방향(회전) 설정 신설 — 👑 프로필 → 「화면 방향」(기기 설정 따름 · 세로 고정 · 가로 고정)
+- 📢 공지 5개 노출 + 「더보기 / 접기」
+- 안드로이드 앱 versionCode 14 / versionName 1.13 · 서비스워커 캐시 `pickle-office-v113`
 
 ## v1.12 변경 (2026-12-04)
 
