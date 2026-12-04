@@ -2,11 +2,46 @@ plugins {
     id 'com.android.application'
 }
 
-/* v1.12: 배포 APK는 디버거가 붙지 않게(debuggable=false) 빌드한다.
-   서명 키(~/.android/debug.keystore)가 있는 환경에서는 release 변형도 그 키로 서명해
-   덮어쓰기 설치가 가능한 APK를 만든다. (GitHub Actions는 이 파일을 고칠 수 없어
-   debug 변형을 빌드하되 debuggable=false로 낸다 — 아래 debug 블록 참고) */
-def signingKeystore = new File(System.getProperty("user.home"), ".android/debug.keystore")
+/* v1.14: 고정 키스토어(릴리스 키) 서명
+   - 같은 키로 계속 서명하면 앱을 지우지 않고 덮어쓰기 업데이트할 수 있다.
+   - 키는 저장소에 올리지 않는다. GitHub Actions secrets(또는 로컬 환경변수)로만 넣는다.
+       PO_KEYSTORE_BASE64   키스토어 파일의 base64 문자열 (권장)
+       PO_KEYSTORE_FILE     키스토어 파일 경로 (로컬 빌드용, BASE64가 없을 때)
+       PO_KEYSTORE_PASSWORD 키스토어 암호
+       PO_KEY_ALIAS         키 별칭
+       PO_KEY_PASSWORD      키 암호 (없으면 키스토어 암호와 같다고 본다)
+       PO_KEYSTORE_TYPE     키스토어 형식 (기본 PKCS12)
+   - 아직 secrets가 연결되지 않은 빌드 환경에서는 예전처럼 디버그 키스토어로 서명해
+     빌드가 실패하지 않게 하고, 그 사실을 빌드 로그에 남긴다.
+   - 배포 APK는 어느 변형이든 디버거가 붙지 않게(debuggable=false) 만든다. */
+def poEnv = System.getenv()
+def poB64 = (poEnv.PO_KEYSTORE_BASE64 ?: poEnv.ANDROID_KEYSTORE_BASE64 ?: '').replaceAll('\\s', '')
+def poKsPath = poEnv.PO_KEYSTORE_FILE ?: poEnv.ANDROID_KEYSTORE_FILE
+def poStorePass = poEnv.PO_KEYSTORE_PASSWORD ?: poEnv.ANDROID_KEYSTORE_PASSWORD ?: 'android'
+def poKeyAlias = poEnv.PO_KEY_ALIAS ?: poEnv.ANDROID_KEY_ALIAS ?: 'pickleoffice'
+def poKeyPass = poEnv.PO_KEY_PASSWORD ?: poEnv.ANDROID_KEY_PASSWORD ?: poStorePass
+def poKsType = poEnv.PO_KEYSTORE_TYPE ?: 'PKCS12'
+
+def poFixedKeystore = null
+if (poB64) {
+    def ksDir = new File(project.buildDir, 'signing')
+    ksDir.mkdirs()
+    def ksOut = new File(ksDir, 'release.keystore')
+    ksOut.bytes = java.util.Base64.getDecoder().decode(poB64)
+    poFixedKeystore = ksOut
+} else if (poKsPath) {
+    def f = new File(poKsPath)
+    if (f.exists()) poFixedKeystore = f
+}
+def hasFixedKey = (poFixedKeystore != null && poFixedKeystore.exists())
+if (hasFixedKey) {
+    logger.lifecycle("PO signing: 고정 키스토어 서명 사용 (alias=${poKeyAlias})")
+} else {
+    logger.lifecycle("PO signing: 고정 키스토어 없음 — 디버그 키로 서명 (덮어쓰기 업데이트는 키 연결 후 가능)")
+}
+
+/* 서명 키가 전혀 없는 환경(예: 새 CI 러너)에서는 ~/.android/debug.keystore를 쓴다 */
+def debugKeystore = new File(System.getProperty("user.home"), ".android/debug.keystore")
 
 android {
     namespace 'com.simsangho.pickleoffice'
@@ -16,14 +51,23 @@ android {
         applicationId "com.simsangho.pickleoffice"
         minSdk 24
         targetSdk 34
-        versionCode 14
-        versionName "1.13"
+        versionCode 15
+        versionName "1.14"
     }
 
     signingConfigs {
-        if (signingKeystore.exists()) {
+        if (hasFixedKey) {
+            fixed {
+                storeFile poFixedKeystore
+                storePassword poStorePass
+                keyAlias poKeyAlias
+                keyPassword poKeyPass
+                storeType poKsType
+            }
+        }
+        if (debugKeystore.exists()) {
             ci {
-                storeFile signingKeystore
+                storeFile debugKeystore
                 storePassword "android"
                 keyAlias "androiddebugkey"
                 keyPassword "android"
@@ -35,13 +79,20 @@ android {
         release {
             minifyEnabled false
             debuggable false
-            if (signingKeystore.exists()) {
+            if (hasFixedKey) {
+                signingConfig signingConfigs.fixed
+            } else if (debugKeystore.exists()) {
                 signingConfig signingConfigs.ci
             }
         }
         debug {
-            /* v1.12: 배포용으로 debug 변형을 빌드하더라도 디버거(JDWP)는 붙지 않게 한다 */
+            /* v1.12: 배포용으로 debug 변형을 빌드하더라도 디버거(JDWP)는 붙지 않게 한다
+               v1.14: 고정 키가 연결되어 있으면 debug 변형도 같은 키로 서명한다
+               (CI가 assembleDebug로 빌드해도 서명이 매번 같아 덮어쓰기 업데이트가 된다) */
             debuggable false
+            if (hasFixedKey) {
+                signingConfig signingConfigs.fixed
+            }
         }
     }
     compileOptions {
