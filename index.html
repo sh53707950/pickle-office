@@ -4497,7 +4497,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-04)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-06)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
