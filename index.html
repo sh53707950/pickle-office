@@ -526,6 +526,25 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .roompills .rpill:active{transform:scale(.97)}
 /* v1.14: 댓글 버튼의 새 댓글 배지 */
 .mreplybar .newrep{color:var(--t-b33b2e);font-weight:900}
+/* ========== v1.15: 채팅 링크 · 프로필 보기 · 새 글 N 배지 ========== */
+.bubble a.lnk,.mreply a.lnk{color:var(--t-8b4a26);font-weight:800;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.bubble a.lnk:active,.mreply a.lnk:active{opacity:.72}
+.ntc-hd-date{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--t-a08d7b);letter-spacing:-.02em;white-space:nowrap}
+.av.cp{cursor:pointer}
+.av.cp:active{transform:scale(.93)}
+.mreply b.mrn{cursor:pointer}
+.mreply b.mrn:active{opacity:.7}
+.tab{position:relative}
+.po-nb{min-width:13px;height:13px;padding:0 2px;border-radius:99px;background:#E0432F;color:var(--t-fff);font-size:8.5px;font-weight:900;line-height:13px;text-align:center;letter-spacing:0;display:inline-block}
+.tab .po-nb,.chattop .cttb .po-nb{position:absolute;top:2px;right:2px;box-shadow:0 1px 3px rgba(160,30,20,.35)}
+.chattop .cttb{position:relative}
+.roompills .rpill .po-nb{flex:0 0 auto;min-width:12px;height:12px;line-height:12px;font-size:8px;padding:0 2px}
+.po-nb-b{display:inline-grid;place-items:center;width:12px;height:12px;border-radius:99px;background:#E0432F;color:var(--t-fff);font-size:7.5px;font-weight:900;line-height:1;vertical-align:middle;margin-left:2px;flex:0 0 auto}
+.uprof-top{display:flex;align-items:center;gap:11px;margin:2px 0 10px}
+.uprof-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:25px;line-height:1;background:var(--s-fff4e8);box-shadow:inset 0 0 0 1px var(--s-f2e3d3);flex:0 0 auto}
+.uprof-id{min-width:0}
+.uprof-id b{display:block;font-size:15px;font-weight:900;color:var(--t-3f2e1e);letter-spacing:-.02em;word-break:break-word}
+.uprof-id span{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:900;color:var(--t-9c7c5c);background:var(--s-f7eee3);border-radius:6px;padding:2px 7px}
 .bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mtextsel{width:100%;min-height:130px;max-height:40dvh;border:1px solid var(--line);border-radius:12px;background:var(--s-fffdf8);color:var(--t-463527);padding:10px 11px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
@@ -905,7 +924,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.14</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.15</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -921,7 +940,7 @@ body.public-mode .app{display:none}
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.14</span>
+          <span class="nc-ver" id="ncVer">v1.15</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -1019,7 +1038,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.14 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.15 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1106,7 +1125,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.14 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.15 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1142,7 +1161,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.14</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.15</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1171,7 +1190,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.14 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.15 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1203,6 +1222,20 @@ body.public-mode .app{display:none}
       <button class="pf-link" id="pfLogout">로그아웃</button>
       <button class="pf-link danger" id="pfLeave">탈퇴</button>
     </div>
+  </div>
+</div>
+
+<!-- v1.15: 채팅 프로필 보기 — 본인은 수정 창으로, 다른 사람은 보기 전용 -->
+<div id="userProfileModal" class="modal">
+  <div class="msheet">
+    <div class="mhead2"><b>👤 프로필</b><button class="mclose" data-close="userProfileModal">✕</button></div>
+    <div class="uprof-top">
+      <div class="uprof-av" id="upAv">👤</div>
+      <div class="uprof-id"><b id="upName">이름</b><span id="upRole">지위</span></div>
+    </div>
+    <div class="pf-info" id="upInfo"></div>
+    <div class="pf-info" id="upNote"></div>
+    <div class="mrow"><button class="btn ghost" data-close="userProfileModal" style="flex:1">닫기</button></div>
   </div>
 </div>
 
@@ -1352,9 +1385,26 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.14';   /* v1.14 — 🤖 AI비서 전용방 · 대댓글도 신규메시지(미러) · 방별 알림 */
+var PO_VERSION = '1.15';   /* v1.15 — 🔗 채팅 링크 바로가기 · 👤 프로필 보기 · 🗓 공지 최신순 · 🔴 새 글 N */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v115',
+    version: '1.15',
+    date: '2026-12-06 05:00',
+    registeredAt: 1796500800000,
+    title: 'HO그룹 총괄비서실 v1.15 — 채팅 링크 바로가기 · 프로필 보기 · 공지 최신순 · 새 글 N 표시 · 안드로이드 앱 v1.15',
+    items: [
+      '공지사항이 등록일시 최신순으로 정렬돼요. 앱 공지(스마트T v1.0.8 등)도 등록한 때가 최신이면 웹 버전보다 위에 올라와요.',
+      '공지 목록의 접힌 제목줄에도 등록 날짜(YYYY-MM-DD)가 함께 보여요.',
+      '채팅창 본문·댓글에 있는 http:// · https:// 주소를 누르면 새 창에서 바로 열려요. (http·https 주소만 링크가 되고, 위험한 주소는 링크로 바뀌지 않아요.)',
+      '메시지·댓글의 프로필 아이콘(이름)을 누르면 그 사람의 프로필 창이 열려요. 내 프로필만 수정할 수 있고, 다른 사람 프로필은 보기만 할 수 있어요.',
+      '새 글·새 댓글이 있으면 하단 「💬 회의실」 탭, 방 선택 칩, 새 말풍선에 빨간 N 표시가 붙어요. 방을 열어 맨 아래까지 보면 사라져요.',
+      '안드로이드 앱 v1.15(versionCode 16)도 여기서 바로 내려받을 수 있어요.'
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.15.apk', name: 'HO그룹_총괄비서실_v1.15.apk', size: '약 26KB' }],
+    note: '로그인 없이 바로 받을 수 있어요 · 웹은 늘 최신이라 앱 없이도 사용할 수 있어요'
+  },
   {
     id: 'v114',
     version: '1.14',
@@ -1683,6 +1733,7 @@ function buildTabs(){
   ab.addEventListener('click', toggleAlarm);
   nav.appendChild(ab);
   renderChatTopTabs();   /* 12-01: 대화의실 상단 대장 전용 탭도 같은 상태로 동기화 */
+  refreshNewBadges();    /* v1.15: 새 글 N */
 }
 /* 12-01: 알람 소리 ON/OFF 공통 로직 — 하단탭(alarmToggleBtn)·대화의실 상단탭이 함께 쓴다 */
 function toggleAlarm(){
@@ -1725,6 +1776,7 @@ function renderChatTopTabs(){
   ab.addEventListener('click', toggleAlarm);
   wrap.appendChild(ab);
   wrap.classList.add('on');
+  refreshNewBadges();   /* v1.15: 새 글 N */
 }
 var _poScrollY = 0;
 /* 전체화면 회의실: 주소창 접힘·키보드 높이에 맞춰 화면 높이를 고정 */
@@ -1760,9 +1812,13 @@ function setView(id){
     if(!body.classList.contains('po-chatlock')){ _poScrollY = window.scrollY || window.pageYOffset || 0; }
     body.classList.add('po-chatlock'); root.classList.add('po-chatlock');
     applyViewportHeight();
+    /* v1.15: 방 진입 시점 스냅샷 — 이 시각 이후의 타인 글·댓글에 말풍선 N */
+    if(!(state.room in _enterSeen)) _enterSeen[state.room] = lastSeenGet(state.room);
     renderChat(); scrollChat(); clearPendingNotifications();
+    markRoomSeen(state.room);
     setTimeout(autosizeMsg, 0);   /* v1.5: 채팅방에 들어올 때 입력창을 한 줄로 되돌린다 */
   }else{
+    try{ delete _enterSeen[state.room]; }catch(e){}   /* v1.15: 방·탭 전환 시 읽음 처리 */
     body.classList.remove('po-chatlock'); root.classList.remove('po-chatlock');
     applyViewportHeight();
     if(id === 'trials') renderTrials();
@@ -1843,9 +1899,12 @@ function renderMap(){
 function goRoom(id){
   if(ROOM_NAME[id] === undefined) id = 'hall';
   if(id === 'ai_room' && !state.isOwner){ toast('AI비서 전용방은 대장님만 열 수 있어요'); return; }
+  if(state.room !== id){ try{ delete _enterSeen[state.room]; }catch(e){} }
   state.room = id;
   if(!state.messages[id]) state.messages[id] = [];
+  if(!(id in _enterSeen)) _enterSeen[id] = lastSeenGet(id);
   setView('chat'); renderChat(); scrollChat();
+  markRoomSeen(id);
 }
 
 /* v1.9: 공지사항 — 기본값(PO_NOTICES) + RTDB office/notice 실시간 반영 · 리스트(아코디언) 표시 */
@@ -1883,6 +1942,8 @@ function rtdbNotices(){
       id: 'rtdb' + i,
       version: String(x.version || x.ver || ''),
       date: String(x.date || ''),
+      /* v1.15: 등록일시(registeredAt→ts)를 함께 보관 — 정렬 기준 */
+      registeredAt: Number(x.registeredAt || x.ts || 0) || 0,
       title: String(x.title || x.headline || '공지사항'),
       items: noticeItems(x.items || x.changes || x.body),
       files: url ? [{ label: String(x.fileLabel || '안드로이드 앱 내려받기'), url: String(url), name: String(x.fileName || x.file || 'app.apk'), size: String(x.size || '') }] : [],
@@ -1900,13 +1961,37 @@ function noticeVerNum(n){
   for(var i = 0; i < p.length && i < 2; i++){ num += (parseInt(p[i], 10) || 0) * mul; mul = mul / 10; }
   return num;   /* 1.13 → 113, 1.9 → 109 */
 }
+/* v1.15: 공지 등록일시(ms) — registeredAt · ts 우선, 없으면 date(YYYY-MM-DD[ HH:MM])로 계산 */
+function noticeWhenMs(n){
+  if(!n) return 0;
+  var at = Number(n.registeredAt || n.ts || 0);
+  if(at > 0 && isFinite(at)) return at;
+  var s = String(n.date || '').replace(/[^0-9]/g, '');
+  if(s.length < 8) return 0;
+  var y = +s.slice(0, 4), mo = +s.slice(4, 6) - 1, da = +s.slice(6, 8);
+  var hh = s.length >= 12 ? +s.slice(8, 10) : 0, mi = s.length >= 12 ? +s.slice(10, 12) : 0;
+  var t = new Date(y, mo, da, hh, mi).getTime();
+  return isNaN(t) ? 0 : t;
+}
+/* v1.15: 제목줄에 보일 등록 날짜(YYYY-MM-DD) */
+function noticeDateText(n){
+  var d = String((n && n.date) || '').trim();
+  var m = d.match(/\d{4}-\d{2}-\d{2}/);
+  if(m) return m[0];
+  var at = noticeWhenMs(n);
+  if(!at) return '';
+  var dt = new Date(at);
+  return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+}
+/* v1.15: 등록일시 최신순 정렬 (같으면 버전 높은 순 — v1.13 방식 유지)
+   버전 숫자만으로 정렬하면 앱 공지(스마트T v1.0.8)가 웹 v1.14보다 아래로 밀리는 문제를 고친다. */
 function allNotices(){
   var rt = rtdbNotices();
   var seen = {};
   rt.forEach(function(n){ seen[(n.version || '') + '|' + (n.title || '')] = true; });
   var base = PO_NOTICES.filter(function(n){ return !seen[(n.version || '') + '|' + (n.title || '')]; });
-  return rt.concat(base).map(function(n, i){ return { n: n, i: i, v: noticeVerNum(n) }; })
-    .sort(function(a, b){ return (b.v - a.v) || (a.i - b.i); })
+  return rt.concat(base).map(function(n, i){ return { n: n, i: i, v: noticeVerNum(n), when: noticeWhenMs(n) }; })
+    .sort(function(a, b){ return (b.when - a.when) || (b.v - a.v) || (a.i - b.i); })
     .map(function(x){ return x.n; });
 }
 function noticeHref(url){
@@ -1936,6 +2021,8 @@ function buildNoticeList(host, opts){
     head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     head.appendChild(el('span', 'ntc-badge', n.version ? ('v' + n.version) : '📢'));
     head.appendChild(el('span', 'ntc-tt', n.title));
+    var hdate = noticeDateText(n);   /* v1.15: 접힌 제목줄에도 등록 날짜 표시 */
+    if(hdate) head.appendChild(el('span', 'ntc-hd-date', hdate));
     if(idx === 0) head.appendChild(el('span', 'ntc-new', 'NEW'));
     head.appendChild(el('span', 'ntc-ar', '▾'));
     var body = el('div', 'ntc-body');
@@ -2315,6 +2402,12 @@ function renderRoomPills(){
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', on ? 'true' : 'false');
     b.title = r.ownerOnly ? (r.name + ' — 대장님만 열람') : r.name;
+    /* v1.15: 안 읽은 글이 있는 방 칩에만 빨간 N */
+    if(unreadNew(r.id)){
+      var _pnb = el('span', 'po-nb', 'N');
+      _pnb.title = '새 글 있음';
+      b.appendChild(_pnb);
+    }
     b.addEventListener('click', function(){ if(state.room !== r.id) goRoom(r.id); });
     wrap.appendChild(b);
   });
@@ -2383,6 +2476,8 @@ function renderChat(){
   }
   var myName = state.isOwner ? '대장님' : ((state.selfProfile && state.selfProfile.name) || '');
   var mySid = state.sender;
+  /* v1.15: 말풍선 N 배지 기준 — 방 진입 시점의 마지막 확인 시각 스냅샷 */
+  var _snap = (_enterSeen[state.room] != null) ? _enterSeen[state.room] : (lastSeenGet(state.room) || 0);
   if(!q && all.length >= (msgLimit[state.room] || MSG_PAGE)){
     var more = el('button', 'morelnk', '↑ 이전 대화 더보기');
     more.type = 'button';
@@ -2410,14 +2505,26 @@ function renderChat(){
     var row = el('div', 'msg' + (mine ? ' me' : ''));
     if(m.__key) row.id = 'msg-' + m.__key;
     if(jumpTarget && jumpTarget.key === m.__key) row.classList.add('mflash');
-    var av = el('div', 'av', mEmoji);
+    var av = el('div', 'av cp', mEmoji);
     av.style.background = 'color-mix(in srgb, ' + mColor + ' 14%, var(--s-fff7ef))';
+    /* v1.15: 아이콘을 누르면 프로필 창 — 본인은 수정, 다른 사람은 보기 전용 */
+    av.setAttribute('role', 'button');
+    av.setAttribute('tabindex', '0');
+    av.title = mName + ' 프로필 보기';
+    av.setAttribute('aria-label', mName + ' 프로필 보기');
+    av.addEventListener('click', function(ev){ ev.stopPropagation(); openUserProfile(m); });
+    av.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openUserProfile(m); } });
     var bd = el('div', 'bd');
     var hd = el('div', 'mhead');
     hd.appendChild(el('span', 'mname', mName));
     if(mRole && !mine) hd.appendChild(el('span', 'rbadge', mRole));
     if(m.to) hd.appendChild(el('span', 'rbadge to', '→ ' + toLabel(m.to, myName)));
     hd.appendChild(el('span', 'mtime', fmtTime(m.ts) + (m.edited ? ' · 수정됨' : '')));
+    if(!mine && _snap && (m.ts || 0) > _snap){
+      var _mnb = el('span', 'po-nb-b', 'N');
+      _mnb.title = '새 글';
+      hd.appendChild(_mnb);
+    }
     var bub = el('div', 'bubble');
     if(!canSeeMessage(m, myName, mySid)){
       bub.classList.add('locked');
@@ -2511,11 +2618,20 @@ function renderChat(){
           if(jumpTarget && jumpTarget.replyKey === rp.__key) r.classList.add('mflash');
         }
         if(rp.pid) r.appendChild(el('span', 'mrtg', '↳ ' + (rp.pname || '댓글') + '에게'));
-        r.appendChild(el('b', '', (rp.emoji ? rp.emoji + ' ' : '') + (rp.name || '댓글')));
+        /* v1.15: 댓글 이름도 눌러서 프로필 보기 */
+        var _rn = el('b', 'mrn', (rp.emoji ? rp.emoji + ' ' : '') + (rp.name || '댓글'));
+        _rn.title = (rp.name || '댓글') + ' 프로필 보기';
+        _rn.addEventListener('click', function(ev){ ev.stopPropagation(); openUserProfile(rp); });
+        r.appendChild(_rn);
         var rtx = el('span', '');
         rtx.innerHTML = decorText(rp.text || '', q || (jumpTarget && jumpTarget.replyKey === rp.__key ? jumpTarget.q : ''));
         r.appendChild(rtx);
         r.appendChild(el('span', 'rt', fmtTime(rp.ts)));
+        if(!isMySid(rp.sid) && _snap && (rp.ts || 0) > _snap){
+          var _rnb = el('span', 'po-nb-b', 'N');
+          _rnb.title = '새 댓글';
+          r.appendChild(_rnb);
+        }
         var rfb = replyFileBox(rp);
         if(rfb) r.appendChild(rfb);
         if(state.isOwner && state.sender === 'me' && rp.__key){
@@ -2551,8 +2667,42 @@ function renderChat(){
   });
 }
 /* ===================== 검색·팝업메뉴·공용 입력창 ===================== */
+/* v1.15: 본문·댓글의 http(s):// 주소를 바로 누를 수 있는 링크로 만든다.
+   - esc()로 먼저 이스케이프한 뒤 URL만 <a>로 감싼다 → XSS 안전 (http·https 스킴만 링크화)
+   - URL은 사설영역 문자(\uE000~)로 잠시 바꿔 둔 뒤, @멘션·검색 강조를 마친 다음 링크로 되돌린다.
+     그래서 URL 속 @가 멘션으로 쪼개지거나 <mark>가 href 속성을 끊지 않는다. */
+var PO_URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
+function poTrimUrl(u){
+  var s = String(u || '');
+  while(s.length){
+    var last = s.slice(-1);
+    if(/[.,!?'"”’»…。、·※]/.test(last)){ s = s.slice(0, -1); continue; }
+    if(last === ';' && !/&(amp|lt|gt|quot|#\d+)$/i.test(s)){ s = s.slice(0, -1); continue; }
+    break;
+  }
+  /* 닫는 괄호·대괄호·중괄호는 짝이 맞을 때만 남긴다 — (…)로 문장을 닫은 경우 대비 */
+  var pairs = {')': '(', ']': '[', '}': '{'};
+  var again = true;
+  while(again && s.length){
+    again = false;
+    var ch = s.slice(-1);
+    if(pairs[ch] && (s.split(ch).length - 1) > (s.split(pairs[ch]).length - 1)){
+      s = s.slice(0, -1); again = true;
+    }
+  }
+  return s;
+}
 function decorText(text, q){
   var html = esc(text);
+  var urls = [];
+  html = html.replace(PO_URL_RE, function(m){
+    var u = poTrimUrl(m);
+    if(!/^https?:\/\/[^\s]+$/i.test(u)) return m;
+    var tail = m.slice(u.length);
+    var ch = String.fromCharCode(0xE000 + urls.length);
+    urls.push(u);
+    return ch + tail;
+  });
   if(q){
     var z = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     try{ html = html.replace(new RegExp('(' + z + ')', 'gi'), '<mark>$1</mark>'); }catch(e){}
@@ -2562,7 +2712,15 @@ function decorText(text, q){
     .map(function(n){ return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
   var re = /@[가-힣A-Za-z0-9_]+/g;
   if(names.length){ try{ re = new RegExp('[@＠](' + names.join('|') + ')(?![가-힣A-Za-z0-9_])', 'g'); }catch(e){} }
-  return html.replace(re, function(m){ return '<span class="ment">' + m + '</span>'; });
+  html = html.replace(re, function(m){ return '<span class="ment">' + m + '</span>'; });
+  if(urls.length){
+    html = html.replace(/[\uE000-\uF8FF]/g, function(ch){
+      var u = urls[ch.charCodeAt(0) - 0xE000];
+      if(!u) return '';
+      return '<a class="lnk" href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>';
+    });
+  }
+  return html;
 }
 function msgMatches(m, q){
   if(!q) return true;
@@ -3069,6 +3227,7 @@ function scrollChat(){
   if(Date.now() < _jumpHold) return;   /* 12-02: 검색 이동 직후에는 맨아래로 끌어내리지 않음 */
   var box = $('#chatBox');
   if(!box) return;
+  _nbHoldUntil = Date.now() + 900;     /* v1.15: 자동 스크롤로 새 글 N이 바로 지워지지 않게 잠시 유지 */
   requestAnimationFrame(function(){ box.scrollTop = box.scrollHeight; });
   setTimeout(function(){ box.scrollTop = box.scrollHeight; }, 60);
 }
@@ -4281,6 +4440,55 @@ function postSystem(text){
     });
   }catch(e){ return Promise.resolve(); }
 }
+/* ===================== v1.15: 채팅 프로필 보기 (본인만 수정 · 타인은 조회 전용) ===================== */
+function profileTargetOf(m){
+  if(!m || typeof m !== 'object') return null;
+  if(m.sys || m.sid === 'system') return null;
+  var meta = astBySid(m.sid) || astByName(m.name) || null;
+  var mine = isMySid(m.sid);
+  var base = mine ? senderById() : null;
+  return {
+    sid: m.sid || '',
+    name: (base && base.name) || m.name || (meta && meta.name) || '비서',
+    emoji: (base && base.emoji) || m.emoji || (meta && meta.emoji) || '🟣',
+    role: (base && base.role) || m.role || (meta && meta.role) || '',
+    color: (base && base.color) || m.color || (meta && meta.color) || '#8E5AD1',
+    kind: mine ? (state.isOwner ? '대장 (나)' : '참여자 (나)')
+              : (meta ? ((meta.kind === 'human') ? '참여자' : 'AI비서') : ''),
+    status: (meta && meta.status) || '',
+    task: (meta && meta.task) || '',
+    email: (meta && meta.maskedEmail) || '',
+    mine: mine
+  };
+}
+function openUserProfile(m){
+  var p = profileTargetOf(m);
+  if(!p) return;
+  if(p.mine){ openProfile(); return; }   /* 본인 프로필은 기존 수정 창으로 */
+  var av = document.getElementById('upAv');
+  if(av){
+    av.textContent = p.emoji;
+    av.style.background = 'color-mix(in srgb, ' + p.color + ' 16%, var(--s-fff7ef))';
+  }
+  var nm = document.getElementById('upName');
+  if(nm) nm.textContent = p.name;
+  var rl = document.getElementById('upRole');
+  if(rl){
+    rl.textContent = [p.role, p.kind].filter(Boolean).join(' · ') || '참여인원';
+    rl.style.display = '';
+  }
+  var info = [];
+  if(p.status) info.push('상태: ' + p.status);
+  if(p.task) info.push('업무: ' + p.task);
+  if(p.room) info.push('방: ' + (ROOM_NAME[p.room] || p.room));
+  if(p.email) info.push('메일: ' + p.email);
+  var box = document.getElementById('upInfo');
+  if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
+  var note = document.getElementById('upNote');
+  if(note) note.textContent = '보기 전용이에요. 본인만 자기 프로필을 수정할 수 있어요.';
+  ovOpenModal('userProfileModal');
+}
+
 function openProfile(){
   var s = senderById();
   var pf = document.getElementById('pfNickname');
@@ -4455,6 +4663,96 @@ function previewOf(m){
   }
   return t.slice(0, 140);
 }
+/* ===================== v1.15: 새 글 N 아이콘 (하단 탭 · 방 칩 · 말풍선) ===================== */
+var LS_LASTSEEN = 'po_lastSeen';
+var _lastSeenCache = null;
+var _enterSeen = {};     /* 방 진입 시점의 마지막 확인 시각 스냅샷 — 말풍선 N 유지용 */
+var _nbHoldUntil = 0;    /* 자동 스크롤 직후에는 새 글 N을 바로 지우지 않는다 */
+function lastSeenMap(){
+  if(_lastSeenCache && typeof _lastSeenCache === 'object') return _lastSeenCache;
+  var o = {};
+  try{ o = JSON.parse(localStorage.getItem(LS_LASTSEEN) || '{}') || {}; }catch(e){ o = {}; }
+  _lastSeenCache = o;
+  return o;
+}
+function lastSeenGet(room){
+  var v = Number(lastSeenMap()[room] || 0);
+  return (isFinite(v) && v > 0) ? v : 0;
+}
+function lastSeenSet(room, ts){
+  ts = Number(ts || 0);
+  if(!room || !ts) return;
+  var m = lastSeenMap();
+  if(Number(m[room] || 0) >= ts) return;
+  m[room] = ts;
+  try{ localStorage.setItem(LS_LASTSEEN, JSON.stringify(m)); }catch(e){}
+}
+/* 방별 새 글 판정의 기준 시각 — 본인 글·시스템 안내 제외, 댓글·대댓글 포함 */
+function roomNewestTs(room){
+  var list = state.messages[room] || [];
+  var max = 0;
+  list.forEach(function(m){
+    if(!m || typeof m !== 'object' || m.sys) return;
+    if(!isMySid(m.sid) && (m.ts || 0) > max) max = m.ts || 0;
+    listify(m.replies).forEach(function(rp){
+      if(!rp || !rp.ts || isMySid(rp.sid)) return;
+      if(rp.ts > max) max = rp.ts;
+    });
+  });
+  return max;
+}
+/* 권한: 비대장 계정은 ai_room 데이터·판정 모두 제외 */
+function visibleRooms(){ return state.isOwner ? ['hall', 'ai_room'] : ['hall']; }
+/* 판정 단일화 — 이 함수 하나로 탭·칩·말풍선이 같은 기준을 쓴다 */
+function unreadNew(room){
+  if(!room) return false;
+  if(room === 'ai_room' && !state.isOwner) return false;
+  var newest = roomNewestTs(room);
+  if(!newest) return false;
+  var seen = lastSeenGet(room);
+  if(!seen){ lastSeenSet(room, newest); return false; }   /* 최초 접속 시드: 과거 글 N 도배 방지 */
+  return newest > seen;
+}
+function anyUnread(){ return visibleRooms().some(function(r){ return unreadNew(r); }); }
+/* 하단 탭·상단 탭의 「💬 회의실」에 빨간 N (미리 그린 버튼에만 토글) */
+function refreshNewBadges(){
+  var any = anyUnread();
+  [].forEach.call(document.querySelectorAll('#tabs .tab[data-view="chat"], #chatTopTabs .cttb[data-view="chat"]'), function(b){
+    var nb = b.querySelector('.po-nb');
+    if(any && !nb){
+      nb = el('span', 'po-nb', 'N');
+      nb.setAttribute('aria-label', '새 글 있음');
+      nb.title = '새 글 있음';
+      b.appendChild(nb);
+    }else if(!any && nb && nb.parentNode){
+      nb.parentNode.removeChild(nb);
+    }
+  });
+}
+/* 방을 확인한 것으로 기록 — lastSeen 갱신 후 탭·칩 배지 새로 고침 */
+function markRoomSeen(room){
+  var newest = roomNewestTs(room);
+  if(newest) lastSeenSet(room, newest);
+  refreshNewBadges();
+  renderRoomPills();
+}
+/* 채팅창을 맨 아래까지 보면 새 글 표시 해제 */
+function bindUnreadScroll(){
+  var box = $('#chatBox');
+  if(!box || box.__nbScroll) return;
+  box.__nbScroll = true;
+  box.addEventListener('scroll', function(){
+    if(Date.now() < _jumpHold) return;
+    if(Date.now() < _nbHoldUntil) return;
+    if(box.scrollHeight - box.scrollTop - box.clientHeight > 48) return;
+    var r = state.room;
+    var newest = roomNewestTs(r);
+    if(newest) lastSeenSet(r, newest);
+    _enterSeen[r] = lastSeenGet(r);
+    [].forEach.call(box.querySelectorAll('.po-nb-b'), function(nd){ if(nd.parentNode) nd.parentNode.removeChild(nd); });
+    refreshNewBadges();
+  }, { passive: true });
+}
 /* 알림 1건 — 방 이름·원글 정보를 함께 보내고, 누르면 그 방의 원글로 이동한다 */
 function notifyArrival(r, who, preview, jump){
   _lastNotifyAt[r] = Date.now();
@@ -4482,6 +4780,8 @@ function onRoomMessages(r, s){
     _chatInited[r] = true;
     _lastMsgTs[r] = maxTs;
     _lastReplyTs[r] = repTs;
+    /* v1.15: 최초 접속 시드 — 지금까지 온 글은 새 글로 도배하지 않는다 */
+    if(!lastSeenGet(r)) lastSeenSet(r, maxTs || 1);
   }else{
     var topNew = maxTs > (_lastMsgTs[r] || 0);
     var repNew = repTs > (_lastReplyTs[r] || 0);
@@ -4524,7 +4824,8 @@ function onRoomMessages(r, s){
     }
   }
   renderRoomPills();
-  if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); }
+  refreshNewBadges();
+  if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); markRoomSeen(r); }
 }
 function mountApp(){
   detachAll();
@@ -4595,6 +4896,7 @@ function mountApp(){
   }
   _pushWidget = pushAndroidWidget;
   renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderTrials(); renderWeekSchedule(); renderNotice();
+  bindUnreadScroll();   /* v1.15: 맨 아래 도달 시 새 글 표시 해제 */
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
     state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget(); ensureSelfAssistant();
