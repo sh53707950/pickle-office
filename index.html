@@ -545,7 +545,14 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .uprof-id{min-width:0}
 .uprof-id b{display:block;font-size:15px;font-weight:900;color:var(--t-3f2e1e);letter-spacing:-.02em;word-break:break-word}
 .uprof-id span{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:900;color:var(--t-9c7c5c);background:var(--s-f7eee3);border-radius:6px;padding:2px 7px}
+/* v1.16: 데스크톱(마우스)에서는 말풍선 글자를 드래그해 선택·복사할 수 있다.
+   터치 기기는 기존 1초 길게 누르기 메뉴와 겹치지 않도록 지금처럼 막아 둔다. */
 .bubble{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (hover:hover) and (pointer:fine){
+  .bubble{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;cursor:text}
+  .bubble a.lnk{cursor:pointer}
+  .bubble img,.bubble .fimgs,.bubble .ffiles,.bubble .ffile{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+}
 .mtextsel{width:100%;min-height:130px;max-height:40dvh;border:1px solid var(--line);border-radius:12px;background:var(--s-fffdf8);color:var(--t-463527);padding:10px 11px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
 /* ============================================================
@@ -924,7 +931,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.15</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.16</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -940,7 +947,7 @@ body.public-mode .app{display:none}
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.15</span>
+          <span class="nc-ver" id="ncVer">v1.16</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -1038,7 +1045,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.15 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.16 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1125,7 +1132,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.15 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.16 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1161,7 +1168,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.15</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.16</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1190,7 +1197,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.15 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.16 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1385,9 +1392,25 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.15';   /* v1.15 — 🔗 채팅 링크 바로가기 · 👤 프로필 보기 · 🗓 공지 최신순 · 🔴 새 글 N */
+var PO_VERSION = '1.16';   /* v1.16 — 🖱️ 메시지 글자 드래그 선택·복사 (데스크톱 웹) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v116',
+    version: '1.16',
+    date: '2026-12-06 11:30',
+    registeredAt: 1796524200000,
+    title: 'HO그룹 총괄비서실 v1.16 — 메시지 글자 마우스 드래그 선택·복사 (웹)',
+    items: [
+      '데스크톱 웹에서 회의실·AI비서 전용방 메시지 글자를 마우스로 드래그해 선택하고, Ctrl+C 또는 오른쪽 클릭 → 복사로 복사할 수 있어요.',
+      '복사한 글자는 줄바꿈·띄어쓰기 그대로이고, 메시지 안의 링크 주소도 글자로 함께 선택돼요.',
+      '사진·첨부파일·버튼·아이콘은 드래그 선택 대상에서 빼 두어, 글자를 고를 때 묶음 단위로 잡히지 않아요.',
+      '휴대폰(터치)에서는 지금처럼 말풍선을 1초 길게 눌러 「복사」·「텍스트 선택」 메뉴를 쓰면 돼요 — 터치 길게 누르기와 메뉴는 그대로예요.',
+      '안드로이드 앱은 이 웹 페이지를 불러오므로 앱을 새로 설치하지 않아도 그대로 적용돼요.'
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱 v1.15도 같은 페이지를 불러오므로 그대로 적용됩니다'
+  },
   {
     id: 'v115',
     version: '1.15',
@@ -2036,9 +2059,13 @@ function buildNoticeList(host, opts){
       var a = document.createElement('a');
       a.className = 'nc-dl';
       a.href = noticeHref(f.url);
-      a.setAttribute('download', f.name || 'download.apk');
+      /* v1.16: 앱 파일이 아닌 웹 주소(절대 http 링크)는 내려받지 않고 새 창에서 연다 */
+      var _fu = String(f.url || '');
+      var _fpage = /^https?:\/\//i.test(_fu) && !/\.apk(\?|#|$)/i.test(_fu);
+      if(_fpage){ a.setAttribute('target', '_blank'); }
+      else{ a.setAttribute('download', f.name || 'download.apk'); }
       a.setAttribute('rel', 'noopener');
-      a.innerHTML = '<span class="nc-dl-ic">⬇</span><span class="nc-dl-tx"><b>' + esc(f.label || '내려받기') +
+      a.innerHTML = '<span class="nc-dl-ic">' + (_fpage ? '🔗' : '⬇') + '</span><span class="nc-dl-tx"><b>' + esc(f.label || '내려받기') +
         '</b><span>' + esc((f.name || '') + (f.size ? ' · ' + f.size : '')) + '</span></span>';
       body.appendChild(a);
     });
@@ -2750,6 +2777,9 @@ function replyFileBox(rp){
   return box;
 }
 var _lpAt = 0, LP_MS = 1000;   /* 12-01: 1초 길게 누르면 메시지 메뉴가 바로 열림 */
+/* v1.16: 마우스가 있는 화면인지 — 글자 드래그 선택·브라우저 기본 복사 메뉴를 허용하는 기준 */
+var _PO_FINE_PTR = false;
+try{ _PO_FINE_PTR = !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches); }catch(err){}
 function bindMsgPopup(node, m){
   if(!node) return;
   var timer = null, sx = 0, sy = 0;
@@ -2762,6 +2792,10 @@ function bindMsgPopup(node, m){
     sx = e.clientX; sy = e.clientY;
     timer = setTimeout(function(){
       timer = null;
+      /* v1.16: 마우스로 글자를 고르는 중이면 메뉴를 열지 않는다 (선택 방해 금지) */
+      if(_PO_FINE_PTR){
+        try{ var _s = window.getSelection(); if(_s && !_s.isCollapsed && _s.rangeCount && node.contains(_s.anchorNode)) return; }catch(err){}
+      }
       _lpAt = Date.now();
       try{ if(navigator.vibrate) navigator.vibrate(30); }catch(err){}   /* 진동(햅틱) 피드백 */
       openMsgMenu(m);
@@ -2774,7 +2808,9 @@ function bindMsgPopup(node, m){
   node.addEventListener('pointerup', cancel);
   node.addEventListener('pointercancel', cancel);
   node.addEventListener('pointerleave', cancel);
-  node.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  /* v1.16: 데스크톱(마우스)에서는 브라우저 기본 메뉴를 막지 않는다 — 드래그로 고른 글자를
+     오른쪽 클릭 → 복사할 수 있게 하기 위해서다. 터치 기기의 길게 누르기 메뉴는 지금처럼 막는다. */
+  node.addEventListener('contextmenu', function(e){ if(!_PO_FINE_PTR) e.preventDefault(); });
 }
 function openMsgMenu(m){
   if(!m || !m.__key) return;
