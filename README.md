@@ -1,10 +1,22 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.15 · 2026-12-06)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.16 · 2026-12-06)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
 - 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님 전용)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.16 변경 (2026-12-06)
+
+- 🖱️ **메시지 글자 마우스 드래그 선택·복사** (지시 `-P88997Z4brJbSUhhH_Z` · `-P889e0CQZHoveUv8cwB`)
+  - 말풍선(`.bubble`)은 그대로 `user-select:none`이고, `@media (hover:hover) and (pointer:fine)` 안에서만 `user-select:text`로 풀었습니다. 데스크톱 웹에서 본문을 드래그해 선택하고 `Ctrl+C` 또는 오른쪽 클릭 → 복사로 복사할 수 있습니다.
+  - 휴대폰(터치)은 기존 1초 길게 누르기 메뉴와 겹치지 않도록 예전 그대로입니다 — 1초 길게 누르면 나오는 「복사」·「텍스트 선택」을 씁니다.
+  - 사진·첨부파일 칸·버튼은 `user-select:none`·`-webkit-user-drag:none`으로 선택 대상에서 제외했습니다(글자를 고를 때 통째로 잡히지 않게). 링크(`a.lnk`)는 `cursor:pointer` 유지.
+  - `bindMsgPopup`: 마우스 화면에서는 `contextmenu` 기본 메뉴를 막지 않고, 드래그로 글자를 고르는 중에는 길게 누르기 메뉴를 열지 않습니다(`_PO_FINE_PTR`).
+- 📢 **공지 링크**: `url`이 절대 `http(s)` 주소이고 `.apk`가 아니면 내려받기(`download`) 대신 새 창(`target=_blank`)으로 엽니다.
+- 📢 공지사항 v1.16 항목 등록 (RTDB `office/notice/-office-v116` · `office/notices/-office-v116`)
+- 📦 서비스워커 캐시 `pickle-office-v116`
+- 안드로이드 앱은 이 페이지를 불러오므로 APK 재빌드 없음 (versionCode 16 / versionName 1.15 그대로)
 
 ## v1.15 변경 (2026-12-06)
 
