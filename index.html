@@ -527,7 +527,9 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 /* v1.14: 댓글 버튼의 새 댓글 배지 */
 .mreplybar .newrep{color:var(--t-b33b2e);font-weight:900}
 /* ========== v1.15: 채팅 링크 · 프로필 보기 · 새 글 N 배지 ========== */
-.bubble a.lnk,.mreply a.lnk{color:var(--t-8b4a26);font-weight:800;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+/* v1.17: 채팅 링크는 마우스를 눌러 미세하게 움직여도 드래그(고스트 이미지)가 걸리지 않게 해
+   클릭이 취소되지 않도록 한다. 커서는 두 곳(본문·댓글) 모두 포인터. */
+.bubble a.lnk,.mreply a.lnk{color:var(--t-8b4a26);font-weight:800;text-decoration:underline;text-underline-offset:2px;word-break:break-all;-webkit-user-drag:none;cursor:pointer}
 .bubble a.lnk:active,.mreply a.lnk:active{opacity:.72}
 .ntc-hd-date{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--t-a08d7b);letter-spacing:-.02em;white-space:nowrap}
 .av.cp{cursor:pointer}
@@ -932,7 +934,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.16</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.17</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1046,7 +1048,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.16 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.17 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1133,7 +1135,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.16 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.17 · Firebase 실시간 동기화</div>
     </section>
   </main>
   </div>
@@ -1169,7 +1171,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.16</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.17</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1198,7 +1200,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.16 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.17 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1393,7 +1395,7 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.16';   /* v1.16 — 🖱️ 메시지 글자 드래그 선택·복사 (데스크톱 웹) */
+var PO_VERSION = '1.17';   /* v1.17 — 🔗 채팅 링크 클릭 → PC 기본 브라우저 새 탭 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
   {
@@ -2813,6 +2815,48 @@ function bindMsgPopup(node, m){
      오른쪽 클릭 → 복사할 수 있게 하기 위해서다. 터치 기기의 길게 누르기 메뉴는 지금처럼 막는다. */
   node.addEventListener('contextmenu', function(e){ if(!_PO_FINE_PTR) e.preventDefault(); });
 }
+/* ===== v1.17: 채팅 본문·댓글의 링크(a.lnk)를 PC 기본 브라우저의 새 탭으로 연다 =====
+   - http:// · https:// 만 허용 (javascript: · file: · intent: 등 다른 스킴은 차단)
+   - Ctrl/Cmd/Shift/Alt·가운데 클릭은 가로채지 않고 브라우저 기본 동작(새 탭·새 창)에 맡긴다
+   - 드래그로 글자를 고른 상태에서는 열지 않는다 (v1.16 드래그 선택·복사 방해 금지)
+   - window.open 의 기능 문자열에 'noopener'를 넣으면 반환값이 null 이라 팝업 차단과 구분할 수 없다.
+     그래서 새 창을 연 뒤 opener 를 직접 끊고, 실제로 막혔을 때만 임시 <a target=_blank rel="noopener noreferrer"> 로 연다. */
+var PO_LINK_RE = /^https?:\/\//i;
+function poOpenLink(href){
+  try{
+    var w = window.open(href, '_blank');
+    if(w){ try{ w.opener = null; }catch(e){} return true; }
+  }catch(e){}
+  try{
+    var a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.position = 'fixed'; a.style.left = '-9999px'; a.style.top = '0';
+    (document.body || document.documentElement).appendChild(a);
+    a.click();
+    if(a.parentNode) a.parentNode.removeChild(a);
+    return true;
+  }catch(e){}
+  return false;
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target, a = null;
+  try{ a = (t && t.closest) ? t.closest('a.lnk') : null; }catch(e){ a = null; }
+  if(!a) return;
+  /* 수정 키·가운데 클릭은 브라우저가 알아서 새 탭/새 창으로 열게 둔다 */
+  if(ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+  /* 글자를 드래그해 고른 상태면 링크를 열지 않는다 (선택·복사 방해 금지) */
+  try{
+    var sel = window.getSelection();
+    if(sel && !sel.isCollapsed && String(sel).length){ ev.preventDefault(); ev.stopPropagation(); return; }
+  }catch(e){}
+  var href = a.getAttribute('href') || '';
+  ev.preventDefault();
+  ev.stopPropagation();
+  if(!PO_LINK_RE.test(href)){ toast('http(s) 주소만 새 창에서 열 수 있어요'); return; }
+  if(!poOpenLink(href)) toast('브라우저가 새 창 열기를 막았어요 · 주소를 길게 눌러 복사해 주세요');
+});
 function openMsgMenu(m){
   if(!m || !m.__key) return;
   var card = $('#msgMenuCard');
@@ -4534,7 +4578,7 @@ function openProfile(){
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-06)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-08)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
