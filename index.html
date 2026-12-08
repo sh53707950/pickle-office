@@ -1448,9 +1448,10 @@ var PO_NOTICES = [
       '웹·PC에서는 브라우저 보안상 다른 브라우저 앱을 지정할 수 없어 지금 쓰는 브라우저의 새 탭으로 열립니다(설정 화면에 안내 표시). 브라우저 선택은 안드로이드 앱에서만 동작해요.',
       '안드로이드 앱 v1.18(versionCode 17)은 설치된 브라우저 목록을 보여 주고, 고른 브라우저를 기기에 저장해 계속 써요. 앱을 지웠거나 열 수 없으면 시스템 기본 브라우저로 열립니다.',
       '설정 메뉴는 앞으로 항목을 추가·삭제하기 쉽게 목록형 구조로 만들었어요.',
-      '안드로이드 앱 서명: 이번 v1.18은 디버그 키(debug.keystore)로 서명해 이전 앱(v1.15)과 서명 지문이 달라 덮어쓰기 설치가 되지 않아요 — 기존 앱을 삭제한 뒤 설치해 주세요.'
+      '안드로이드 앱 서명: 이번 v1.18은 디버그 키(debug.keystore)로 서명해 이전 앱(v1.15)과 서명 지문이 달라 덮어쓰기 설치가 되지 않아요 — 기존 앱을 삭제한 뒤 설치해 주세요.',
+      '아래 「안드로이드 앱 내려받기」를 짧게 눌러도 바로 내려받아져요. 앱에서는 파일 앱의 Downloads 폴더에 저장되고, 웹에서는 브라우저 내려받기로 저장돼요.'
     ],
-    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.18.apk', name: 'HO그룹_총괄비서실_v1.18.apk', size: '약 27KB' }],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.18.apk', name: 'HO그룹_총괄비서실_v1.18.apk', size: '약 29KB' }],
     note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 서명 키가 v1.15와 다르므로 기존 앱을 삭제한 뒤 v1.18을 설치해야 해요'
   },
   {
@@ -2189,6 +2190,52 @@ function noticeHref(url){
   var u = String(url || '');
   try{ return encodeURI(u); }catch(e){ return u; }
 }
+/* v1.18: 공지 파일 주소를 현재 페이지 기준 절대 주소로 (한글 파일명은 percent-encoding) */
+function noticeAbsUrl(url){
+  var u = String(url || '');
+  try{ return new URL(u, location.href).href; }catch(e){ return noticeHref(u); }
+}
+/* v1.18: 안드로이드 앱(WebView)은 <a download>를 스스로 처리하지 못해
+   공지의 .apk 버튼을 눌러도 아무 일이 없었다(대장 지시 -P8JTq9DamYlCHVDsCtr · -P8JTuvvaPAyA6_68ePX).
+   기존 앱(v1.15)에도 있는 AndroidBridge.saveBase64File 로 받아 기기 Downloads 에 바로 저장한다.
+   웹·PC 브라우저(브리지 없음)는 기존 <a download> 동작 그대로 둔다. */
+function noticeFileClick(ev, f){
+  var url = String((f && f.url) || '');
+  if(!url) return;
+  if(!/\.apk(\?|#|$)/i.test(url)) return;      /* apk 외 파일은 기존 동작 유지 */
+  var ab = poBridge();                          /* 없으면 웹/PC — 기본 동작 그대로 */
+  var abs = noticeAbsUrl(url);
+  var name = (f && f.name) || 'download.apk';
+  if(typeof ab.saveBase64File !== 'function'){
+    if(typeof ab.openExternalLink === 'function'){ ev.preventDefault(); ab.openExternalLink(abs); }
+    return;
+  }
+  ev.preventDefault();
+  toast('내려받는 중… ' + name);
+  fetch(abs, { cache: 'no-store' }).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.blob();
+  }).then(function(blob){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onload = function(){ res(String(fr.result || '')); };
+      fr.onerror = function(){ rej(new Error('파일을 읽지 못했어요')); };
+      fr.readAsDataURL(blob);
+    });
+  }).then(function(dataUrl){
+    ab.saveBase64File(name, 'application/vnd.android.package-archive', dataUrl);
+    toast('저장했어요 · ' + name + ' (파일 앱 Downloads에서 설치)');
+  }).catch(function(err){
+    /* 받지 못하면 고른 브라우저로 열어 브라우저가 내려받게 한다 */
+    try{
+      if(typeof ab.openExternalLink === 'function' && ab.openExternalLink(abs)){
+        toast('브라우저에서 내려받아 주세요 · ' + name);
+        return;
+      }
+    }catch(e){}
+    toast('내려받지 못했어요 · ' + ((err && err.message) || '잠시 뒤 다시 눌러 주세요'));
+  });
+}
 /* 공지 리스트(아코디언) — 제목(버튼)을 누르면 내용이 펼쳐지고 다시 누르면 접힌다.
    v1.13: 기본 노출은 최대 5개(NOTICE_LIMIT), 6개 이상이면 「더보기」로 나머지를 펼친다. (지시 -P7xoDRmESizzxSUHdYg) */
 var NOTICE_LIMIT = 5;
@@ -2235,6 +2282,8 @@ function buildNoticeList(host, opts){
       a.setAttribute('rel', 'noopener');
       a.innerHTML = '<span class="nc-dl-ic">' + (_fpage ? '🔗' : '⬇') + '</span><span class="nc-dl-tx"><b>' + esc(f.label || '내려받기') +
         '</b><span>' + esc((f.name || '') + (f.size ? ' · ' + f.size : '')) + '</span></span>';
+      /* v1.18: .apk 는 앱에서 Downloads 로 저장 (짧게 눌러도 받아진다) */
+      if(!_fpage) a.addEventListener('click', function(ev){ noticeFileClick(ev, f); });
       body.appendChild(a);
     });
     if(n.note) body.appendChild(el('div', 'nc-note', n.note));

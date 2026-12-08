@@ -19,7 +19,11 @@
   - **웹/PC**: 다른 브라우저 앱을 지정할 수 없으므로 설정 화면에 「웹·PC에서는 브라우저 보안상 현재 쓰는 브라우저의 새 탭으로 열립니다」 안내를 표시하고 기존 새 탭 동작을 유지합니다.
 - 🔒 보안: `http(s)` 외 스킴(`javascript:`·`file:`·`intent:`·`data:`·`blob:` 등)은 안드로이드에서도 열지 않고, 웹의 `a.lnk` 클릭 차단(`^https?:\/\/`)도 그대로입니다. v1.16 드래그 선택·복사, v1.17 링크 드래그 방지와 충돌 없게 유지했습니다.
 - 🏷 버전 표기: `PO_VERSION = '1.18'`, 배지·푸터 `v1.18`, 서비스워커 캐시 `pickle-office-v118`, 안드로이드 `versionCode 17` / `versionName "1.18"`
-- 📢 공지사항 v1.18 항목 등록 (RTDB `office/notice/-office-v118` · `office/notices/-office-v118`) · APK: `app/HO그룹_총괄비서실_v1.18.apk` (28,264 bytes, SHA-256 `7c7f08e9…`)
+- 📥 **공지사항 APK 내려받기 수정** (지시: ai_room `-P8JTq9DamYlCHVDsCtr` · `-P8JTuvvaPAyA6_68ePX` 「공지사항에서 길게 누르거나 짧게 눌러도 파일을 받을 수 없음 · 링크를 눌러도 다운불가」)
+  - 원인: 앱 WebView 에 `DownloadListener` 가 없고 `sh53707950.github.io` 가 내부 호스트로 처리돼, 공지의 `<a href="app/…apk" download>` 클릭이 웹뷰 안에서 아무 일도 하지 않았습니다.
+  - 웹(`index.html`): 공지 파일 버튼의 `.apk` 클릭을 가로채 `fetch` → `FileReader` → `AndroidBridge.saveBase64File(name, 'application/vnd.android.package-archive', dataUrl)` 로 기기 `Downloads` 에 바로 저장합니다(진행·완료 토스터). 브리지가 없으면(웹·PC) 기존 `<a download>` 그대로, `saveBase64File` 이 없는 구앱은 `openExternalLink`, 실패 시 선택한 브라우저로 폴백합니다. **기존 v1.15 앱도 새로고침만으로 적용**됩니다.
+  - 앱(`MainActivity.java`): `setDownloadListener` 추가 — `http(s)` 다운로드는 `DownloadManager`(공용 Downloads, 중복 파일명은 시스템이 번호 부여)로, 그 밖의 스킴은 외부 앱으로 넘깁니다. `isInternalHost` 는 경로가 `.apk` 로 끝나면 `false` 를 돌려 브라우저가 받게 합니다.
+- 📢 공지사항 v1.18 항목 등록 (RTDB `office/notice/-office-v118` · `office/notices/-office-v118`) · APK: `app/HO그룹_총괄비서실_v1.18.apk` (29,368 bytes, SHA-256 `dca1a91c…`)
 - 🔑 **서명**: 디버그 키스토어로 서명했습니다(cert SHA-256 `d861a91f…`). v1.15 APK의 인증서(`4acd0946…`)와 달라 **덮어쓰기 설치가 되지 않습니다 — 기존 앱 삭제 후 설치**해야 합니다(v1.12~v1.15도 빌드마다 디버그 키가 달라 같은 방식이었습니다). 고정 키로 덮어쓰기 업데이트를 하려면 키스토어 secret 연결이 먼저 필요합니다.
 
 ## v1.17 변경 (2026-12-08)

@@ -2,6 +2,7 @@ package com.simsangho.pickleoffice;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -20,6 +21,8 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -152,15 +155,95 @@ public class MainActivity extends Activity {
             }
         });
 
+        /* v1.18: WebView 는 기본적으로 다운로드를 처리하지 않는다.
+           공지사항의 .apk 처럼 <a download>·Content-Disposition 으로 내려오는 파일을
+           Android 다운로드 관리자로 넘겨 Downloads 폴더에 저장한다(true = 처리함). */
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String userAgent, String contentDisposition,
+                                        String mimeType, long contentLength) {
+                try {
+                    if (url == null) return;
+                    String u = url.trim().toLowerCase(Locale.ROOT);
+                    if (u.startsWith("http://") || u.startsWith("https://")) {
+                        downloadLink(url.trim(), userAgent, contentDisposition, mimeType);
+                    } else {
+                        /* blob:·data: 등은 다운로드 관리자가 받을 수 없어 외부 앱으로 넘긴다 */
+                        openExternal(Uri.parse(url));
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        });
+
         webView.loadUrl(START_URL);
     }
 
-    /* v1.18: 앱 안에서 처리할 주소(비서실·Firebase·Google 로그인)인지 */
+    /* v1.18: 앱 안에서 처리할 주소(비서실·Firebase·Google 로그인)인지
+       — .apk 파일은 내부로 보지 않고 외부(선택한 브라우저)로 넘겨 내려받게 한다 */
     private boolean isInternalHost(Uri uri) {
         if (uri == null) return false;
+        String path = uri.getPath() != null ? uri.getPath().toLowerCase(Locale.ROOT) : "";
+        if (path.endsWith(".apk")) return false;
         String host = uri.getHost() != null ? uri.getHost() : "";
         return host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
                 || host.endsWith("google.com") || host.endsWith("gstatic.com");
+    }
+
+    /* v1.18: 내려받을 파일 이름 추정 (Content-Disposition → URL 마지막 조각 → mime) */
+    private String guessDownloadName(String url, String contentDisposition, String mimeType) {
+        try {
+            if (contentDisposition != null) {
+                String fn = null;
+                int i = contentDisposition.toLowerCase(Locale.ROOT).indexOf("filename=");
+                if (i >= 0) {
+                    fn = contentDisposition.substring(i + 9).trim();
+                    int semi = fn.indexOf(';');
+                    if (semi > 0) fn = fn.substring(0, semi);
+                    fn = fn.replace("\"", "").trim();
+                }
+                if (fn != null && !fn.isEmpty()) return safeFileName(Uri.decode(fn));
+            }
+            String last = Uri.parse(url).getLastPathSegment();
+            if (last != null && !last.trim().isEmpty()) return safeFileName(Uri.decode(last));
+        } catch (Throwable ignored) {
+        }
+        String ext = (mimeType != null && mimeType.contains("android.package")) ? ".apk" : "";
+        return safeFileName("pickle-download" + ext);
+    }
+
+    /* v1.18: WebView 다운로드를 Android 다운로드 관리자에 맡긴다.
+       저장 위치는 지정하지 않는 것이 기본(공용 Downloads)이고, 같은 이름이 있으면 시스템이 번호를 붙여 준다. */
+    private void downloadLink(final String url, final String userAgent,
+                              final String contentDisposition, final String mimeType) {
+        try {
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            String mime = (mimeType == null || mimeType.trim().isEmpty())
+                    ? "application/vnd.android.package-archive" : mimeType.trim();
+            String name = guessDownloadName(url, contentDisposition, mime);
+            req.setMimeType(mime);
+            req.setTitle(name);
+            req.setDescription("HO그룹 총괄비서실에서 내려받는 중");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            if (userAgent != null && !userAgent.isEmpty()) {
+                req.addRequestHeader("User-Agent", userAgent);
+            }
+            try {
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null && !cookie.isEmpty()) req.addRequestHeader("Cookie", cookie);
+            } catch (Throwable ignored) {
+            }
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (dm == null) {
+                openExternal(Uri.parse(url));
+                return;
+            }
+            dm.enqueue(req);
+            Toast.makeText(this, "내려받는 중 · " + name + " (알림을 내려 확인하세요)", Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            /* 다운로드 관리자를 못 쓰면 브라우저로 열어 받게 한다 */
+            try { openExternal(Uri.parse(url)); } catch (Throwable ignored) {}
+        }
     }
 
     /* v1.18: 위험 스킴 차단 (javascript: · file: · intent: 등은 열지 않는다) */
