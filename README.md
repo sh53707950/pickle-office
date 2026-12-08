@@ -14,11 +14,13 @@
   - 설정 탭은 참여자(손님)도 쓸 수 있게 `PUBLIC_TABS`에 넣었습니다 — 알람 ON/OFF는 전원이 쓰는 기능이라서입니다.
 - 🌐 **링크 클릭 시 연결할 브라우저 선택**
   - **안드로이드 앱(WebView)**: `PackageManager.queryIntentActivities(ACTION_VIEW, https, BROWSABLE)` 로 설치된 브라우저 목록을 만들어(`Android 11+` 패키지 가시성은 매니페스트 `<queries>` 선언, 권한 추가 없음) `@JavascriptInterface` 로 `getLinkBrowsers()`·`getLinkBrowser()`·`setLinkBrowser(pkg)` 를 노출합니다. 고른 패키지는 `SharedPreferences(po_link/link_browser_pkg)` 에 저장하고, 이후 모든 외부 `http(s)` 링크를 그 패키지 Intent로 엽니다. 미설치·열기 실패 시 시스템 기본 브라우저로 폴백합니다.
-  - 웹 JS는 `poOpenLink` 에서 `AndroidBridge.openExternalLink(url)` 을 먼저 시도하고, 없거나 실패하면 기존 새 탭 열기를 씁니다.
+  - 웹 JS는 `poOpenLink` 에서 `AndroidBridge.openExternalLink(url)` 을 **먼저** 시도하고, 없거나 실패하면 기존 새 탭 열기를 씁니다.
+  - WebView의 `window.open` 은 `setSupportMultipleWindows(false)`(기본값)라 새 창 요청이 만들어지지 않고 `null`을 돌려주며, 그래서 v1.17의 폴백(임시 `<a target=_blank>` 클릭 → `shouldOverrideUrlLoading`)이 그대로 동작해 고른 브라우저로 열립니다. `onCreateWindow`를 켜는 방식은 WebView 안의 Google 로그인 팝업(`signInWithPopup`)까지 가로채 로그인이 깨질 수 있어 쓰지 않았습니다.
   - **웹/PC**: 다른 브라우저 앱을 지정할 수 없으므로 설정 화면에 「웹·PC에서는 브라우저 보안상 현재 쓰는 브라우저의 새 탭으로 열립니다」 안내를 표시하고 기존 새 탭 동작을 유지합니다.
 - 🔒 보안: `http(s)` 외 스킴(`javascript:`·`file:`·`intent:`·`data:`·`blob:` 등)은 안드로이드에서도 열지 않고, 웹의 `a.lnk` 클릭 차단(`^https?:\/\/`)도 그대로입니다. v1.16 드래그 선택·복사, v1.17 링크 드래그 방지와 충돌 없게 유지했습니다.
 - 🏷 버전 표기: `PO_VERSION = '1.18'`, 배지·푸터 `v1.18`, 서비스워커 캐시 `pickle-office-v118`, 안드로이드 `versionCode 17` / `versionName "1.18"`
 - 📢 공지사항 v1.18 항목 등록 (RTDB `office/notice/-office-v118` · `office/notices/-office-v118`) · APK: `app/HO그룹_총괄비서실_v1.18.apk` (28,264 bytes, SHA-256 `7c7f08e9…`)
+- 🔑 **서명**: 디버그 키스토어로 서명했습니다(cert SHA-256 `d861a91f…`). v1.15 APK의 인증서(`4acd0946…`)와 달라 **덮어쓰기 설치가 되지 않습니다 — 기존 앱 삭제 후 설치**해야 합니다(v1.12~v1.15도 빌드마다 디버그 키가 달라 같은 방식이었습니다). 고정 키로 덮어쓰기 업데이트를 하려면 키스토어 secret 연결이 먼저 필요합니다.
 
 ## v1.17 변경 (2026-12-08)
 
