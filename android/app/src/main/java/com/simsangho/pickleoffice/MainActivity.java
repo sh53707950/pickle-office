@@ -8,7 +8,9 @@ import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -29,9 +31,19 @@ import android.webkit.WebViewClient;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -42,6 +54,9 @@ public class MainActivity extends Activity {
     /* 새 메시지 알림 ID — 상시 서비스 유지 알림(KeepAliveService.KEEP_ID=1)과 분리 */
     private static final int MSG_NOTIF_ID = 2001;
     private static final String START_URL = "https://sh53707950.github.io/pickle-office/";
+    /* v1.18: 설정 화면에서 고른 "링크를 열 브라우저" 패키지명 저장소 */
+    private static final String PREFS_LINK = "po_link";
+    private static final String K_LINK_BROWSER = "link_browser_pkg";
 
     /* 웹에서 넘어온 배경색·명암 (상단 상태바를 앱 배경과 맞추기 위해) */
     private String statusBg = null;
@@ -140,17 +155,140 @@ public class MainActivity extends Activity {
         webView.loadUrl(START_URL);
     }
 
-    private boolean handleExternalUrl(WebResourceRequest request) {
+    /* v1.18: 앱 안에서 처리할 주소(비서실·Firebase·Google 로그인)인지 */
+    private boolean isInternalHost(Uri uri) {
+        if (uri == null) return false;
+        String host = uri.getHost() != null ? uri.getHost() : "";
+        return host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
+                || host.endsWith("google.com") || host.endsWith("gstatic.com");
+    }
+
+    /* v1.18: 위험 스킴 차단 (javascript: · file: · intent: 등은 열지 않는다) */
+    private static boolean isDangerousScheme(String scheme) {
+        if (scheme == null) return true;
+        String s = scheme.toLowerCase(Locale.ROOT);
+        return s.equals("javascript") || s.equals("file") || s.equals("content")
+                || s.equals("data") || s.equals("blob") || s.equals("about") || s.equals("intent");
+    }
+
+    /* v1.18: 설정에서 고른 브라우저 패키지 (없으면 빈 문자열 = 시스템 기본) */
+    private String selectedBrowser() {
         try {
-            Uri uri = request.getUrl();
-            String host = uri.getHost() != null ? uri.getHost() : "";
-            if (host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
-                    || host.endsWith("google.com") || host.endsWith("gstatic.com")) {
-                return false;
+            SharedPreferences sp = getSharedPreferences(PREFS_LINK, MODE_PRIVATE);
+            String p = sp.getString(K_LINK_BROWSER, "");
+            return p == null ? "" : p;
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /* 설치된 브라우저 앱 목록 → JSON 문자열 [{pkg,label,def}]
+       (http(s) 링크를 열 수 있는 앱만. Android 11+ 패키지 가시성은 매니페스트 <queries>로 허용) */
+    private String installedBrowsersJson() {
+        JSONArray arr = new JSONArray();
+        try {
+            PackageManager pm = getPackageManager();
+            Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/"));
+            probe.addCategory(Intent.CATEGORY_BROWSABLE);
+            String defPkg = "";
+            try {
+                ResolveInfo def = pm.resolveActivity(probe, 0);
+                if (def != null && def.activityInfo != null && def.activityInfo.packageName != null) {
+                    defPkg = def.activityInfo.packageName;
+                }
+            } catch (Throwable ignored) {
             }
+            List<ResolveInfo> list = pm.queryIntentActivities(probe, 0);
+            Set<String> seen = new HashSet<String>();
+            List<JSONObject> found = new ArrayList<JSONObject>();
+            for (ResolveInfo ri : list) {
+                if (ri == null || ri.activityInfo == null || ri.activityInfo.packageName == null) continue;
+                String pkg = ri.activityInfo.packageName;
+                if (pkg.equals(getPackageName()) || !seen.add(pkg)) continue;
+                CharSequence lb = null;
+                try {
+                    lb = ri.loadLabel(pm);
+                } catch (Throwable ignored) {
+                }
+                String label = (lb == null || lb.length() == 0) ? pkg : lb.toString();
+                JSONObject o = new JSONObject();
+                try {
+                    o.put("pkg", pkg);
+                    o.put("label", label);
+                    o.put("def", pkg.equals(defPkg));
+                } catch (Throwable ignored) {
+                }
+                found.add(o);
+            }
+            /* 이름순 정렬 — 다시 열어도 목록 순서가 같게 */
+            Collections.sort(found, new Comparator<JSONObject>() {
+                @Override
+                public int compare(JSONObject a, JSONObject b) {
+                    return a.optString("label").compareToIgnoreCase(b.optString("label"));
+                }
+            });
+            for (JSONObject o : found) arr.put(o);
+        } catch (Throwable ignored) {
+        }
+        return arr.toString();
+    }
+
+    /* 고른 패키지가 지금도 설치된 브라우저인지 확인 (지워졌으면 저장을 받지 않는다) */
+    private boolean isBrowserPackage(String pkg) {
+        if (pkg == null || pkg.trim().isEmpty()) return false;
+        try {
+            JSONArray arr = new JSONArray(installedBrowsersJson());
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o != null && pkg.equals(o.optString("pkg"))) return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /* v1.18: 외부 주소 열기 — http(s)는 설정에서 고른 브라우저로, 없거나 실패하면 시스템 기본으로.
+       위험 스킴은 열지 않는다. */
+    private void openExternal(Uri uri) {
+        if (uri == null) return;
+        String scheme = uri.getScheme();
+        if (scheme == null) return;
+        String s = scheme.toLowerCase(Locale.ROOT);
+        if (s.equals("http") || s.equals("https")) {
+            String pkg = selectedBrowser();
+            if (!pkg.isEmpty()) {
+                try {
+                    Intent scoped = new Intent(Intent.ACTION_VIEW, uri);
+                    scoped.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    scoped.setPackage(pkg);
+                    startActivity(scoped);
+                    return;
+                } catch (Throwable t) {
+                    /* 미설치·열기 실패 → 아래 시스템 기본 브라우저로 폴백 */
+                }
+            }
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, uri);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
+        if (isDangerousScheme(s)) return;
+        try {
             Intent i = new Intent(Intent.ACTION_VIEW, uri);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean handleExternalUrl(WebResourceRequest request) {
+        try {
+            Uri uri = request.getUrl();
+            if (isInternalHost(uri)) return false;
+            openExternal(uri);
             return true;
         } catch (Throwable t) {
             return true;   /* 외부 앱을 열지 못해도 앱이 죽지 않게 */
@@ -158,16 +296,14 @@ public class MainActivity extends Activity {
     }
 
     private boolean handleExternalUrlString(String url) {
-        Uri uri = Uri.parse(url);
-        String host = uri.getHost() != null ? uri.getHost() : "";
-        if (host.equals("sh53707950.github.io") || host.endsWith("firebaseapp.com")
-                || host.endsWith("google.com") || host.endsWith("gstatic.com")) {
-            return false;
+        try {
+            Uri uri = Uri.parse(url);
+            if (isInternalHost(uri)) return false;
+            openExternal(uri);
+            return true;
+        } catch (Throwable t) {
+            return true;
         }
-        Intent i = new Intent(Intent.ACTION_VIEW, uri);
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(i);
-        return true;
     }
 
     /* 죽은 WebView를 치우고 새 WebView로 복구 (true = 앱을 종료하지 않고 처리함) */
@@ -331,6 +467,58 @@ public class MainActivity extends Activity {
                     KeepAliveService.cancelMessageNotifications(MainActivity.this);
                 }
             });
+        }
+
+        /* ===== v1.18: 설정 — 링크를 열 브라우저 ===== */
+        @JavascriptInterface
+        public String getLinkBrowsers() {
+            try {
+                return installedBrowsersJson();
+            } catch (Throwable t) {
+                return "[]";
+            }
+        }
+
+        @JavascriptInterface
+        public String getLinkBrowser() {
+            return selectedBrowser();
+        }
+
+        /* pkg="" 이면 시스템 기본 브라우저. 설치된 브라우저가 아니면 false */
+        @JavascriptInterface
+        public boolean setLinkBrowser(String pkg) {
+            try {
+                String p = (pkg == null) ? "" : pkg.trim();
+                if (!p.isEmpty() && !isBrowserPackage(p)) return false;
+                SharedPreferences sp = getSharedPreferences(PREFS_LINK, MODE_PRIVATE);
+                sp.edit().putString(K_LINK_BROWSER, p).apply();
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        /* 웹에서 링크를 눌렀을 때 — http(s)만 고른 브라우저로 연다 */
+        @JavascriptInterface
+        public boolean openExternalLink(final String url) {
+            try {
+                if (url == null) return false;
+                final String u = url.trim();
+                Uri uri = Uri.parse(u);
+                String scheme = uri.getScheme();
+                if (scheme == null) return false;
+                String s = scheme.toLowerCase(Locale.ROOT);
+                if (!s.equals("http") && !s.equals("https")) return false;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        openExternal(Uri.parse(u));
+                    }
+                });
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
         }
 
         /* 첨부 이미지·파일을 기기 Downloads 폴더에 저장 (웹 DataURL 다운로드 대체) */

@@ -925,6 +925,33 @@ body.public-mode .app{display:none}
   .mapwrap.clay img{filter:saturate(1.02) contrast(1.0) brightness(.94)}
   .mapwrap.flat img{filter:saturate(.82) contrast(.97) brightness(.96)}
 }
+/* ============================================================
+   v1.18 (2026-12-08) · ⚙️ 설정 화면
+   메뉴(항목)는 스크립트의 PO_SETTINGS 배열에서 넣고 빼면 그대로 반영된다.
+   ============================================================ */
+.setcard{background:var(--s-fff);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-top:9px;box-shadow:var(--shadow2)}
+.setcard .sethd{display:flex;align-items:flex-start;gap:8px}
+.setcard .setic{font-size:17px;line-height:1.25;flex:0 0 auto}
+.setcard .settt{min-width:0;flex:1}
+.setcard .setlb{font-size:13.5px;font-weight:900;color:var(--t-3f2e1e);letter-spacing:-.02em;line-height:1.35;word-break:break-word}
+.setcard .setds{font-size:11px;color:var(--t-8a7563);margin-top:2px;line-height:1.45;word-break:break-word}
+.setcard .setbody{margin-top:9px}
+.setcard .setnote{font-size:11px;color:var(--t-6e5b4a);background:var(--s-fffbf2);border:1px dashed var(--l-f0e3d0);border-radius:10px;padding:7px 9px;line-height:1.5;word-break:break-word;margin-top:8px}
+.setcard .setcur{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:11.5px;font-weight:900;color:var(--t-7a5a2b);background:var(--s-fff2e1);border:1px solid var(--l-e7c8a3);border-radius:999px;padding:4px 10px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.setrow .setst{font-size:12.5px;font-weight:900;color:var(--t-3f2e1e);line-height:1.4;word-break:break-word}
+.setopt{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--line);background:var(--s-fffdf8);border-radius:12px;padding:9px 11px;margin-top:6px;font:inherit;font-size:12.5px;font-weight:800;color:var(--t-463527);cursor:pointer;text-align:left}
+.setopt:active{transform:scale(.995)}
+.setopt .so-ic{font-size:14px;flex:0 0 auto}
+.setopt .so-lb{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setopt .so-pk{display:block;font-size:10px;font-weight:700;color:var(--t-a6927f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setopt .so-ck{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--t-1f7a50);opacity:0}
+.setopt.on{border-color:var(--l-cbe9d7);background:var(--s-e7f5ec)}
+.setopt.on .so-ck{opacity:1}
+.poSwitch{position:relative;flex:0 0 auto;width:52px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--s-f3ebdf);cursor:pointer;padding:0;transition:background .15s}
+.poSwitch .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--s-fff);box-shadow:0 1px 4px rgba(139,79,41,.28);transition:left .15s}
+.poSwitch.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent}
+.poSwitch.on .kn{left:25px}
 </style>
 
 </head>
@@ -934,7 +961,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.17</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.18</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1048,7 +1075,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.17 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.18 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1135,7 +1162,18 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.17 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.18 · Firebase 실시간 동기화</div>
+    </section>
+
+    <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
+    <section class="view" id="view-settings">
+      <div class="banner" style="padding:14px 15px">
+        <h1 style="font-size:16px;margin:2px 0 3px">⚙️ 설정</h1>
+        <p>링크를 열 브라우저와 알람 소리를 여기서 정해요. 고른 값은 이 기기에 저장돼 다시 열어도 그대로예요.</p>
+      </div>
+      <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
+      <div id="settingsList"></div>
+      <div class="foot">HO그룹 총괄비서실 v1.18 · 설정은 이 기기에만 저장돼요</div>
     </section>
   </main>
   </div>
@@ -1171,7 +1209,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.17</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.18</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1200,7 +1238,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.17 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.18 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1395,9 +1433,25 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.17';   /* v1.17 — 🔗 채팅 링크 클릭 → PC 기본 브라우저 새 탭 */
+var PO_VERSION = '1.18';   /* v1.18 — ⚙️ 설정 화면 · 링크 연결 브라우저(앱) · 알람 ON/OFF 이동 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v118',
+    version: '1.18',
+    date: '2026-12-08 16:30',
+    registeredAt: 1796715000000,
+    title: 'HO그룹 총괄비서실 v1.18 — ⚙️ 설정 화면 신설 · 링크 연결 브라우저 선택 · 알람 ON/OFF 이동 · 안드로이드 앱 v1.18',
+    items: [
+      '하단 탭과 회의실 상단에 있던 「🔔 알람 ON/OFF」를 새 「⚙️ 설정」 화면 안으로 옮겼어요. 켜고 끄는 방식과 기기 저장은 그대로고, 꺼도 팝업은 계속 떠요(소리·진동만 꺼짐).',
+      '설정 → 「링크 클릭 시 연결할 브라우저」에서 링크를 열 앱을 고를 수 있어요. 한 번 고르면 회의실·공지의 다른 링크도 같은 브라우저로 열려요.',
+      '웹·PC에서는 브라우저 보안상 다른 브라우저 앱을 지정할 수 없어 지금 쓰는 브라우저의 새 탭으로 열립니다(설정 화면에 안내 표시). 브라우저 선택은 안드로이드 앱에서만 동작해요.',
+      '안드로이드 앱 v1.18(versionCode 17)은 설치된 브라우저 목록을 보여 주고, 고른 브라우저를 기기에 저장해 계속 써요. 앱을 지웠거나 열 수 없으면 시스템 기본 브라우저로 열립니다.',
+      '설정 메뉴는 앞으로 항목을 추가·삭제하기 쉽게 목록형 구조로 만들었어요.'
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.18.apk', name: 'HO그룹_총괄비서실_v1.18.apk', size: '약 27KB' }],
+    note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 기존 앱을 삭제한 뒤 v1.18을 설치해 주세요(디버그 서명)'
+  },
   {
     id: 'v116',
     version: '1.16',
@@ -1739,10 +1793,12 @@ var TABS = [
   {id:'chat',  ic:'💬', label:'회의실'},
   {id:'trials',ic:'🧪', label:'체험단'},
   {id:'team',  ic:'📊', label:'참여인원'},
-  {id:'memo',  ic:'📝', label:'메모'}
+  {id:'memo',  ic:'📝', label:'메모'},
+  {id:'settings', ic:'⚙️', label:'설정'}   /* v1.18: 설정 화면 신설 */
 ];
-/* v1.6: 대장이 아니어도 오피스맵·회의실·체험단 메뉴는 볼 수 있다 */
-var PUBLIC_TABS = ['map','chat','trials'];
+/* v1.6: 대장이 아니어도 오피스맵·회의실·체험단 메뉴는 볼 수 있다
+   v1.18: 설정(알람 ON/OFF·링크 브라우저)도 참여자 모두가 쓴다 */
+var PUBLIC_TABS = ['map','chat','trials','settings'];
 function buildTabs(){
   var nav = $('#tabs'); nav.innerHTML = '';
   var list = state.isOwner ? TABS : TABS.filter(function(t){ return PUBLIC_TABS.indexOf(t.id) !== -1; });
@@ -1753,11 +1809,7 @@ function buildTabs(){
     b.addEventListener('click', function(){ setView(t.id); });
     nav.appendChild(b);
   });
-  var ab = el('button', 'tab' + (alarmOn ? ' on' : ''));
-  ab.id = 'alarmToggleBtn';
-  ab.innerHTML = '<span class="ic">' + (alarmOn ? '🔔' : '🔕') + '</span><span>' + (alarmOn ? '알람 ON' : '알람 OFF') + '</span>';
-  ab.addEventListener('click', toggleAlarm);
-  nav.appendChild(ab);
+  /* v1.18: 알람 ON/OFF 버튼은 하단 탭에서 빼고 「⚙️ 설정」 화면 안으로 옮겼다 */
   renderChatTopTabs();   /* 12-01: 대화의실 상단 대장 전용 탭도 같은 상태로 동기화 */
   refreshNewBadges();    /* v1.15: 새 글 N */
 }
@@ -1771,7 +1823,122 @@ function toggleAlarm(){
     if(window.Notification && Notification.permission === 'default'){ Notification.requestPermission().catch(function(){}); }
   }
   buildTabs();
+  try{ if(state.view === 'settings') renderSettings(); }catch(e){}   /* v1.18: 설정 화면이면 스위치 상태를 바로 반영 */
   toast(alarmOn ? '🔔 알람 소리를 켰어요 (팝업은 항상 표시)' : '🔕 알람 소리만 껐어요 · 팝업은 계속 표시돼요');
+}
+/* ============================================================
+   v1.18 (2026-12-08) · ⚙️ 설정 화면
+   항목을 추가·삭제하려면 아래 PO_SETTINGS 배열에 한 줄을 넣거나 빼면 된다.
+     { id, ic, label, desc, ownerOnly(선택), render(내용 그리는 함수) }
+   ============================================================ */
+var PO_SETTINGS = [
+  {
+    id: 'browser',
+    ic: '🌐',
+    label: '링크 클릭 시 연결할 브라우저',
+    desc: '회의실·공지의 http(s) 링크를 누를 때 열 앱 — 한 번 고르면 다른 링크도 같은 브라우저로 열립니다',
+    render: poSettingBrowser
+  },
+  {
+    id: 'alarm',
+    ic: '🔔',
+    label: '알람 ON/OFF',
+    desc: '새 메시지 알림 소리·진동',
+    render: poSettingAlarm
+  }
+];
+function poBridge(){ try{ return window.AndroidBridge || null; }catch(e){ return null; } }
+/* 안드로이드 앱(WebView)에서만 있는 브라우저 선택 브리지인지 확인 */
+function poHasBrowserBridge(){
+  var b = poBridge();
+  return !!(b && typeof b.getLinkBrowsers === 'function' && typeof b.getLinkBrowser === 'function' && typeof b.setLinkBrowser === 'function');
+}
+/* ② 알람 ON/OFF — 기존 localStorage 저장(po_alarm_on)·알림 권한 연동을 그대로 쓴다 */
+function poSettingAlarm(box){
+  var row = el('div', 'setrow');
+  row.appendChild(el('div', 'setst', alarmOn ? '🔔 켜짐 · 새 메시지 소리·진동' : '🔕 꺼짐 · 팝업만 표시'));
+  var sw = el('button', 'poSwitch' + (alarmOn ? ' on' : ''));
+  sw.type = 'button';
+  sw.setAttribute('role', 'switch');
+  sw.setAttribute('aria-checked', alarmOn ? 'true' : 'false');
+  sw.setAttribute('aria-label', '알람 소리 ' + (alarmOn ? '끄기' : '켜기'));
+  sw.appendChild(el('span', 'kn'));
+  sw.addEventListener('click', function(){ toggleAlarm(); });
+  row.appendChild(sw);
+  box.appendChild(row);
+  box.appendChild(el('div', 'setnote', '알람을 꺼도 새 메시지 팝업과 미리보기는 그대로 떠요. 소리·진동만 울리지 않아요.'));
+}
+/* ① 링크를 열 브라우저 — 안드로이드 앱은 설치된 브라우저 목록에서 고르고, 웹/PC는 안내만 */
+function poSettingBrowser(box){
+  if(!poHasBrowserBridge()){
+    box.appendChild(el('div', 'setnote', '웹·PC에서는 브라우저 보안상 현재 쓰는 브라우저의 새 탭으로 열립니다. 다른 브라우저 앱을 골라 여는 설정은 안드로이드 앱에서만 쓸 수 있어요.'));
+    return;
+  }
+  var b = poBridge(), list = [], cur = '';
+  try{ var raw = b.getLinkBrowsers(); list = raw ? JSON.parse(raw) : []; }catch(e){ list = []; }
+  try{ cur = String(b.getLinkBrowser() || ''); }catch(e){ cur = ''; }
+  if(!list || !list.length){
+    box.appendChild(el('div', 'setnote', '기기에 설치된 브라우저 앱을 찾지 못했어요. 링크는 시스템 기본 브라우저로 열립니다.'));
+    return;
+  }
+  var curName = '시스템 기본 브라우저';
+  if(cur){
+    curName = cur;
+    for(var i = 0; i < list.length; i++){ if(String(list[i].pkg) === cur){ curName = String(list[i].label || cur); break; } }
+  }
+  box.appendChild(el('div', 'setcur', '현재: ' + curName));
+  function pick(pkg, label){
+    var ok = false;
+    try{ ok = b.setLinkBrowser(pkg) !== false; }catch(e){ ok = false; }
+    if(ok){
+      toast(pkg ? ('🌐 ' + label + '로 열도록 저장했어요') : '🖥️ 시스템 기본 브라우저로 열도록 저장했어요');
+      renderSettings();
+    }else{
+      toast(label + ' 앱을 열 수 없어 저장하지 못했어요');
+    }
+  }
+  function opt(pkg, label, sub, on){
+    var btn = el('button', 'setopt' + (on ? ' on' : ''));
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.appendChild(el('span', 'so-ic', pkg ? '🌐' : '🖥️'));
+    var lb = el('span', 'so-lb', label);
+    if(sub) lb.appendChild(el('span', 'so-pk', sub));
+    btn.appendChild(lb);
+    btn.appendChild(el('span', 'so-ck', '✓'));
+    btn.addEventListener('click', function(){ pick(pkg, label); });
+    box.appendChild(btn);
+  }
+  opt('', '시스템 기본 브라우저', '기기에 설정된 기본 브라우저로 열기', cur === '');
+  list.forEach(function(x){
+    if(!x || !x.pkg) return;
+    var pkg = String(x.pkg);
+    opt(pkg, String(x.label || pkg), (x.def ? '기본 브라우저 · ' : '') + pkg, pkg === cur);
+  });
+  box.appendChild(el('div', 'setnote', '여기서 고른 브라우저가 회의실·공지의 바깥 링크를 열 때 계속 쓰여요. 앱을 지웠거나 열 수 없으면 시스템 기본 브라우저로 열립니다.'));
+}
+function renderSettings(){
+  var wrap = $('#settingsList');
+  if(!wrap) return;
+  wrap.innerHTML = '';
+  var shown = PO_SETTINGS.filter(function(s){ return !s.ownerOnly || state.isOwner; });
+  var sub = $('#setSub');
+  if(sub) sub.textContent = shown.length ? (shown.length + '개 항목 · 이 기기에 저장') : '';
+  if(!shown.length){ wrap.appendChild(el('div', 'trempty', '표시할 설정이 없어요')); return; }
+  shown.forEach(function(s){
+    var card = el('div', 'setcard');
+    var hd = el('div', 'sethd');
+    hd.appendChild(el('span', 'setic', s.ic || '⚙️'));
+    var tt = el('div', 'settt');
+    tt.appendChild(el('div', 'setlb', s.label || '설정'));
+    if(s.desc) tt.appendChild(el('div', 'setds', s.desc));
+    hd.appendChild(tt);
+    card.appendChild(hd);
+    var body = el('div', 'setbody');
+    card.appendChild(body);
+    try{ s.render(body); }catch(e){ body.appendChild(el('div', 'setnote', '이 설정을 불러오지 못했어요.')); }
+    wrap.appendChild(card);
+  });
 }
 /* 12-01: 전체화면 대화의실이 하단 탭을 덮어도 화면 전환이 되도록 — 대장님에게만 상단 버튼 줄을 그린다 */
 var CHAT_TOP_TABS = [
@@ -1779,7 +1946,8 @@ var CHAT_TOP_TABS = [
   {id:'chat', ic:'💬', label:'회의실'},
   {id:'trials', ic:'🧪', label:'체험단'},
   {id:'team', ic:'📊', label:'참여인원'},
-  {id:'memo', ic:'📝', label:'메모'}
+  {id:'memo', ic:'📝', label:'메모'},
+  {id:'settings', ic:'⚙️', label:'설정'}   /* v1.18 */
 ];
 function renderChatTopTabs(){
   var wrap = $('#chatTopTabs');
@@ -1795,12 +1963,7 @@ function renderChatTopTabs(){
     b.addEventListener('click', function(){ setView(t.id); });
     wrap.appendChild(b);
   });
-  var ab = el('button', 'cttb' + (alarmOn ? ' on' : ''));
-  ab.type = 'button';
-  ab.id = 'chatAlarmBtn';
-  ab.innerHTML = '<span class="ic">' + (alarmOn ? '🔔' : '🔕') + '</span><span>' + (alarmOn ? '알람 ON' : '알람 OFF') + '</span>';
-  ab.addEventListener('click', toggleAlarm);
-  wrap.appendChild(ab);
+  /* v1.18: 알람 버튼은 「⚙️ 설정」 화면으로 이동 (상단 탭에서는 제거) */
   wrap.classList.add('on');
   refreshNewBadges();   /* v1.15: 새 글 N */
 }
@@ -1848,6 +2011,7 @@ function setView(id){
     body.classList.remove('po-chatlock'); root.classList.remove('po-chatlock');
     applyViewportHeight();
     if(id === 'trials') renderTrials();
+    if(id === 'settings') renderSettings();   /* v1.18: 설정 화면 */
     try{ window.scrollTo(0, _poScrollY || 0); }catch(e){}
   }
 }
@@ -2823,6 +2987,11 @@ function bindMsgPopup(node, m){
      그래서 새 창을 연 뒤 opener 를 직접 끊고, 실제로 막혔을 때만 임시 <a target=_blank rel="noopener noreferrer"> 로 연다. */
 var PO_LINK_RE = /^https?:\/\//i;
 function poOpenLink(href){
+  /* v1.18: 안드로이드 앱이면 설정에서 고른 브라우저로 연다 (선택 없음·실패 시 아래 기본 동작) */
+  try{
+    var ab = window.AndroidBridge;
+    if(ab && typeof ab.openExternalLink === 'function' && ab.openExternalLink(href)) return true;
+  }catch(e){}
   try{
     var w = window.open(href, '_blank');
     if(w){ try{ w.opener = null; }catch(e){} return true; }

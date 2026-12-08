@@ -1,10 +1,24 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.17 · 2026-12-08)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.18 · 2026-12-08)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
 - 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님 전용)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.18 변경 (2026-12-08)
+
+- ⚙️ **설정 화면 신설** (지시: ai_room `-P8JPViYceWkfIGNzvwM` · 「바로 진행」)
+  - 하단 탭·회의실 상단 탭의 `🔔 알람 ON/OFF` 버튼을 없애고 **⚙️ 설정** 화면으로 옮겼습니다. 알람 상태 저장(`localStorage.po_alarm_on`)·알림 권한 요청·소리/진동 로직(`toggleAlarm`)은 그대로 재사용합니다.
+  - 설정 항목은 스크립트의 `PO_SETTINGS` 배열에 `{id, ic, label, desc, ownerOnly?, render}` 를 넣고 빼면 화면·탭에 그대로 반영됩니다(추후 메뉴 추가·삭제용).
+  - 설정 탭은 참여자(손님)도 쓸 수 있게 `PUBLIC_TABS`에 넣었습니다 — 알람 ON/OFF는 전원이 쓰는 기능이라서입니다.
+- 🌐 **링크 클릭 시 연결할 브라우저 선택**
+  - **안드로이드 앱(WebView)**: `PackageManager.queryIntentActivities(ACTION_VIEW, https, BROWSABLE)` 로 설치된 브라우저 목록을 만들어(`Android 11+` 패키지 가시성은 매니페스트 `<queries>` 선언, 권한 추가 없음) `@JavascriptInterface` 로 `getLinkBrowsers()`·`getLinkBrowser()`·`setLinkBrowser(pkg)` 를 노출합니다. 고른 패키지는 `SharedPreferences(po_link/link_browser_pkg)` 에 저장하고, 이후 모든 외부 `http(s)` 링크를 그 패키지 Intent로 엽니다. 미설치·열기 실패 시 시스템 기본 브라우저로 폴백합니다.
+  - 웹 JS는 `poOpenLink` 에서 `AndroidBridge.openExternalLink(url)` 을 먼저 시도하고, 없거나 실패하면 기존 새 탭 열기를 씁니다.
+  - **웹/PC**: 다른 브라우저 앱을 지정할 수 없으므로 설정 화면에 「웹·PC에서는 브라우저 보안상 현재 쓰는 브라우저의 새 탭으로 열립니다」 안내를 표시하고 기존 새 탭 동작을 유지합니다.
+- 🔒 보안: `http(s)` 외 스킴(`javascript:`·`file:`·`intent:`·`data:`·`blob:` 등)은 안드로이드에서도 열지 않고, 웹의 `a.lnk` 클릭 차단(`^https?:\/\/`)도 그대로입니다. v1.16 드래그 선택·복사, v1.17 링크 드래그 방지와 충돌 없게 유지했습니다.
+- 🏷 버전 표기: `PO_VERSION = '1.18'`, 배지·푸터 `v1.18`, 서비스워커 캐시 `pickle-office-v118`, 안드로이드 `versionCode 17` / `versionName "1.18"`
+- 📢 공지사항 v1.18 항목 등록 (RTDB `office/notice/-office-v118` · `office/notices/-office-v118`) · APK: `app/HO그룹_총괄비서실_v1.18.apk` (28,264 bytes, SHA-256 `7c7f08e9…`)
 
 ## v1.17 변경 (2026-12-08)
 
