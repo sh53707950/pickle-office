@@ -939,6 +939,108 @@ body.public-mode .app{display:none}
   .mapwrap.flat img{filter:saturate(.82) contrast(.97) brightness(.96)}
 }
 /* ============================================================
+   v1.20 (2026-12-09) · 브리핑 리치 카드 + 말풍선 아래 인라인 댓글 비노출
+   · 카드 바탕·글자는 기존 라이트/다크 토큰(var(--card2)·var(--line)·var(--ink)…)을 따른다
+   · 배너만 아침(그린)/밤(딥네이비)으로 바뀐다
+   · 좁은 말풍선(226~279px)에서 넘치지 않게 7일 날씨는 ≤360px에서 4열, 2단 칸은 ≤360px에서 1단
+   ============================================================ */
+.bubble.po-has-card{padding:7px;white-space:normal}
+.po-card{display:block;width:100%;max-width:100%;min-width:0;white-space:normal;color:var(--ink);
+  font-size:12px;line-height:1.4;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bubble.po-has-card>.po-tx{white-space:pre-wrap;word-break:break-word;margin:0 0 6px;font-size:12.5px;line-height:1.45}
+.bubble.po-has-card>.po-tx:last-child{margin:6px 0 0}
+.po-banner{border-radius:11px;padding:10px 12px 9px;color:#fff;overflow:hidden}
+.th-m .po-banner{background:linear-gradient(118deg,#1A7A3D 0%,#2A9155 62%,#2F9E68 100%)}
+.th-n .po-banner{background:linear-gradient(118deg,#16233F 0%,#21345C 60%,#2B4374 100%)}
+.po-bl{font-size:8.5px;font-weight:600;color:rgba(255,255,255,.82);margin-bottom:4px;letter-spacing:0;word-break:keep-all}
+.po-bt{display:flex;align-items:center;gap:5px;font-size:clamp(15px,4.6vw,19px);font-weight:800;
+  letter-spacing:-.035em;line-height:1.15;word-break:keep-all}
+.po-bt em{font-style:normal;font-size:.82em;flex:0 0 auto}
+.po-bc{display:inline-block;max-width:100%;margin-top:7px;font-size:8.5px;font-weight:700;color:rgba(255,255,255,.95);
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.13);border-radius:999px;
+  padding:2px 8px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.po-sec{min-width:0;margin-top:6px;padding:8px 9px;background:var(--card2);border:1px solid var(--line);border-radius:11px}
+.po-sh{display:flex;align-items:center;gap:5px;min-width:0;margin-bottom:6px}
+.po-si{flex:0 0 auto;font-size:11px;line-height:1}
+.po-st{flex:1;min-width:0;font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-badge{flex:0 0 auto;max-width:54%;font-size:7.5px;font-weight:800;border-radius:999px;padding:2px 6px;letter-spacing:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-badge.blue{background:var(--s-e9effc);color:var(--t-2f6da8)}
+.po-badge.amber{background:var(--s-fcead0);color:var(--t-8f7318)}
+.po-badge.lav{background:var(--s-f1ecfb);color:var(--t-6b4fa8)}
+/* 날씨 */
+.po-wtop{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;min-width:0;margin-bottom:6px}
+.po-wtemp{display:flex;align-items:baseline;gap:3px;flex:0 0 auto;min-width:0}
+.po-wtemp b{font-size:clamp(19px,5.6vw,23px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--ink)}
+.po-wtemp span{font-size:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.po-wsum{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:right}
+.po-wsum b{font-size:9.5px;font-weight:800;color:var(--t-1d63a8);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-wsum span{font-size:8.5px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;padding:4px 2px;
+  background:var(--s-fff6ea);border:1px solid var(--line);border-radius:9px}
+.po-dc{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:2px 0;border-radius:7px}
+.po-dc.on{background:var(--card);box-shadow:0 1px 3px rgba(139,79,41,.12)}
+.po-dc i{font-style:normal;font-size:7.5px;font-weight:800;color:var(--muted);letter-spacing:0}
+.po-dc em{font-style:normal;font-size:9.5px;line-height:1.1}
+.po-dc b{font-size:7px;font-weight:700;color:var(--ink2);letter-spacing:-.02em;white-space:nowrap}
+.po-dc.on i,.po-dc.on b{color:var(--t-2f7d50)}
+@media (max-width:360px){ .po-strip{grid-template-columns:repeat(4,minmax(0,1fr))} }
+/* 2단 분할 */
+.po-two{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+.po-cell{flex:1 1 108px;min-width:0}
+.po-cell+.po-cell{border-left:1px solid var(--line);padding-left:7px}
+@media (max-width:360px){
+  .po-cell{flex-basis:100%}
+  .po-cell+.po-cell{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:6px}
+}
+.po-svc{display:inline-block;max-width:100%;font-size:8px;font-weight:800;color:var(--muted);background:var(--s-f6eee2);
+  border-radius:4px;padding:1px 4.5px;letter-spacing:0;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-cb{font-size:10px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-cd{font-size:9px;font-weight:600;color:var(--muted);line-height:1.45;letter-spacing:-.02em;margin-top:2px;word-break:break-word}
+.po-cd s{text-decoration:none;color:var(--t-c2542a);font-weight:800}
+.po-amt{font-size:11px;font-weight:800;color:var(--brown);letter-spacing:-.03em;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-amt small{font-size:8px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+.po-mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:5px;border-top:1px solid var(--line)}
+.po-chip{flex:1 1 80px;min-width:0;display:flex;align-items:center;gap:3px;background:var(--s-fff6ea);
+  border:1px solid var(--line);border-radius:7px;padding:3px 5px;font-size:8px;font-weight:700;color:var(--muted);
+  letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-chip b{font-weight:800;color:var(--ink);margin-left:auto;overflow:hidden;text-overflow:ellipsis}
+.po-dot{flex:0 0 auto;width:4px;height:4px;border-radius:50%;background:var(--t-c9b6a6)}
+.po-dot.off{background:#D98C6A}
+/* 한 줄 행 (메일·일정) */
+.po-lrow{display:flex;align-items:center;gap:5px;min-width:0;padding:3.5px 0}
+.po-lrow+.po-lrow{border-top:1px solid var(--line)}
+.po-tag{flex:0 0 auto;font-size:7px;font-weight:800;border-radius:3.5px;padding:1.5px 4px;letter-spacing:0;white-space:nowrap}
+.po-tag.sec{background:var(--s-fbe0dd);color:var(--t-a33c2f)}
+.po-tag.info{background:var(--s-eef2f4);color:var(--t-5b6b75)}
+.po-tag.amber{background:var(--s-fcead0);color:var(--t-8f7318)}
+.po-lt{flex:1;min-width:0;font-size:9px;font-weight:700;color:var(--ink);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-lm{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;max-width:44%;
+  font-size:7.5px;font-weight:600;line-height:1.3;color:var(--muted);letter-spacing:0}
+.po-lm span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-snote{font-size:8.5px;color:var(--ink2);margin-top:5px}
+/* 업무 비중 */
+.po-wlab{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:4px}
+.po-wlab b{font-size:8px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+.po-wlab span{font-size:7.5px;font-weight:700;color:var(--muted)}
+.po-bar{display:flex;height:6px;gap:1.5px;border-radius:999px;overflow:hidden;background:var(--s-f4eee4)}
+.po-bar i{display:block;height:100%;min-width:2px}
+.po-legend{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.po-lg{display:flex;align-items:center;gap:3px;min-width:0;font-size:7.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+.po-lg i{flex:0 0 auto;width:4px;height:4px;border-radius:50%;display:block}
+.po-lg span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po-lg b{flex:0 0 auto;margin-left:auto;font-weight:800;color:var(--ink)}
+/* 말풍선 아래 인라인 댓글 영역 비노출 (v1.20) — 답장은 말풍선 안 인용(.bq)으로만 보인다.
+   검색에서 댓글로 이동할 때(#rpl-…)만 예외로 펼친다. DOM·/replies.json 저장 규칙은 그대로 둔다. */
+.mreplybar button.po-rtog{display:none!important}
+.mreplies{display:none!important}
+.mreplies.po-rshow{display:block!important}
+
+/* ============================================================
    v1.18 (2026-12-08) · ⚙️ 설정 화면
    메뉴(항목)는 스크립트의 PO_SETTINGS 배열에서 넣고 빼면 그대로 반영된다.
    ============================================================ */
@@ -974,7 +1076,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.19</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.20</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1088,7 +1190,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.19 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.20 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1175,7 +1277,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.19 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.20 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1186,7 +1288,7 @@ body.public-mode .app{display:none}
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.19 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 v1.20 · 설정은 이 기기에만 저장돼요</div>
     </section>
   </main>
   </div>
@@ -1222,7 +1324,7 @@ body.public-mode .app{display:none}
     <header class="pubhead">
       <div class="pubava">👑</div>
       <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.19</span></div>
+        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.20</span></div>
         <div class="pubsub">공지사항 · 방문자 안내</div>
       </div>
     </header>
@@ -1251,7 +1353,7 @@ body.public-mode .app{display:none}
       <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
     </div>
 
-    <div class="pubfoot">HO그룹 총괄비서실 v1.19 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
+    <div class="pubfoot">HO그룹 총괄비서실 v1.20 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1446,9 +1548,26 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.19';   /* v1.19 — 답장 인용 영역 말풍선 안으로 · 다수 선택·검수 체크박스 */
+var PO_VERSION = '1.20';   /* v1.20 — 브리핑 리치 카드(아침 그린·밤 딥네이비) · 말풍선 아래 인라인 댓글 영역 비노출 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v120',
+    version: '1.20',
+    date: '2026-12-09 10:20',
+    registeredAt: 1796779200000,
+    title: 'HO그룹 총괄비서실 v1.20 — 브리핑 리치 카드(아침 그린·밤 딥네이비) · 말풍선 아래 인라인 댓글 정리 · 안드로이드 앱 v1.20',
+    items: [
+      '채팅방에 브리핑 리치 카드가 생겼어요. 09:00 아침 브리핑은 그린 배너, 22:00 밤 브리핑은 딥네이비 배너로 하루 두 번 카드가 올라와요.',
+      '카드 한 장에 일주일 날씨(오늘 강조), 도매신·쿠팡윙 현황, 중요 메일, 오늘 일정과 업무 비중이 한눈에 들어와요.',
+      '좁은 화면(320·360·384)에서도 넘치지 않아요. 7일 날씨는 좁은 화면에서 4열 두 줄로, 2단 칸은 한 단으로 자연스럽게 접히고 주문번호·온도는 잘리지 않아요.',
+      '카드 형식이 아니거나 깨진 글은 지금처럼 일반 텍스트로 보여요. 카드 글자는 모두 안전하게 처리되고, 한 칸이 깨져도 채팅 전체는 멈추지 않아요.',
+      '말풍선 아래 「💬 댓글 N개」 접기 버튼과 인라인 댓글 상자를 없앴어요. 답장은 말풍선 안 인용으로만 보이고, 「↩ 댓글」 버튼과 길게 누르기 답장은 그대로예요. 검색에서 댓글로 이동하면 그 댓글만 펼쳐져요.',
+      '안드로이드 앱 v1.20(versionCode 19)도 함께 빌드했어요. 아래 「안드로이드 앱 내려받기」로 받아 설치하면 돼요.',
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.20.apk', name: 'HO그룹_총괄비서실_v1.20.apk', size: '약 29KB' }],
+    note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 서명 키가 매 빌드마다 달라 덮어쓰기 설치가 안 되면 기존 앱을 삭제한 뒤 v1.20을 설치해 주세요'
+  },
   {
     id: 'v119',
     version: '1.19',
@@ -2605,7 +2724,7 @@ function cleanMsgTitle(text){
 function openTextSelect(m){
   var ta = document.getElementById('tsText');
   if(!ta) return;
-  ta.value = String((m && m.text) || '');            /* textContent만 사용 → XSS 안전 */
+  ta.value = poPlainText((m && m.text) || '');       /* v1.20: 브리핑 카드는 마커/JSON 대신 읽을 글자로 */
   ta.scrollTop = 0;
   var who = document.getElementById('tsWho');
   if(who) who.textContent = (m && m.name ? m.name : '비서') + ' · ' + fmtTime(m && m.ts);
@@ -2730,6 +2849,243 @@ function openLightboxByData(data){
   for(var i = 0; i < list.length; i++){ if(list[i].data === data){ idx = i; break; } }
   openLightbox(list, idx);
 }
+/* ============================================================
+   v1.20 (2026-12-09) · 브리핑 리치 카드
+   메시지 본문에 아래 한 덩이가 있으면(앞뒤에 일반 글자가 있어도 된다) 그 자리에 카드로 그린다.
+     <!--PO_BRIEFING_V1-->{"v":1,...}<!--/PO_BRIEFING_V1-->
+   · 마커가 없거나 JSON이 깨졌거나 v!==1이면 아무 일도 하지 않고 일반 텍스트로 보인다(오탐 없음).
+   · 카드에 들어가는 모든 값은 esc()를 거친다. 카드 하나가 실패해도 채팅 전체는 계속 그려진다.
+   ============================================================ */
+var PO_CARD_OPEN = '<!--PO_BRIEFING_V1-->';
+var PO_CARD_CLOSE = '<!--/PO_BRIEFING_V1-->';
+var PO_CARD_CACHE_MAX = 240;
+var _poCardCache = {}, _poCardOrder = [];
+
+function poParseCard(text){
+  var s = String(text == null ? '' : text);
+  var i = s.indexOf(PO_CARD_OPEN);
+  if(i < 0) return null;
+  var j = s.indexOf(PO_CARD_CLOSE, i + PO_CARD_OPEN.length);
+  if(j < 0) return null;
+  var raw = s.slice(i + PO_CARD_OPEN.length, j).trim();
+  if(!raw) return null;
+  var obj;
+  try{ obj = JSON.parse(raw); }catch(e){ return null; }   /* 깨진 JSON → 일반 텍스트 폴백 */
+  if(!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  if(Number(obj.v) !== 1) return null;
+  return {
+    before: s.slice(0, i).replace(/\s+$/, ''),
+    after: s.slice(j + PO_CARD_CLOSE.length).replace(/^\s+/, ''),
+    card: obj
+  };
+}
+function poColor(c){ var s = String(c || ''); return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : '#8B72D6'; }
+function poNum(v, d){ var n = Number(v); return isFinite(n) ? n : (d || 0); }
+function poWarnLine(line, warns){
+  var html = esc(line);
+  (Array.isArray(warns) ? warns : []).forEach(function(w){
+    var t = esc(w);
+    if(t) html = html.split(t).join('<s>' + t + '</s>');
+  });
+  return html;
+}
+function poSecHead(s, type){
+  var tone = (s.badgeTone === 'blue' || s.badgeTone === 'amber' || s.badgeTone === 'lav') ? s.badgeTone
+    : (type === 'weather' ? 'blue' : (type === 'schedule' ? 'lav' : 'amber'));
+  var h = '<div class="po-sh">';
+  if(s.icon) h += '<span class="po-si">' + esc(s.icon) + '</span>';
+  h += '<div class="po-st">' + esc(s.title || s.name || '') + '</div>';
+  if(s.badge) h += '<span class="po-badge ' + tone + '">' + esc(s.badge) + '</span>';
+  return h + '</div>';
+}
+function poRowsHtml(rows, max){
+  var out = '';
+  (Array.isArray(rows) ? rows : []).slice(0, max || 6).forEach(function(r){
+    if(!r || typeof r !== 'object') return;
+    var tone = (r.tone === 'sec' || r.tone === 'amber' || r.tone === 'info') ? r.tone : 'info';
+    out += '<div class="po-lrow">'
+      + (r.tag ? '<span class="po-tag ' + tone + '">' + esc(r.tag) + '</span>' : '')
+      + '<div class="po-lt">' + esc(r.text || r.title || '') + '</div>'
+      + ((r.time || r.sub) ? '<div class="po-lm">' + (r.time ? '<span>' + esc(r.time) + '</span>' : '')
+          + (r.sub ? '<span>' + esc(r.sub) + '</span>' : '') + '</div>' : '')
+      + '</div>';
+  });
+  return out;
+}
+function poWorkHtml(w){
+  if(!w || typeof w !== 'object') return '';
+  var items = Array.isArray(w.items) ? w.items.slice(0, 4).filter(function(x){ return x && typeof x === 'object'; }) : [];
+  if(!items.length) return '';
+  var h = '<div class="po-wlab"><b>' + esc(w.label || '업무 비중') + '</b>'
+    + (w.total ? '<span>' + esc(w.total) + '</span>' : '') + '</div><div class="po-bar">';
+  items.forEach(function(it){
+    var pct = Math.max(0, Math.min(100, poNum(it.pct)));
+    h += '<i style="flex:' + pct.toFixed(2) + ';background:' + poColor(it.color) + '"></i>';
+  });
+  h += '</div><div class="po-legend">';
+  items.forEach(function(it){
+    var pct = Math.max(0, Math.min(100, poNum(it.pct)));
+    h += '<span class="po-lg"><i style="background:' + poColor(it.color) + '"></i><span>'
+      + esc(it.name || '') + '</span><b>' + pct + '%</b></span>';
+  });
+  return h + '</div>';
+}
+function poCardSection(s){
+  if(!s || typeof s !== 'object') return '';
+  var type = String(s.type || '');
+  if(type !== 'weather' && type !== 'store' && type !== 'mail' && type !== 'list' && type !== 'schedule') return '';
+  var h = '<div class="po-sec">' + poSecHead(s, type);
+  if(type === 'weather'){
+    var days = Array.isArray(s.days) ? s.days.slice(0, 14) : [];
+    var anyOn = days.some(function(d){ return d && (d.on || d.today); });
+    h += '<div class="po-wtop"><div class="po-wtemp">'
+      + (s.now ? '<b>' + esc(s.now) + '</b>' : '')
+      + (s.feels ? '<span>/ ' + esc(s.feels) + '</span>' : '') + '</div>'
+      + '<div class="po-wsum">'
+      + ((s.cond || s.rain) ? '<b>' + esc([s.cond, s.rain].filter(Boolean).join(' · ')) + '</b>' : '')
+      + (s.tip ? '<span>' + esc(s.tip) + '</span>' : '') + '</div></div>';
+    if(days.length){
+      h += '<div class="po-strip">';
+      days.forEach(function(d, i){
+        if(!d || typeof d !== 'object') return;
+        var on = !!(d.on || d.today) || (!anyOn && i === 0);
+        h += '<div class="po-dc' + (on ? ' on' : '') + '">'
+          + '<i>' + esc(d.d || d.day || '') + '</i>'
+          + (d.icon ? '<em>' + esc(d.icon) + '</em>' : '')
+          + ((d.range || d.t) ? '<b>' + esc(d.range || d.t) + '</b>' : '')
+          + '</div>';
+      });
+      h += '</div>';
+    }
+  }else if(type === 'store'){
+    var cells = Array.isArray(s.cells) ? s.cells.slice(0, 3) : [];
+    if(cells.length){
+      h += '<div class="po-two">';
+      cells.forEach(function(c){
+        if(!c || typeof c !== 'object') return;
+        var lines = Array.isArray(c.lines) ? c.lines.slice(0, 4) : (c.desc ? [c.desc] : []);
+        h += '<div class="po-cell">'
+          + (c.svc ? '<span class="po-svc">' + esc(c.svc) + '</span>' : '')
+          + (c.main ? '<div class="po-cb">' + esc(c.main) + '</div>' : '')
+          + (lines.length ? '<div class="po-cd">' + lines.map(function(l){ return poWarnLine(l, c.warn); }).join('<br>') + '</div>' : '')
+          + (c.amount ? '<div class="po-amt">' + esc(c.amount) + (c.amountNote ? '<small>' + esc(c.amountNote) + '</small>' : '') + '</div>' : '')
+          + '</div>';
+      });
+      h += '</div>';
+    }
+    var chips = Array.isArray(s.chips) ? s.chips.slice(0, 4) : [];
+    if(chips.length){
+      h += '<div class="po-mini">';
+      chips.forEach(function(ch){
+        if(!ch || typeof ch !== 'object') return;
+        h += '<span class="po-chip"><span class="po-dot' + (ch.off ? ' off' : '') + '"></span>'
+          + esc(ch.text || '') + '<b>' + esc(ch.value || '') + '</b></span>';
+      });
+      h += '</div>';
+    }
+  }else if(type === 'schedule'){
+    var rows = poBackgroundRows(s);
+    var note = s.note ? '<div class="po-cd po-snote">'
+      + String(s.note).split('\n').map(function(x){ return esc(x); }).join('<br>') + '</div>' : '';
+    var work = poWorkHtml(s.work);
+    if(work) h += '<div class="po-two"><div class="po-cell">' + rows + note + '</div><div class="po-cell">' + work + '</div></div>';
+    else h += rows + note;
+  }else{
+    h += poBackgroundRows(s);
+  }
+  return h + '</div>';
+}
+function poBackgroundRows(s){ return poRowsHtml(s.rows, s.type === 'schedule' ? 5 : 6); }
+function poCardHtml(c){
+  if(!c || typeof c !== 'object') return '';
+  var night = (c.theme === 'night');
+  var b = (c.banner && typeof c.banner === 'object') ? c.banner : {};
+  var title = String(c.title || b.title || '브리핑');
+  var h = '<div class="po-card ' + (night ? 'th-n' : 'th-m') + '" role="group" aria-label="' + esc(title) + '">';
+  h += '<div class="po-banner">'
+    + (b.label ? '<div class="po-bl">' + esc(b.label) + '</div>' : '')
+    + '<div class="po-bt">' + (b.emoji ? '<em>' + esc(b.emoji) + '</em>' : '') + esc(title) + '</div>'
+    + ((b.sub || c.sub) ? '<div class="po-bc">' + esc(b.sub || c.sub) + '</div>' : '')
+    + '</div>';
+  var secs = Array.isArray(c.sections) ? c.sections.slice(0, 8) : [];
+  secs.forEach(function(s){
+    try{ h += poCardSection(s); }catch(e){ /* 카드 한 칸이 깨져도 나머지 칸은 그린다 */ }
+  });
+  return h + '</div>';
+}
+/* 카드가 있으면 카드로, 없거나 깨졌으면 지금까지처럼 일반 텍스트로 그린다 */
+function poRenderMessageBody(bub, m, hq){
+  var txt = String((m && m.text) || '');
+  var pc = null;
+  try{ pc = poParseCard(txt); }catch(e){ pc = null; }
+  if(!pc){ bub.innerHTML = decorText(txt, hq); return; }
+  try{
+    var key = String((m && m.__key) || '') + '|' + ((m && m.ts) || 0) + '|' + ((m && m.edited) ? 1 : 0);
+    var html = _poCardCache[key];
+    if(!html){
+      html = poCardHtml(pc.card);
+      if(!html) throw new Error('empty card');
+      _poCardCache[key] = html;
+      _poCardOrder.push(key);
+      while(_poCardOrder.length > PO_CARD_CACHE_MAX){ delete _poCardCache[_poCardOrder.shift()]; }
+    }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = html;                       /* html은 esc()를 거친 값으로만 조립한다 */
+    var cardEl = tmp.firstChild;
+    if(!cardEl) throw new Error('no card node');
+    bub.innerHTML = '';
+    bub.classList.add('po-has-card');
+    if(pc.before){
+      var b1 = el('div', 'po-tx');
+      b1.innerHTML = decorText(pc.before, hq);
+      bub.appendChild(b1);
+    }
+    bub.appendChild(cardEl);
+    if(pc.after){
+      var b2 = el('div', 'po-tx');
+      b2.innerHTML = decorText(pc.after, hq);
+      bub.appendChild(b2);
+    }
+  }catch(e){
+    bub.classList.remove('po-has-card');
+    bub.innerHTML = decorText(txt, hq);
+  }
+}
+/* 복사·미리보기·본문선택에는 마커/JSON 대신 읽을 수 있는 글자로 */
+function poPlainText(text){
+  var s = String(text == null ? '' : text);
+  var pc;
+  try{ pc = poParseCard(s); }catch(e){ pc = null; }
+  if(!pc) return s;
+  var c = pc.card, out = [], b = (c.banner && typeof c.banner === 'object') ? c.banner : {};
+  out.push((b.emoji ? b.emoji + ' ' : '') + (c.title || b.title || '브리핑')
+    + ((b.sub || c.sub) ? ' · ' + (b.sub || c.sub) : ''));
+  (Array.isArray(c.sections) ? c.sections : []).forEach(function(sec){
+    if(!sec || typeof sec !== 'object') return;
+    out.push((sec.icon ? sec.icon + ' ' : '') + (sec.title || '') + (sec.badge ? ' [' + sec.badge + ']' : ''));
+    if(sec.type === 'weather'){
+      if(sec.now) out.push('  ' + sec.now + (sec.feels ? ' / ' + sec.feels : '')
+        + (sec.cond ? ' · ' + sec.cond : '') + (sec.rain ? ' · ' + sec.rain : '') + (sec.tip ? ' · ' + sec.tip : ''));
+      (sec.days || []).forEach(function(d){ if(d) out.push('  ' + (d.d || '') + ' ' + (d.icon || '') + ' ' + (d.range || d.t || '')); });
+    }else if(sec.type === 'store'){
+      (sec.cells || []).forEach(function(x){
+        if(!x) return;
+        out.push('  ' + (x.svc ? '[' + x.svc + '] ' : '') + (x.main || '') + (x.amount ? ' ' + x.amount : ''));
+        (x.lines || []).forEach(function(l){ out.push('   ' + l); });
+      });
+      (sec.chips || []).forEach(function(ch){ if(ch) out.push('  ' + (ch.text || '') + ' ' + (ch.value || '')); });
+    }else{
+      (sec.rows || []).forEach(function(r){
+        if(r) out.push('  ' + (r.tag ? '[' + r.tag + '] ' : '') + (r.text || r.title || '')
+          + (r.time ? ' ' + r.time : '') + (r.sub ? ' ' + r.sub : ''));
+      });
+      if(sec.note) String(sec.note).split('\n').forEach(function(n){ out.push('  ' + n); });
+      if(sec.work && sec.work.items) out.push('  ' + (sec.work.label || '업무 비중') + ': '
+        + sec.work.items.map(function(i){ return ((i && i.name) || '') + ' ' + ((i && i.pct) || 0) + '%'; }).join(' · '));
+    }
+  });
+  return (pc.before ? pc.before + '\n\n' : '') + out.join('\n') + (pc.after ? '\n\n' + pc.after : '');
+}
 function renderChat(){
   renderRoomPills();
   /* 12-01: 채팅 헤더의 '🏛️ 대회의실' 제목 삭제 — 뒤로가기·검색·일정 공유·전체 채팅 삭제만 유지 */
@@ -2805,7 +3161,7 @@ function renderChat(){
       bub.textContent = '🔒 ' + m.to + '에게만 보인 메시지예요';
     }else{
       var hq = q || (jumpTarget && jumpTarget.key === m.__key ? jumpTarget.q : '');
-      bub.innerHTML = decorText(m.text || '', hq);
+      poRenderMessageBody(bub, m, hq);   /* v1.20: 브리핑 리치 카드는 여기서 그린다 (실패하면 일반 텍스트) */
       /* v1.19: 원글 인용 카드를 말풍선 바깥 → 말풍선 안쪽 맨 위로 옯긴다 (반드시 innerHTML 뒤에 넣는다) */
       if(m.replyTo && m.replyTo.key){
         var _qc = replyQuoteCard(m);
@@ -2864,7 +3220,7 @@ function renderChat(){
       bar.appendChild(addBtn);
       if(reps.length){
         var _nr = newReplies[m.__key] || 0;
-        var tog = el('button', '', (openReplies[m.__key] ? '💬 댓글 접기' : ('💬 댓글 ' + reps.length + '개' + (_nr ? ' · 새 ' + _nr : ''))));
+        var tog = el('button', 'po-rtog', (openReplies[m.__key] ? '💬 댓글 접기' : ('💬 댓글 ' + reps.length + '개' + (_nr ? ' · 새 ' + _nr : ''))));
         tog.type = 'button';
         if(_nr && !openReplies[m.__key]) tog.title = '새 댓글 ' + _nr + '개가 달렸어요';
         tog.addEventListener('click', function(ev){
@@ -2881,7 +3237,7 @@ function renderChat(){
     bindMsgPopup(bub, m);
     bindMsgPopup(hd, m);
     if(m.__key && openReplies[m.__key]){
-      var rwrap = el('div', 'mreplies');
+      var rwrap = el('div', 'mreplies' + (openReplies[m.__key] ? ' po-rshow' : ''));   /* v1.20: 검색 점프 때만 펼침 */
       var rhd = el('div', 'mreplies-hd');
       rhd.appendChild(el('span', 'rl', '💬 댓글' + (reps.length ? ' ' + reps.length : '')));
       var rx = el('button', 'mreplies-x', '✕');
@@ -3130,7 +3486,7 @@ function openMsgMenu(m){
   mb('💬', '답장(댓글)', '', function(){ closeMsgMenu(); startReply(m); });
   mb('📅', '일정저장', '', function(){ runAfterMenuClose(function(){ openSaveSchedule(m); }); });
   if(String(m.text || '').trim()) mb('📋', '텍스트 선택', '', function(){ runAfterMenuClose(function(){ openTextSelect(m); }); });
-  if(String(m.text || '').trim()) mb('📋', '복사', '', function(){ closeMsgMenu(); copyText(String(m.text || ''), '메시지를 복사했어요'); });
+  if(String(m.text || '').trim()) mb('📋', '복사', '', function(){ closeMsgMenu(); copyText(poPlainText(String(m.text || '')), '메시지를 복사했어요'); });
   var mine = (m.sid === 'me' || m.sid === 'sangho' || m.sid === state.sender);
   if(state.isOwner || mine){
     mb('🗑️', '삭제', 'danger', function(){
@@ -3580,7 +3936,7 @@ function toggleChatSearch(force){
 /* ===================== 12-02: 검색 결과 목록 · 검색 위치 이동 ===================== */
 var jumpTarget = null, _jumpHold = 0, _jumpTimer = null;
 function msgSnippet(text, q, len){
-  var s = String(text || '').replace(/\s+/g, ' ').trim();
+  var s = poPlainText(String(text || '')).replace(/\s+/g, ' ').trim();
   var L = len || 64;
   if(!q) return s.length > L ? s.slice(0, L) + '…' : s;
   var i = s.toLowerCase().indexOf(q);
@@ -3674,8 +4030,10 @@ function jumpToMessage(key, replyKey, q){
     }
     toast(q ? '검색어가 있는 위치로 이동했어요' : '원글 위치로 이동했어요');
     clearTimeout(_jumpTimer);
+    var _jk = key;
     _jumpTimer = setTimeout(function(){
       jumpTarget = null;
+      openReplies[_jk] = false;   /* v1.20: 검색 점프로 펼친 댓글 영역은 다음 렌더부터 다시 숨긴다 */
       [].forEach.call(document.querySelectorAll('.msg.mflash, .mreply.mflash'), function(n){ n.classList.remove('mflash'); });
     }, 6000);
   }, 90);
@@ -5137,7 +5495,7 @@ function latestReplyOf(list){
   return best;
 }
 function previewOf(m){
-  var t = String((m && m.text) || '').replace(/^@\S+\s*/, '').replace(/\s+/g, ' ').trim();
+  var t = poPlainText(String((m && m.text) || '')).replace(/^@\S+\s*/, '').replace(/\s+/g, ' ').trim();
   if(!t){
     var fl = msgFilesOf(m);
     if(fl.length) t = '📎 ' + (fl.length > 1 ? ('파일 ' + fl.length + '개') : (fl[0].name || '첨부파일'));
