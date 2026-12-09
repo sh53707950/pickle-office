@@ -8159,7 +8159,8 @@ function mcInit(){
     if(last && MC_CFG[last.mall]){ mcMall = last.mall; mcCat = (last.cat === 'purchase') ? 'purchase' : 'consign'; }
   }catch(e){}
   mcBind();
-  mcRender();
+  /* 대장님이 아닐 때는 그리지 않는다 — 탭 자체가 없고, 들어올 때 setView가 mcRender()를 부른다 */
+  if(state.isOwner) mcRender();
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mcInit);
 else mcInit();
