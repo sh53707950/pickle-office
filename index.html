@@ -358,12 +358,12 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--t-bfb0a0)}
    ① 입장 전: 비서실 레이아웃 셸만 보이고 내용은 가림(블러 + 어두운 막)
    ② [입장하기] → 이메일 한 칸 → 바로 입장 / 대장 승인 대기
    ============================================================ */
-body.browse-mode .app{filter:blur(6px) saturate(.85);pointer-events:none;user-select:none}
+body.browse-mode .app{filter:blur(5.5px) saturate(.9);pointer-events:none;user-select:none}
 body.browse-mode{overflow:hidden}
 #browse{position:fixed;inset:0;z-index:920;display:none;align-items:center;justify-content:center;
   padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
   overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:linear-gradient(180deg,rgba(26,17,10,.40),rgba(26,17,10,.66) 50%,rgba(26,17,10,.86))}
+  background:linear-gradient(180deg,rgba(26,17,10,.32),rgba(26,17,10,.62) 50%,rgba(26,17,10,.86))}
 .bw-card{width:100%;max-width:368px;margin:auto;background:var(--s-fffdf8);border:1px solid var(--l-efd9bc);
   border-radius:22px;padding:16px 15px 13px;box-shadow:0 18px 44px rgba(20,12,6,.42);text-align:center}
 .bw-ava{width:46px;height:46px;border-radius:50%;margin:0 auto 7px;display:grid;place-items:center;font-size:23px;
@@ -390,6 +390,12 @@ body.browse-mode{overflow:hidden}
 .bw-noticebox .ntc-hd-date{display:none}
 .bw-noticebox .ntc-badge{font-size:9.5px}
 .bw-noticebox .ntc-body{padding:10px 11px 12px}
+/* 좁은 화면에서는 접힌 공지 제목줄이 좁게 접히지 않도록 날짜를 생략한다(펼치면 본문에 날짜가 보인다) */
+@media (max-width:400px){
+  .noticecard .ntc-hd-date{display:none}
+  .noticecard .ntc-tt{font-size:12px}
+  .noticecard .ntc-head{gap:6px}
+}
 .bw-foot{margin-top:12px;font-size:10.5px;color:var(--t-ae9c8a);line-height:1.6}
 
 #entry{position:fixed;inset:0;z-index:960;display:none;align-items:center;justify-content:center;
