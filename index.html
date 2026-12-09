@@ -2662,6 +2662,54 @@ function ensureAnon(){
     });
   });
 }
+/* v1.21: 로그인 직후 RTDB 연결이 새 인증을 받아들일 때까지 기다린다.
+   이걸 기다리지 않고 바로 쓰면 간혹 permission_denied(이전 연결의 무인증 상태)로 떨어진다. */
+function waitDbAuth(maxMs){
+  return new Promise(function(res){
+    if(!db) return res(false);
+    var limit = maxMs || 6000, started = Date.now(), done = false;
+    (function tick(){
+      if(done) return;
+      try{
+        db.ref('.info/authenticated').once('value').then(function(s){
+          if(done) return;
+          if(s.val() === true){ done = true; return res(true); }
+          if(Date.now() - started > limit){ done = true; return res(false); }
+          setTimeout(tick, 200);
+        }).catch(function(){
+          if(done) return;
+          if(Date.now() - started > limit){ done = true; return res(false); }
+          setTimeout(tick, 300);
+        });
+      }catch(e){ done = true; res(false); }
+    })();
+  });
+}
+/* v1.21: 기존에 저장된 닉네임 고정 — 새 기기로 들어와도 이메일 앞부분으로 바꾸지 않는다.
+   ① 같은 uid 에 이미 저장된 이름 → ② 참여인원(assistants) 프로필 중 마스킹 이메일이 같은 사람의 이름 → ③ 마지막으로 이메일 앞부분. */
+async function resolveStoredName(em, uid, fallback){
+  try{
+    var sn = await db.ref('office/approved/' + uid + '/name').once('value');
+    var v = String(sn.val() || '').trim();
+    if(v && MENTION_PLACEHOLDER.indexOf(v) === -1) return v;
+  }catch(e){}
+  try{
+    var as = await db.ref('office/assistants').once('value');
+    var all = as.val() || {};
+    var me = maskEmail(em);
+    var found = '';
+    Object.keys(all).forEach(function(k){
+      if(found) return;
+      var p = all[k] || {};
+      if(p.kind === 'human' && p.maskedEmail && p.maskedEmail === me){
+        var nm = String(p.name || '').trim();
+        if(nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) found = nm;
+      }
+    });
+    if(found) return found;
+  }catch(e){}
+  return fallback;
+}
 
 /* 승인 대기 — 대장님이 승인하면 새로고침 없이 바로 들어간다 */
 function startApprovalWatch(uid){
@@ -2724,6 +2772,13 @@ async function autoReenter(uid){
   try{
     await db.ref('office/approved/' + uid).set(rec);
   }catch(e){ return false; }
+  try{
+    var keepNm = await resolveStoredName(em, uid, nm);
+    if(keepNm && keepNm !== nm){
+      rec.name = keepNm;
+      try{ await db.ref('office/approved/' + uid).set(rec); }catch(e){}
+    }
+  }catch(e){}
   setBrowseMsg('이 기기에서 다시 들어가는 중이에요…', 'pending');
   enterOffice(rec, uid);
   return true;
@@ -2756,6 +2811,7 @@ async function doEnter(){
     var u = await ensureAnon();
     var uid = (u && u.uid) || '';
     if(!uid){ entryErr('연결이 잠깐 끊겼어요. 다시 시도해 주세요.'); return; }
+    await waitDbAuth(7000);   /* v1.21: 인증이 RTDB 연결에 전달된 뒤에 쓴다(permission_denied 예방) */
     /* 거절된 기기는 대기 없이 바로 안내한다 */
     var pre = null;
     try{ pre = (await db.ref('office/approved/' + uid).once('value')).val(); }catch(e){ pre = null; }
@@ -2793,6 +2849,14 @@ async function doEnter(){
       return;
     }
     try{ localStorage.setItem('po_guest_email', em); }catch(e){}
+    /* v1.21: 기존에 저장된 닉네임이 있으면 그 이름으로 고정한다 */
+    try{
+      var keepNm = await resolveStoredName(em, uid, nm);
+      if(keepNm && keepNm !== nm){
+        rec.name = keepNm;
+        try{ await db.ref('office/approved/' + uid).set(rec); }catch(e){}
+      }
+    }catch(e){}
     enterOffice(rec, uid);
   }catch(err){
     entryErr('입장하지 못했어요: ' + ((err && err.message) || '잠시 뒤 다시 시도해 주세요.'));
@@ -3111,8 +3175,8 @@ function myNickname(){
 function senderById(){
   var nick = myNickname();
   if(state.isOwner){ return { id:'me', name: nick || '상호', emoji:'👑', role: nick ? '사용자 닉네임' : '대장님', color:'#A9613A' }; }
+  /* v1.21: 승인된 참여자는 저장된 이름을 그대로 쓴다(기기 닉네임으로 덮지 않는다) */
   var base = state.selfProfile || { id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A' };
-  if(nick) base = { id: base.id, name: nick, emoji: base.emoji, role: base.role, color: base.color };
   return base;
 }
 function insertMention(txt){
@@ -5632,11 +5696,15 @@ function openUserProfile(m){
 function openProfile(){
   var s = senderById();
   var pf = document.getElementById('pfNickname');
-  if(pf) pf.value = myNickname();
+  if(pf){
+    if(state.isOwner){ pf.value = myNickname(); pf.readOnly = false; }
+    else{ pf.value = (state.selfProfile && state.selfProfile.name) || s.name || ''; pf.readOnly = true; }
+  }
   var info = [];
   info.push('현재 표시 이름: ' + (s.name || ''));
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
+  if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
   info.push('앱 버전: v' + PO_VERSION + ' (2026-12-09)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
@@ -5647,6 +5715,12 @@ function openProfile(){
   ovOpenModal('profileModal');
 }
 function saveNickname(){
+  /* v1.21: 참여자 닉네임은 대장님이 정한 이름으로 고정한다 */
+  if(!state.isOwner){
+    ovCloseById('profileModal');
+    toast('닉네임은 대장님이 정해요. 바꾸려면 대장님께 요청해 주세요');
+    return;
+  }
   var next = String((document.getElementById('pfNickname') || {}).value || '').trim();
   if(next.length > 20){ toast('닉네임은 20자 이내로 해주세요'); return; }
   try{
