@@ -2663,26 +2663,23 @@ function ensureAnon(){
   });
 }
 /* v1.21: 로그인 직후 RTDB 연결이 새 인증을 받아들일 때까지 기다린다.
-   이걸 기다리지 않고 바로 쓰면 간혹 permission_denied(이전 연결의 무인증 상태)로 떨어진다. */
-function waitDbAuth(maxMs){
+   이걸 기다리지 않고 바로 쓰면 간혹 permission_denied(이전 연결의 무인증 상태)로 떨어진다.
+   .info/authenticated 는 비인증 상태에서 응답이 오지 않아 쓸 수 없다 → 본인 approved/$uid 읽기로 판정한다. */
+function waitDbAuth(uid, maxMs){
   return new Promise(function(res){
-    if(!db) return res(false);
-    var limit = maxMs || 6000, started = Date.now(), done = false;
-    (function tick(){
+    if(!db || !uid) return res(false);
+    var limit = maxMs || 8000, started = Date.now(), done = false;
+    function tick(){
       if(done) return;
-      try{
-        db.ref('.info/authenticated').once('value').then(function(s){
-          if(done) return;
-          if(s.val() === true){ done = true; return res(true); }
-          if(Date.now() - started > limit){ done = true; return res(false); }
-          setTimeout(tick, 200);
-        }).catch(function(){
-          if(done) return;
-          if(Date.now() - started > limit){ done = true; return res(false); }
-          setTimeout(tick, 300);
-        });
-      }catch(e){ done = true; res(false); }
-    })();
+      db.ref('office/approved/' + uid).once('value').then(function(){
+        if(done) return; done = true; res(true);
+      }).catch(function(){
+        if(done) return;
+        if(Date.now() - started > limit){ done = true; return res(false); }
+        setTimeout(tick, 300);
+      });
+    }
+    tick();
   });
 }
 /* v1.21: 기존에 저장된 닉네임 고정 — 새 기기로 들어와도 이메일 앞부분으로 바꾸지 않는다.
