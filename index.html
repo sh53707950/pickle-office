@@ -2659,7 +2659,7 @@ function setEntryBusy(on){
    ① setPersistence(LOCAL)을 명시해 세션을 기기에 남긴다(실패하면 기본 동작으로 폴백).
    ② 익명 세션이 복원되기 전 null 콜백이 와도 바로 둘러보기로 보내지 않고 잠깐 기다린다.
    ③ 그래도 세션이 없으면 기기에 남긴 승인 이메일로 조용히 다시 입장한다. */
-var _persistReady = null;
+var _persistReady = null, _anonPromise = null;
 function ensurePersistence(){
   if(_persistReady) return _persistReady;
   _persistReady = new Promise(function(res){
@@ -2671,21 +2671,25 @@ function ensurePersistence(){
   return _persistReady;
 }
 function ensureAnon(){
-  return new Promise(function(res){
-    if(!auth) return res(null);
-    if(auth.currentUser) return res(auth.currentUser);
+  /* v1.21: 익명 로그인은 한 번만 — 동시에 부르면 각각 새로운 익명 사용자를 만들어 uid 가 섞인다 */
+  if(!auth) return Promise.resolve(null);
+  if(auth.currentUser) return Promise.resolve(auth.currentUser);
+  if(_anonPromise) return _anonPromise;
+  _anonPromise = new Promise(function(res){
     var done = false;
     var t = setTimeout(function(){ if(!done){ done = true; res(auth.currentUser || null); } }, 9000);
     ensurePersistence().then(function(){
+      if(auth.currentUser){ if(!done){ done = true; clearTimeout(t); res(auth.currentUser); } return; }
       auth.signInAnonymously().then(function(c){
         if(done) return; done = true; clearTimeout(t);
         res((c && c.user) || auth.currentUser || null);
       }).catch(function(){
         if(done) return; done = true; clearTimeout(t);
-        res(null);
+        res(auth.currentUser || null);
       });
     });
-  });
+  }).then(function(u){ _anonPromise = null; return u; }, function(){ _anonPromise = null; return null; });
+  return _anonPromise;
 }
 /* v1.21: 로그인 직후 RTDB 연결이 새 인증을 받아들일 때까지 기다린다.
    이걸 기다리지 않고 바로 쓰면 간혹 permission_denied(이전 연결의 무인증 상태)로 떨어진다.
@@ -2837,6 +2841,8 @@ async function doEnter(){
     if(!uid){ entryErr('연결이 잠깐 끊겼어요. 다시 시도해 주세요.'); return; }
     _entryStage = 'auth';
     await waitDbAuth(uid, 8000);
+    /* 세션이 그새 바뀌었을 수 있어 쓰기 직전 uid 를 다시 확인한다 */
+    uid = ((auth && auth.currentUser && auth.currentUser.uid) || uid);
     /* 이 기기(uid)가 이미 승인돼 있으면 그 정보로 바로 들어간다(저장된 닉네임·권한 그대로) */
     var pre = null;
     _entryStage = 'pre';
