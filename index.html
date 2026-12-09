@@ -2551,7 +2551,32 @@ function renderPublicNotice(){
    ③ 대장님 이메일은 서버(RTDB 보안 규칙)가 검증하는 인증번호까지 맞아야 대장 권한이 된다.
       클라이언트는 approvedEmails 를 읽지 않는다(이메일 오라클 제거) — approved/$uid 쓰기 시도로 판정한다. */
 var OWNER_EMAIL_HASH = '';   /* 아래 ALLOWED_EMAIL_HASHES 선언 직후에 채운다(선언 순서 주의) */
-var _entryBusy = false, _anonTried = false, _authBoot = true;
+var _entryBusy = false, _anonTried = false, _authBoot = true, _entryStage = '';
+
+/* v1.21: RTDB 작업에 제한 시간을 둔다 — 인증 전환 순간 once()/set() 이 응답 없이 매달리는 경우가 있어
+   무한 대기 대신 TIMEOUT 오류로 돌려준다. */
+function poOnce(path, ms){
+  return new Promise(function(res, rej){
+    if(!db) return rej(new Error('no db'));
+    var done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; var e = new Error('timeout'); e.code = 'TIMEOUT'; rej(e); } }, ms || 8000);
+    try{
+      db.ref(path).once('value').then(function(s){ if(done) return; done = true; clearTimeout(t); res(s); },
+        function(e){ if(done) return; done = true; clearTimeout(t); rej(e); });
+    }catch(e){ if(!done){ done = true; clearTimeout(t); rej(e); } }
+  });
+}
+function poSet(path, val, ms){
+  return new Promise(function(res, rej){
+    if(!db) return rej(new Error('no db'));
+    var done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; var e = new Error('timeout'); e.code = 'TIMEOUT'; rej(e); } }, ms || 10000);
+    try{
+      db.ref(path).set(val).then(function(){ if(done) return; done = true; clearTimeout(t); res(true); },
+        function(e){ if(done) return; done = true; clearTimeout(t); rej(e); });
+    }catch(e){ if(!done){ done = true; clearTimeout(t); rej(e); } }
+  });
+}
 
 function poEl(id){ return document.getElementById(id); }
 
@@ -2671,7 +2696,7 @@ function waitDbAuth(uid, maxMs){
     var limit = maxMs || 8000, started = Date.now(), done = false;
     function tick(){
       if(done) return;
-      db.ref('office/approved/' + uid).once('value').then(function(){
+      poOnce('office/approved/' + uid, 5000).then(function(){
         if(done) return; done = true; res(true);
       }).catch(function(){
         if(done) return;
@@ -2686,12 +2711,12 @@ function waitDbAuth(uid, maxMs){
    ① 같은 uid 에 이미 저장된 이름 → ② 참여인원(assistants) 프로필 중 마스킹 이메일이 같은 사람의 이름 → ③ 마지막으로 이메일 앞부분. */
 async function resolveStoredName(em, uid, fallback){
   try{
-    var sn = await db.ref('office/approved/' + uid + '/name').once('value');
+    var sn = await poOnce('office/approved/' + uid + '/name', 4000);
     var v = String(sn.val() || '').trim();
     if(v && MENTION_PLACEHOLDER.indexOf(v) === -1) return v;
   }catch(e){}
   try{
-    var as = await db.ref('office/assistants').once('value');
+    var as = await poOnce('office/assistants', 4000);
     var all = as.val() || {};
     var me = maskEmail(em);
     var found = '';
@@ -2724,10 +2749,10 @@ function startApprovalWatch(uid){
 }
 async function sendJoinRequest(uid, eh, em, nm){
   try{
-    await db.ref('office/joinRequests/' + uid).set({
+    await poSet('office/joinRequests/' + uid, {
       uid: uid, emailHash: eh, maskedEmail: maskEmail(em), name: nm, roleHint: '사원',
       status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
-    });
+    }, 8000);
   }catch(e){}
 }
 /* 입장 완료 — 승인 정보로 화면을 열고 구독은 여기(mountApp)에서 시작한다 */
@@ -2768,13 +2793,13 @@ async function autoReenter(uid){
   await waitDbAuth(uid, 6000);
   var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
   try{
-    await db.ref('office/approved/' + uid).set(rec);
+    await poSet('office/approved/' + uid, rec, 9000);
   }catch(e){ return false; }
   try{
     var keepNm = await resolveStoredName(em, uid, nm);
     if(keepNm && keepNm !== nm){
       rec.name = keepNm;
-      try{ await db.ref('office/approved/' + uid).set(rec); }catch(e){}
+      try{ await poSet('office/approved/' + uid, rec, 6000); }catch(e){}
     }
   }catch(e){}
   setBrowseMsg('이 기기에서 다시 들어가는 중이에요…', 'pending');
@@ -2805,24 +2830,30 @@ async function doEnter(){
   }
   _entryBusy = true;
   setEntryBusy(true);
+  _entryStage = 'start';
   try{
     var u = await ensureAnon();
     var uid = (u && u.uid) || '';
     if(!uid){ entryErr('연결이 잠깐 끊겼어요. 다시 시도해 주세요.'); return; }
-    await waitDbAuth(7000);   /* v1.21: 인증이 RTDB 연결에 전달된 뒤에 쓴다(permission_denied 예방) */
-    /* 거절된 기기는 대기 없이 바로 안내한다 */
+    _entryStage = 'auth';
+    await waitDbAuth(uid, 8000);
+    /* 이 기기(uid)가 이미 승인돼 있으면 그 정보로 바로 들어간다(저장된 닉네임·권한 그대로) */
     var pre = null;
-    try{ pre = (await db.ref('office/approved/' + uid).once('value')).val(); }catch(e){ pre = null; }
+    _entryStage = 'pre';
+    try{ pre = (await poOnce('office/approved/' + uid, 7000)).val(); }catch(e){ pre = null; }
     if(pre && pre.approved === false && !ownerEmail){ entryPanel('denied'); return; }
+    if(pre && pre.approved === true && !ownerEmail){ _entryStage = 'done'; enterOffice(pre, uid); return; }
     /* 대장님: 서버가 대조하는 인증번호 챌린지 (규칙이 office/ownerGate/pinHash 와 비교) */
     if(ownerEmail){
+      _entryStage = 'pin';
       var ph = '';
       try{ ph = await sha256Raw(pin); }catch(e){ ph = ''; }
       try{
-        await db.ref('office/ownerVerify/' + uid).set({ h: ph, ts: firebase.database.ServerValue.TIMESTAMP });
+        await poSet('office/ownerVerify/' + uid, { h: ph, ts: firebase.database.ServerValue.TIMESTAMP }, 9000);
       }catch(err){
-        entryErr('대장 인증번호가 맞지 않아요. 다시 확인해 주세요.');
-        return;
+        var pc = (err && err.code) || '';
+        if(pc === 'PERMISSION_DENIED'){ entryErr('대장 인증번호가 맞지 않아요. 다시 확인해 주세요.'); return; }
+        entryErr('연결이 느려요. 잠시 뒤 다시 시도해 주세요.'); return;
       }
     }
     var nm = '';
@@ -2833,22 +2864,31 @@ async function doEnter(){
       role: ownerEmail ? '대장' : '사원', isOwner: !!ownerEmail,
       ts: firebase.database.ServerValue.TIMESTAMP
     };
-    try{
-      await db.ref('office/approved/' + uid).set(rec);
-    }catch(err){
-      var code = (err && err.code) || '';
-      if(code === 'PERMISSION_DENIED' && !ownerEmail){
-        /* 인증 전달 지연으로 한 번 막혔을 수 있어 한 번 더 기다렸다 재시도한다 */
-        await waitDbAuth(uid, 6000);
-        try{ await db.ref('office/approved/' + uid).set(rec); }
-        catch(err2){ err = err2; code = (err2 && err2.code) || ''; }
+    _entryStage = 'claim';
+    var claimErr = null;
+    for(var attempt = 0; attempt < 3; attempt++){
+      try{
+        await poSet('office/approved/' + uid, rec, 9000);
+        claimErr = null;
+        break;
+      }catch(err){
+        claimErr = err;
+        var c2 = (err && err.code) || '';
+        if(c2 === 'PERMISSION_DENIED' || c2 === 'TIMEOUT'){
+          await waitDbAuth(uid, 4000);
+          await new Promise(function(r){ setTimeout(r, 350 + attempt * 450); });
+          continue;
+        }
+        break;
       }
-      if(ownerEmail){
-        if(code !== 'PERMISSION_DENIED') throw err;
-        entryErr('대장 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return;
-      }
-      if(code !== 'PERMISSION_DENIED') throw err;
+    }
+    if(claimErr){
+      var code = (claimErr && claimErr.code) || '';
+      if(code === 'TIMEOUT'){ entryErr('연결이 느려요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      if(ownerEmail){ entryErr('대장 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      if(code !== 'PERMISSION_DENIED') throw claimErr;
       /* 승인 목록에 없는 이메일 — 대장님 승인 요청으로 넘긴다 */
+      _entryStage = 'join';
       await sendJoinRequest(uid, eh, em, nm);
       var wm = poEl('enWaitMail'); if(wm) wm.textContent = maskEmail(em) + ' · ' + nm;
       entryPanel('wait');
@@ -2857,13 +2897,15 @@ async function doEnter(){
     }
     try{ localStorage.setItem('po_guest_email', em); }catch(e){}
     /* v1.21: 기존에 저장된 닉네임이 있으면 그 이름으로 고정한다 */
+    _entryStage = 'name';
     try{
       var keepNm = await resolveStoredName(em, uid, nm);
       if(keepNm && keepNm !== nm){
         rec.name = keepNm;
-        try{ await db.ref('office/approved/' + uid).set(rec); }catch(e){}
+        try{ await poSet('office/approved/' + uid, rec, 6000); }catch(e){}
       }
     }catch(e){}
+    _entryStage = 'done';
     enterOffice(rec, uid);
   }catch(err){
     entryErr('입장하지 못했어요: ' + ((err && err.message) || '잠시 뒤 다시 시도해 주세요.'));
