@@ -2723,16 +2723,20 @@ async function resolveStoredName(em, uid, fallback){
     var as = await poOnce('office/assistants', 4000);
     var all = as.val() || {};
     var me = maskEmail(em);
-    var found = '';
+    var localPart = String(em).split('@')[0];
+    var candidates = [];
     Object.keys(all).forEach(function(k){
-      if(found) return;
       var p = all[k] || {};
       if(p.kind === 'human' && p.maskedEmail && p.maskedEmail === me){
         var nm = String(p.name || '').trim();
-        if(nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) found = nm;
+        if(nm && MENTION_PLACEHOLDER.indexOf(nm) === -1 && candidates.indexOf(nm) === -1) candidates.push(nm);
       }
     });
-    if(found) return found;
+    if(candidates.length){
+      /* 이메일 앞부분과 같은 이름(자동 생성)보다 대장님이 정한 이름을 우선한다 */
+      var better = candidates.filter(function(n){ return n.toLowerCase() !== localPart.toLowerCase(); });
+      return better.length ? better[0] : candidates[0];
+    }
   }catch(e){}
   return fallback;
 }
