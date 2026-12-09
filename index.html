@@ -2603,7 +2603,8 @@ function openEntry(){
   var e = poEl('entry'); if(!e) return;
   var emEl = poEl('enEmail');
   if(emEl){ emEl.value = ''; try{ emEl.value = localStorage.getItem('po_guest_email') || ''; }catch(err){} }
-  var pb = poEl('enPinBox'); if(pb) pb.hidden = true;
+  var pb = poEl('enPinBox');
+  if(pb){ pb.hidden = true; pb.dataset.auto = ''; }
   var pinEl = poEl('enPin'); if(pinEl) pinEl.value = '';
   var er = poEl('enErr'); if(er){ er.style.display = 'none'; er.textContent = ''; }
   entryPanel('form');
@@ -6092,6 +6093,31 @@ function start(){
     var f = poEl(eid);
     if(f) f.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); doEnter(); } });
   });
+  /* v1.21: 대장님 이메일을 입력하는 순간 인증번호 칸을 미리 연다(입장을 눌러야 뜨던 동작 개선) */
+  if($('#enEmail')){
+    var _emPinTimer = null;
+    $('#enEmail').addEventListener('input', function(){
+      var emEl = this;
+      clearTimeout(_emPinTimer);
+      _emPinTimer = setTimeout(function(){
+        (async function(){
+          var pb = poEl('enPinBox'); if(!pb) return;
+          var v = String(emEl.value || '').trim().toLowerCase();
+          if(!v || v.indexOf('@') < 1){
+            if(pb.dataset.auto === '1'){ pb.hidden = true; pb.dataset.auto = ''; }
+            return;
+          }
+          var h = '';
+          try{ h = await sha256Hex(v); }catch(e){ return; }
+          if(OWNER_EMAIL_HASH && h === OWNER_EMAIL_HASH){
+            if(pb.hidden){ pb.hidden = false; pb.dataset.auto = '1'; try{ (poEl('enPin')||{}).focus(); }catch(e){} }
+          }else if(pb.dataset.auto === '1'){
+            pb.hidden = true; pb.dataset.auto = '';
+          }
+        })();
+      }, 320);
+    });
+  }
   $('#profileBtn').addEventListener('click', openProfile);
   $('#profileBtn').addEventListener('click', openProfile);
   $('#pfSave').addEventListener('click', saveNickname);
