@@ -1,10 +1,28 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.20 · 2026-12-09)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.22 · 2026-12-09)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
 - 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님 전용)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.22 변경 (2026-12-09)
+
+- 🔑 **설정 → 「대장 입장번호 변경」(대장 전용)**
+  - `PO_SETTINGS` 에 `ownerOnly: true` 항목(`ownerpin`)을 추가했습니다. `renderSettings()` 가 대장이 아닌 세션에서 걸러 내므로 일반 참여자 화면에는 카드 자체가 그려지지 않습니다(`poSettingOwnerPin()` 도 `state.isOwner` 가 아니면 즉시 return).
+  - 입력 3칸(현재·새·새 확인) + [입장번호 변경] + 상태 안내(`.setmsg` ok/err/info). 빈 값·새 번호 8자 미만·확인 불일치를 먼저 거릅니다.
+  - 절차: ① 입력한 현재 번호의 SHA-256 을 `office/ownerVerify/$uid` 에 `set()` → 서버 규칙 `.validate`(`ownerVerify/$uid/h == ownerGate/pinHash`)가 대조, 실패는 `PERMISSION_DENIED` → 「현재 입장번호가 올바르지 않습니다.」 ② 새 해시를 `office/ownerGate/pinHash` 에 `set()` ③ `office/ownerGate/updatedAt` 에 서버 시각 기록 ④ `office/ownerVerify/$uid` 를 새 해시로 갱신(이 기기 세션 일치).
+  - 대입 방지: 연속 5회 틀리면 이 기기에서 60초 잠금(`po_pin_lock`). 남은 횟수를 안내합니다. 입장 화면(대장 인증번호)에도 같은 잠금을 걸었습니다.
+  - 세션 재인증 게이트: `poOwnerGateCheck()` 가 `ownerGate/updatedAt` 과 이 기기의 `ownerVerify/$uid/ts` 를 비교해, 번호가 바뀐 뒤 다른 기기의 대장 세션을 `showBrowse()` 로 내립니다(마운트 직후·화면 복귀·5분 주기). 아직 한 번도 안 바뀐 기존 기기는 그대로 둡니다.
+- 🛡 **보안 보완 4건**(오르비아룸 전달)
+  1. 새 입장번호 최소 8자(기존 `4620-8804` 는 9자로 호환) · 5회 실패 60초 잠금 · 다른 기기 재인증.
+  2. 입장 승인 화면의 드롭다운 기본값을 항상 일반 직책(`사원`)으로 고정 — 신청자의 `roleHint` 가 `대장` 이어도 자동 선택하지 않습니다(대장 승계는 대장님이 직접 고를 때만).
+  3. 대장 이메일로 일반 참여자 우회 입장 차단 — 클라이언트(`enterOffice()` 가 대장 이메일 해시 + `isOwner != true` 기록을 거절)와 RTDB 규칙(`office/approved/$uid` 의 참여자 분기에 `approvedEmails/<hash>/isOwner != true` 조건 추가) 양쪽.
+  4. 새 기기 입장 시 저장된 직책 복원 — `resolveStoredRole()` 이 `approved/$uid/role` → 참여인원 `assistants` 명단의 같은 마스킹 이메일 직책(다수, 기본값 `사원` 제외) 순으로 되살립니다.
+- 🗄 **RTDB 규칙 변경(배포 완료)** — `office/ownerGate/updatedAt`(`.read`: 승인자/대장, `.write`: 대장, `.validate`: `newData.isNumber()`) 추가 + `office/approved/$uid` 참여자 분기에 `approvedEmails/<emailHash>/isOwner != true` 조건 추가. 그 밖의 규칙은 그대로입니다.
+- 🏷 버전 표기: `PO_VERSION = '1.22'`, 서비스워커 캐시 `pickle-office-v122`, 안드로이드 `versionCode 21` / `versionName "1.22"`
+- 📢 공지사항 v1.22 항목 등록 (RTDB `office/notice/-office-v122` · `office/notices/-office-v122`) · APK: `app/HO그룹_총괄비서실_v1.22.apk` (29,368B)
+- 🧪 검증: 320/360/384/PC 설정 화면 스크린샷, 일반 참여자 설정에 카드 없음, 오답 5회 잠금, 변경→원복(`4620-8804`), 다른 기기 세션 내림, 승인 드롭다운 기본값, 새 기기 직책 복원, 대장 이메일 해시 참여자 기록 쓰기 401.
 
 ## v1.20 변경 (2026-12-09)
 
