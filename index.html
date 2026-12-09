@@ -2768,6 +2768,7 @@ async function autoReenter(uid){
   var nm = '';
   try{ nm = localStorage.getItem('po_guest_name') || ''; }catch(e){}
   if(!nm) nm = em.split('@')[0];
+  await waitDbAuth(uid, 6000);
   var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
   try{
     await db.ref('office/approved/' + uid).set(rec);
@@ -2839,7 +2840,16 @@ async function doEnter(){
       await db.ref('office/approved/' + uid).set(rec);
     }catch(err){
       var code = (err && err.code) || '';
-      if(ownerEmail){ entryErr('대장 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      if(code === 'PERMISSION_DENIED' && !ownerEmail){
+        /* 인증 전달 지연으로 한 번 막혔을 수 있어 한 번 더 기다렸다 재시도한다 */
+        await waitDbAuth(uid, 6000);
+        try{ await db.ref('office/approved/' + uid).set(rec); }
+        catch(err2){ err = err2; code = (err2 && err2.code) || ''; }
+      }
+      if(ownerEmail){
+        if(code !== 'PERMISSION_DENIED') throw err;
+        entryErr('대장 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return;
+      }
       if(code !== 'PERMISSION_DENIED') throw err;
       /* 승인 목록에 없는 이메일 — 대장님 승인 요청으로 넘긴다 */
       await sendJoinRequest(uid, eh, em, nm);
