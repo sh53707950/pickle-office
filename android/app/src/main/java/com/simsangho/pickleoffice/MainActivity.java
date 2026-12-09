@@ -115,10 +115,11 @@ public class MainActivity extends Activity {
                         filePathCallback.onReceiveValue(null);
                     }
                     filePathCallback = callback;
-                    /* v1.23: 기기의 모든 파일을 고를 수 있게 한다.
-                       params.createIntent() 는 웹의 accept(예: image/*,video/*,.pdf)만 보여 주고,
-                       그 밖의 확장자는 시스템 선택기에서 아예 숨겨졌다. ACTION_OPEN_DOCUMENT + "*/*" 로
-                       열어 Downloads·SD카드 등 기기의 모든 파일을 표시한다. */
+                    // v1.23: 기기의 모든 파일을 고를 수 있게 한다.
+                    // params.createIntent() 는 웹의 accept(예: image, video, pdf)만 보여 주고
+                    // 그 밖의 확장자는 시스템 선택기에서 아예 숨겨졌다.
+                    // ACTION_OPEN_DOCUMENT + 전체 MIME(all files) 로 열어 Downloads, SD카드 등
+                    // 기기의 모든 파일을 표시한다.
                     Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("*/*");
