@@ -2848,10 +2848,22 @@ async function doEnter(){
       _entryStage = 'pin';
       var ph = '';
       try{ ph = await sha256Raw(pin); }catch(e){ ph = ''; }
-      try{
-        await poSet('office/ownerVerify/' + uid, { h: ph, ts: firebase.database.ServerValue.TIMESTAMP }, 9000);
-      }catch(err){
-        var pc = (err && err.code) || '';
+      var pinErr = null;
+      for(var pi = 0; pi < 3; pi++){
+        try{
+          await poSet('office/ownerVerify/' + uid, { h: ph, ts: firebase.database.ServerValue.TIMESTAMP }, 9000);
+          pinErr = null;
+          break;
+        }catch(err){
+          pinErr = err;
+          var pcode = (err && err.code) || '';
+          if(pcode !== 'PERMISSION_DENIED' && pcode !== 'TIMEOUT') break;
+          await new Promise(function(r){ setTimeout(r, 350 + pi * 700); });
+          await waitDbAuth(uid, 3000);
+        }
+      }
+      if(pinErr){
+        var pc = (pinErr && pinErr.code) || '';
         if(pc === 'PERMISSION_DENIED'){ entryErr('대장 인증번호가 맞지 않아요. 다시 확인해 주세요.'); return; }
         entryErr('연결이 느려요. 잠시 뒤 다시 시도해 주세요.'); return;
       }
@@ -2866,7 +2878,7 @@ async function doEnter(){
     };
     _entryStage = 'claim';
     var claimErr = null;
-    for(var attempt = 0; attempt < 3; attempt++){
+    for(var attempt = 0; attempt < 5; attempt++){
       try{
         await poSet('office/approved/' + uid, rec, 9000);
         claimErr = null;
@@ -2874,12 +2886,9 @@ async function doEnter(){
       }catch(err){
         claimErr = err;
         var c2 = (err && err.code) || '';
-        if(c2 === 'PERMISSION_DENIED' || c2 === 'TIMEOUT'){
-          await waitDbAuth(uid, 4000);
-          await new Promise(function(r){ setTimeout(r, 350 + attempt * 450); });
-          continue;
-        }
-        break;
+        if(c2 !== 'PERMISSION_DENIED' && c2 !== 'TIMEOUT') break;
+        await new Promise(function(r){ setTimeout(r, 300 + attempt * 600); });
+        await waitDbAuth(uid, 3000);
       }
     }
     if(claimErr){
