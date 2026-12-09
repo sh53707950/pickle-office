@@ -2550,7 +2550,7 @@ function renderPublicNotice(){
    ② [입장하기] → 이메일 한 칸 → 승인된 이메일이면 자동 입장 / 처음 이메일이면 대장님 승인 대기(실시간)
    ③ 대장님 이메일은 서버(RTDB 보안 규칙)가 검증하는 인증번호까지 맞아야 대장 권한이 된다.
       클라이언트는 approvedEmails 를 읽지 않는다(이메일 오라클 제거) — approved/$uid 쓰기 시도로 판정한다. */
-var OWNER_EMAIL_HASH = (ALLOWED_EMAIL_HASHES && ALLOWED_EMAIL_HASHES[0]) || '';
+var OWNER_EMAIL_HASH = '';   /* 아래 ALLOWED_EMAIL_HASHES 선언 직후에 채운다(선언 순서 주의) */
 var _entryBusy = false, _anonTried = false, _authBoot = true;
 
 function poEl(id){ return document.getElementById(id); }
@@ -5734,6 +5734,9 @@ function sha256Raw(str){
 var ALLOWED_EMAIL_HASHES = [
   '95ba04d98f9a17056cb6f327dc8c3fdca097ef97021b643cf1d43296c952df55'
 ];
+/* v1.21: 대장 이메일 해시 — 이 값과 입력 이메일 해시가 같을 때만 인증번호 칸을 연다.
+   (배열 선언 뒤에서 채워야 한다. 위에서 채우면 undefined 가 들어간다.) */
+OWNER_EMAIL_HASH = ALLOWED_EMAIL_HASHES[0] || '';
 
 var auth = null, dbListeners = [];
 
