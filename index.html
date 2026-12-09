@@ -353,15 +353,65 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--t-bfb0a0)}
 .bubblepop .bp-tx{font-size:13px;font-weight:800;line-height:1.35;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bubblepop .bp-go{font-size:10.5px;font-weight:800;opacity:.82;margin-top:3px}
 
-/* ---------- gate ---------- */
-#gate{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
-#gate .gate-card{text-align:center;max-width:380px}
-#gate .gate-ava{font-size:52px;line-height:1;margin-bottom:12px}
-#gate h1{font-size:20px;margin:0 0 8px;color:var(--t-3f2f22);letter-spacing:-.02em}
-#gate p{margin:4px 0;font-size:13px;color:var(--t-8b7462);line-height:1.55}
-#gate .gate-btn{margin-top:18px;border:0;background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));color:var(--t-fff);border-radius:14px;padding:12px 24px;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 4px 11px rgba(139,74,38,.26)}
-#gate .gate-btn.ghost{background:var(--s-fff);color:var(--t-7a6653);border:1px solid var(--line);box-shadow:none}
-#gate .gate-err{margin-top:12px;font-size:12px;color:var(--t-b33b2e)}
+/* ============================================================
+   v1.21 (2026-12-09) · 둘러보기 모드(#browse) + 이메일 한 칸 입장(#entry)
+   ① 입장 전: 비서실 레이아웃 셸만 보이고 내용은 가림(블러 + 어두운 막)
+   ② [입장하기] → 이메일 한 칸 → 바로 입장 / 대장 승인 대기
+   ============================================================ */
+body.browse-mode .app{filter:blur(7px) saturate(.85);pointer-events:none;user-select:none}
+body.browse-mode{overflow:hidden}
+#browse{position:fixed;inset:0;z-index:920;display:none;align-items:center;justify-content:center;
+  padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,rgba(26,17,10,.60),rgba(26,17,10,.84) 45%,rgba(26,17,10,.93))}
+.bw-card{width:100%;max-width:400px;margin:auto;background:var(--s-fffdf8);border:1px solid var(--l-efd9bc);
+  border-radius:22px;padding:19px 17px 15px;box-shadow:0 18px 44px rgba(20,12,6,.42);text-align:center}
+.bw-ava{width:54px;height:54px;border-radius:50%;margin:0 auto 9px;display:grid;place-items:center;font-size:26px;
+  background:radial-gradient(circle at 35% 30%,var(--s-fff6e6),var(--s-f6e3c8));border:1px solid var(--l-efd9bc)}
+.bw-name{font-size:17px;font-weight:900;color:var(--t-3f2f22);letter-spacing:-.02em;line-height:1.3}
+.bw-name .ver{display:inline-block;vertical-align:middle;margin-left:3px;font-size:10px;font-weight:900;color:var(--t-fff);background:var(--s-a9613a);border-radius:99px;padding:2px 7px}
+.bw-sub{margin-top:5px;font-size:12px;font-weight:800;color:var(--t-8a7768);line-height:1.5}
+.bw-locked{margin:13px 0 3px;border:1px dashed var(--l-eed9bb);border-radius:16px;background:var(--s-fff8eb);padding:4px 11px}
+.bwl-row{display:flex;align-items:center;gap:8px;padding:7px 1px;font-size:12.5px;font-weight:800;color:var(--t-6e5b4a);text-align:left}
+.bwl-row+.bwl-row{border-top:1px solid var(--l-f2e1cb)}
+.bwl-row .lck{margin-left:auto;font-size:12px;opacity:.85}
+.bw-enter{width:100%;margin-top:13px;border:0;border-radius:15px;padding:14px 10px;font-size:15px;font-weight:900;color:var(--t-fff);
+  background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));box-shadow:0 6px 16px rgba(139,74,38,.3);cursor:pointer;font-family:inherit}
+.bw-enter:active{transform:scale(.995)}
+.bw-status{display:none;align-items:flex-start;gap:7px;margin:10px 0 0;padding:10px 12px;border-radius:13px;font-size:11.5px;font-weight:800;
+  text-align:left;line-height:1.5;background:var(--s-fff4e2);border:1px solid var(--l-eed9bb);color:var(--t-8a5e23)}
+.bw-status.denied{background:var(--s-fbe7e4);border-color:var(--l-f0c9c4);color:var(--t-a33c2f)}
+.bw-notice-btn{width:100%;margin-top:9px;border:1px solid var(--line);background:var(--s-fff);color:var(--t-7a6653);
+  border-radius:14px;padding:11px 10px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit}
+.bw-noticebox{margin-top:9px;text-align:left}
+.bw-foot{margin-top:12px;font-size:10.5px;color:var(--t-ae9c8a);line-height:1.6}
+
+#entry{position:fixed;inset:0;z-index:960;display:none;align-items:center;justify-content:center;
+  padding:calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+  background:rgba(24,16,10,.64);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.en-card{width:100%;max-width:380px;margin:auto;background:var(--s-fffdf8);border:1px solid var(--l-efd9bc);
+  border-radius:20px;padding:17px 16px 15px;box-shadow:0 16px 40px rgba(20,12,6,.4);text-align:center}
+.en-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.en-head b{font-size:15px;color:var(--t-3f2f22);letter-spacing:-.02em}
+.en-x{-webkit-appearance:none;appearance:none;border:0;background:transparent;color:var(--t-a6927f);font-size:16px;font-weight:900;
+  padding:2px 4px;cursor:pointer;line-height:1;font-family:inherit}
+.en-desc{margin:0 0 12px;font-size:11.5px;color:var(--t-8b7462);line-height:1.6;text-align:left}
+.en-card .lbl{text-align:left}
+.en-card input[type=email],.en-card input[type=password]{width:100%;border:1px solid var(--line);background:var(--s-fff);
+  border-radius:14px;padding:12px 13px;font-size:14px;font-weight:700;color:var(--t-3f2f22);text-align:center;font-family:inherit}
+.en-card input[type=email]:focus,.en-card input[type=password]:focus{outline:none;border-color:var(--l-ddbf9c);box-shadow:0 0 0 3px rgba(221,191,156,.22)}
+.en-card input::placeholder{color:var(--t-bfb0a0);font-weight:700}
+.en-hint{margin-top:6px;font-size:10.5px;color:var(--t-a6927f);text-align:left;line-height:1.55}
+.en-err{margin-top:9px;font-size:11.5px;font-weight:800;color:var(--t-b33b2e);text-align:left;line-height:1.5}
+.en-go{width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px 10px;font-size:14.5px;font-weight:900;color:var(--t-fff);
+  background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));box-shadow:0 5px 14px rgba(139,74,38,.28);cursor:pointer;font-family:inherit}
+.en-go[disabled]{opacity:.62}
+.en-wait-ic{font-size:38px;line-height:1;margin:4px 0 5px}
+.en-wait-t{display:block;font-size:15px;color:var(--t-3f2f22)}
+.en-mail{display:inline-block;margin:9px 0 2px;padding:7px 11px;border-radius:11px;background:var(--s-fff4e2);
+  border:1px solid var(--l-eed9bb);font-size:11.5px;font-weight:800;color:var(--t-8a5e23);word-break:break-all}
+.en-back{width:100%;margin-top:13px;border:1px solid var(--line);background:var(--s-fff);color:var(--t-7a6653);
+  border-radius:14px;padding:11px 10px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit}
 .logout{border:1px solid var(--line);background:var(--s-fff);color:var(--t-7a6653);border-radius:12px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 
 /* ========== v2: 프로필·모달·다중첨부·댓글·라이트박스 ========== */
@@ -1070,13 +1120,13 @@ body.public-mode .app{display:none}
 </style>
 
 </head>
-<body class="public-mode">
+<body class="browse-mode">
 <div class="app">
 
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.20</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.21</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1190,7 +1240,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.20 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.21 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1277,7 +1327,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.20 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.21 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1288,72 +1338,65 @@ body.public-mode .app{display:none}
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.20 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 v1.21 · 설정은 이 기기에만 저장돼요</div>
     </section>
   </main>
   </div>
 </div>
-<div id="gate">
-  <div class="gate-card">
-    <div class="gate-ava">👑</div>
-    <h1 id="gateTitle">HO그룹 총괄비서실</h1>
-    <p id="gateText">확인하고 있어요…</p>
-    <div id="gateGuestBox" style="display:none;margin-top:12px">
-      <input type="text" id="gateGuestName" placeholder="닉네임 (필수)" autocomplete="off" style="margin-bottom:7px;text-align:center">
-      <select id="gateGuestRole" autocomplete="off" style="margin-bottom:8px;text-align:center;width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--s-fffdf8)">
-        <option value="부장">지위: 부장</option>
-        <option value="과장">지위: 과장</option>
-        <option value="대리">지위: 대리</option>
-        <option value="사원" selected>지위: 사원</option>
-        <option value="사용자">지위: 사용자</option>
-      </select>
-      <input type="text" id="gateGuestEmail" placeholder="이메일 주소 (구글·네이버·카카오 등 모두 가능)" autocomplete="off" style="margin-bottom:8px;text-align:center">
-      <button class="gate-btn" id="gateEmailJoin" style="width:100%;margin-top:0">✉️ 새 입장 요청 (닉네임·이메일)</button>
-      <button class="gate-btn ghost" id="gateExistingLogin" style="width:100%;margin-top:6px">🔑 기존 승인 이메일로 로그인</button>
+<!-- v1.21: 둘러보기 모드 — 비서실 레이아웃 셸만 보이고 내용은 전체 가림 · 입장은 [입장하기] 하나 -->
+<div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
+  <div class="bw-card">
+    <div class="bw-ava">👑</div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.21</span></div>
+    <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
+    <div class="bw-locked" aria-hidden="true">
+      <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
+      <div class="bwl-row"><span>🤖</span>AI비서 전용방<span class="lck">🔒</span></div>
+      <div class="bwl-row"><span>📝</span>공동 메모<span class="lck">🔒</span></div>
+      <div class="bwl-row"><span>📅</span>주간 일정<span class="lck">🔒</span></div>
+      <div class="bwl-row"><span>🧪</span>체험단 진행내역<span class="lck">🔒</span></div>
     </div>
-    <button class="gate-btn ghost" id="gateSignIn" style="display:none">Google로 로그인 (대장님·구글 계정)</button>
-    <button class="gate-btn ghost" id="gateOther" style="display:none">다른 계정으로 로그인</button>
-    <button class="gate-btn ghost" id="gatePubBtn" style="width:100%;margin-top:8px;font-size:12.5px">📢 공지사항 보기</button>
-    <p class="gate-err" id="gateErr" style="display:none"></p>
+    <button class="bw-enter" id="bwEnter" type="button">입장하기</button>
+    <div class="bw-status" id="bwStatus"></div>
+    <button class="bw-notice-btn" id="bwNoticeBtn" type="button" aria-expanded="false" aria-controls="bwNoticeBox">📢 공지사항 보기</button>
+    <div class="bw-noticebox" id="bwNoticeBox" hidden>
+      <div class="noticelist" id="pubNoticeList">
+        <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
+      </div>
+    </div>
+    <div class="bw-foot">HO그룹 총괄비서실 v1.21 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
-<!-- v1.9: 입장 승인·로그인 전 모든 접속자에게 보이는 화면 — 공지사항 + 안내문만 -->
-<div id="pub" aria-label="HO그룹 총괄비서실 공지사항">
-  <div class="pubwrap">
-    <header class="pubhead">
-      <div class="pubava">👑</div>
-      <div>
-        <div class="pubname">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.20</span></div>
-        <div class="pubsub">공지사항 · 방문자 안내</div>
+<!-- v1.21: 입장 — 이메일 한 칸(대장님은 인증번호 한 칸 더) → 바로 입장 / 대장 승인 대기 -->
+<div id="entry" role="dialog" aria-modal="true" aria-label="비서실 입장">
+  <div class="en-card">
+    <div id="enForm">
+      <div class="en-head"><b>입장하기</b><button class="en-x" id="enClose" type="button" aria-label="닫기">✕</button></div>
+      <p class="en-desc">비서실에서 쓰는 이메일을 입력하세요. 승인된 이메일이면 바로 들어가고, 처음 쓰는 이메일이면 대장님 승인을 기다립니다.</p>
+      <label class="lbl" for="enEmail">이메일</label>
+      <input type="email" id="enEmail" placeholder="name@example.com" autocomplete="email" enterkeyhint="go">
+      <div id="enPinBox" hidden>
+        <label class="lbl" for="enPin" style="margin-top:10px">대장 인증번호</label>
+        <input type="password" id="enPin" placeholder="대장님만 아는 인증번호" autocomplete="off">
+        <div class="en-hint">대장님 이메일은 인증번호까지 맞아야 대장 권한이 돼요. 이미 대장님으로 들어와 있는 기기는 그대로 쓰시면 됩니다.</div>
       </div>
-    </header>
-
-    <div class="pubguide">
-      <div class="pg-t"><span>🔐</span> 입장 승인 · 로그인 안내</div>
-      <p>지금은 <b>입장 승인 전</b>이라 <b>공지사항만</b> 볼 수 있어요. 오피스맵·회의실·체험단·참여인원·메모는 승인된 사람만 들어갑니다.</p>
-      <ul class="pg-list">
-        <li><b>대장님·승인된 참여자</b> — <b>Google로 로그인</b>을 누르면 바로 들어갑니다.</li>
-        <li><b>초대받은 분</b> — 닉네임과 이메일로 <b>입장 요청</b>을 보내고, 대장님이 승인하면 자동으로 입장됩니다.</li>
-        <li>승인 후에는 이 공지사항을 오피스맵 위에서도 같은 목록으로 볼 수 있어요.</li>
-      </ul>
-      <div class="pg-btns">
-        <button class="pbtn primary" id="pubLogin" type="button">Google로 로그인</button>
-        <button class="pbtn" id="pubJoin" type="button">입장 요청 (닉네임·이메일)</button>
-      </div>
-      <button class="pbtn link" id="pubSwitch" type="button" style="display:none">🔄 다른 계정으로 바꾸기</button>
-      <div class="pub-status" id="pubStatus"></div>
+      <div class="en-err" id="enErr" hidden></div>
+      <button class="en-go" id="enGo" type="button">입장</button>
     </div>
-
-    <div class="pubsec">
-      <h2>📢 공지사항</h2>
-      <span class="sub">제목을 누르면 내용이 펼쳐져요</span>
+    <div id="enWait" hidden>
+      <div class="en-wait-ic">⏳</div>
+      <b class="en-wait-t">대장님 승인을 기다리고 있어요</b>
+      <p class="en-desc" style="text-align:center">승인되면 이 화면이 저절로 넘어가요. 새로고침하지 않아도 됩니다.</p>
+      <div class="en-mail" id="enWaitMail"></div>
+      <button class="en-back" id="enWaitBack" type="button">취소하고 둘러보기로</button>
     </div>
-    <div class="noticelist" id="pubNoticeList">
-      <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
+    <div id="enDenied" hidden>
+      <div class="en-wait-ic">🚫</div>
+      <b class="en-wait-t">들어올 수 없는 이메일이에요</b>
+      <p class="en-desc" style="text-align:center">대장님이 입장을 거절했거나 접근 권한이 없어요. 대장님께 다시 요청해 주세요.</p>
+      <button class="en-back" id="enDeniedBack" type="button">둘러보기로 돌아가기</button>
     </div>
-
-    <div class="pubfoot">HO그룹 총괄비서실 v1.20 · Firebase 실시간 동기화<br>문의·승인은 대장님(상호)께</div>
   </div>
 </div>
 <div id="confirmModal">
@@ -1548,9 +1591,28 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.20';   /* v1.20 — 브리핑 리치 카드(아침 그린·밤 딥네이비) · 말풍선 아래 인라인 댓글 영역 비노출 */
+var PO_VERSION = '1.21';   /* v1.21 — 입장 방법 전면 개편(둘러보기 → [입장하기] → 이메일 한 칸) · 서버 검증 대장 인증번호 · 입장·퇴장 문구 삭제 · 웹/PWA 로그인 유지 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v121',
+    version: '1.21',
+    date: '2026-12-09 11:00',
+    registeredAt: 1796781600000,
+    title: 'HO그룹 총괄비서실 v1.21 — 입장 방법 전면 개편(둘러보기 → [입장하기] → 이메일 한 칸) · 서버 검증 대장 인증번호 · 안드로이드 앱 v1.21',
+    items: [
+      '첫 화면이 둘러보기 모드로 바뀌었어요. 비서실 레이아웃만 보이고 대회의실·메모·일정·참여인원·체험단 내용은 잠금 가림으로 가려집니다. 공지사항은 둘러보기에서도 볼 수 있어요.',
+      '입장은 [입장하기] 버튼 하나로 통일했어요. 이메일 한 칸만 입력하면 되고, 승인된 이메일이면 바로 들어가며 처음 쓰는 이메일이면 대장님 승인을 기다립니다. 대장님이 승인하면 새로고침 없이 자동으로 들어가요.',
+      '닉네임·직책 사전 입력, Google 로그인 버튼, 중복 입장 버튼(새 입장 요청·기존 승인 이메일 로그인)은 없앴어요. 닉네임·직책은 대장님이 승인할 때 정합니다.',
+      '대장님은 이메일 + 대장 인증번호로 들어갑니다(인증번호는 서버 보안 규칙이 대조). 이미 대장님으로 들어와 있는 기기는 그대로 쓰시면 돼요.',
+      '보안을 강화했어요 — 승인 전에는 대회의실·메모·일정·참여인원·AI비서 전용방을 서버에서 읽지도 못하게 막았고, 승인된 이메일 목록은 대장님만 볼 수 있게 좁혔어요(이메일 확인 경로 차단). 대장 권한은 인증번호 없이 스스로 만들 수 없어요.',
+      '입장·퇴장 안내 문구는 더 이상 남기지 않고, 예전에 쌓인 안내 문구도 대회의실 화면에서 감췄어요.',
+      '웹·홈화면 앱(PWA)에서 새로고침·재실행해도 로그인이 풀리지 않도록 세션 유지(LOCAL)와 자동 재입장을 보강했어요.',
+      '안드로이드 앱 v1.21(versionCode 20)도 함께 빌드했어요. 아래 「안드로이드 앱 내려받기」로 받아 설치하면 돼요.',
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.21.apk', name: 'HO그룹_총괄비서실_v1.21.apk', size: '약 29KB' }],
+    note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 서명 키가 매 빌드마다 달라 덮어쓰기 설치가 안 되면 기존 앱을 삭제한 뒤 v1.21을 설치해 주세요'
+  },
   {
     id: 'v120',
     version: '1.20',
@@ -2474,40 +2536,265 @@ function renderPublicNotice(){
   buildNoticeList(document.getElementById('pubNoticeList'), { openFirst: false });
 }
 
-/* ===================== v1.9: 입장 승인·로그인 전 공지사항 전용 화면 ===================== */
-var _pubStatus = '', _pubKind = '';
-function showPublic(msg, kind){
-  if(typeof msg === 'string'){ _pubStatus = msg; _pubKind = kind || ''; }
-  var p = document.getElementById('pub');
-  if(!p) return;
-  document.body.classList.add('public-mode');
-  p.style.display = 'block';
-  var g = document.getElementById('gate');
-  if(g) g.style.display = 'none';
-  var st = document.getElementById('pubStatus');
-  if(st){
-    st.className = 'pub-status' + (_pubKind ? ' ' + _pubKind : '');
-    st.textContent = _pubStatus || '';
-    st.style.display = _pubStatus ? 'flex' : 'none';
-  }
-  var sw = document.getElementById('pubSwitch');
-  if(sw){
-    var has = false;
-    try{ has = !!(auth && auth.currentUser); }catch(e){ has = false; }
-    sw.style.display = has ? 'inline-flex' : 'none';
-  }
-  var vb = document.getElementById('pubVer');
-  if(vb) vb.textContent = 'v' + PO_VERSION;
+/* ===================== v1.21: 둘러보기 모드 + 이메일 한 칸 입장 =====================
+   ① 입장 전에는 비서실 레이아웃 셸(탭·오피스맵·회의실 골격)만 보이고 내용은 가림 처리한다.
+      - 대회의실(hall)·메모·일정·참여인원 구독은 절대 둘러보기에서 시작하지 않고, 승인 후 mountApp() 에서만 시작한다.
+      - AI비서 전용방(ai_room)은 기존처럼 대장님만 구독한다(비대장·비로그인에는 존재 자체가 안 보인다).
+      - 공지사항(office/notice)만 둘러보기에서도 읽는다.
+   ② [입장하기] → 이메일 한 칸 → 승인된 이메일이면 자동 입장 / 처음 이메일이면 대장님 승인 대기(실시간)
+   ③ 대장님 이메일은 서버(RTDB 보안 규칙)가 검증하는 인증번호까지 맞아야 대장 권한이 된다.
+      클라이언트는 approvedEmails 를 읽지 않는다(이메일 오라클 제거) — approved/$uid 쓰기 시도로 판정한다. */
+var OWNER_EMAIL_HASH = (ALLOWED_EMAIL_HASHES && ALLOWED_EMAIL_HASHES[0]) || '';
+var _entryBusy = false, _anonTried = false, _authBoot = true;
+
+function poEl(id){ return document.getElementById(id); }
+
+/* 입장 전·로그아웃 뒤에는 화면에 남은 비서실 데이터를 모두 비운다(가림은 보안이 아니므로 실제로 지운다) */
+function clearOfficeState(){
+  state.messages = { hall: [], ai_room: [] };
+  state.notes = {}; state.trials = {}; state.schedule = null;
+  state.assistants = {}; state.joinRequests = { joinReqSection: null };
+  state.room = 'hall'; state.view = 'map';
+  try{
+    renderMap(); renderSenders(); renderChat(); renderNotes(); renderTrials();
+    renderAssistants(); renderWeekSchedule();
+  }catch(e){}
+}
+
+function showBrowse(){
+  detachAll();                       /* 둘러보기에서는 어떤 구독도 유지하지 않는다 */
+  state.isOwner = false; state.selfProfile = null; state.sender = 'me';
+  clearOfficeState();
+  document.body.classList.add('browse-mode');
+  var b = poEl('browse'); if(b) b.style.display = 'flex';
+  var appEl = document.querySelector('.app'); if(appEl) appEl.setAttribute('aria-hidden', 'true');
+  var vb = poEl('pubVer'); if(vb) vb.textContent = 'v' + PO_VERSION;
+  try{ buildTabs(); }catch(e){}    /* 레이아웃 셸(탭)만 그려 둔다 */
+  try{ setConn(false); }catch(e){}
   renderPublicNotice();
+  loadPublicNotice();
 }
-function hidePublic(){
-  _pubStatus = ''; _pubKind = '';
-  document.body.classList.remove('public-mode');
-  var p = document.getElementById('pub');
-  if(p) p.style.display = 'none';
-  var st = document.getElementById('pubStatus');
-  if(st){ st.textContent = ''; st.style.display = 'none'; }
+function hideBrowse(){
+  document.body.classList.remove('browse-mode');
+  var b = poEl('browse'); if(b) b.style.display = 'none';
+  var appEl = document.querySelector('.app'); if(appEl) appEl.removeAttribute('aria-hidden');
 }
+function setBrowseMsg(msg, kind){
+  var box = poEl('bwStatus');
+  if(!box) return;
+  box.className = 'bw-status' + (kind ? ' ' + kind : '');
+  box.textContent = msg || '';
+  box.style.display = msg ? 'flex' : 'none';
+}
+/* 로그인 세션이 없는 상태 — 둘러보기로 보이고, 공지 읽기용 익명 세션을 한 번 연다 */
+function noUserBrowse(){
+  state.isOwner = false; state.selfProfile = null; state.sender = 'me';
+  showBrowse();
+  if(!_anonTried){ _anonTried = true; ensureAnon(); }
+}
+
+function openEntry(){
+  var e = poEl('entry'); if(!e) return;
+  var emEl = poEl('enEmail');
+  if(emEl){ emEl.value = ''; try{ emEl.value = localStorage.getItem('po_guest_email') || ''; }catch(err){} }
+  var pb = poEl('enPinBox'); if(pb) pb.hidden = true;
+  var pinEl = poEl('enPin'); if(pinEl) pinEl.value = '';
+  var er = poEl('enErr'); if(er){ er.style.display = 'none'; er.textContent = ''; }
+  entryPanel('form');
+  e.style.display = 'flex';
+  setTimeout(function(){
+    try{ if(emEl && !emEl.value) emEl.focus(); }catch(err){}
+  }, 100);
+}
+function closeEntry(){ var e = poEl('entry'); if(e) e.style.display = 'none'; }
+function entryPanel(which){
+  [['enForm','form'], ['enWait','wait'], ['enDenied','denied']].forEach(function(p){
+    var n = poEl(p[0]); if(n) n.hidden = (p[1] !== which);
+  });
+}
+function entryErr(msg){
+  var er = poEl('enErr'); if(!er) return;
+  er.textContent = msg || '';
+  er.style.display = msg ? 'block' : 'none';
+}
+function setEntryBusy(on){
+  var go = poEl('enGo'); if(!go) return;
+  go.disabled = !!on;
+  go.textContent = on ? '확인 중…' : '입장';
+}
+/* 익명 세션 보장 — 둘러보기·입장 모두 익명 Auth(auth != null) 위에서 동작한다 */
+/* v1.21: 웹·홈화면앱(PWA)에서 새로고침·재실행 때 로그인이 풀리는 문제 대책 —
+   ① setPersistence(LOCAL)을 명시해 세션을 기기에 남긴다(실패하면 기본 동작으로 폴백).
+   ② 익명 세션이 복원되기 전 null 콜백이 와도 바로 둘러보기로 보내지 않고 잠깐 기다린다.
+   ③ 그래도 세션이 없으면 기기에 남긴 승인 이메일로 조용히 다시 입장한다. */
+var _persistReady = null;
+function ensurePersistence(){
+  if(_persistReady) return _persistReady;
+  _persistReady = new Promise(function(res){
+    try{
+      if(!auth || !firebase.auth.Auth || !firebase.auth.Auth.Persistence) return res(false);
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){ res(true); }, function(){ res(false); });
+    }catch(e){ res(false); }
+  });
+  return _persistReady;
+}
+function ensureAnon(){
+  return new Promise(function(res){
+    if(!auth) return res(null);
+    if(auth.currentUser) return res(auth.currentUser);
+    var done = false;
+    var t = setTimeout(function(){ if(!done){ done = true; res(auth.currentUser || null); } }, 9000);
+    ensurePersistence().then(function(){
+      auth.signInAnonymously().then(function(c){
+        if(done) return; done = true; clearTimeout(t);
+        res((c && c.user) || auth.currentUser || null);
+      }).catch(function(){
+        if(done) return; done = true; clearTimeout(t);
+        res(null);
+      });
+    });
+  });
+}
+
+/* 승인 대기 — 대장님이 승인하면 새로고침 없이 바로 들어간다 */
+function startApprovalWatch(uid){
+  if(!db || !uid) return;
+  if(_apprRef){ try{ _apprRef.off(); }catch(e){} }
+  _apprRef = db.ref('office/approved/' + uid);
+  _apprRef.on('value', function(snap){
+    var v = snap.val();
+    if(v && v.approved === true){ enterOffice(v, uid); }
+    else if(v && v.approved === false){
+      entryPanel('denied');
+      try{ detachAll(); }catch(e){}
+    }
+  });
+}
+async function sendJoinRequest(uid, eh, em, nm){
+  try{
+    await db.ref('office/joinRequests/' + uid).set({
+      uid: uid, emailHash: eh, maskedEmail: maskEmail(em), name: nm, roleHint: '사원',
+      status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
+    });
+  }catch(e){}
+}
+/* 입장 완료 — 승인 정보로 화면을 열고 구독은 여기(mountApp)에서 시작한다 */
+function enterOffice(rec, uid){
+  var theUid = uid || ((auth && auth.currentUser && auth.currentUser.uid) || '');
+  var promoted = !!(rec && rec.isOwner === true);
+  state.isOwner = promoted;
+  state.selfProfile = promoted ? null : {
+    id: theUid, name: (rec && rec.name) || '참여인원', emoji: '👤',
+    role: (rec && rec.role) || '사원', color: '#2F9E68', maskedEmail: (rec && rec.maskedEmail) || ''
+  };
+  state.sender = promoted ? 'me' : theUid;
+  try{
+    if(promoted){ localStorage.removeItem('po_was_approved'); }
+    else{ localStorage.setItem('po_was_approved', '1'); }
+  }catch(e){}
+  if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
+  closeEntry(); hideBrowse(); setBrowseMsg('');
+  mountApp();
+}
+
+/* v1.21: 세션이 사라졌을 때(웹·PWA 재실행, 저장소 초기화 등) 기기에 남긴 승인 이메일로
+   조용히 다시 들어간다. 대장님 이메일은 인증번호가 필요하므로 대상이 아니다. */
+var _autoTried = false;
+async function autoReenter(uid){
+  var em = '';
+  try{ em = String(localStorage.getItem('po_guest_email') || '').trim().toLowerCase(); }catch(e){}
+  var was = '';
+  try{ was = localStorage.getItem('po_was_approved') || ''; }catch(e){}
+  if(!em || was !== '1') return false;
+  var eh = '';
+  try{ eh = await sha256Hex(em); }catch(e){ return false; }
+  if(!eh || !uid) return false;
+  if(OWNER_EMAIL_HASH && eh === OWNER_EMAIL_HASH) return false;   /* 대장님은 인증번호 필요 */
+  var nm = '';
+  try{ nm = localStorage.getItem('po_guest_name') || ''; }catch(e){}
+  if(!nm) nm = em.split('@')[0];
+  var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
+  try{
+    await db.ref('office/approved/' + uid).set(rec);
+  }catch(e){ return false; }
+  setBrowseMsg('이 기기에서 다시 들어가는 중이에요…', 'pending');
+  enterOffice(rec, uid);
+  return true;
+}
+
+async function doEnter(){
+  if(_entryBusy) return;
+  var emEl = poEl('enEmail');
+  entryErr('');
+  var em = String((emEl && emEl.value) || '').trim().toLowerCase();
+  if(!em || em.indexOf('@') < 1 || em.indexOf('.') < 1){
+    entryErr('이메일을 정확히 입력해 주세요.');
+    try{ emEl.focus(); }catch(e){}
+    return;
+  }
+  var eh = '';
+  try{ eh = await sha256Hex(em); }catch(e){}
+  if(!eh){ entryErr('잠시 뒤 다시 시도해 주세요.'); return; }
+  var ownerEmail = !!(OWNER_EMAIL_HASH && eh === OWNER_EMAIL_HASH);
+  var pin = '';
+  if(ownerEmail){
+    var pb = poEl('enPinBox'); if(pb) pb.hidden = false;
+    var pinEl = poEl('enPin');
+    pin = String((pinEl && pinEl.value) || '').trim();
+    if(!pin){ entryErr('대장 인증번호를 입력해 주세요.'); try{ pinEl.focus(); }catch(e){} return; }
+  }
+  _entryBusy = true;
+  setEntryBusy(true);
+  try{
+    var u = await ensureAnon();
+    var uid = (u && u.uid) || '';
+    if(!uid){ entryErr('연결이 잠깐 끊겼어요. 다시 시도해 주세요.'); return; }
+    /* 거절된 기기는 대기 없이 바로 안내한다 */
+    var pre = null;
+    try{ pre = (await db.ref('office/approved/' + uid).once('value')).val(); }catch(e){ pre = null; }
+    if(pre && pre.approved === false && !ownerEmail){ entryPanel('denied'); return; }
+    /* 대장님: 서버가 대조하는 인증번호 챌린지 (규칙이 office/ownerGate/pinHash 와 비교) */
+    if(ownerEmail){
+      var ph = '';
+      try{ ph = await sha256Raw(pin); }catch(e){ ph = ''; }
+      try{
+        await db.ref('office/ownerVerify/' + uid).set({ h: ph, ts: firebase.database.ServerValue.TIMESTAMP });
+      }catch(err){
+        entryErr('대장 인증번호가 맞지 않아요. 다시 확인해 주세요.');
+        return;
+      }
+    }
+    var nm = '';
+    try{ nm = localStorage.getItem('po_guest_name') || ''; }catch(e){}
+    if(!nm) nm = em.split('@')[0];
+    var rec = {
+      approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm,
+      role: ownerEmail ? '대장' : '사원', isOwner: !!ownerEmail,
+      ts: firebase.database.ServerValue.TIMESTAMP
+    };
+    try{
+      await db.ref('office/approved/' + uid).set(rec);
+    }catch(err){
+      var code = (err && err.code) || '';
+      if(ownerEmail){ entryErr('대장 정보를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      if(code !== 'PERMISSION_DENIED') throw err;
+      /* 승인 목록에 없는 이메일 — 대장님 승인 요청으로 넘긴다 */
+      await sendJoinRequest(uid, eh, em, nm);
+      var wm = poEl('enWaitMail'); if(wm) wm.textContent = maskEmail(em) + ' · ' + nm;
+      entryPanel('wait');
+      startApprovalWatch(uid);
+      return;
+    }
+    try{ localStorage.setItem('po_guest_email', em); }catch(e){}
+    enterOffice(rec, uid);
+  }catch(err){
+    entryErr('입장하지 못했어요: ' + ((err && err.message) || '잠시 뒤 다시 시도해 주세요.'));
+  }finally{
+    _entryBusy = false;
+    setEntryBusy(false);
+  }
+}
+
 /* 로그인 전(미인증)에는 RTDB 규칙에 막힐 수 있으므로 실패해도 조용히 기본 공지를 그대로 둔다 */
 function loadPublicNotice(){
   try{
@@ -5270,6 +5557,13 @@ function bindTrials(){
 }
 
 /* ===================== 프로필 · 로그아웃 · 탈퇴 ===================== */
+/* v1.21: 입장·퇴장·로그아웃 안내문(옛 버전이 남긴 글 포함)은 대회의실 화면에서 보이지 않게 한다.
+   대장님 지시 -P8NW9hCW7CaVusDl0Hg — 앞으로도 자동으로 쓰지 않는다. */
+var _PO_PRESENCE_PAT = /(입장|퇴장|로그아웃)\s*(했습니다|하셨습니다)/;
+function isPresenceMsg(m){
+  if(!m || typeof m !== 'object') return false;
+  return !!(m.sys && _PO_PRESENCE_PAT.test(String(m.text || '')));
+}
 function postSystem(text){
   if(!db) return Promise.resolve();
   try{
@@ -5365,9 +5659,9 @@ function saveNickname(){
 function doLogout(){
   askConfirm('로그아웃할까요?', function(){
     var nm = senderById().name || '참여인원';
-    postSystem(nm + '님이 로그아웃했습니다');
-    try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); }catch(e){}
+    try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_was_approved'); }catch(e){}
     if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
+    _anonTried = false;
     state.isOwner = false;
     state.selfProfile = null;
     detachAll();
@@ -5387,8 +5681,9 @@ function doLeave(){
         try{ await postSystem(nm + '님이 탈퇴했습니다'); }catch(e){}
         try{ if(uid) await db.ref('office/approved/' + uid).remove(); }catch(e){}
         try{ if(uid) await db.ref('office/assistants/' + uid).remove(); }catch(e){}
-        try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_nickname'); }catch(e){}
+        try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_nickname'); localStorage.removeItem('po_was_approved'); }catch(e){}
         if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
+        _anonTried = false;
         state.isOwner = false;
         state.selfProfile = null;
         detachAll();
@@ -5414,6 +5709,12 @@ function setConn(ok){
 /* 간단한 SHA-256 hex (허용 계정 목록을 평문으로 공개하지 않기 위해) */
 function sha256Hex(str){
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str).trim().toLowerCase())).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+  });
+}
+/* v1.21: 대장 인증번호용 — 소문자·trim 없이다. 입력한 그대로 해시한다 */
+function sha256Raw(str){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str))).then(function(buf){
     return Array.prototype.map.call(new Uint8Array(buf), function(b){ return b.toString(16).padStart(2,'0'); }).join('');
   });
 }
@@ -5608,7 +5909,7 @@ function notifyArrival(r, who, preview, jump){
 }
 function onRoomMessages(r, s){
   var list = listify(s.val()).filter(function(m){
-    return m && typeof m === 'object' && (m.text || m.files || m.sys);   /* v1.4: 비정상 항목 무시 */
+    return m && typeof m === 'object' && (m.text || m.files || m.sys) && !isPresenceMsg(m);   /* v1.4: 비정상 항목 무시 · v1.21: 입장·퇴장 안내문은 화면에서 감춘다 */
   }).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   state.messages[r] = list;
   if(typeof _pushWidget === 'function'){ try{ _pushWidget(); }catch(e){} }
@@ -5668,17 +5969,10 @@ function onRoomMessages(r, s){
 }
 function mountApp(){
   detachAll();
-  hidePublic();
+  hideBrowse();
+  closeEntry();
   pushThemeToAndroid();
-  try{
-    var _uid = (state.selfProfile && state.selfProfile.id) || 'owner';
-    var _last = +(localStorage.getItem('po_enter_at_' + _uid) || 0);
-    if(Date.now() - _last > 6 * 60 * 60 * 1000){
-      localStorage.setItem('po_enter_at_' + _uid, String(Date.now()));
-      var _nm = senderById().name || '참여인원';
-      setTimeout(function(){ postSystem(_nm + '님이 입장했습니다'); }, 1200);
-    }
-  }catch(e){}
+  /* v1.21: 입장 안내 시스템 메시지는 더 이상 남기지 않는다 (대장님 지시 -P8NW9hCW7CaVusDl0Hg) */
   if($('#teamActions')) $('#teamActions').style.display = state.isOwner ? 'flex' : 'none';
   if(!state.isOwner){
     if($('#addAstCard')) $('#addAstCard').style.display = 'none';
@@ -5760,109 +6054,36 @@ function mountApp(){
   db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
 }
 
-function showGate(mode, err){
-  var g = $('#gate');
-  g.style.display = 'flex';
-  var inWebView = /; wv\)/i.test(navigator.userAgent || '');
-  $('#gateSignIn').style.display = (mode === 'signin' && !inWebView) ? 'inline-block' : 'none';
-  $('#gateOther').style.display = (mode === 'denied' || mode === 'pending') ? 'inline-block' : 'none';
-  $('#gateGuestBox').style.display = mode === 'signin' ? 'block' : 'none';
-  var t = $('#gateTitle'), p = $('#gateText'), e = $('#gateErr');
-  e.style.display = 'none';
-  if(mode === 'signin'){
-    t.textContent = 'HO그룹 총괄비서실';
-    p.textContent = '초대받으셨나요? 어떤 이메일(네이버·카카오·구글 등)로든 닉네임과 이메일을 입력해 입장 요청을 보낼 수 있어요. 승인된 Google 계정이면 로그인으로 바로 들어갑니다.';
-  }else if(mode === 'pending'){
-    t.textContent = '입장 승인을 기다리고 있어요';
-    p.textContent = '대장님(상호)이 비서현황에서 승인하면 자동으로 입장됩니다.';
-  }else if(mode === 'denied'){
-    t.textContent = '들어올 수 없는 계정이에요';
-    p.textContent = '대장님이 입장을 거절했거나 접근 권한이 없습니다. 다른 계정으로 다시 로그인해 주세요.';
-  }else if(mode === 'error'){
-    t.textContent = '로그인에 문제가 생겼어요';
-    p.textContent = '잠시 후 다시 시도해 주세요.';
-  }else{
-    t.textContent = 'HO그룹 총괄비서실';
-    p.textContent = '확인하고 있어요…';
-  }
-  if(err){ e.textContent = err; e.style.display = 'block'; }
-}
-function hideGate(){ $('#gate').style.display = 'none'; }
-
-function doGoogleSignIn(){
-  var provider = new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  auth.signInWithPopup(provider).catch(function(err){
-    var code = (err && err.code) || '';
-    /* v1.9: 로그인 창을 그냥 닫은 경우에는 오류 화면 대신 공지사항 화면으로 돌아간다 */
-    if(code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request'){
-      showPublic();
-      return;
-    }
-    if(code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment'){
-      auth.signInWithRedirect(provider).catch(function(e2){ showGate('error', (e2 && e2.message) || ''); });
-      return;
-    }
-    showGate('error', (err && err.message) || '로그인 실패');
-  });
-}
-
 function start(){
-  /* v1.9: 입장 승인 전에는 내부 탭을 그리지 않는다 — 탭은 승인 후 mountApp()에서 생성 */
+  /* v1.21: 입장 전에는 비서실 레이아웃 셸만 보이는 둘러보기 모드로 시작한다.
+     탭·회의실·메모·일정 구독은 승인 후 mountApp()에서만 시작한다(둘러보기 구독 금지). */
   renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes();
   setConn(false);
   renderPublicNotice();
-  showPublic('', '');
-  showGate('loading');
-  $('#gateSignIn').addEventListener('click', doGoogleSignIn);
-  /* v1.9: 공지 전용 화면의 버튼 → 로그인/입장 요청 게이트로 */
-  if($('#pubLogin')) $('#pubLogin').addEventListener('click', function(){ showGate('signin'); });
-  if($('#pubJoin')) $('#pubJoin').addEventListener('click', function(){
-    showGate('signin');
-    setTimeout(function(){ var n = $('#gateGuestName'); if(n) n.focus(); }, 80);
+  showBrowse();
+  /* [입장하기] → 이메일 한 칸 → 바로 입장 / 대장 승인 대기 */
+  if($('#bwEnter')) $('#bwEnter').addEventListener('click', openEntry);
+  if($('#bwNoticeBtn')) $('#bwNoticeBtn').addEventListener('click', function(){
+    var box = poEl('bwNoticeBox'); if(!box) return;
+    var on = box.hidden;
+    box.hidden = !on;
+    this.setAttribute('aria-expanded', on ? 'true' : 'false');
+    this.textContent = on ? '📢 공지사항 접기' : '📢 공지사항 보기';
+    if(on) renderPublicNotice();
   });
-  if($('#pubSwitch')) $('#pubSwitch').addEventListener('click', function(){
-    try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); }catch(e){}
-    if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
-    try{ auth.signOut(); }catch(e){}
-    showPublic('', '');
+  if($('#enClose')) $('#enClose').addEventListener('click', closeEntry);
+  if($('#enGo')) $('#enGo').addEventListener('click', doEnter);
+  if($('#enWaitBack')) $('#enWaitBack').addEventListener('click', function(){
+    /* 대기 감시는 그대로 두고 화면만 닫는다 — 승인되면 자동으로 들어간다 */
+    setBrowseMsg('대장님 승인을 기다리는 중이에요. 승인되면 자동으로 들어갑니다.', 'pending');
+    closeEntry();
   });
-  if($('#gatePubBtn')) $('#gatePubBtn').addEventListener('click', function(){ showPublic(); });
-  $('#gateEmailJoin').addEventListener('click', async function(){
-    var nm = ($('#gateGuestName').value || '').trim();
-    var em = ($('#gateGuestEmail').value || '').trim();
-    if(!nm){ $('#gateGuestName').focus(); toast('닉네임을 입력하세요'); return; }
-    if(!em || em.indexOf('@') === -1){ $('#gateGuestEmail').focus(); toast('올바른 이메일을 입력하세요'); return; }
-    try{
-      localStorage.setItem('po_guest_name', nm);
-      localStorage.setItem('po_guest_email', em);
-    }catch(e){}
-    showGate('loading');
-    try{
-      await auth.signInAnonymously();
-    }catch(err){
-      showGate('error', '입장 요청 실패: ' + ((err && err.message) || err));
-    }
+  if($('#enDeniedBack')) $('#enDeniedBack').addEventListener('click', closeEntry);
+  ['enEmail', 'enPin'].forEach(function(eid){
+    var f = poEl(eid);
+    if(f) f.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); doEnter(); } });
   });
-  $('#gateExistingLogin').addEventListener('click', async function(){
-    var em = ($('#gateGuestEmail').value || '').trim().toLowerCase();
-    if(!em || em.indexOf('@') === -1){ $('#gateGuestEmail').focus(); toast('기존에 승인받은 이메일을 입력하세요'); return; }
-    try{
-      localStorage.setItem('po_guest_email', em);
-      localStorage.removeItem('po_guest_name');
-    }catch(e){}
-    showGate('loading');
-    try{
-      await auth.signInAnonymously();
-    }catch(err){
-      showGate('error', '로그인 실패: ' + ((err && err.message) || err));
-    }
-  });
-  $('#gateOther').addEventListener('click', function(){
-    try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); }catch(e){}
-    if(_apprRef){ _apprRef.off(); _apprRef = null; }
-    auth.signOut();
-  });
+  $('#profileBtn').addEventListener('click', openProfile);
   $('#profileBtn').addEventListener('click', openProfile);
   $('#pfSave').addEventListener('click', saveNickname);
   $('#pfLogout').addEventListener('click', doLogout);
@@ -6032,86 +6253,59 @@ function start(){
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
     auth = firebase.auth();
+    ensurePersistence();   /* v1.21: 기기에 세션을 남긴다(웹·PWA 재실행 시 로그인 풀림 방지) */
     loadPublicNotice();   /* v1.9: 로그인 전에도 office/notice를 한 번 읽어 본다 (막히면 기본 공지 유지) */
   }catch(e){
-    showGate('error', '초기화 실패: ' + (e && e.message ? e.message : e));
+    showBrowse();
+    setBrowseMsg('연결에 문제가 생겼어요. 잠시 뒤 다시 열어 주세요.', 'denied');
     return;
   }
   auth.onAuthStateChanged(async function(user){
     if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
     if(!user){
-      state.isOwner = false;
-      setConn(false);
-      showPublic('', '');
-      return;
-    }
-    var isOwner = false;
-    try{
-      var h = await sha256Hex(user.email || '');
-      isOwner = ALLOWED_EMAIL_HASHES.indexOf(h) !== -1;
-    }catch(e){ isOwner = false; }
-    state.isOwner = isOwner;
-    if(isOwner){
-      state.selfProfile = null;
-      state.sender = 'me';
-      hideGate();
-      hidePublic();
-      mountApp();
-      return;
-    }
-    var qp = new URLSearchParams(location.search);
-    var savedName = '', savedEmail = '';
-    try{ savedName = localStorage.getItem('po_guest_name') || ''; savedEmail = localStorage.getItem('po_guest_email') || ''; }catch(e){}
-    var guestName = savedName || ($('#gateGuestName') && $('#gateGuestName').value.trim()) || qp.get('name') || user.displayName || (user.email || '새 인원').split('@')[0];
-    var guestEmail = user.email || savedEmail || ($('#gateGuestEmail') && $('#gateGuestEmail').value.trim()) || '';
-    var roleHint = ($('#gateGuestRole') && $('#gateGuestRole').value) || qp.get('role') || '사원';
-    _apprRef = db.ref('office/approved/' + user.uid);
-    _apprRef.on('value', async function(snap){
-      var v = snap.val();
-      if(v && v.approved === true){
-        var promotedOwner = v.isOwner === true;
-        state.isOwner = promotedOwner;
-        state.selfProfile = promotedOwner ? null : { id: user.uid, name: v.name || guestName, emoji: '👤', role: v.role || roleHint, color: '#2F9E68', maskedEmail: v.maskedEmail || '' };
-        state.sender = promotedOwner ? 'me' : user.uid;
-        hideGate();
-        hidePublic();
-        mountApp();
-      }else if(v && v.approved === false){
-        setConn(false);
-        detachAll();
-        showPublic('입장이 거절되었거나 접근 권한이 없는 계정이에요. 다른 계정으로 다시 시도해 주세요.', 'denied');
-      }else{
-        if(_leaving){ try{ auth.signOut(); }catch(e){} return; }
-        var normEm = (guestEmail || '').trim().toLowerCase();
-        var eh = '';
-        var me = normEm ? maskEmail(normEm) : '';
-        if(normEm){
-          try{ eh = await sha256Hex(normEm); }catch(e){}
-        }
-        if(eh){
-          try{
-            var eSnap = await db.ref('office/approvedEmails/' + eh).once('value');
-            var ev = eSnap.val();
-            if(ev && ev.approved === true){
-              await db.ref('office/approved/' + user.uid).set({
-                approved: true, emailHash: eh, maskedEmail: ev.maskedEmail || me,
-                name: ev.name || guestName, role: ev.role || roleHint,
-                isOwner: ev.isOwner === true,
-                ts: firebase.database.ServerValue.TIMESTAMP
-              });
-              return;
-            }
-          }catch(e){}
-        }
-        db.ref('office/joinRequests/' + user.uid).set({
-          uid: user.uid, emailHash: eh, maskedEmail: me, name: guestName, roleHint: roleHint,
-          status: 'pending', ts: firebase.database.ServerValue.TIMESTAMP
-        }).catch(function(){});
-        setConn(false);
-        detachAll();
-        showPublic('입장 요청을 보냈어요. 대장님이 승인하면 자동으로 들어갑니다.' + (guestName ? (' (요청 닉네임: ' + guestName + ')') : ''), 'pending');
+      /* v1.21: 세션 복원이 끝나기 전에 오는 첫 null 콜백에 바로 둘러보기로 튕기지 않는다 */
+      if(_authBoot){
+        _authBoot = false;
+        setTimeout(function(){
+          if(auth && auth.currentUser) return;   /* 복원됨 — 다음 콜백이 처리한다 */
+          noUserBrowse();
+        }, 1500);
+        return;
       }
-    });
+      noUserBrowse();
+      return;
+    }
+    _authBoot = false;
+    /* 대장님이 예전에 Google로 로그인해 둔 기존 기기 세션은 그대로 대장으로 인정한다(기존 세션 유지) */
+    var gmail = String(user.email || '').trim().toLowerCase();
+    if(gmail){
+      var gh = '';
+      try{ gh = await sha256Hex(gmail); }catch(e){}
+      if(gh && ALLOWED_EMAIL_HASHES.indexOf(gh) !== -1){
+        state.isOwner = true; state.selfProfile = null; state.sender = 'me';
+        closeEntry(); hideBrowse();
+        mountApp();
+        return;
+      }
+    }
+    /* 승인 여부는 본인 approved/$uid 로만 확인한다 — approvedEmails 는 읽지 않는다(이메일 오라클 제거) */
+    var v = null;
+    try{ v = (await db.ref('office/approved/' + user.uid).once('value')).val(); }catch(e){ v = null; }
+    if(v && v.approved === true){ enterOffice(v, user.uid); return; }
+    if(v && v.approved === false){ showBrowse(); return; }
+    /* 이미 대기 중인 요청이 있으면 대기 화면을 유지한다 */
+    var jv = null;
+    try{ jv = (await db.ref('office/joinRequests/' + user.uid).once('value')).val(); }catch(e){ jv = null; }
+    if(jv && jv.status === 'pending'){
+      showBrowse(); openEntry(); entryPanel('wait');
+      var wm = poEl('enWaitMail');
+      if(wm) wm.textContent = (jv.maskedEmail || '') + (jv.name ? (' · ' + jv.name) : '');
+      startApprovalWatch(user.uid);
+      return;
+    }
+    showBrowse();
+    /* v1.21: 기기에 남긴 승인 이메일이 있으면 조용히 재입장을 시도한다(웹·PWA 재실행 후 로그인 풀림 보완) */
+    if(!_autoTried){ _autoTried = true; try{ await autoReenter(user.uid); }catch(e){} }
   });
 }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
