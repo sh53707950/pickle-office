@@ -1125,6 +1125,22 @@ body.public-mode .app{display:none}
 .setopt .so-ck{flex:0 0 auto;font-size:13px;font-weight:900;color:var(--t-1f7a50);opacity:0}
 .setopt.on{border-color:var(--l-cbe9d7);background:var(--s-e7f5ec)}
 .setopt.on .so-ck{opacity:1}
+/* v1.22: 🔑 대장 입장번호 변경 — 설정 화면 안, 대장 전용 */
+.setpin{display:block;width:100%;border:1px solid var(--line);background:var(--s-fffdf8);border-radius:12px;padding:11px 12px;
+  font:inherit;font-size:14px;font-weight:800;color:var(--t-3f2e1e);letter-spacing:.14em;margin-top:6px;text-align:left}
+.setpin:focus{outline:none;border-color:var(--l-ddbf9c);box-shadow:0 0 0 3px rgba(221,191,156,.22)}
+.setpin::placeholder{color:var(--t-bfb0a0);font-weight:700;letter-spacing:0}
+.setpl{font-size:11.5px;font-weight:900;color:var(--t-7a5a2b);margin-top:9px;line-height:1.4}
+.setpl.first{margin-top:0}
+.setgo{display:block;width:100%;margin-top:11px;border:0;border-radius:12px;padding:12px 10px;font:inherit;font-size:13.5px;
+  font-weight:900;color:var(--t-fff);cursor:pointer;background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));
+  box-shadow:0 4px 12px rgba(139,74,38,.22)}
+.setgo[disabled]{opacity:.62;cursor:default;box-shadow:none}
+.setmsg{display:none;margin-top:9px;font-size:11.5px;font-weight:800;line-height:1.5;border-radius:10px;padding:8px 10px;word-break:break-word}
+.setmsg.on{display:block}
+.setmsg.ok{color:var(--t-1f7a50);background:var(--s-e7f5ec);border:1px solid var(--l-cbe9d7)}
+.setmsg.err{color:var(--t-b33b2e);background:var(--s-fbedec);border:1px solid var(--l-f0c9c4)}
+.setmsg.info{color:var(--t-7a5a2b);background:var(--s-fffbf2);border:1px dashed var(--l-f0e3d0)}
 .poSwitch{position:relative;flex:0 0 auto;width:52px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--s-f3ebdf);cursor:pointer;padding:0;transition:background .15s}
 .poSwitch .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--s-fff);box-shadow:0 1px 4px rgba(139,79,41,.28);transition:left .15s}
 .poSwitch.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent}
@@ -1138,7 +1154,7 @@ body.public-mode .app{display:none}
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.21</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.22</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1252,7 +1268,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.21 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.22 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1339,18 +1355,18 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.21 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.22 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
     <section class="view" id="view-settings">
       <div class="banner" style="padding:14px 15px">
         <h1 style="font-size:16px;margin:2px 0 3px">⚙️ 설정</h1>
-        <p>링크를 열 브라우저와 알람 소리를 여기서 정해요. 고른 값은 이 기기에 저장돼 다시 열어도 그대로예요.</p>
+        <p>링크를 열 브라우저와 알람 소리를 여기서 정해요. 대장님은 입장번호도 여기서 바꿀 수 있어요.</p>
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.21 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 v1.22 · 설정은 이 기기에만 저장돼요</div>
     </section>
   </main>
   </div>
@@ -1359,7 +1375,7 @@ body.public-mode .app{display:none}
 <div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
   <div class="bw-card">
     <div class="bw-ava">👑</div>
-    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.21</span></div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.22</span></div>
     <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
     <div class="bw-locked" aria-hidden="true">
       <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
@@ -1375,7 +1391,7 @@ body.public-mode .app{display:none}
         <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
       </div>
     </div>
-    <div class="bw-foot">HO그룹 총괄비서실 v1.21 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
+    <div class="bw-foot">HO그룹 총괄비서실 v1.22 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
@@ -1602,9 +1618,26 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.21';   /* v1.21 — 입장 방법 전면 개편(둘러보기 → [입장하기] → 이메일 한 칸) · 서버 검증 대장 인증번호 · 입장·퇴장 문구 삭제 · 웹/PWA 로그인 유지 */
+var PO_VERSION = '1.22';   /* v1.22 — 설정 → 🔑 대장 입장번호 변경(대장 전용) · 서버 규칙 검증 후 교체 · 안드로이드 앱 v1.22 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v122',
+    version: '1.22',
+    date: '2026-12-09 12:30',
+    registeredAt: 1796787000000,
+    title: 'HO그룹 총괄비서실 v1.22 — 설정 → 🔑 대장 입장번호 변경(대장 전용) · 안드로이드 앱 v1.22',
+    items: [
+      '설정 화면에 「🔑 대장 입장번호 변경」이 생겼어요. 대장님 계정에서만 보이고, 일반 참여자 화면에는 아예 그려지지 않아요.',
+      '현재 입장번호·새 입장번호·새 입장번호 확인 세 칸을 넣고 [입장번호 변경]을 누르면 바뀝니다. 빈 값·확인 불일치·새 번호 4자 미만은 그 자리에서 안내하고 바꾸지 않아요.',
+      '현재 번호는 서버 보안 규칙이 대조해요. 틀리면 「현재 입장번호가 올바르지 않습니다.」만 보이고 아무것도 바뀌지 않습니다(현재 번호는 화면·DB 어디에서도 읽을 수 없고 해시로만 보관).',
+      '바꾼 뒤에는 새 번호로 입장하면 되고, 이미 들어와 있는 기기는 그대로 쓰시면 됩니다. 번호를 잊으면 이 화면에 다시 들어올 수 없으니 꼭 기억해 주세요(잊었을 때는 대장님 확인 뒤 서버 쪽에서 다시 맞춰 드립니다).',
+      '번호는 4자 이상이면 어떤 글자든 되고, 칸에 쓴 공백은 무시해요.',
+      '안드로이드 앱 v1.22(versionCode 21)도 함께 빌드했어요. 아래 「안드로이드 앱 내려받기」로 받아 설치하면 돼요.',
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.22.apk', name: 'HO그룹_총괄비서실_v1.22.apk', size: '약 29KB' }],
+    note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 서명 키가 매 빌드마다 달라 덮어쓰기 설치가 안 되면 기존 앱을 삭제한 뒤 v1.22를 설치해 주세요'
+  },
   {
     id: 'v121',
     version: '1.21',
@@ -2069,6 +2102,15 @@ var PO_SETTINGS = [
     label: '알람 ON/OFF',
     desc: '새 메시지 알림 소리·진동',
     render: poSettingAlarm
+  },
+  {
+    /* v1.22: 대장 전용 — ownerOnly 이므로 일반 참여자의 설정 화면에는 그려지지 않는다(DOM 비노출) */
+    id: 'ownerpin',
+    ic: '🔑',
+    label: '대장 입장번호 변경',
+    desc: '대장님 계정에서만 보여요 · 지금 쓰는 번호를 서버에서 확인한 뒤 새 번호로 바꿉니다',
+    ownerOnly: true,
+    render: poSettingOwnerPin
   }
 ];
 function poBridge(){ try{ return window.AndroidBridge || null; }catch(e){ return null; } }
@@ -2140,6 +2182,122 @@ function poSettingBrowser(box){
     opt(pkg, String(x.label || pkg), (x.def ? '기본 브라우저 · ' : '') + pkg, pkg === cur);
   });
   box.appendChild(el('div', 'setnote', '여기서 고른 브라우저가 회의실·공지의 바깥 링크를 열 때 계속 쓰여요. 앱을 지웠거나 열 수 없으면 시스템 기본 브라우저로 열립니다.'));
+}
+/* ③ 🔑 대장 입장번호 변경 (v1.22) — 대장님(isOwner)에게만 그린다. 비대장은 설정 목록에서 걸러지고, 이 함수도 아무것도 그리지 않는다.
+   office/ownerGate/pinHash 는 .read:false 라 클라이언트가 읽을 수 없다. 그래서 입력한 현재 번호의 SHA-256 을
+   office/ownerVerify/$uid 에 먼저 set() 해서 서버 규칙(.validate: ownerVerify/$uid.h == ownerGate/pinHash)이 대조하게 하고,
+   통과한 뒤에만 pinHash 를 새 해시로 바꾸고 ownerVerify 도 새 해시로 맞춘다(세션 일치). */
+function poSettingOwnerPin(box){
+  if(!box || !state.isOwner) return;
+  function lbi(t, first){
+    var d = el('div', 'setpl' + (first ? ' first' : ''), t);
+    return d;
+  }
+  function mkPin(id, ph, ac){
+    var i = document.createElement('input');
+    i.type = 'password'; i.id = id; i.className = 'setpin';
+    i.placeholder = ph; i.autocomplete = ac; i.spellcheck = false;
+    i.setAttribute('inputmode', 'numeric'); i.setAttribute('aria-label', ph);
+    return i;
+  }
+  var curI = mkPin('poPinCur', '현재 입장번호', 'off');
+  var newI = mkPin('poPinNew', '새 입장번호 (4자 이상)', 'new-password');
+  var cnfI = mkPin('poPinCf', '새 입장번호 확인', 'new-password');
+  var go = el('button', 'setgo', '입장번호 변경');
+  go.type = 'button';
+  var msg = el('div', 'setmsg');
+  msg.setAttribute('role', 'status');
+  msg.setAttribute('aria-live', 'polite');
+  box.appendChild(lbi('현재 입장번호', true)); box.appendChild(curI);
+  box.appendChild(lbi('새 입장번호')); box.appendChild(newI);
+  box.appendChild(lbi('새 입장번호 확인')); box.appendChild(cnfI);
+  box.appendChild(go); box.appendChild(msg);
+  box.appendChild(el('div', 'setnote', '바꾸면 다음 입장부터 새 번호를 써야 해요. 이미 들어와 있는 기기는 그대로 쓰시면 됩니다. 번호는 해시로만 저장돼 화면이나 DB에서 읽을 수 없어요.'));
+
+  var busy = false;
+  function say(kind, text){ msg.className = 'setmsg on ' + kind; msg.textContent = text; }
+  function wipe(){ curI.value = ''; newI.value = ''; cnfI.value = ''; }
+  function squash(v){ return String(v == null ? '' : v).replace(/\s+/g, ''); }
+  function wait(i){ return new Promise(function(r){ setTimeout(r, 350 + i * 700); }); }
+  /* ownerVerify/$uid — 규칙 .validate 가 pinHash 와 대조한다. PERMISSION_DENIED 는 ‘번호 불일치’ 또는 ‘인증 늦음’이므로 몇 번 더 시도해 본다. */
+  async function putVerify(uid, hash){
+    var last = null;
+    for(var i = 0; i < 3; i++){
+      try{
+        await poSet('office/ownerVerify/' + uid, { h: hash, ts: firebase.database.ServerValue.TIMESTAMP }, 9000);
+        return null;
+      }catch(e){
+        last = e;
+        var code = (e && e.code) || '';
+        if(code !== 'PERMISSION_DENIED' && code !== 'TIMEOUT') return e;
+        if(i === 2) break;
+        await wait(i);
+        try{ await waitDbAuth(uid, 3000); }catch(e2){}
+      }
+    }
+    return last || new Error('verify');
+  }
+  /* ownerGate/pinHash — 대장이면 쓰기 권한이 있고 검증 규칙은 없다. 재시도는 같은 값이라 안전하다. */
+  async function putPinHash(uid, hash){
+    var last = null;
+    for(var i = 0; i < 3; i++){
+      try{
+        await poSet('office/ownerGate/pinHash', hash, 9000);
+        return null;
+      }catch(e){
+        last = e;
+        var code = (e && e.code) || '';
+        if(code !== 'PERMISSION_DENIED' && code !== 'TIMEOUT') return e;
+        if(i === 2) break;
+        await wait(i);
+        try{ await waitDbAuth(uid, 3000); }catch(e2){}
+      }
+    }
+    return last || new Error('pin');
+  }
+  function codeOf(e){ return (e && e.code) || ''; }
+  go.addEventListener('click', async function(){
+    if(busy) return;
+    var c = squash(curI.value), n1 = squash(newI.value), n2 = squash(cnfI.value);
+    if(!c){ say('err', '현재 입장번호를 입력해 주세요.'); try{ curI.focus(); }catch(e){} return; }
+    if(!n1){ say('err', '새 입장번호를 입력해 주세요.'); try{ newI.focus(); }catch(e){} return; }
+    if(n1.length < 4){ say('err', '새 입장번호는 4자 이상으로 정해 주세요.'); try{ newI.focus(); }catch(e){} return; }
+    if(n1 !== n2){ say('err', '새 입장번호와 확인 값이 달라요. 다시 확인해 주세요.'); try{ cnfI.focus(); }catch(e){} return; }
+    if(!db || !auth || !auth.currentUser){ say('err', '연결이 잠깐 끊겼어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+    busy = true; go.disabled = true; go.textContent = '변경하는 중…';
+    say('info', '현재 입장번호를 확인하는 중이에요…');
+    try{
+      var uid = (auth.currentUser && auth.currentUser.uid) || '';
+      if(!uid) throw new Error('nouid');
+      var hCur = await sha256Raw(c);
+      var vErr = await putVerify(uid, hCur);
+      if(vErr){
+        if(codeOf(vErr) === 'PERMISSION_DENIED'){
+          say('err', '현재 입장번호가 올바르지 않습니다.');
+          curI.value = ''; try{ curI.focus(); }catch(e){}
+          return;
+        }
+        say('err', '연결이 느려 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        return;
+      }
+      say('info', '새 입장번호를 저장하는 중이에요…');
+      var hNew = await sha256Raw(n1);
+      var pErr = await putPinHash(uid, hNew);
+      if(pErr){ say('err', '새 입장번호를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+      var v2Err = await putVerify(uid, hNew);
+      wipe();
+      if(v2Err){
+        say('info', '새 입장번호는 저장됐어요. 다만 이 기기의 확인값을 맞추지 못했으니, 잠시 뒤 앱을 새로 열어 새 번호로 입장해 주세요.');
+        return;
+      }
+      say('ok', '대장 입장번호가 변경되었습니다.');
+      toast('🔑 대장 입장번호를 바꿨어요');
+    }catch(e){
+      say('err', '변경하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }finally{
+      busy = false; go.disabled = false; go.textContent = '입장번호 변경';
+    }
+  });
 }
 function renderSettings(){
   var wrap = $('#settingsList');
