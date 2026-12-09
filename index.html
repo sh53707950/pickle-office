@@ -1145,16 +1145,122 @@ body.public-mode .app{display:none}
 .poSwitch .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--s-fff);box-shadow:0 1px 4px rgba(139,79,41,.28);transition:left .15s}
 .poSwitch.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent}
 .poSwitch.on .kn{left:25px}
+/* ============================================================
+   v1.23 (2026-12-10)
+   ① 초기 로딩 스플래시 — 세션·승인 확인 전에 로그인/둘러보기 화면이 먼저 보이지 않게
+   ② 브리핑 카드 섹션별 더보기/접기
+   ③ 설정 — 대장 로그인 기기 목록 / 화면 회전 토글 / 댓글 항상 닫기
+   ④ 🧮 마진계산기(#view-calc 하위로 완전 스코핑)
+   ============================================================ */
+#poSplash{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:var(--bg);
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));transition:opacity .18s}
+#poSplash .ps-in{display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+#poSplash .ps-logo{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;font-size:27px;
+  background:var(--card2);border:1px solid var(--line);box-shadow:var(--shadow)}
+#poSplash .ps-t{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+#poSplash .ps-s{font-size:11.5px;font-weight:700;color:var(--muted)}
+#poSplash .ps-bar{width:104px;height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:2px}
+#poSplash .ps-bar i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brown2),var(--brown));animation:psSlide 1.1s ease-in-out infinite}
+@keyframes psSlide{0%{transform:translateX(-105%)}100%{transform:translateX(265%)}}
+body:not(.po-boot) #poSplash{display:none}
+body.po-boot{overflow:hidden}
+body.po-boot .app{visibility:hidden}
+body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!important}
+@media (prefers-reduced-motion:reduce){#poSplash .ps-bar i{animation:none;width:100%}}
+/* 브리핑 카드 섹션별 더보기/접기 */
+.po-more{display:block}
+.po-more[hidden]{display:none!important}
+.po-morebtn{display:block;width:100%;margin-top:5px;border:1px dashed var(--line);background:transparent;color:var(--ink2);
+  border-radius:8px;padding:4px 6px;font:inherit;font-size:10.5px;font-weight:900;line-height:1.3;cursor:pointer}
+.po-morebtn:active{background:var(--card2)}
+/* 설정 v1.23 — 로그인 기기 목록 */
+.setdevs{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.setdev{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 10px}
+.setdev.me{border-color:var(--l-cbe9d7);background:var(--greenbg)}
+.setdev .sd-ic{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.setdev .sd-b{min-width:0;flex:1}
+.setdev .sd-n{font-size:12.5px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setdev .sd-n .tagme{display:inline-block;margin-left:5px;font-size:10px;font-weight:900;color:var(--t-1f7a50);background:var(--greenbg);border:1px solid var(--l-cbe9d7);border-radius:99px;padding:1px 6px;vertical-align:middle}
+.setdev .sd-m{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.45;word-break:break-word}
+.setdev .sd-x{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--t-b33b2e);border-radius:9px;padding:5px 7px;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer}
+.setdev .sd-x[disabled]{opacity:.45;cursor:default;color:var(--muted)}
+.setdev .sd-al{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:9px;padding:5px 7px;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer;flex:0 0 auto}
+.setdevs .sd-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.setdevs .sd-tools button{border:1px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:10px;padding:7px 9px;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.setdevs .sd-tools button.on{background:var(--greenbg);border-color:var(--l-cbe9d7);color:var(--t-1f7a50)}
+.setdev-alias{display:flex;gap:6px;margin-top:6px}
+.setdev-alias input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 9px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink)}
+.setdev-alias button{border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:11.5px;font-weight:900;color:var(--t-fff);background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));cursor:pointer}
+/* 화면 회전 토글 (설정) */
+.setrot{display:flex;align-items:center;gap:9px}
+.setrot .sr-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--card2);border:1px solid var(--line)}
+.setrot .sr-b{min-width:0;flex:1}
+.setrot .sr-t{font-size:12.5px;font-weight:900;color:var(--ink)}
+.setrot .sr-s{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+/* ===================== 🧮 마진계산기 (v1.23 시범 탭) =====================
+   원본 v1.8.0 의 :root·전역 선택자(.card/.btn/.chip/.tag/.lbl)를 그대로 쓰지 않고
+   아래 모든 규칙을 #view-calc 하위로만 건다. 색은 기존 테마 변수만 쓴다(다크 모드 대응). */
+#view-calc .mcnav{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}
+#view-calc .mcnav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);
+  border-radius:999px;padding:7px 11px;font:inherit;font-size:12px;font-weight:900;color:var(--ink2);cursor:pointer}
+#view-calc .mcnav button.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent;color:var(--t-fff)}
+#view-calc .mcnav button .badge{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:6px;font-size:9.5px;font-weight:900;color:#fff}
+#view-calc .mcsec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin-top:9px;box-shadow:var(--shadow2)}
+#view-calc .mcsec>.h{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:var(--ink);margin-bottom:7px}
+#view-calc .mcsec>.h .sub{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--muted)}
+#view-calc .mrow{display:flex;align-items:center;gap:8px;padding:5px 0}
+#view-calc .mrow+.mrow{border-top:1px solid var(--line)}
+#view-calc .mrow .lb{min-width:0;flex:1;font-size:12px;font-weight:800;color:var(--ink2);line-height:1.4}
+#view-calc .mrow .lb small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
+#view-calc .mrow .in{flex:0 0 96px;display:flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:5px 7px}
+#view-calc .mrow .in input{width:100%;min-width:0;border:0;background:transparent;font:inherit;font-size:13px;font-weight:900;color:var(--ink);text-align:right;outline:none;padding:0}
+#view-calc .mrow .in span{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--muted)}
+#view-calc .mrow .val{flex:0 0 auto;text-align:right;font-size:12.5px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+#view-calc .mrow.key .val{font-size:14px;color:var(--t-8b4a26)}
+#view-calc .mrow .val.pos{color:var(--t-1f7a50)}
+#view-calc .mrow .val.neg{color:var(--t-b33b2e)}
+/* 라벨 아래에 선택 버튼·셀렉트가 오는 줄 — 좁은 화면에서도 글자가 세로로 눌리지 않게 */
+#view-calc .mrow.stack{flex-direction:column;align-items:stretch;gap:6px}
+#view-calc .mrow.stack .lb{flex:none}
+#view-calc .mrow.stack select{width:100%}
+#view-calc .mcseg{display:flex;gap:5px;flex-wrap:wrap}
+#view-calc .mcseg button{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:900;color:var(--ink2);cursor:pointer;white-space:nowrap;flex:0 0 auto}
+#view-calc .mcseg button.on{background:var(--peach);border-color:var(--l-e7d3b4);color:var(--t-8b4a26)}
+#view-calc select{max-width:100%;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:6px 8px;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink)}
+#view-calc .mcsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+#view-calc .mcsum>div{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:8px 9px;min-width:0}
+#view-calc .mcsum small{display:block;font-size:10px;font-weight:800;color:var(--muted)}
+#view-calc .mcsum b{display:block;font-size:14px;font-weight:900;color:var(--ink);margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+#view-calc .mcsum b.pos{color:var(--t-1f7a50)} #view-calc .mcsum b.neg{color:var(--t-b33b2e)}
+#view-calc .mchint{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.5;margin-top:7px}
+#view-calc .mcerr{font-size:11.5px;font-weight:800;color:var(--t-b33b2e);background:var(--s-fbedec);border:1px solid var(--l-f0c9c4);border-radius:10px;padding:7px 9px;margin-top:6px}
+#view-calc .mcbadge{display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:6px;font-size:9.5px;font-weight:900;color:#fff;padding:0 3px}
+#view-calc .mcfoot{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 4px}
+#view-calc .mcfoot button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:11px;padding:9px 11px;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer}
+#view-calc .mcfoot button.pri{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent;color:var(--t-fff)}
+@media (max-width:380px){
+  #view-calc .mrow .in{flex-basis:82px}
+  #view-calc .mcsum{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 
 </head>
-<body class="browse-mode">
+<body class="po-boot browse-mode">
+<!-- v1.23: 초기 로딩 스플래시 — 세션 복원·승인 확인이 끝나기 전까지 로그인/둘러보기 화면을 보이지 않는다 -->
+<div id="poSplash" role="status" aria-live="polite" aria-label="불러오는 중">
+  <div class="ps-in">
+    <div class="ps-logo">🏛️</div>
+    <div class="ps-t">HO그룹 총괄비서실</div>
+    <div class="ps-s">불러오는 중…</div>
+    <div class="ps-bar"><i></i></div>
+  </div>
+</div>
 <div class="app">
 
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.22</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.23</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1230,7 +1336,7 @@ body.public-mode .app{display:none}
         </div>
         <div class="inputrow" id="inputRow">
           <button class="plusbtn" id="plusBtn" type="button" aria-label="답할 비서·첨부 선택" title="답할 비서·첨부">＋</button>
-          <input type="file" id="fileInput" multiple style="display:none" accept="image/*,video/*,.pdf,.txt,.doc,.docx,.xls,.xlsx,.zip,.apk">
+          <input type="file" id="fileInput" multiple style="display:none" accept="*/*">
           <input type="file" id="mediaInput" multiple style="display:none" accept="image/*,video/*">
           <input type="file" id="cameraInput" style="display:none" accept="image/*" capture="environment">
           <div class="inputbox" id="inputBox">
@@ -1268,7 +1374,7 @@ body.public-mode .app{display:none}
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.22 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.23 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1355,7 +1461,7 @@ body.public-mode .app{display:none}
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.22 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.23 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1366,7 +1472,19 @@ body.public-mode .app{display:none}
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.22 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 v1.23 · 설정은 이 기기에만 저장돼요</div>
+    </section>
+
+    <!-- 7. 🧮 쇼핑몰별 마진계산기 (v1.23 시범 · 대장 전용, 둘러보기 비노출)
+         대장님이 만든 마진계산기 v1.8.0 엔진을 그대로 이식한 정적 섹션입니다.
+         새 메시지가 와도 renderChat() 이 건드리지 않아 입력값이 유지되고,
+         원가·매입처·마진율은 이 기기 localStorage(mc:*)에만 저장됩니다. -->
+    <section class="view" id="view-calc" data-noswipe>
+      <div class="banner" style="padding:12px 14px">
+        <h1 style="font-size:16px;margin:2px 0 3px">🧮 쇼핑몰별 마진계산기</h1>
+        <p>원가·수수료·부가세를 넣으면 목표 마진을 만족하는 판매가를 계산해요. 입력값은 <b>이 기기에만</b> 저장되고 서버로 보내지 않아요.</p>
+      </div>
+      <div class="mcwrap" id="mcWrap" data-noswipe><div class="mchint">계산기를 불러오는 중이에요…</div></div>
     </section>
   </main>
   </div>
@@ -1375,7 +1493,7 @@ body.public-mode .app{display:none}
 <div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
   <div class="bw-card">
     <div class="bw-ava">👑</div>
-    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.22</span></div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.23</span></div>
     <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
     <div class="bw-locked" aria-hidden="true">
       <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
@@ -1391,7 +1509,7 @@ body.public-mode .app{display:none}
         <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
       </div>
     </div>
-    <div class="bw-foot">HO그룹 총괄비서실 v1.22 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
+    <div class="bw-foot">HO그룹 총괄비서실 v1.23 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
@@ -1441,14 +1559,7 @@ body.public-mode .app{display:none}
     <div class="mhead2"><b>👑 프로필 수정</b><button class="mclose" data-close="profileModal">✕</button></div>
     <label class="lbl">닉네임</label>
     <input type="text" id="pfNickname" placeholder="닉네임 (비우면 기본값)" autocomplete="off" maxlength="20">
-    <!-- v1.13: 화면 방향(회전) 설정 — 기기 회전 잠금을 무시하는 브라우저·홈 화면 앱에서 직접 고정 -->
-    <label class="lbl" style="margin-top:12px">화면 방향</label>
-    <select id="pfOrient">
-      <option value="auto">기기 설정 따름 (권장)</option>
-      <option value="portrait">세로 고정</option>
-      <option value="landscape">가로 고정</option>
-    </select>
-    <div class="pf-info" id="pfOrientInfo">기기 회전 잠금을 따르지 않는 브라우저·홈 화면 앱에서는 여기서 화면을 고정할 수 있어요.</div>
+    <!-- v1.23: 화면 방향(회전) 항목은 프로필에서 삭제 — 설정 화면의 [화면 회전] 토글 하나로만 쓴다 -->
     <div class="pf-info" id="pfInfo"></div>
     <div class="mrow"><button class="btn primary" id="pfSave" style="flex:1">저장</button><button class="btn ghost" data-close="profileModal" style="flex:1">닫기</button></div>
     <div class="pf-foot">
@@ -1618,9 +1729,31 @@ body.public-mode .app{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.22';   /* v1.22 — 설정 → 🔑 대장 입장번호 변경(대장 전용) · 서버 규칙 검증 후 교체 · 안드로이드 앱 v1.22 */
+var PO_VERSION = '1.23';   /* v1.23 — 로그인 깜빡임 · 대장 닉네임 고정 · 로그인 기기 목록/강제 로그아웃 · 브리핑 더보기 · 공지 2개 · 🧮 마진계산기 · 안드로이드 앱 v1.23 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v123',
+    version: '1.23',
+    date: '2026-12-10 04:05',
+    registeredAt: 1796930000000,
+    title: 'HO그룹 총괄비서실 v1.23 — 로그인 화면 깜빡임 수정 · 대장 로그인 기기 목록/강제 로그아웃 · 🧮 마진계산기 시범 · 안드로이드 앱 v1.23',
+    items: [
+      'PC·웹 실행 때 로그인 화면이 2~3초 먼저 보이던 현상을 고쳤어요. 세션·승인 확인이 끝날 때까지 불러오는 화면을 유지하고, 비로그인·미승인이 확정된 때만 로그인/둘러보기 화면이 나와요.',
+      '설정에 「📱 로그인 기기 목록」(대장님 전용)이 생겼어요. 지금 쓰는 기기는 「이 기기」로 표시되고 강제 로그아웃 버튼이 잠기며, 다른 기기는 최근 접속 시각을 보고 바로 해제할 수 있어요. 해제된 기기는 그 자리에서 둘러보기로 돌아갑니다. IP·위치 같은 민감정보는 모으지 않아요.',
+      '대장님 닉네임이 새 기기·재설치에서도 「대장」으로 유지돼요(서버에 한 벌만 저장).',
+      '설정에 「💬 댓글 영역 (항상 닫기)」이 생겼어요. 기본은 항상 닫기, 누르면 열기로 바뀌어요. 답장은 계속 말풍선 안 인용으로 보여요.',
+      '한 줄로 붙여 쓴 선택지(예: 1. … 2. …)도 체크박스로 골라 보낼 수 있게 고쳤어요.',
+      '프로필의 화면 방향 항목을 없애고 설정의 「🔄 화면 회전」 토글로 모았어요. 누를 때마다 회전 ↔ 잠금(세로 고정)으로 바뀝니다.',
+      '첨부파일에서 기기의 모든 파일을 고를 수 있어요(안드로이드 앱 포함).',
+      '체험단은 결과 발표일 + 1일이 지난 「미당첨」 신청건만 정리되고, 당첨건은 그대로 남아요.',
+      '브리핑 카드의 각 섹션에 항목이 많으면 「더보기 / 접기」로 펼쳐 볼 수 있어요. 공지사항은 기본 2개만 보이고 나머지는 「더보기」로 펼쳐요.',
+      '🧮 쇼핑몰별 마진계산기(v1.8.0 엔진)를 대장님 전용 탭으로 시범 탑재했어요. 원가·마진율은 이 기기에만 저장되고 서버로 보내지 않으며, 요율 기준일과 요율 직접 수정도 화면에 있어요. 아침에 써 보시고 고칠 점을 알려 주세요.',
+      '안드로이드 앱 v1.23(versionCode 22)도 함께 빌드했어요.',
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.23.apk', name: 'HO그룹_총괄비서실_v1.23.apk', size: '' }],
+    note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 서명 키가 매 빌드마다 달라 덮어쓰기 설치가 안 되면 기존 앱을 삭제한 뒤 v1.23를 설치해 주세요'
+  },
   {
     id: 'v122',
     version: '1.22',
@@ -2051,6 +2184,7 @@ var TABS = [
   {id:'map',   ic:'🗺️', label:'오피스 맵'},
   {id:'chat',  ic:'💬', label:'회의실'},
   {id:'trials',ic:'🧪', label:'체험단'},
+  {id:'calc',  ic:'🧮', label:'마진'},   /* v1.23: 쇼핑몰별 마진계산기 — 대장 전용(PUBLIC_TABS 제외) */
   {id:'team',  ic:'📊', label:'참여인원'},
   {id:'memo',  ic:'📝', label:'메모'},
   {id:'settings', ic:'⚙️', label:'설정'}   /* v1.18: 설정 화면 신설 */
@@ -2104,6 +2238,31 @@ var PO_SETTINGS = [
     label: '알람 ON/OFF',
     desc: '새 메시지 알림 소리·진동',
     render: poSettingAlarm
+  },
+  {
+    /* v1.23: 댓글 영역 — 기본 '항상 닫기', 설정에서 열기/닫기 전환 */
+    id: 'replies',
+    ic: '💬',
+    label: '댓글 영역 (항상 닫기)',
+    desc: '말풍선 아래 댓글을 기본으로 접어 둡니다 · 누르면 열기/닫기 전환',
+    render: poSettingReplies
+  },
+  {
+    /* v1.23: 화면 회전 ↔ 잠금 토글 (프로필 메뉴의 화면방향은 삭제) */
+    id: 'orient',
+    ic: '🔄',
+    label: '화면 회전',
+    desc: '누를 때마다 회전 ↔ 잠금(세로 고정) 전환',
+    render: poSettingOrient
+  },
+  {
+    /* v1.23: 대장 전용 — 로그인 기기 목록·강제 로그아웃 */
+    id: 'devices',
+    ic: '📱',
+    label: '로그인 기기 목록',
+    desc: '대장님 계정에서만 보여요 · 이 기기 표시와 강제 로그아웃',
+    ownerOnly: true,
+    render: poSettingDevices
   },
   {
     /* v1.22: 대장 전용 — ownerOnly 이므로 일반 참여자의 설정 화면에는 그려지지 않는다(DOM 비노출) */
@@ -2307,6 +2466,345 @@ function poSettingOwnerPin(box){
     }
   });
 }
+/* ============================================================
+   v1.23 설정 항목 — 댓글 영역 기본값 · 화면 회전 토글 · 대장 로그인 기기 목록
+   ============================================================ */
+/* ① 댓글 영역: 기본 '항상 닫기'. 저장값은 이 기기 localStorage(po_replies_open='1' 이면 열기) */
+function poRepliesSetting(){
+  try{ return localStorage.getItem('po_replies_open') === '1'; }catch(e){ return false; }
+}
+function poRepliesOpen(key){
+  if(!key) return false;
+  if(openReplies[key] === true) return true;
+  if(openReplies[key] === false) return false;
+  return poRepliesSetting();   /* 아직 이 말풍선을 직접 접고 편 적이 없으면 설정값(기본 닫기)을 따른다 */
+}
+function poSettingReplies(box){
+  var open = poRepliesSetting();
+  var row = el('div', 'setrow');
+  row.appendChild(el('div', 'setst', open ? '💬 댓글 영역 열기 · 말풍선 아래 댓글이 펼쳐져요' : '💬 댓글 영역 항상 닫기 · 인용으로만 보여요'));
+  var sw = el('button', 'poSwitch' + (open ? ' on' : ''));
+  sw.type = 'button';
+  sw.setAttribute('role', 'switch');
+  sw.setAttribute('aria-checked', open ? 'true' : 'false');
+  sw.setAttribute('aria-label', '댓글 영역 ' + (open ? '항상 닫기로 바꾸기' : '열기로 바꾸기'));
+  sw.appendChild(el('span', 'kn'));
+  sw.addEventListener('click', function(){
+    var next = !poRepliesSetting();
+    try{ localStorage.setItem('po_replies_open', next ? '1' : '0'); }catch(e){}
+    openReplies = {};   /* 말풍선별로 접고 편 값을 비우고 설정값을 다시 따른다 */
+    toast(next ? '💬 댓글 영역을 열어요 · 말풍선 아래 댓글이 보여요' : '💬 댓글 영역을 항상 닫아요');
+    renderSettings();
+    try{ if(state.view === 'chat') renderChat(); }catch(e){}
+  });
+  row.appendChild(sw);
+  box.appendChild(row);
+  box.appendChild(el('div', 'setnote', '기본값은 「항상 닫기」예요. 닫아 두어도 「↩ 댓글」 버튼과 말풍선 길게 누르기로 답장을 남길 수 있고, 답장은 말풍선 안 인용으로 보여요. 검색에서 댓글로 이동하면 그 댓글만 펼쳐져요.'));
+}
+/* ② 화면 회전 — 누를 때마다 「회전(auto)」 ↔ 「잠금(세로 고정)」 토글 (기기 화면 회전 아이콘 형태) */
+function poOrientLocked(){ return poOrientGet() !== 'auto'; }
+function poSettingOrient(box){
+  var locked = poOrientLocked();
+  var row = el('div', 'setrow setrot');
+  row.appendChild(el('div', 'sr-ic', locked ? '🔒' : '🔄'));
+  var b = el('div', 'sr-b');
+  b.appendChild(el('div', 'sr-t', locked ? '화면 잠금 · 세로 고정' : '화면 회전 · 기기 설정 따름'));
+  b.appendChild(el('div', 'sr-s', locked ? '누르면 다시 회전으로 바뀌어요' : '누르면 세로로 잠가요'));
+  row.appendChild(b);
+  var tg = el('button', 'poSwitch' + (locked ? ' on' : ''));
+  tg.type = 'button';
+  tg.setAttribute('role', 'switch');
+  tg.setAttribute('aria-checked', locked ? 'true' : 'false');
+  tg.setAttribute('aria-label', '화면 회전 ' + (locked ? '켜기' : '잠그기'));
+  tg.appendChild(el('span', 'kn'));
+  tg.addEventListener('click', function(){
+    var next = locked ? 'auto' : 'portrait';
+    poOrientSave(next).then(function(res){
+      toast(res && res.kind === 'locked' ? '🔒 화면을 세로로 잠갔어요' : (next === 'auto' ? '🔄 화면 회전으로 바꿨어요' : '🔒 화면 잠금을 저장했어요'));
+      renderSettings();
+    }, function(){ renderSettings(); });
+  });
+  row.appendChild(tg);
+  box.appendChild(row);
+  box.appendChild(el('div', 'setnote', '브라우저 탭에서는 기기·운영체제가 회전을 제어해 잠금이 제한돼요. 홈 화면 앱(PWA)·안드로이드 앱에서는 그대로 적용됩니다.'));
+}
+/* ③ 대장 로그인 기기 목록 — office/devices/$uid (IP·민감정보 수집 없음) */
+var _devTick = null, _sessWatch = null, _sessEnded = false;
+function poDeviceId(){ try{ return (auth && auth.currentUser && auth.currentUser.uid) || ''; }catch(e){ return ''; } }
+function poDevInfo(){
+  var ua = String(navigator.userAgent || '');
+  var os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : '기타';
+  var br = '브라우저';
+  if(/SamsungBrowser/i.test(ua)) br = 'Samsung Internet';
+  else if(/Edg\//i.test(ua)) br = 'Edge';
+  else if(/OPR\//i.test(ua)) br = 'Opera';
+  else if(/Chrome\//i.test(ua)) br = 'Chrome';
+  else if(/Firefox\//i.test(ua)) br = 'Firefox';
+  else if(/Safari\//i.test(ua)) br = 'Safari';
+  var app = false;
+  try{ app = !!(window.AndroidBridge); }catch(e){}
+  return { os: os + (app ? ' · 앱' : ''), br: br, ua: ua.slice(0, 200) };
+}
+function poDeviceTouch(){
+  if(!db || !auth || !auth.currentUser || _sessEnded) return;
+  var uid = poDeviceId(); if(!uid) return;
+  var d = poDevInfo();
+  var who = '';
+  try{ who = state.isOwner ? (poOwnerNickLocal() || '대장') : ((state.selfProfile && state.selfProfile.name) || ''); }catch(e){}
+  var rec = { last: firebase.database.ServerValue.TIMESTAMP, os: d.os, br: d.br, ua: d.ua, isOwner: !!state.isOwner };
+  if(who) rec.who = String(who).slice(0, 20);
+  var first = false;
+  try{ first = !localStorage.getItem('po_dev_reg'); }catch(e){ first = true; }
+  if(first) rec.first = firebase.database.ServerValue.TIMESTAMP;
+  try{
+    db.ref('office/devices/' + uid).update(rec).then(function(){
+      try{ localStorage.setItem('po_dev_reg', '1'); }catch(e){}
+      /* v1.23: 강제 로그아웃 때 이 기기의 이메일 허용 목록도 함께 정리할 수 있게 해시만 함께 적어 둔다(원문 이메일은 저장하지 않는다) */
+      if(first){
+        poOnce('office/approved/' + uid, 5000).then(function(s){
+          var eh = String(((s.val() || {}).emailHash) || '');
+          if(eh){ try{ db.ref('office/devices/' + uid + '/eh').set(eh).catch(function(){}); }catch(e){} }
+        }).catch(function(){});
+      }
+    }, function(){});
+  }catch(e){}
+}
+function poDeviceStart(){
+  poDeviceTouch();
+  if(_devTick){ clearInterval(_devTick); _devTick = null; }
+  _devTick = setInterval(poDeviceTouch, 240000);   /* 3~5분 주기 갱신(4분) */
+}
+function poDeviceStop(){ if(_devTick){ clearInterval(_devTick); _devTick = null; } }
+/* 강제 로그아웃·승인 해제 감지 — approved/$uid · revoked/$uid 실시간 리스너 */
+function poSessionStop(){
+  if(!_sessWatch) return;
+  ['appr','rev'].forEach(function(k){
+    try{ if(_sessWatch[k]) _sessWatch[k].off(); }catch(e){}
+  });
+  _sessWatch = null;
+  poDeviceStop();
+}
+function poSessionEnd(msg){
+  if(_sessEnded) return;
+  _sessEnded = true;
+  poSessionStop();
+  if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
+  _anonTried = false;
+  state.isOwner = false; state.selfProfile = null; state.sender = 'me';
+  try{ detachAll(); }catch(e){}
+  try{ clearOfficeState(); }catch(e){}
+  var m = document.getElementById('profileModal'); if(m) ovCloseById('profileModal');
+  /* v1.23: 해제된 기기가 조용히 다시 들어가지 않게 기기에 남은 자동 입장 정보를 지운다 */
+  try{ localStorage.removeItem('po_was_approved'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_guest_name'); }catch(e){}
+  try{ showBrowse(); }catch(e){}
+  setBrowseMsg(msg || '대장님이 이 기기의 로그인을 해제했어요. 다시 들어가려면 승인이 필요해요.', 'denied');
+  try{ if(auth) auth.signOut().catch(function(){}); }catch(e){}
+  toast('🔒 이 기기의 비서실 로그인이 해제되었어요');
+}
+function poSessionWatch(uid){
+  poSessionStop();
+  if(!db || !uid) return;
+  _sessWatch = {};
+  var seenAppr = false;   /* 대장님은 입장번호로 들어와 approved 기록이 없는 경우가 있어, 한 번이라도 승인 기록을 본 뒤에만 해제로 판단한다 */
+  try{
+    _sessWatch.appr = db.ref('office/approved/' + uid);
+    _sessWatch.appr.on('value', function(s){
+      if(_sessEnded) return;
+      var v = s.val();
+      if(v && v.approved === true){ seenAppr = true; return; }
+      if(!seenAppr) return;
+      poSessionEnd('대장님이 이 기기의 승인을 해제했어요. 다시 들어가려면 승인이 필요해요.');
+    });
+  }catch(e){}
+  try{
+    _sessWatch.rev = db.ref('office/revoked/' + uid);
+    _sessWatch.rev.on('value', function(s){
+      if(_sessEnded) return;
+      if(s.exists()) poSessionEnd('대장님이 이 기기의 로그인을 해제했어요. 다시 들어가려면 승인이 필요해요.');
+    });
+  }catch(e){}
+}
+function poAgoText(ms){
+  if(!ms) return '기록 없음';
+  var d = Date.now() - Number(ms);
+  if(d < 0) d = 0;
+  if(d < 60000) return '방금';
+  var m = Math.floor(d / 60000); if(m < 60) return m + '분 전';
+  var h = Math.floor(m / 60); if(h < 24) return h + '시간 전';
+  var dd = Math.floor(h / 24); if(dd < 30) return dd + '일 전';
+  return Math.floor(dd / 30) + '개월 전(' + dd + '일)';
+}
+function poSettingDevices(box){
+  if(!state.isOwner || !db) return;
+  var uid = poDeviceId();
+  var HIDE_KEY = 'po_dev_hide90';
+  var hide90 = true;
+  try{ hide90 = localStorage.getItem(HIDE_KEY) !== '0'; }catch(e){}
+  var cache = { devices: {}, revoked: {} };
+  box.appendChild(el('div', 'setnote', '이 비서실에 승인된 기기 목록이에요. IP·위치 같은 민감정보는 모으지 않고, 브라우저가 알려 주는 기기 종류·최근 접속 시각만 기록해요. 강제 로그아웃한 기기는 그 자리에서 내려가고, 다시 들어오려면 대장님 승인이 필요해요.'));
+  var list = el('div', 'setdevs');
+  box.appendChild(list);
+  var msg = el('div', 'setmsg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+  box.appendChild(msg);
+  var tools = el('div', 'sd-tools');
+  box.appendChild(tools);
+  function say(kind, text){ msg.className = 'setmsg on ' + kind; msg.textContent = text; }
+  function draw(){
+    list.innerHTML = '';
+    var keys = Object.keys(cache.devices || {});
+    if(!keys.length){ list.appendChild(el('div', 'setnote', '아직 기록된 기기가 없어요. 이 기기에서 들어오면 바로 표시됩니다.')); return; }
+    var rows = keys.map(function(k){
+      var d = cache.devices[k] || {};
+      return { key: k, d: d, last: Number(d.last || 0), rev: !!(cache.revoked && cache.revoked[k]) };
+    });
+    var hidden = 0;
+    var shown = rows.filter(function(r){
+      if(r.key === uid) return true;
+      if(hide90 && r.last && (Date.now() - r.last) > 90 * 86400000){ hidden++; return false; }
+      return true;
+    });
+    shown.sort(function(a, b){
+      if(a.key === uid) return -1; if(b.key === uid) return 1;
+      return b.last - a.last;
+    });
+    /* 이 기기를 맨 위에, 나머지는 최근 접속 순 — 이 기기에만 강제 로그아웃 버튼을 잠근다 */
+    var cur = shown.filter(function(r){ return r.key === uid; })[0] || null;
+    var rowEls = [];
+    if(cur) rowEls.push(devRow(cur, true));
+    shown.filter(function(r){ return r.key !== uid; }).forEach(function(r){ rowEls.push(devRow(r, false)); });
+    if(!rowEls.length) list.appendChild(el('div', 'setnote', '표시할 기기가 없어요.'));
+    else rowEls.forEach(function(n){ list.appendChild(n); });
+    if(hidden) list.appendChild(el('div', 'setnote', '90일 넘게 접속하지 않은 기기 ' + hidden + '대는 숨겼어요. 아래 도구에서 모두 보거나 정리할 수 있어요.'));
+  }
+  function devRow(r, isCur){
+    var d = r.d || {};
+    var row = el('div', 'setdev' + (isCur ? ' me' : ''));
+    row.appendChild(el('div', 'sd-ic', d.isOwner ? '👑' : '👤'));
+    var b = el('div', 'sd-b');
+    var nm = String(d.name || d.who || (d.isOwner ? '대장 기기' : '이름 없는 기기')).slice(0, 24);
+    var nEl = el('div', 'sd-n', nm);
+    if(isCur) nEl.appendChild(el('span', 'tagme', '이 기기'));
+    if(r.rev) nEl.appendChild(el('span', 'tagme', '차단됨'));
+    b.appendChild(nEl);
+    var meta = (r.last ? ('최근 접속 ' + poAgoText(r.last)) : '접속 기록 없음') + ' · ' + (d.os || '기기 미상') + (d.br ? (' · ' + d.br) : '');
+    if(d.isOwner) meta += ' · 대장 권한';
+    b.appendChild(el('div', 'sd-m', meta));
+    row.appendChild(b);
+    if(isCur){
+      var lock = el('button', 'sd-x', '잠금');
+      lock.type = 'button'; lock.disabled = true; lock.title = '지금 쓰는 기기는 강제 로그아웃할 수 없어요';
+      row.appendChild(lock);
+      return row;
+    }
+    var al = el('button', 'sd-al', '별칭');
+    al.type = 'button';
+    al.title = '이 기기를 알아보기 쉬운 이름으로 바꿉니다';
+    al.addEventListener('click', function(){
+      if(row.querySelector('.setdev-alias')) return;
+      var box2 = el('div', 'setdev-alias');
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = 24; inp.value = String(d.name || d.who || ''); inp.placeholder = '예: 거실 태블릿';
+      inp.setAttribute('aria-label', '기기 별칭');
+      var ok = el('button', '', '저장'); ok.type = 'button';
+      var cx = el('button', '', '취소'); cx.type = 'button';
+      cx.style.background = 'var(--card2)'; cx.style.color = 'var(--ink2)'; cx.style.border = '1px solid var(--line)';
+      ok.addEventListener('click', function(){
+        var v = String(inp.value || '').trim().slice(0, 24);
+        poSet('office/devices/' + r.key + '/name', v, 7000).then(function(){
+          cache.devices[r.key].name = v;
+          say('ok', '별칭을 저장했어요: ' + (v || '(지움)'));
+          load();
+        }).catch(function(){ say('err', '별칭을 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+      });
+      cx.addEventListener('click', function(){ try{ row.removeChild(box2); }catch(e){} });
+      box2.appendChild(inp); box2.appendChild(ok); box2.appendChild(cx);
+      row.appendChild(box2);
+      setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
+    });
+    row.appendChild(al);
+    if(r.rev){
+      var un = el('button', 'sd-al', '차단 해제');
+      un.type = 'button';
+      un.title = '이 기기의 차단을 풀어 다시 승인할 수 있게 합니다';
+      un.addEventListener('click', function(){
+        askConfirm('이 기기의 강제 로그아웃(차단)을 풀까요?\n풀어도 바로 승인되지는 않고, 그 기기에서 다시 입장을 요청해야 해요.', function(){
+          var pr = db.ref('office/revoked/' + r.key).remove();
+          Promise.resolve(pr).then(function(){ say('ok', '차단을 풀었어요. 그 기기에서 다시 입장하면 승인 요청이 와요.'); load(); },
+            function(){ say('err', '차단을 풀지 못했어요.'); });
+        });
+      });
+      row.appendChild(un);
+      return row;
+    }
+    var x = el('button', 'sd-x', '강제 로그아웃');
+    x.type = 'button';
+    x.title = '이 기기의 로그인을 지금 해제합니다';
+    x.addEventListener('click', function(){
+      askConfirm('「' + nm + '」 기기의 로그인을 강제로 해제할까요?\n해제하면 그 기기는 바로 둘러보기 화면으로 돌아가고, 다시 들어오려면 대장님 승인이 필요해요.', function(){
+        say('info', '해제하는 중이에요…');
+        poSet('office/revoked/' + r.key, { ts: firebase.database.ServerValue.TIMESTAMP, by: '대장', name: nm }, 8000).then(function(){
+          return db.ref('office/approved/' + r.key).remove();
+        }).then(function(){
+          /* 이 기기의 이메일 허용 목록도 풀어, 새 익명 세션으로 자동 재입장되는 길을 막는다.
+             다시 들어오려면 그 기기에서 입장을 요청하고 대장님이 승인하면 된다. */
+          var eh = String((cache.devices[r.key] || {}).eh || '');
+          if(eh) return db.ref('office/approvedEmails/' + eh).remove().catch(function(){});
+          return null;
+        }).then(function(){
+          say('ok', '「' + nm + '」 기기를 강제 로그아웃했어요.');
+          load();
+        }).catch(function(){ say('err', '해제하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
+      });
+    });
+    row.appendChild(x);
+    return row;
+  }
+  function load(){
+    list.innerHTML = '';
+    list.appendChild(el('div', 'setnote', '기기 목록을 불러오는 중이에요…'));
+    Promise.all([
+      poOnce('office/devices', 7000).then(function(s){ return s.val() || {}; }, function(){ return null; }),
+      poOnce('office/revoked', 7000).then(function(s){ return s.val() || {}; }, function(){ return null; })
+    ]).then(function(res){
+      if(res[0] === null){ list.innerHTML = ''; list.appendChild(el('div', 'setnote', '기기 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.')); return; }
+      cache.devices = res[0] || {};
+      cache.revoked = res[1] || {};
+      draw();
+    });
+  }
+  var t1 = el('button', '', '90일 미접속 숨기기: ' + (hide90 ? '켜짐' : '꺼짐'));
+  t1.type = 'button'; t1.className = hide90 ? 'on' : '';
+  t1.addEventListener('click', function(){
+    hide90 = !hide90;
+    try{ localStorage.setItem(HIDE_KEY, hide90 ? '1' : '0'); }catch(e){}
+    t1.textContent = '90일 미접속 숨기기: ' + (hide90 ? '켜짐' : '꺼짐');
+    t1.className = hide90 ? 'on' : '';
+    draw();
+  });
+  var t2 = el('button', '', '죽은 기기 정리');
+  t2.type = 'button';
+  t2.title = '180일 넘게 접속하지 않은 기기 기록을 지웁니다(승인 기록은 그대로)';
+  t2.addEventListener('click', function(){
+    var old = Object.keys(cache.devices || {}).filter(function(k){
+      if(k === uid) return false;
+      var last = Number((cache.devices[k] || {}).last || 0);
+      return last && (Date.now() - last) > 180 * 86400000;
+    });
+    if(!old.length){ say('info', '180일 넘게 접속하지 않은 기기가 없어요.'); return; }
+    askConfirm('180일 넘게 접속하지 않은 기기 ' + old.length + '대의 기록을 지울까요?\n(목록에서만 지우며, 그 기기의 승인 기록은 그대로 남아 있어요)', function(){
+      say('info', '정리하는 중이에요…');
+      Promise.all(old.map(function(k){ return db.ref('office/devices/' + k).remove().catch(function(){}); })).then(function(){
+        say('ok', old.length + '대의 기기 기록을 정리했어요.');
+        load();
+      });
+    });
+  });
+  var t3 = el('button', '', '새로고침');
+  t3.type = 'button';
+  t3.addEventListener('click', load);
+  tools.appendChild(t1); tools.appendChild(t2); tools.appendChild(t3);
+  load();
+}
 function renderSettings(){
   var wrap = $('#settingsList');
   if(!wrap) return;
@@ -2402,6 +2900,7 @@ function setView(id){
     applyViewportHeight();
     if(id === 'trials') renderTrials();
     if(id === 'settings') renderSettings();   /* v1.18: 설정 화면 */
+    if(id === 'calc'){ try{ mcRender(); }catch(e){} }   /* v1.23: 🧮 마진계산기 */
     try{ window.scrollTo(0, _poScrollY || 0); }catch(e){}
   }
 }
@@ -2626,7 +3125,7 @@ function noticeFileClick(ev, f){
 }
 /* 공지 리스트(아코디언) — 제목(버튼)을 누르면 내용이 펼쳐지고 다시 누르면 접힌다.
    v1.13: 기본 노출은 최대 5개(NOTICE_LIMIT), 6개 이상이면 「더보기」로 나머지를 펼친다. (지시 -P7xoDRmESizzxSUHdYg) */
-var NOTICE_LIMIT = 5;
+var NOTICE_LIMIT = 2;   /* v1.23: 기본 2개만 보이고 나머지는 「더보기」로 펼친다 (지시 -P8PyIqXmlhMqNq4aQVb) */
 function buildNoticeList(host, opts){
   if(!host) return;
   opts = opts || {};
@@ -2763,6 +3262,25 @@ function clearOfficeState(){
   }catch(e){}
 }
 
+/* v1.23: 초기 로딩 스플래시 — 세션 복원(onAuthStateChanged)과 approved/revoked 확인이 끝날 때까지
+   로그인/둘러보기(#browse) 화면이 먼저 보이지 않게 한다. 판정이 끝나면 poSplashDone() 한 번으로 내린다.
+   RTDB 응답이 없어도 6초가 지나면 무조건 내린다(스플래시에 갇히지 않게). */
+var _poBootDone = false, _poBootTimer = null;
+function poSplashDone(){
+  if(_poBootDone) return;
+  _poBootDone = true;
+  try{ clearTimeout(_poBootTimer); }catch(e){}
+  try{ document.body.classList.remove('po-boot'); }catch(e){}
+  var sp = poEl('poSplash');
+  if(sp){
+    try{
+      sp.style.opacity = '0';
+      sp.style.pointerEvents = 'none';
+      setTimeout(function(){ try{ if(sp.parentNode) sp.parentNode.removeChild(sp); }catch(e){} }, 200);
+    }catch(e){ try{ sp.parentNode.removeChild(sp); }catch(e2){} }
+  }
+}
+try{ _poBootTimer = setTimeout(poSplashDone, 6000); }catch(e){}
 function showBrowse(){
   detachAll();                       /* 둘러보기에서는 어떤 구독도 유지하지 않는다 */
   state.isOwner = false; state.selfProfile = null; state.sender = 'me';
@@ -2792,6 +3310,7 @@ function setBrowseMsg(msg, kind){
 function noUserBrowse(){
   state.isOwner = false; state.selfProfile = null; state.sender = 'me';
   showBrowse();
+  poSplashDone();                    /* v1.23: 비로그인 확정 — 이때만 로그인/둘러보기 화면을 보인다 */
   if(!_anonTried){ _anonTried = true; ensureAnon(); }
 }
 
@@ -2991,6 +3510,7 @@ function enterOffice(rec, uid){
   if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
   closeEntry(); hideBrowse(); setBrowseMsg('');
   mountApp();
+  poSplashDone();                    /* v1.23: 입장 확정 — 스플래시를 내리고 비서실을 보인다 */
   return true;
 }
 
@@ -3533,6 +4053,38 @@ function senderList(){
 function myNickname(){
   try{ return (localStorage.getItem('po_nickname') || '').trim(); }catch(e){ return ''; }
 }
+/* v1.23: 대장 닉네임 고정 — 기기 localStorage 만 쓰면 새 기기·재설치·저장소 초기화 때
+   '상호'로 돌아갔다. 서버(office/ownerNick)에 한 벌만 두고 들어올 때마다 기기 값과 맞춘다.
+   (approved/$uid 는 익명 uid 별이라 기기마다 따로 생겨서 대장 이름 고정에 쓸 수 없다) */
+function poOwnerNickLocal(){
+  try{ return (localStorage.getItem('po_nickname') || '').trim(); }catch(e){ return ''; }
+}
+function poOwnerNickApply(name){
+  var v = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 20);
+  if(!v) return false;
+  if(poOwnerNickLocal() === v) return false;
+  try{ localStorage.setItem('po_nickname', v); }catch(e){}
+  try{ renderSenders(); }catch(e){}
+  try{ if(state.view === 'chat') renderChat(); }catch(e){}
+  return true;
+}
+function poSaveOwnerNick(name){
+  if(!db) return;
+  var v = String(name == null ? '' : name).replace(/\s+/g, ' ').trim().slice(0, 20);
+  try{
+    poSet('office/ownerNick', { name: v, ts: firebase.database.ServerValue.TIMESTAMP }, 8000).catch(function(){});
+  }catch(e){}
+}
+function poOwnerNickSync(){
+  if(!db || !state.isOwner) return;
+  poOnce('office/ownerNick', 6000).then(function(s){
+    var v = s.val() || {};
+    var nm = String((v && (v.name || v)) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+    var local = poOwnerNickLocal();
+    if(nm){ if(nm !== local) poOwnerNickApply(nm); }
+    else if(local){ poSaveOwnerNick(local); }   /* 서버에 아직 없으면 이 기기에 저장된 대장 이름을 올린다 */
+  }).catch(function(){});
+}
 function senderById(){
   var nick = myNickname();
   if(state.isOwner){ return { id:'me', name: nick || '상호', emoji:'👑', role: nick ? '사용자 닉네임' : '대장님', color:'#A9613A' }; }
@@ -3617,19 +4169,41 @@ function poSecHead(s, type){
   if(s.badge) h += '<span class="po-badge ' + tone + '">' + esc(s.badge) + '</span>';
   return h + '</div>';
 }
+function poRowHtml(r){
+  if(!r || typeof r !== 'object') return '';
+  var tone = (r.tone === 'sec' || r.tone === 'amber' || r.tone === 'info') ? r.tone : 'info';
+  return '<div class="po-lrow">'
+    + (r.tag ? '<span class="po-tag ' + tone + '">' + esc(r.tag) + '</span>' : '')
+    + '<div class="po-lt">' + esc(r.text || r.title || '') + '</div>'
+    + ((r.time || r.sub) ? '<div class="po-lm">' + (r.time ? '<span>' + esc(r.time) + '</span>' : '')
+        + (r.sub ? '<span>' + esc(r.sub) + '</span>' : '') + '</div>' : '')
+    + '</div>';
+}
+/* v1.23: 섹션별 더보기/접기 — 기본 개수만 보이고 나머지는 버튼으로 펼친다(내용은 DOM에 미리 있다가 hidden).
+   카드 HTML은 캐시해서 다시 쓰므로, 열림/닫힘은 말풍선마다 새로 붙는 클릭 처리(poCardMoreClick)가 맡는다. */
 function poRowsHtml(rows, max){
-  var out = '';
-  (Array.isArray(rows) ? rows : []).slice(0, max || 6).forEach(function(r){
-    if(!r || typeof r !== 'object') return;
-    var tone = (r.tone === 'sec' || r.tone === 'amber' || r.tone === 'info') ? r.tone : 'info';
-    out += '<div class="po-lrow">'
-      + (r.tag ? '<span class="po-tag ' + tone + '">' + esc(r.tag) + '</span>' : '')
-      + '<div class="po-lt">' + esc(r.text || r.title || '') + '</div>'
-      + ((r.time || r.sub) ? '<div class="po-lm">' + (r.time ? '<span>' + esc(r.time) + '</span>' : '')
-          + (r.sub ? '<span>' + esc(r.sub) + '</span>' : '') + '</div>' : '')
-      + '</div>';
-  });
-  return out;
+  var arr = (Array.isArray(rows) ? rows : []).filter(function(r){ return r && typeof r === 'object'; }).slice(0, 40);
+  var lim = max || 6;
+  if(arr.length <= lim) return arr.map(poRowHtml).join('');
+  var head = arr.slice(0, lim).map(poRowHtml).join('');
+  var rest = arr.slice(lim).map(poRowHtml).join('');
+  var extra = arr.length - lim;
+  return head
+    + '<div class="po-more" hidden>' + rest + '</div>'
+    + '<button class="po-morebtn" type="button" data-more="' + extra + '개" aria-expanded="false">더보기 ' + extra + '개 ▾</button>';
+}
+function poCardMoreClick(ev){
+  var t = ev && ev.target;
+  var b = (t && t.closest) ? t.closest('.po-morebtn') : null;
+  if(!b) return;
+  ev.stopPropagation();
+  try{ ev.preventDefault(); }catch(e){}
+  var blk = b.previousElementSibling;
+  if(!blk || !blk.classList || !blk.classList.contains('po-more')) return;
+  var open = !!blk.hidden;             /* hidden 이면 지금 펼칠 차례 */
+  blk.hidden = !open;
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? '접기 ▴' : ('더보기 ' + (b.getAttribute('data-more') || '') + ' ▾');
 }
 function poWorkHtml(w){
   if(!w || typeof w !== 'object') return '';
@@ -3682,11 +4256,16 @@ function poCardSection(s){
       h += '<div class="po-two">';
       cells.forEach(function(c){
         if(!c || typeof c !== 'object') return;
-        var lines = Array.isArray(c.lines) ? c.lines.slice(0, 4) : (c.desc ? [c.desc] : []);
+        var allLines = Array.isArray(c.lines) ? c.lines : (c.desc ? [c.desc] : []);
+        var lines = allLines.slice(0, 3), moreL = allLines.slice(3, 20);
+        var lineHtml = lines.length ? '<div class="po-cd">' + lines.map(function(l){ return poWarnLine(l, c.warn); }).join('<br>')
+          + (moreL.length ? '<div class="po-more" hidden>' + moreL.map(function(l){ return poWarnLine(l, c.warn); }).join('<br>') + '</div>'
+            + '<button class="po-morebtn" type="button" data-more="' + moreL.length + '줄" aria-expanded="false">더보기 ' + moreL.length + '줄 ▾</button>' : '')
+          + '</div>' : '';
         h += '<div class="po-cell">'
           + (c.svc ? '<span class="po-svc">' + esc(c.svc) + '</span>' : '')
           + (c.main ? '<div class="po-cb">' + esc(c.main) + '</div>' : '')
-          + (lines.length ? '<div class="po-cd">' + lines.map(function(l){ return poWarnLine(l, c.warn); }).join('<br>') + '</div>' : '')
+          + lineHtml
           + (c.amount ? '<div class="po-amt">' + esc(c.amount) + (c.amountNote ? '<small>' + esc(c.amountNote) + '</small>' : '') + '</div>' : '')
           + '</div>';
       });
@@ -3760,6 +4339,8 @@ function poRenderMessageBody(bub, m, hq){
       bub.appendChild(b1);
     }
     bub.appendChild(cardEl);
+    /* v1.23: 섹션별 더보기/접기 — 캐시된 HTML을 다시 쓰므로 말풍선마다 한 번만 붙인다 */
+    if(cardEl.addEventListener) cardEl.addEventListener('click', poCardMoreClick);
     if(pc.after){
       var b2 = el('div', 'po-tx');
       b2.innerHTML = decorText(pc.after, hq);
@@ -3939,12 +4520,13 @@ function renderChat(){
       bar.appendChild(addBtn);
       if(reps.length){
         var _nr = newReplies[m.__key] || 0;
-        var tog = el('button', 'po-rtog', (openReplies[m.__key] ? '💬 댓글 접기' : ('💬 댓글 ' + reps.length + '개' + (_nr ? ' · 새 ' + _nr : ''))));
+        var _ropen = poRepliesOpen(m.__key);
+        var tog = el('button', 'po-rtog', (_ropen ? '💬 댓글 접기' : ('💬 댓글 ' + reps.length + '개' + (_nr ? ' · 새 ' + _nr : ''))));
         tog.type = 'button';
-        if(_nr && !openReplies[m.__key]) tog.title = '새 댓글 ' + _nr + '개가 달렸어요';
+        if(_nr && !_ropen) tog.title = '새 댓글 ' + _nr + '개가 달렸어요';
         tog.addEventListener('click', function(ev){
           ev.stopPropagation();
-          openReplies[m.__key] = !openReplies[m.__key];
+          openReplies[m.__key] = !poRepliesOpen(m.__key);
           if(openReplies[m.__key]) delete newReplies[m.__key];
           renderChat();
         });
@@ -3955,8 +4537,8 @@ function renderChat(){
     /* v1.5: 댓글 보기 버튼은 말풍선 바로 아래 댓글 바에서 함께 처리한다 (중복 버튼 제거) */
     bindMsgPopup(bub, m);
     bindMsgPopup(hd, m);
-    if(m.__key && openReplies[m.__key]){
-      var rwrap = el('div', 'mreplies' + (openReplies[m.__key] ? ' po-rshow' : ''));   /* v1.20: 검색 점프 때만 펼침 */
+    if(m.__key && poRepliesOpen(m.__key)){
+      var rwrap = el('div', 'mreplies po-rshow');   /* v1.20: 기본은 닫힘 · 설정에서 열거나 검색 점프 때만 펼침 */
       var rhd = el('div', 'mreplies-hd');
       rhd.appendChild(el('span', 'rl', '💬 댓글' + (reps.length ? ' ' + reps.length : '')));
       var rx = el('button', 'mreplies-x', '✕');
@@ -4469,6 +5051,34 @@ var PO_SEL_CTX = /(선택|골라|고르|검수|체크|승인|시안|후보|결�
 var PO_CHK_LINE = /^\s*(?:[-*•·>]\s*)?(?:\[[ xX]?\]|☐|□|▢|◻)\s*(.+)$/;
 var PO_NUM_LINE = /^\s*(\d{1,2})[.)]\s+(.+)$/;
 var PO_CIR_LINE = /^\s*([①-⑫])\s*(.+)$/;
+/* 한 줄로 붙여 쓴 선택지 나누기 — "1. A 2. B" / "1) A 2) B" / "① A ② B"
+   1부터 차례로 이어지는 번호만 인정해 날짜·금액 같은 숫자를 선택지로 잘못 잡지 않는다. */
+function poInlineChoices(txt){
+  var t = String(txt == null ? '' : txt);
+  function clean(s){
+    return String(s == null ? '' : s).replace(/^[\s(\-–—·•]+/, '').replace(/[\s,;/·•]+$/, '').replace(/\s+/g, ' ').trim();
+  }
+  var cir = [], cRe = /([①-⑫])\s*/g, cm;
+  while((cm = cRe.exec(t))) cir.push({ n: cm[1], at: cm.index, start: cm.index + cm[0].length });
+  if(cir.length >= 2){
+    var co = [];
+    cir.forEach(function(o, i){ co.push({ n: o.n, at: o.at, text: clean(t.slice(o.start, cir[i + 1] ? cir[i + 1].at : t.length)) }); });
+    co = co.filter(function(o){ return o.text; });
+    return co.length >= 2 ? co : null;
+  }
+  var hits = [], nRe = /(\d{1,2})[.)]\s+/g, nm;
+  while((nm = nRe.exec(t))){
+    var before = nm.index === 0 ? '' : t.charAt(nm.index - 1);
+    if(before && !/[\s(,]/.test(before)) continue;   /* '3.5%' 처럼 숫자 안의 점은 건너뛴다 */
+    hits.push({ n: parseInt(nm[1], 10), at: nm.index, start: nm.index + nm[0].length });
+  }
+  if(hits.length < 2 || hits[0].n !== 1) return null;
+  for(var i = 1; i < hits.length; i++){ if(hits[i].n !== hits[i - 1].n + 1) return null; }
+  var out = [];
+  hits.forEach(function(o, i){ out.push({ n: o.n, at: o.at, text: clean(t.slice(o.start, hits[i + 1] ? hits[i + 1].at : t.length)) }); });
+  out = out.filter(function(o){ return o.text; });
+  return out.length >= 2 ? out : null;
+}
 function poChoiceItems(m){
   if(!m) return null;
   var arr = null;
@@ -4496,9 +5106,20 @@ function poChoiceItems(m){
   if(boxed.length >= 2){
     return boxed.slice(0, 20).map(function(t, i){ return { n: String(i + 1), text: t.slice(0, 160) }; });
   }
-  if(!PO_SEL_CTX.test(txt)) return null;
-  var pick = (cirs.length >= 2) ? cirs : ((nums.length >= 2) ? nums : null);
-  if(!pick) return null;
+  var ctx = PO_SEL_CTX.test(txt);
+  var pick = ctx ? ((cirs.length >= 2) ? cirs : ((nums.length >= 2) ? nums : null)) : null;
+  /* v1.23: 선택지가 한 줄에 붙어 있는 경우(예: "…골라 주세요. 1. 지금 2. 내일")도 항목으로 나눈다.
+     줄 단위 파싱(PO_NUM_LINE·PO_CIR_LINE)은 줄바꿈이 있어야만 걸려서 이런 글은 체크박스가 안 생겼다.
+     맥락 단어(선택·골라·승인…)가 없어도 "1) … 2) …"처럼 목록이 글 맨 앞에서 시작하면 선택지로 본다. */
+  if(!pick){
+    var inl = poInlineChoices(txt);
+    var lead = String(txt).length - String(txt).replace(/^\s+/, '').length;
+    var bareList = !!(inl && inl.length >= 2 && inl[0].at === lead);
+    if(inl && inl.length >= 2 && (ctx || bareList)){
+      return inl.map(function(o){ return { n: String(o.n), text: String(o.text).slice(0, 160) }; }).slice(0, 20);
+    }
+    return null;
+  }
   var res = [];
   pick.forEach(function(o){
     var t = String(o.text || '').replace(/\s+/g, ' ').trim();
@@ -5738,6 +6359,19 @@ function trPurgeExpired(){
       }).catch(function(){});
     }
   });
+  /* v1.23: 결과 발표일 + 1일이 지난 「미당첨」 신청건은 바로 지운다 (당첨건·결과 대기건은 그대로).
+     지시 -P8Pu2lfx7KntiWdfdeT · 당첨건 처리 기준(-P8PvlPAm6jc0QxeDcV3)은 미확정이라 건드리지 않는다. */
+  var gone = 0;
+  trItems().forEach(function(t){
+    if(String(t.result || '') !== '미당첨') return;
+    var p = trParse(t.announce);
+    if(!p) return;
+    if(trToday().getTime() > addDays(p, 1).getTime()){
+      gone++;
+      db.ref('office/trials/' + t.__key).remove().catch(function(){});
+    }
+  });
+  if(gone) toast('발표일이 지난 미당첨 체험단 ' + gone + '건을 정리했어요');
 }
 function trBlock(label, text){
   var w = el('div', 'trblock');
@@ -6070,7 +6704,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-09)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-10)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
@@ -6091,6 +6725,7 @@ function saveNickname(){
   try{
     if(next) localStorage.setItem('po_nickname', next); else localStorage.removeItem('po_nickname');
   }catch(e){}
+  if(state.isOwner){ poSaveOwnerNick(next); }   /* v1.23: 다른 기기·재설치에서도 '대장' 이름이 유지되도록 서버에도 저장 */
   if(!state.isOwner && state.selfProfile && state.selfProfile.id && db){
     db.ref('office/approved/' + state.selfProfile.id + '/name').set(next || '인원').catch(function(){});
     /* v1.11: 닉네임을 바꾸면 참여인원 목록·답할 비서 이름도 같이 바뀐다 (빈 값이면 기존 이름 유지) */
@@ -6400,7 +7035,8 @@ function onRoomMessages(r, s){
         return m.replyTo.key === (par && par.__key) && Math.abs((m.ts || 0) - rp.ts) < NOTIFY_DEDUPE_MS && String(m.text || '') === String(rp.text || '');
       });
       if(!mineRep && par && par.__key){
-        if(state.room === r && state.view === 'chat'){ openReplies[par.__key] = true; }
+        /* v1.23: 댓글 영역이 '항상 닫기'면 새 댓글이 와도 펼치지 않고 N 배지만 붙인다 */
+        if(state.room === r && state.view === 'chat' && poRepliesSetting()){ openReplies[par.__key] = true; }
         else { newReplies[par.__key] = (newReplies[par.__key] || 0) + 1; }
       }
       var quiet = (Date.now() - (_lastNotifyAt[r] || 0) < NOTIFY_DEDUPE_MS);
@@ -6418,6 +7054,7 @@ function onRoomMessages(r, s){
 }
 function mountApp(){
   detachAll();
+  _sessEnded = false;                /* v1.23: 새로 입장했으니 해제 감지 상태를 푼다 */
   hideBrowse();
   closeEntry();
   pushThemeToAndroid();
@@ -6499,7 +7136,16 @@ function mountApp(){
   if(state.isOwner){
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
     listenPath('office/joinRequests', function(s){ state.joinRequests = s.val() || {}; renderJoinRequests(); });
+    /* v1.23: 대장 이름은 서버(office/ownerNick)가 기준 — 다른 기기에서 바꿔도 여기 바로 반영된다 */
+    poOwnerNickSync();
+    listenPath('office/ownerNick', function(s){
+      var v = s.val() || {};
+      var nm = String((v && (v.name || v)) || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+      if(nm && nm !== poOwnerNickLocal()) poOwnerNickApply(nm);
+    });
   }
+  /* v1.23: 로그인 기기 기록 + 강제 로그아웃/승인 해제 감지(approved·revoked 실시간) */
+  try{ poSessionWatch(poDeviceId()); poDeviceStart(); }catch(e){}
   db.ref('office/assistants').once('value').then(function(s){ seedIfNeeded(); }).catch(function(){});
   /* v1.22: 대장 세션이면 재인증 게이트를 걸어 둔다(입장번호가 바뀌면 다른 기기 세션은 내려간다) */
   try{ poOwnerGateWatch(!!state.isOwner); }catch(e){}
@@ -6732,7 +7378,7 @@ function start(){
     ensurePersistence();   /* v1.21: 기기에 세션을 남긴다(웹·PWA 재실행 시 로그인 풀림 방지) */
     loadPublicNotice();   /* v1.9: 로그인 전에도 office/notice를 한 번 읽어 본다 (막히면 기본 공지 유지) */
   }catch(e){
-    showBrowse();
+    showBrowse(); poSplashDone();
     setBrowseMsg('연결에 문제가 생겼어요. 잠시 뒤 다시 열어 주세요.', 'denied');
     return;
   }
@@ -6761,25 +7407,27 @@ function start(){
         state.isOwner = true; state.selfProfile = null; state.sender = 'me';
         closeEntry(); hideBrowse();
         mountApp();
+        poSplashDone();
         return;
       }
     }
     /* 승인 여부는 본인 approved/$uid 로만 확인한다 — approvedEmails 는 읽지 않는다(이메일 오라클 제거) */
     var v = null;
-    try{ v = (await db.ref('office/approved/' + user.uid).once('value')).val(); }catch(e){ v = null; }
+    /* v1.23: 승인 확인에도 상한을 둔다(RTDB가 느리거나 오프라인이면 무한 대기 → 스플래시가 계속 남는다) */
+    try{ v = (await poOnce('office/approved/' + user.uid, 5000)).val(); }catch(e){ v = null; }
     if(v && v.approved === true){ enterOffice(v, user.uid); return; }
-    if(v && v.approved === false){ showBrowse(); return; }
+    if(v && v.approved === false){ showBrowse(); poSplashDone(); return; }
     /* 이미 대기 중인 요청이 있으면 대기 화면을 유지한다 */
     var jv = null;
     try{ jv = (await db.ref('office/joinRequests/' + user.uid).once('value')).val(); }catch(e){ jv = null; }
     if(jv && jv.status === 'pending'){
-      showBrowse(); openEntry(); entryPanel('wait');
+      showBrowse(); poSplashDone(); openEntry(); entryPanel('wait');
       var wm = poEl('enWaitMail');
       if(wm) wm.textContent = (jv.maskedEmail || '') + (jv.name ? (' · ' + jv.name) : '');
       startApprovalWatch(user.uid);
       return;
     }
-    showBrowse();
+    showBrowse(); poSplashDone();
     /* v1.21: 기기에 남긴 승인 이메일이 있으면 조용히 재입장을 시도한다(웹·PWA 재실행 후 로그인 풀림 보완) */
     if(!_autoTried){ _autoTried = true; try{ await autoReenter(user.uid); }catch(e){} }
   });
@@ -6788,7 +7436,7 @@ if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').ca
 /* v1.5: 입력창을 항상 한 줄 상태로 시작 · 화면 버전 표시 동기화 */
 autosizeMsg();
 if(document.getElementById('verBadge')) document.getElementById('verBadge').textContent = 'v' + PO_VERSION;
-start();
+try{ start(); }catch(e){ poSplashDone(); }
 try{ pushThemeToAndroid(); }catch(e){}
 try{ watchSystemTheme(); }catch(e){}
 document.addEventListener('visibilitychange', function(){ if(!document.hidden){ pushThemeToAndroid(); } });
@@ -6859,6 +7507,663 @@ document.addEventListener('visibilitychange', function(){
   if(document.hidden) return;
   try{ var _m = poOrientGet(); if(_m !== 'auto') poOrientApply(_m); }catch(e){}
 });
+
+
+/* ============================================================
+   🧮 쇼핑몰별 마진계산기 (v1.23 시범 탭)
+   출처: 대장님이 만든 마진계산기 v1.8.0 (0-config.js · 1-calc.js · 2-app.js)
+   · 계산식과 요율은 원본을 그대로 옮겼습니다 (원 단위 정수 Math.round/버림/올림 순서 동일).
+   · 원가·매입처·마진율 등 입력값은 이 기기 localStorage(mc:*)에만 저장하고 office/* RTDB에는 한 바이트도 쓰지 않습니다.
+   · 화면은 .app 안의 정적 <section id="view-calc"> — 새 메시지로 renderChat()이 다시 그려도 입력값이 유지됩니다.
+   · 오르비아룸 사전 검수 반영: 요율 기준일(asOf) 표기 · 화면에서 요율 직접 수정 · #view-calc 하위 CSS 스코핑.
+   ============================================================ */
+(function(){
+  'use strict';
+
+/* 쇼핑몰 요율·카테고리 (원본 0-config.js 에서 그대로 추출 · 요율 기준일 asOf 포함) */
+var MC_CFG = {"smartstore":{"id":"smartstore","name":"스마트스토어","badge":"N","color":"#03C75A","model":"standard","categories":["consign","purchase"],"fees":{"order":3.63,"sale":3.0,"shipFee":3.63,"sameShip":true},"official":{"asOf":"2026-11-23","defaultTier":"일반","defaultChannel":"일반 3%","source":"스마트스토어센터 > 수수료 안내 (Npay 주문관리수수료 + 판매수수료)","tiers":[{"label":"영세","range":"연매출 3억 이하","order":1.947},{"label":"중소1","range":"3억~5억","order":2.563},{"label":"중소2","range":"5억~10억","order":2.728},{"label":"중소3","range":"10억~30억","order":3.003},{"label":"일반","range":"30억 초과","order":3.63}],"channels":[{"label":"일반 3%","sale":3.0},{"label":"마케팅링크·광고 1%","sale":1.0}]}},"coupang":{"id":"coupang","name":"쿠팡","badge":"C","color":"#E4002B","model":"standard","categories":["consign","purchase"],"fees":{"order":11.88,"sale":0.0,"shipFee":3.63,"sameShip":false},"official":{"asOf":"2026-11-24","defaultCat":"가구/홈인테리어 › 기본 수수료","source":"쿠팡 카테고리별 판매수수료 안내 (2026-06 기준 정리본). 세부 카테고리는 쿠팡이 수시로 조정하므로 쿠팡 윙에서 확인하세요","vatExcluded":true,"cats":[{"group":"가전디지털","label":"기본 수수료","rate":7.8},{"group":"가전디지털","label":"게임 (PC·휴대용·TV게임)","rate":6.8},{"group":"가전디지털","label":"에어컨 (냉난방·벽걸이·스탠드·멀티)","rate":5.8},{"group":"가전디지털","label":"냉장고·세탁기","rate":5.8},{"group":"가전디지털","label":"TV·영상가전·DVD플레이어","rate":5.8},{"group":"가전디지털","label":"빔프로젝터","rate":5.8},{"group":"가전디지털","label":"DSLR·디지털카메라·렌즈","rate":5.8},{"group":"가전디지털","label":"기타카메라·캠코더·초소형카메라","rate":6.0},{"group":"가전디지털","label":"프린터·복합기·스캐너·3D프린터","rate":5.8},{"group":"가전디지털","label":"모니터","rate":4.5},{"group":"가전디지털","label":"컴퓨터·태블릿PC","rate":5.0},{"group":"가전디지털","label":"마우스·키보드·유무선공유기","rate":6.5},{"group":"가전디지털","label":"태블릿·노트북 액세서리","rate":6.4},{"group":"가구/홈인테리어","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"제면기","rate":7.8},{"group":"생활용품","label":"기본 수수료","rate":7.8},{"group":"생활용품","label":"청소·세탁·욕실용품","rate":10.8},{"group":"생활용품","label":"공구·철물·DIY·조명·수납·안전용품","rate":10.8},{"group":"생활용품","label":"모기퇴치·살충·방충용품","rate":10.0},{"group":"생활용품","label":"의료위생·환자보조용품","rate":10.0},{"group":"뷰티","label":"기본 수수료","rate":9.6},{"group":"식품","label":"기본 수수료","rate":10.6},{"group":"식품","label":"면·라면","rate":10.9},{"group":"식품","label":"감자·고구마·유아건강식품","rate":7.6},{"group":"식품","label":"쌀·잡곡","rate":5.8},{"group":"패션","label":"패션의류·잡화","rate":10.5},{"group":"패션","label":"쥬얼리 (순금·골드바·돌반지)","rate":4.0},{"group":"스포츠/레저용품","label":"기본 수수료","rate":10.8},{"group":"스포츠/레저용품","label":"스포츠의류·스포츠신발","rate":10.5},{"group":"스포츠/레저용품","label":"골프클럽·성인/아동 자전거","rate":7.6},{"group":"출산/유아","label":"기본 수수료","rate":10.0},{"group":"출산/유아","label":"분유·기저귀","rate":6.4},{"group":"출산/유아","label":"영유아식품","rate":7.8},{"group":"출산/유아","label":"영유아물티슈","rate":8.2},{"group":"출산/유아","label":"기저귀크림·파우더","rate":9.8},{"group":"완구/취미","label":"기본 수수료","rate":10.8},{"group":"완구/취미","label":"RC드론·쿼드콥터","rate":7.8},{"group":"자동차용품","label":"기본 수수료","rate":10.0},{"group":"자동차용품","label":"타이어·휠","rate":9.6},{"group":"자동차용품","label":"차량용 전자기기 (스마트키·음향기기·후방카메라)","rate":7.8},{"group":"자동차용품","label":"차량용 방향제·세정제·탈취제","rate":7.8},{"group":"자동차용품","label":"내비게이션·블랙박스·하이패스","rate":6.8},{"group":"자동차용품","label":"오토바이용품","rate":7.6},{"group":"도서·음반","label":"도서·음반","rate":10.8},{"group":"문구/사무용품","label":"기본 수수료","rate":10.8},{"group":"문구/사무용품","label":"포토전용지","rate":7.8},{"group":"문구/사무용품","label":"광학용품","rate":8.8},{"group":"반려/애완용품","label":"기본 수수료","rate":10.8}]}},"rocket":{"id":"rocket","name":"쿠팡 로켓그로스","badge":"R","color":"#E4002B","model":"rocket","categories":["purchase"],"fees":{"order":11.88,"sale":0.0,"shipFee":0.0,"sameShip":false},"official":{"asOf":"2026-12-08","source":"쿠팡 Wing > 정산 > 로켓그로스 정산현황 > 로켓그로스 수수료&비용 가이드 (2026-12-08 확인)","vatExcluded":true,"cats":[{"group":"가전디지털","label":"기본 수수료","rate":7.8},{"group":"가전디지털","label":"게임 (PC·휴대용·TV게임)","rate":6.8},{"group":"가전디지털","label":"에어컨 (냉난방·벽걸이·스탠드·멀티)","rate":5.8},{"group":"가전디지털","label":"냉장고·세탁기","rate":5.8},{"group":"가전디지털","label":"TV·영상가전·DVD플레이어","rate":5.8},{"group":"가전디지털","label":"빔프로젝터","rate":5.8},{"group":"가전디지털","label":"DSLR·디지털카메라·렌즈","rate":5.8},{"group":"가전디지털","label":"기타카메라·캠코더·초소형카메라","rate":6.0},{"group":"가전디지털","label":"프린터·복합기·스캐너·3D프린터","rate":5.8},{"group":"가전디지털","label":"모니터","rate":4.5},{"group":"가전디지털","label":"컴퓨터·태블릿PC","rate":5.0},{"group":"가전디지털","label":"마우스·키보드·유무선공유기","rate":6.5},{"group":"가전디지털","label":"태블릿·노트북 액세서리","rate":6.4},{"group":"가구/홈인테리어","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"제면기","rate":7.8},{"group":"생활용품","label":"기본 수수료","rate":7.8},{"group":"생활용품","label":"청소·세탁·욕실용품","rate":10.8},{"group":"생활용품","label":"공구·철물·DIY·조명·수납·안전용품","rate":10.8},{"group":"생활용품","label":"모기퇴치·살충·방충용품","rate":10.0},{"group":"생활용품","label":"의료위생·환자보조용품","rate":10.0},{"group":"뷰티","label":"기본 수수료","rate":9.6},{"group":"식품","label":"기본 수수료","rate":10.6},{"group":"식품","label":"면·라면","rate":10.9},{"group":"식품","label":"감자·고구마·유아건강식품","rate":7.6},{"group":"식품","label":"쌀·잡곡","rate":5.8},{"group":"패션","label":"패션의류·잡화","rate":10.5},{"group":"패션","label":"쥬얼리 (순금·골드바·돌반지)","rate":4.0},{"group":"스포츠/레저용품","label":"기본 수수료","rate":10.8},{"group":"스포츠/레저용품","label":"스포츠의류·스포츠신발","rate":10.5},{"group":"스포츠/레저용품","label":"골프클럽·성인/아동 자전거","rate":7.6},{"group":"출산/유아","label":"기본 수수료","rate":10.0},{"group":"출산/유아","label":"분유·기저귀","rate":6.4},{"group":"출산/유아","label":"영유아식품","rate":7.8},{"group":"출산/유아","label":"영유아물티슈","rate":8.2},{"group":"출산/유아","label":"기저귀크림·파우더","rate":9.8},{"group":"완구/취미","label":"기본 수수료","rate":10.8},{"group":"완구/취미","label":"RC드론·쿼드콥터","rate":7.8},{"group":"자동차용품","label":"기본 수수료","rate":10.0},{"group":"자동차용품","label":"타이어·휠","rate":9.6},{"group":"자동차용품","label":"차량용 전자기기 (스마트키·음향기기·후방카메라)","rate":7.8},{"group":"자동차용품","label":"차량용 방향제·세정제·탈취제","rate":7.8},{"group":"자동차용품","label":"내비게이션·블랙박스·하이패스","rate":6.8},{"group":"자동차용품","label":"오토바이용품","rate":7.6},{"group":"도서·음반","label":"도서·음반","rate":10.8},{"group":"문구/사무용품","label":"기본 수수료","rate":10.8},{"group":"문구/사무용품","label":"포토전용지","rate":7.8},{"group":"문구/사무용품","label":"광학용품","rate":8.8},{"group":"반려/애완용품","label":"기본 수수료","rate":10.8}],"defaultCat":"가구/홈인테리어 › 기본 수수료"},"rocket":{"sizes":[{"id":"극소형","range":"세 변 합 80cm 이하 · 2kg 이하","io":[1650,600],"dv":[2200,1350]},{"id":"소형","range":"80cm 초과~100cm 이하 · 2kg 초과~5kg 이하","io":[1750,650],"dv":[2400,1550]},{"id":"중형","range":"100cm 초과~120cm 이하 · 5kg 초과~10kg 이하","io":[2000,1250],"dv":[3000,2100]},{"id":"대형1","range":"120cm 초과~140cm 이하 · 10kg 초과~15kg 이하","io":[2400,1375],"dv":[4000,2200]},{"id":"대형2","range":"140cm 초과~160cm 이하 · 15kg 초과~20kg 이하","io":[2400,1375],"dv":[5500,4100]},{"id":"특대형","range":"160cm 초과~250cm 이하 · 20kg 초과~30kg 이하","io":[2400,1375],"dv":[9500,5600]}],"defaultSize":"극소형"}},"11st":{"id":"11st","name":"11번가","badge":"11","color":"#FF0038","model":"standard","categories":["consign","purchase"],"fees":{"order":0.0,"sale":13.0,"shipFee":3.3,"sameShip":false},"official":{"asOf":"2025-04-01","defaultCat":"그 외 › 목록에 없는 카테고리 (최대 13%)","source":"11번가 공지 서비스이용료 변경 안내 (2025.4.1 00시 적용)","cats":[{"group":"디자이너 남성의류","label":"전체","rate":13.0},{"group":"디자이너 여성의류","label":"전체","rate":13.0},{"group":"디자이너 잡화","label":"전체","rate":13.0},{"group":"계절가전","label":"가스난로","rate":9.0},{"group":"계절가전","label":"보일러","rate":9.0},{"group":"계절가전","label":"석유난로","rate":9.0},{"group":"냉장고","label":"냉동고","rate":7.0},{"group":"냉장고","label":"업소용","rate":7.0},{"group":"냉장고","label":"전용냉장고","rate":7.0},{"group":"냉장고","label":"리퍼/전시/중고","rate":7.0},{"group":"세탁기/건조기","label":"리퍼/전시/중고","rate":7.0},{"group":"생활가전","label":"무전기","rate":9.0},{"group":"이미용가전","label":"구강세정기","rate":9.0},{"group":"휴대폰","label":"SKT","rate":9.0},{"group":"프린터/복합기","label":"3D프린터","rate":7.0},{"group":"프린터/복합기","label":"도트프린터","rate":7.0},{"group":"프린터/복합기","label":"라벨프린터","rate":7.0},{"group":"프린터/복합기","label":"포토프린터","rate":7.0},{"group":"데스크탑","label":"리퍼/전시/중고","rate":7.0},{"group":"주방잡화","label":"빨대","rate":11.0},{"group":"주방잡화","label":"일회용식기/도시락","rate":11.0},{"group":"주방잡화","label":"일회용수저/포크","rate":11.0},{"group":"주방잡화","label":"종이컵/투명컵/일회용컵","rate":11.0},{"group":"주방잡화","label":"디스펜서","rate":11.0},{"group":"자동차용품","label":"차량용휴대폰용품","rate":11.0},{"group":"자동차용품","label":"휠","rate":11.0},{"group":"화장지","label":"갑티슈","rate":9.0},{"group":"화장지","label":"냅킨","rate":9.0},{"group":"화장지","label":"롤화장지","rate":9.0},{"group":"화장지","label":"여행용티슈","rate":9.0},{"group":"화장지","label":"제균/기타티슈","rate":9.0},{"group":"화장지","label":"키친타월","rate":9.0},{"group":"화장지","label":"페이퍼타월","rate":9.0},{"group":"화장지","label":"화장지케이스","rate":9.0},{"group":"e쿠폰/상품권","label":"레스토랑/뷔페","rate":4.0},{"group":"e쿠폰/상품권","label":"마트/면세점/쇼핑몰","rate":4.0},{"group":"e쿠폰/상품권","label":"맛집/분식","rate":4.0},{"group":"e쿠폰/상품권","label":"문화/영화/교육","rate":4.0},{"group":"e쿠폰/상품권","label":"버거/샌드위치","rate":4.0},{"group":"e쿠폰/상품권","label":"베이커리/도넛","rate":4.0},{"group":"e쿠폰/상품권","label":"뷰티/헬스케어","rate":4.0},{"group":"e쿠폰/상품권","label":"아이스크림/빙수","rate":4.0},{"group":"e쿠폰/상품권","label":"카페/음료","rate":4.0},{"group":"e쿠폰/상품권","label":"편의점","rate":4.0},{"group":"e쿠폰/상품권","label":"피자/치킨","rate":4.0},{"group":"그 외","label":"목록에 없는 카테고리 (최대 13%)","rate":13.0}]}},"toss":{"id":"toss","name":"토스쇼핑","badge":"T","color":"#0064FF","model":"standard","categories":["consign","purchase"],"fees":{"order":3.0,"sale":8.0,"shipFee":3.0,"sameShip":true,"feeMode":"toss"},"official":{"asOf":"2026-11-28","defaultTier":"일반","source":"토스쇼핑 파트너스 수수료 안내 · 토스페이 정산 정책 · 토스페이 수수료표 (영중소 등급)","vatExcluded":true,"tiers":[{"label":"영세","range":"연매출 3억 미만","order":1.6},{"label":"중소1","range":"3억~5억","order":1.9},{"label":"중소2","range":"5억~10억","order":2.15},{"label":"중소3","range":"10억~30억","order":2.4},{"label":"일반","range":"30억 초과","order":3.0}]}},"temu":{"id":"temu","name":"테무","badge":"T","color":"#FB7701","model":"temu","categories":["purchase"],"fees":{},"official":{},"temu":{"markup":11.0,"retailVat":10.0,"ship":0.0,"freeShip":0.0,"qty":0.0,"target":null,"cost":0.0,"real":0.0,"base":0.0}}};
+/* ---------- 계산 엔진 (원본 1-calc.js 이식 · v1.8.0) ---------- */
+var px = function(x){ return Number(Number(x).toPrecision(12)); };
+var rnd = function(x){ return Math.round(px(x)); };
+var flr = function(x){ return Math.floor(px(x)); };
+var cei = function(x){ return Math.ceil(px(x)); };
+var n = function(x){ return (typeof x === 'number' && isFinite(x)) ? x : 0; };
+var TAX = { simplifiedValueAddedRate: 15, vatPct: 10 };
+function vatRate(biz){
+  if(biz === '일반과세자') return 1 / 11;
+  if(biz === '간이과세자') return (TAX.simplifiedValueAddedRate / 100) * (TAX.vatPct / 100);
+  return 0;
+}
+function tossFee(x, rate){ var raw = px(x * rate); return flr(raw) + rnd(raw * 0.1); }
+function stdCalcAt(v, cat, price){
+  var a = n(v.order) / 100, b = n(v.sale) / 100;
+  var c = v.sameShip ? a : n(v.shipFee) / 100;
+  var vr = vatRate(v.biz);
+  var ship = n(v.ship);
+  var real = cat === 'consign' ? ship : n(v.real);
+  var base = n(v.cost) + n(v.pt) + n(v.mat) + real;
+  var coupon = v.feeMode === 'toss' ? Math.min(Math.max(0, n(v.coupon)), price) : 0;
+  var net = price - coupon;
+  var T = net + ship;
+  var f1, f2, f3;
+  if(v.feeMode === 'toss'){
+    f1 = tossFee(net, a); f2 = tossFee(net, b); f3 = tossFee(T, a) - f1;
+  }else{
+    f1 = flr(net * a); f2 = flr(net * b); f3 = flr(ship * c);
+  }
+  var fee = f1 + f2 + f3;
+  var vat = T * vr;
+  var profit = T - (base + fee + vat);
+  return { price: price, coupon: coupon, net: net, total: T, f1: f1, f2: f2, f3: f3, fee: fee, vat: vat, profit: profit, margin: T ? profit / T : 0 };
+}
+function std(v, cat){
+  var toss = v.feeMode === 'toss', k = toss ? 1.1 : 1;
+  var a = n(v.order) * k / 100, b = n(v.sale) * k / 100;
+  var c = v.sameShip ? a : n(v.shipFee) * k / 100;
+  var vr = vatRate(v.biz);
+  var tNone = v.target == null || v.target === '';
+  var m = n(v.target) / 100;
+  var ship = n(v.ship);
+  var coupon = toss ? Math.max(0, n(v.coupon)) : 0;
+  var real = cat === 'consign' ? ship : n(v.real);
+  var base = n(v.cost) + n(v.pt) + n(v.mat) + real;
+  var den = 1 - a - b - vr - m;
+  var out = { vr: vr, real: real, base: base, payout: n(v.cost) + real, invest: base, rec: null, recError: null, check: null, empty: false, needTarget: tNone };
+  if(base <= 0 && ship <= 0){
+    out.empty = true;
+  }else if(tNone){
+    /* 목표율 입력 대기 */
+  }else if(den <= 0){
+    out.recError = '수수료율·부가세율·목표율의 합이 100% 이상이라 판매가를 계산할 수 없습니다.';
+  }else{
+    var P = cei((base - ship * (1 - c - vr - m)) / den);
+    if(P <= 0) out.recError = '입력값으로는 판매가를 계산할 수 없습니다.';
+    else{
+      var Pn = P;
+      if(toss){
+        var g = 0; while(g++ < 300 && stdCalcAt(v, cat, Pn + coupon).margin < m - 1e-9) Pn++;
+        g = 0; while(g++ < 300 && Pn > 1 && stdCalcAt(v, cat, Pn - 1 + coupon).margin >= m - 1e-9) Pn--;
+      }
+      out.rec = stdCalcAt(v, cat, Pn + coupon);
+    }
+  }
+  if(out.rec){
+    out.rec.payoutRatio = out.payout ? out.rec.profit / out.payout : 0;
+    out.rec.roi = base ? out.rec.profit / base : 0;
+  }
+  if(typeof v.myPrice === 'number' && v.myPrice > 0){
+    var r = stdCalcAt(v, cat, v.myPrice);
+    r.diff = tNone ? null : r.margin - m;
+    r.verdict = tNone ? '목표 미입력' : r.margin >= m ? '목표 달성' : r.margin >= m - 0.005 ? '목표 근접' : '목표 미달';
+    r.payoutRatio = out.payout ? r.profit / out.payout : 0;
+    r.roi = base ? r.profit / base : 0;
+    out.check = r;
+  }
+  return out;
+}
+var temuQty = function(v){ return Math.max(1, Math.floor(n(v.qty)) || 1); };
+function temuAt(v, B){
+  var k = n(v.markup) / 100, vt = n(v.retailVat) / 100;
+  var vr = vatRate(v.biz);
+  var q = temuQty(v);
+  var costs = (n(v.cost) + n(v.pt) + n(v.mat) + n(v.real)) * q;
+  var E = rnd(B * (1 + k));
+  var V = rnd(E * vt);
+  var R = E + V;
+  var RT = R * q;
+  var fs = n(v.freeShip);
+  var free = fs > 0 && RT >= fs;
+  var cs = free ? 0 : n(v.ship);
+  var T = RT + cs;
+  var shipNet = cs ? rnd(cs / (1 + vt)) : 0, shipTax = cs - shipNet;
+  var S = B * q + shipNet + V * q + shipTax;
+  var vat = T * vr;
+  var profit = S - (costs + vat);
+  return { qty: q, base: B, baseTotal: B * q, supply: E, retailVat: V, taxTotal: V * q, retail: R, retailTotal: RT, free: free, custShip: cs, shipNet: shipNet, shipTax: shipTax, total: T, settle: S, vat: vat, profit: profit,
+    margin: T ? profit / T : 0, invest: costs, roi: costs ? profit / costs : 0 };
+}
+function temu(v){
+  var k = n(v.markup) / 100, vt = n(v.retailVat) / 100;
+  var vr = vatRate(v.biz), m = n(v.target) / 100;
+  var tNone = v.target == null || v.target === '';
+  var costs = n(v.cost) + n(v.pt) + n(v.mat) + n(v.real);
+  var ship = n(v.ship), thr = n(v.freeShip), q = temuQty(v);
+  var out = { vr: vr, costs: costs, res: temuAt(v, n(v.base)), rev: null, revError: null, revEmpty: false, needTarget: tNone };
+  if(costs <= 0){ out.revEmpty = true; return out; }
+  if(tNone) return out;
+  var aS = 1 + vt * (1 + k), aT = (1 + k) * (1 + vt), g = vr + m;
+  var den = aS - g * aT;
+  if(den <= 0){ out.revError = '수수료율·부가세율·목표율 조합으로는 기본 가격을 계산할 수 없습니다.'; return out; }
+  var c1 = cei((costs - (ship / q) * (1 - g)) / den);
+  var c2 = cei(costs / den);
+  var retail1 = rnd(c1 * (1 + k)) + rnd(rnd(c1 * (1 + k)) * vt);
+  var B = (thr <= 0 || retail1 * q < thr) ? c1 : c2;
+  out.rev = temuAt(v, B);
+  return out;
+}
+var RG = {
+  STORE_TIERS: [[30, 1000], [45, 2000], [60, 2000], [120, 2500], [180, 3500], [Infinity, 5000]],
+  FREE_DAYS: 30, FREE_DAYS_APPAREL: 45, PROMO_END: '2027-01-31'
+};
+var rgCbm = function(v){ return (Math.max(0, n(v.len)) * Math.max(0, n(v.wid)) * Math.max(0, n(v.hgt))) / 1e6; };
+function rgStorage(cbm, days, apparel, promo){
+  var d = Math.max(0, Math.floor(n(days))); if(!(cbm > 0) || !d) return 0;
+  var free = promo ? (apparel ? RG.FREE_DAYS_APPAREL : RG.FREE_DAYS) : 0;
+  var fee = 0, from = 0;
+  for(var i = 0; i < RG.STORE_TIERS.length && from < d; i++){
+    var to = Math.min(RG.STORE_TIERS[i][0], d), a = Math.max(from, free);
+    if(to > a) fee += (to - a) * RG.STORE_TIERS[i][1];
+    from = RG.STORE_TIERS[i][0];
+  }
+  return fee * cbm;
+}
+function rocketAt(v, price){
+  var a = n(v.order) / 100, vr = vatRate(v.biz);
+  var base = n(v.cost) + n(v.mat) + n(v.inbound);
+  var fee = flr(price * a);
+  var io = rnd(n(v.inout) * 1.1), dl = rnd(n(v.deliv) * 1.1);
+  var cbm = rgCbm(v);
+  var stor = rnd(rgStorage(cbm, v.days, !!v.apparel, v.promo !== false) * 1.1);
+  var ret = rnd((Math.max(0, n(v.retRate)) / 100) * Math.max(0, n(v.retFee)) * 1.1);
+  var vat = price * vr;
+  var cost = base + fee + io + dl + stor + ret + vat;
+  var profit = price - cost;
+  return { price: price, base: base, fee: fee, io: io, dl: dl, stor: stor, ret: ret, vat: vat, cbm: cbm, profit: profit, margin: price ? profit / price : 0, roi: base ? profit / base : 0 };
+}
+function rocket(v){
+  var a = n(v.order) / 100, vr = vatRate(v.biz);
+  var tNone = v.target == null || v.target === '', m = n(v.target) / 100;
+  var z = rocketAt(v, 0), fixed = z.base + z.io + z.dl + z.stor + z.ret;
+  var out = { vr: vr, base: z.base, invest: z.base, io: z.io, dl: z.dl, stor: z.stor, ret: z.ret, cbm: z.cbm, rec: null, recError: null, check: null, empty: false, needTarget: tNone };
+  var den = 1 - a - vr - m;
+  if(z.base + n(v.inout) + n(v.deliv) <= 0) out.empty = true;
+  else if(tNone){ /* 목표율 입력 대기 */ }
+  else if(den <= 0) out.recError = '수수료율·부가세율·목표율의 합이 100% 이상이라 판매가를 계산할 수 없습니다.';
+  else{
+    var P = cei(fixed / den), g = 0;
+    if(P <= 0) out.recError = '입력값으로는 판매가를 계산할 수 없습니다.';
+    else{
+      while(g++ < 20 && rocketAt(v, P).margin < m - 1e-9) P++;
+      g = 0; while(g++ < 20 && P > 1 && rocketAt(v, P - 1).margin >= m - 1e-9) P--;
+      out.rec = rocketAt(v, P);
+    }
+  }
+  if(typeof v.myPrice === 'number' && v.myPrice > 0){
+    var r = rocketAt(v, v.myPrice);
+    r.diff = tNone ? null : r.margin - m;
+    r.verdict = tNone ? '목표 미입력' : r.margin >= m ? '목표 달성' : r.margin >= m - 0.005 ? '목표 근접' : '목표 미달';
+    out.check = r;
+  }
+  return out;
+}
+window.POCalc = { TAX: TAX, RG: RG, px: px, rnd: rnd, flr: flr, cei: cei, vatRate: vatRate, std: std, stdCalcAt: stdCalcAt, temu: temu, temuAt: temuAt, rocket: rocket, rocketAt: rocketAt, rgStorage: rgStorage, rgCbm: rgCbm };
+/* ---------- 화면 ---------- */
+var MC_CATS = [
+  { id: 'consign', name: '위탁', targetLabel: '목표 이익률' },
+  { id: 'purchase', name: '사입', targetLabel: '목표 마진율' }
+];
+var MC_MALL_ORDER = ['smartstore', 'coupang', '11st', 'toss', 'rocket', 'temu'];
+var mcCat = 'consign', mcMall = 'smartstore', mcSt = null, mcSaveTimer = null;
+var MC_WON = function(x){ return (Math.round(Number(x) || 0)).toLocaleString('ko-KR') + '원'; };
+var MC_PCT = function(x, d){ var v = Number(x) || 0; return (v * 100).toFixed(d == null ? 2 : d) + '%'; };
+var mcEsc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+function mcNum(x){ return (typeof x === 'number' && isFinite(x)) ? x : 0; }
+function mcMoneyText(x){ return MC_WON(x); }
+function mcCatId(c){ return c.group + ' › ' + c.label; }
+function mcVatIncl(r){ return Math.round(r * 1.1 * 1000) / 1000; }
+function mcCatObj(id){ for(var i = 0; i < MC_CATS.length; i++){ if(MC_CATS[i].id === id) return MC_CATS[i]; } return MC_CATS[0]; }
+
+function mcDefaults(cat, mallId){
+  var m = MC_CFG[mallId], o = m.official || {};
+  var st = { biz: '간이과세자', target: null, cost: 0, ship: 0, pt: 0, mat: 0, real: 0, myPrice: null, coupon: 0 };
+  if(m.model === 'temu'){
+    st.markup = (m.temu && m.temu.markup) || 11;
+    st.retailVat = (m.temu && m.temu.retailVat) || 10;
+    st.freeShip = 0; st.qty = 0; st.base = 0;
+  }else if(m.model === 'rocket'){
+    st.order = m.fees.order || 0;
+    st.size = (m.rocket && m.rocket.defaultSize) || '';
+    st.promo = true; st.apparel = false;
+    st.inbound = 0; st.inout = 0; st.deliv = 0;
+    st.len = 0; st.wid = 0; st.hgt = 0; st.days = 0; st.retRate = null; st.retFee = 0;
+  }else{
+    st.order = m.fees.order || 0; st.sale = m.fees.sale || 0; st.shipFee = m.fees.shipFee || 0;
+    st.sameShip = !!m.fees.sameShip; st.feeMode = m.fees.feeMode || '';
+  }
+  if(o.tiers){ st.tier = o.defaultTier || o.tiers[0].label; }
+  if(o.channels){ st.channel = o.defaultChannel || o.channels[0].label; }
+  if(o.cats){ st.catSel = (o.defaultCat && o.cats.some(function(c){ return mcCatId(c) === o.defaultCat; }) ? o.defaultCat : mcCatId(o.cats[0])); }
+  return st;
+}
+function mcLoad(cat, mallId){
+  var base = mcDefaults(cat, mallId);
+  var raw = null;
+  try{ raw = JSON.parse(localStorage.getItem('mc:v123:' + cat + ':' + mallId) || 'null'); }catch(e){ raw = null; }
+  if(!raw || typeof raw !== 'object') return base;
+  Object.keys(raw).forEach(function(k){
+    if(!/^[A-Za-z][A-Za-z0-9]{0,23}$/.test(k)) return;
+    var v = raw[k];
+    if(v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 120)) base[k] = v;
+  });
+  return base;
+}
+function mcSave(){
+  try{ localStorage.setItem('mc:v123:' + mcCat + ':' + mcMall, JSON.stringify(mcSt)); }catch(e){}
+  try{ localStorage.setItem('mc:last', JSON.stringify({ cat: mcCat, mall: mcMall })); }catch(e){}
+}
+function mcSaveSoon(){ clearTimeout(mcSaveTimer); mcSaveTimer = setTimeout(mcSave, 260); }
+function mcSaveLast(){ try{ localStorage.setItem('mc:last', JSON.stringify({ cat: mcCat, mall: mcMall })); }catch(e){} }
+function mcOfficialRates(mall, st){
+  var o = mall.official || null;
+  if(!o) return null;
+  if(mall.id === 'smartstore'){
+    var t = (o.tiers || []).filter(function(x){ return x.label === st.tier; })[0] || (o.tiers || []).filter(function(x){ return x.label === o.defaultTier; })[0] || (o.tiers || [])[0];
+    var c = (o.channels || []).filter(function(x){ return x.label === st.channel; })[0] || (o.channels || [])[0];
+    if(!t || !c) return null;
+    return { order: t.order, sale: c.sale, shipFee: t.order };
+  }
+  if(mall.id === 'toss'){
+    var t2 = (o.tiers || []).filter(function(x){ return x.label === st.tier; })[0] || (o.tiers || [])[0];
+    return t2 ? { order: t2.order, shipFee: t2.order } : null;
+  }
+  if(mall.id === 'coupang' || mall.id === 'rocket'){
+    var cats = o.cats || [];
+    var c2 = cats.filter(function(x){ return mcCatId(x) === st.catSel; })[0] || cats.filter(function(x){ return mcCatId(x) === o.defaultCat; })[0] || cats[0];
+    if(!c2) return null;
+    return mall.id === 'rocket' ? { order: c2.rate } : { order: mcVatIncl(c2.rate) };
+  }
+  if(mall.id === '11st'){
+    var cats2 = o.cats || [];
+    var c3 = cats2.filter(function(x){ return mcCatId(x) === st.catSel; })[0] || cats2.filter(function(x){ return mcCatId(x) === o.defaultCat; })[0] || cats2[0];
+    return c3 ? { sale: c3.rate } : null;
+  }
+  return null;
+}
+function mcApplyOfficial(mall, st, keys){
+  var off = mcOfficialRates(mall, st); if(!off) return;
+  (keys || ['order', 'sale', 'shipFee']).forEach(function(k){ if(off[k] != null) st[k] = off[k]; });
+}
+function mcRateOf(k){
+  if(k === 'shipFee' && mcSt.sameShip) return mcNum(mcSt.order);
+  return mcNum(mcSt[k]);
+}
+/* 숫자 입력 줄 */
+function mcRow(k, label, hint, unit, st, opt){
+  var v = st[k];
+  var show = (v === null || v === undefined) ? '' : (Number(v) === 0 && opt !== true ? '' : String(v));
+  var h = '<div class="mrow"><div class="lb">' + mcEsc(label) + (hint ? '<small>' + mcEsc(hint) + '</small>' : '') + '</div>';
+  if(unit === '%'){
+    h += '<div class="in"><input inputmode="decimal" data-k="' + k + '" value="' + mcEsc(show) + '" placeholder="입력" aria-label="' + mcEsc(label) + '"><span>%</span></div>';
+  }else{
+    h += '<div class="in"><input inputmode="numeric" data-k="' + k + '" value="' + mcEsc(show) + '" placeholder="' + (opt ? '입력' : '0') + '" aria-label="' + mcEsc(label) + '"><span>' + mcEsc(unit || '원') + '</span></div>';
+  }
+  return h + '</div>';
+}
+function mcSeg(k, label, vals, st, hint){
+  var h = '<div class="mrow stack"><div class="lb">' + mcEsc(label) + (hint ? '<small>' + mcEsc(hint) + '</small>' : '') + '</div><div class="mcseg">';
+  vals.forEach(function(v){
+    var on = String(st[k]) === String(v);
+    h += '<button type="button" data-seg="' + k + '" data-v="' + mcEsc(v) + '" class="' + (on ? 'on' : '') + '">' + mcEsc(String(v).replace('과세자', '')) + '</button>';
+  });
+  return h + '</div></div>';
+}
+function mcSwitch(k, label, hint, st){
+  return '<div class="mrow"><div class="lb">' + mcEsc(label) + (hint ? '<small>' + mcEsc(hint) + '</small>' : '') + '</div>'
+    + '<button type="button" class="poSwitch' + (st[k] ? ' on' : '') + '" data-sw="' + k + '" role="switch" aria-checked="' + (st[k] ? 'true' : 'false') + '" aria-label="' + mcEsc(label) + '"><span class="kn"></span></button></div>';
+}
+function mcValRow(label, value, cls, sub){
+  return '<div class="mrow' + (cls && cls.indexOf('key') !== -1 ? ' key' : '') + '"><div class="lb">' + mcEsc(label) + (sub ? '<small>' + mcEsc(sub) + '</small>' : '') + '</div><div class="val ' + (cls || '') + '">' + mcEsc(value) + '</div></div>';
+}
+function mcResults(){
+  var box = document.getElementById('mcRes'); if(!box) return;
+  var mall = MC_CFG[mcMall], st = mcSt, cat = mcCat;
+  var h = '', sum = [], err = '', info = '';
+  if(mall.model === 'temu'){
+    var tr = POCalc.temu(st);
+    var x = tr.res, noBase = !(mcNum(st.base) > 0);
+    if(!noBase){
+      sum = [['소매가격', MC_WON(x.retail), ''], ['정산예정금액', MC_WON(x.settle), ''], ['순이익', MC_WON(x.profit), x.profit < 0 ? 'neg' : x.profit > 0 ? 'pos' : '']];
+      h += mcValRow('소매 공급가 (부가세 제외)', MC_WON(x.supply), '', '기본 가격 × (1+가산율)');
+      h += mcValRow('소매가격 부가세', MC_WON(x.retailVat), '', '소매 공급가 × 부가세율');
+      h += mcValRow('소매가격 (고객 표시)', MC_WON(x.retail), 'key');
+      h += mcValRow('고객 배송비', x.free ? '무료' : MC_WON(x.custShip));
+      h += mcValRow('총 결제금액', MC_WON(x.total));
+      h += mcValRow('정산예정금액', MC_WON(x.settle), 'key');
+      h += mcValRow('부가세', MC_WON(x.vat));
+      h += mcValRow('순이익', MC_WON(x.profit), 'key ' + (x.profit < 0 ? 'neg' : 'pos'));
+      h += mcValRow('실질 마진율', MC_PCT(x.margin, 2));
+      h += mcValRow('투자수익률(ROI)', MC_PCT(x.roi, 2));
+    }else{
+      info = '테무 기본 가격을 입력하면 소매가격·정산예정금액·순이익이 계산됩니다.';
+    }
+    var rv = tr.rev;
+    h += '<div class="h" style="margin-top:12px">목표 마진율 역산</div>';
+    if(tr.revError) h += '<div class="mcerr">' + mcEsc(tr.revError) + '</div>';
+    else if(rv){
+      h += mcValRow('필요 기본 가격', MC_WON(rv.base), 'key');
+      h += mcValRow('소매가격', MC_WON(rv.retail));
+      h += mcValRow('정산예정금액', MC_WON(rv.settle));
+      h += mcValRow('예상 순이익', MC_WON(rv.profit), rv.profit < 0 ? 'neg' : 'pos');
+      h += mcValRow('예상 마진율', MC_PCT(rv.margin, 2));
+    }else{
+      h += '<div class="mchint">' + (tr.revEmpty ? '원가 정보(매입원가·실제 배송비)를 입력하면' : '목표 마진율을 입력하면') + ' 필요한 기본 가격이 계산됩니다.</div>';
+    }
+    box.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">계산 결과</div>' + h + '</div>';
+    return;
+  }
+  if(mall.model === 'rocket'){
+    var rr = POCalc.rocket(st), R = rr.rec;
+    if(rr.recError) err = rr.recError;
+    if(R){
+      sum = [['판매가', MC_WON(R.price), ''], ['순이익', MC_WON(R.profit), R.profit < 0 ? 'neg' : R.profit > 0 ? 'pos' : ''], ['실질 마진율', MC_PCT(R.margin, 1), '']];
+      h += mcValRow('판매가 (목표 마진율 역산)', MC_WON(R.price), 'key');
+      h += mcValRow('판매수수료 (VAT 포함)', MC_WON(R.fee));
+      h += mcValRow('입출고비 (VAT 포함)', MC_WON(R.io));
+      h += mcValRow('배송비 (VAT 포함)', MC_WON(R.dl));
+      h += mcValRow('보관비 (예상)', MC_WON(R.stor), '', (mcNum(st.days) > 0 ? '보관 ' + mcNum(st.days) + '일' : '부피·보관일 미입력'));
+      h += mcValRow('반품비 (예상)', MC_WON(R.ret));
+      h += mcValRow('부가세', MC_WON(R.vat));
+      h += mcValRow('순이익', MC_WON(R.profit), 'key ' + (R.profit < 0 ? 'neg' : R.profit > 0 ? 'pos' : ''));
+      h += mcValRow('실질 마진율', MC_PCT(R.margin, 2));
+      h += mcValRow('총투자금액', MC_WON(rr.invest));
+      h += mcValRow('투자수익률(ROI)', MC_PCT(R.roi, 2));
+    }else{
+      info = rr.empty ? '원가 정보(매입원가·입출고비·배송비)를 입력하면' : '목표 마진율을 입력하면';
+      info += ' 판매가·순이익이 계산됩니다.';
+    }
+    if(rr.check){
+      h += '<div class="h" style="margin-top:12px">내 판매가 결과</div>';
+      var C = rr.check;
+      h += mcValRow('판매수수료', MC_WON(C.fee));
+      h += mcValRow('입출고·배송비', MC_WON(C.io + C.dl));
+      h += mcValRow('보관·반품비', MC_WON(C.stor + C.ret));
+      h += mcValRow('부가세', MC_WON(C.vat));
+      h += mcValRow('순이익', MC_WON(C.profit), 'key ' + (C.profit < 0 ? 'neg' : 'pos'));
+      h += mcValRow('실질 마진율', MC_PCT(C.margin, 2));
+      h += mcValRow('목표 대비', C.diff == null ? '-' : ((C.diff >= 0 ? '+' : '') + (C.diff * 100).toFixed(2) + '%p'), C.diff == null ? '' : (C.diff >= 0 ? 'pos' : 'neg'));
+      h += mcValRow('판정', C.verdict);
+    }
+    box.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">계산 결과</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    return;
+  }
+  /* standard (스마트스토어·쿠팡·11번가·토스쇼핑) */
+  var r = POCalc.std(st, cat), Rc = r.rec;
+  var consign = cat === 'consign';
+  if(r.recError) err = r.recError;
+  if(Rc){
+    sum = [['판매가', MC_WON(Rc.price), ''], ['순이익', MC_WON(Rc.profit), Rc.profit < 0 ? 'neg' : Rc.profit > 0 ? 'pos' : ''], [consign ? '실질 이익률' : '실질 마진율', MC_PCT(Rc.margin, 1), '']];
+    if(consign) sum.push(['위탁판매사 지급액', MC_WON(r.payout), '']);
+    h += mcValRow('판매가 (목표 ' + (consign ? '이익률' : '마진율') + ' 역산)', MC_WON(Rc.price), 'key', '1원 단위 · 고객부담배송비 포함 결제금액 기준');
+    if(Rc.coupon > 0) h += mcValRow('셀러 부담 쿠폰 할인', '−' + MC_WON(Rc.coupon));
+    h += mcValRow('총 결제금액', MC_WON(Rc.total), '', '(판매가−쿠폰)+고객부담배송비');
+    h += mcValRow('판매채널수수료', MC_WON(Rc.fee));
+    var feeRows = mall.id === 'smartstore' ? [['f1', '주문관리수수료 (판매가)'], ['f2', '판매수수료 (판매가)'], ['f3', '주문관리수수료 (배송비)']]
+      : mall.id === 'coupang' ? [['f1', '판매수수료 (판매가)'], ['f3', '배송비수수료 (배송비)']]
+      : mall.id === '11st' ? [['f2', '서비스이용료 (판매가)'], ['f3', '배송비수수료 (배송비)']]
+      : [['f1', '결제수수료 (판매가−쿠폰)'], ['f2', '판매수수료 (판매가−쿠폰)'], ['f3', '결제수수료 (배송비)']];
+    feeRows.forEach(function(f){ h += mcValRow(' · ' + f[1], MC_WON(Rc[f[0]])); });
+    h += mcValRow('부가세', MC_WON(Rc.vat));
+    h += mcValRow('순이익', MC_WON(Rc.profit), 'key ' + (Rc.profit < 0 ? 'neg' : Rc.profit > 0 ? 'pos' : ''));
+    h += mcValRow(consign ? '실질 이익률' : '실질 마진율', MC_PCT(Rc.margin, 2));
+    if(consign){
+      h += mcValRow('위탁판매사 지급액 (원가+실제배송비)', MC_WON(r.payout), 'key');
+      h += mcValRow('지급액 대비 수익률 (참고)', MC_PCT(Rc.payoutRatio, 2));
+    }else{
+      h += mcValRow('총투자금액', MC_WON(r.invest));
+      h += mcValRow('투자수익률(ROI)', MC_PCT(Rc.roi, 2));
+    }
+  }else{
+    info = r.empty && r.needTarget ? '원가 정보와 목표 ' + (consign ? '이익률' : '마진율') + '을 입력하면 판매가·순이익이 계산됩니다.'
+      : r.empty ? '원가 정보를 입력하면 판매가·순이익이 계산됩니다.'
+      : '목표 ' + (consign ? '이익률' : '마진율') + '을 입력하면 판매가·순이익이 계산됩니다.';
+  }
+  if(r.check){
+    var C2 = r.check;
+    h += '<div class="h" style="margin-top:12px">내 판매가 결과</div>';
+    h += mcValRow('총 결제금액', MC_WON(C2.total));
+    h += mcValRow('판매채널수수료', MC_WON(C2.fee));
+    h += mcValRow('부가세', MC_WON(C2.vat));
+    h += mcValRow('순이익', MC_WON(C2.profit), 'key ' + (C2.profit < 0 ? 'neg' : 'pos'));
+    h += mcValRow(consign ? '실질 이익률' : '실질 마진율', MC_PCT(C2.margin, 2));
+    h += mcValRow('목표 대비', C2.diff == null ? '-' : ((C2.diff >= 0 ? '+' : '') + (C2.diff * 100).toFixed(2) + '%p'), C2.diff == null ? '' : (C2.diff >= 0 ? 'pos' : 'neg'));
+    h += mcValRow('판정', C2.verdict);
+  }
+  box.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">계산 결과</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+}
+function mcSumHtml(items){
+  if(!items || !items.length) return '<div class="mcsum"><div><small>판매가</small><b>-</b></div><div><small>순이익</small><b>-</b></div><div><small>마진율</small><b>-</b></div></div>';
+  var h = '<div class="mcsum">';
+  items.slice(0, 4).forEach(function(it){
+    h += '<div><small>' + mcEsc(it[0]) + '</small><b class="' + (it[2] || '') + '">' + mcEsc(it[1]) + '</b></div>';
+  });
+  return h + '</div>';
+}
+var _mcStCat = '', _mcStMall = '';
+function mcInputsHtml(){
+  var mall = MC_CFG[mcMall], st = mcSt, cat = mcCat, consign = cat === 'consign';
+  var o = mall.official || {};
+  var h = '';
+  /* 기본 설정 */
+  h += '<div class="mcsec"><div class="h">기본 설정</div>';
+  h += mcSeg('biz', '사업자구분', ['간이과세자', '일반과세자', '면세'], st, '간이 1.5% · 일반 1/11 · 면세 0%');
+  h += mcValRow('적용 부가세율', MC_PCT(POCalc.vatRate(st.biz), 2), '', '국가 고정값');
+  h += '</div>';
+  /* 수수료율 */
+  h += '<div class="mcsec"><div class="h">1. 수수료율 <span class="sub">기준일 ' + mcEsc(o.asOf || (mall.rocket && mall.rocket.asOf) || '-') + '</span></div>';
+  if(mall.id === 'smartstore'){
+    h += mcSeg('tier', 'Npay 주문관리수수료 등급', (o.tiers || []).map(function(t){ return t.label; }), st, (o.tiers || []).map(function(t){ return t.label + ' ' + t.order + '%'; }).join(' · '));
+    h += mcSeg('channel', '판매수수료 유입경로', (o.channels || []).map(function(c){ return c.label; }), st);
+    h += mcRow('order', '주문관리수수료율 (VAT 포함)', '등급 선택 시 자동 · 직접 수정 가능', '%', st);
+    h += mcRow('sale', '판매수수료율 (VAT 포함)', '유입경로 선택 시 자동 · 직접 수정 가능', '%', st);
+    h += st.sameShip ? mcValRow('배송비수수료율 (VAT 포함)', MC_PCT(mcRateOf('shipFee') / 100, 2), '', '주문관리수수료와 동일')
+                     : mcRow('shipFee', '배송비수수료율 (VAT 포함)', '', '%', st);
+  }else if(mall.id === 'coupang'){
+    h += mcSelect('catSel', '쿠팡 카테고리 (판매수수료)', o.cats || [], st, 'VAT 별도 요율 → 포함 환산');
+    h += mcRow('order', '판매수수료율 (VAT 포함)', '카테고리 선택 시 자동 · 직접 수정 가능', '%', st);
+    h += mcRow('shipFee', '배송비수수료율 (VAT 포함)', '고객부담배송비에 적용', '%', st);
+  }else if(mall.id === '11st'){
+    h += mcSelect('catSel', '11번가 카테고리 (서비스이용료)', o.cats || [], st, '목록에 없으면 최대 13%');
+    h += mcRow('sale', '서비스이용료율 (판매가 기준)', '카테고리 선택 시 자동 · 직접 수정 가능', '%', st);
+    h += mcRow('shipFee', '배송비수수료율', '선결제 배송비에 적용', '%', st);
+  }else if(mall.id === 'toss'){
+    h += mcSeg('tier', '토스페이 결제수수료 등급', (o.tiers || []).map(function(t){ return t.label; }), st, 'VAT 별도 · 건별 버림/반올림');
+    h += mcRow('order', '결제수수료율 (VAT 별도)', '판매가·배송비에 적용', '%', st);
+    h += mcRow('sale', '판매수수료율 (VAT 별도)', '판매가에만 적용', '%', st);
+  }else if(mall.id === 'rocket'){
+    h += mcSelect('catSel', '쿠팡 카테고리 (판매수수료)', o.cats || [], st, 'VAT 별도 요율 → ×1.1로 계산');
+    h += mcRow('order', '판매수수료율 (VAT 별도)', '카테고리 선택 시 자동 · 직접 수정 가능', '%', st);
+    h += mcSeg('size', '사이즈 유형', (mall.rocket && mall.rocket.sizes || []).map(function(z){ return z.id; }), st, '입출고·배송비 참고');
+  }else if(mall.id === 'temu'){
+    h += mcRow('markup', '소매가 가산율', '기본 가격 대비', '%', st);
+    h += mcRow('retailVat', '소매가 부가세율', '', '%', st);
+  }
+  h += '<div class="mchint">' + mcEsc(o.source ? ('출처: ' + o.source) : '쇼핑몰이 정한 요율을 표시합니다.') + ' 요율 칸은 직접 고칠 수 있고, 고친 값은 이 기기에만 저장돼요.</div>';
+  h += '</div>';
+  /* 원가 정보 */
+  h += '<div class="mcsec"><div class="h">2. 원가 정보' + (consign ? ' (위탁)' : '') + '</div>';
+  h += mcRow('cost', consign ? '위탁 공급원가' : '매입원가(상품대)', consign ? '위탁업체가 청구하는 공급원가' : '도매 매입 원가', '원', st);
+  h += mcRow('ship', '고객부담배송비', consign ? '위탁업체에 그대로 지급' : '고객이 결제하는 배송비', '원', st);
+  h += mcRow('pt', '포인트지급', '네이버페이 포인트 등 (없으면 0)', '원', st);
+  h += mcRow('mat', '재료비', '포장 박스·소모품', '원', st);
+  if(consign) h += mcValRow('실제 배송비 (위탁사 지급)', MC_WON(mcNum(st.ship)), '', '고객부담배송비와 같게 계산');
+  else h += mcRow('real', '실제 배송비', '택배사에 지급하는 비용', '원', st);
+  if(mall.id === 'toss') h += mcRow('coupon', '셀러 부담 쿠폰 할인', '판매가에서 빠지는 금액(수수료 기준)', '원', st);
+  if(mall.id === 'rocket'){
+    h += mcRow('inbound', '물류센터 입고 운송비 (개당)', '', '원', st);
+    h += mcRow('inout', '입출고비 (VAT 별도)', 'Wing 계산기 값', '원', st);
+    h += mcRow('deliv', '배송비 (VAT 별도)', 'Wing 계산기 값', '원', st);
+  }
+  h += mcRow('target', mcCatObj(cat).targetLabel, '총 결제금액 기준 · 비우면 역산 안 함', '%', st, true);
+  h += '</div>';
+  /* 모드별 추가 */
+  if(mall.id === 'rocket'){
+    h += '<div class="mcsec"><div class="h">3. 보관·반품 (선택)</div>';
+    h += mcRow('len', '상품 가로', '', 'cm', st);
+    h += mcRow('wid', '상품 세로', '', 'cm', st);
+    h += mcRow('hgt', '상품 높이', '', 'cm', st);
+    h += mcValRow('부피 (CBM)', (POCalc.rgCbm(st) > 0 ? (Math.round(POCalc.rgCbm(st) * 1e5) / 1e5).toString() + ' CBM' : '-'));
+    h += mcRow('days', '예상 보관일수', '무료 기간(일반 30일·의류 45일) 이후 요율 적용', '일', st);
+    h += mcSwitch('promo', '무료 보관 프로모션', POCalc.RG.PROMO_END + '까지 진열 완료 상품', st);
+    h += mcSwitch('apparel', '의류·신발·액세서리 (45일 무료)', '', st);
+    h += mcRow('retRate', '반품률', '비우면 0%', '%', st, true);
+    h += mcRow('retFee', '반품 1건당 비용 (VAT 별도)', '', '원', st);
+    h += '</div>';
+  }
+  if(mall.id === 'temu'){
+    h += '<div class="mcsec"><div class="h">3. 테무 가격 구조</div>';
+    h += mcRow('ship', '고객부담배송비(기본)', '무료배송이면 정산에서도 빠짐', '원', st);
+    h += mcRow('freeShip', '무료배송 기준금액', '주문 전체 금액이 이 이상이면 무료', '원', st);
+    h += mcRow('qty', '주문 수량 (같은 상품)', '비우면 1개', '개', st);
+    h += mcRow('base', '테무 기본 가격', '테무 가격 화면의 기본 가격', '원', st);
+    h += '</div>';
+  }
+  /* 내 판매가 확인 */
+  h += '<div class="mcsec"><div class="h">' + (mall.id === 'rocket' ? '5' : mall.id === 'temu' ? '4' : '3') + '. 내 판매가로 확인 (선택)</div>';
+  h += mcRow('myPrice', '내 판매가' + (mall.id === 'temu' ? '' : ' (배송비 제외)'), '입력하면 순이익·목표 달성을 확인', '원', st, true);
+  h += '</div>';
+  return h;
+}
+function mcSelect(k, label, cats, st, hint){
+  var cur = st[k], found = false;
+  var h = '<div class="mrow stack"><div class="lb">' + mcEsc(label) + (hint ? '<small>' + mcEsc(hint) + '</small>' : '') + '</div>';
+  h += '<select data-sel="' + k + '" aria-label="' + mcEsc(label) + '">';
+  var groups = {};
+  cats.forEach(function(c){
+    var id = mcCatId(c);
+    if(id === cur) found = true;
+    var g = c.group || '기타';
+    if(!groups[g]) groups[g] = [];
+    groups[g].push({ id: id, label: c.label + ' · ' + c.rate + '%' });
+  });
+  if(!found && cats.length) cur = mcCatId(cats[0]);
+  Object.keys(groups).forEach(function(g){
+    h += '<optgroup label="' + mcEsc(g) + '">';
+    groups[g].forEach(function(x){ h += '<option value="' + mcEsc(x.id) + '"' + (x.id === cur ? ' selected' : '') + '>' + mcEsc(x.label) + '</option>'; });
+    h += '</optgroup>';
+  });
+  return h + '</select></div>';
+}
+function mcRender(){
+  var wrap = document.getElementById('mcWrap'); if(!wrap) return;
+  var mall = MC_CFG[mcMall] || MC_CFG.smartstore;
+  mcMall = mall.id;
+  if(mall.categories.indexOf(mcCat) === -1) mcCat = mall.categories[0];
+  if(!mcSt || _mcStCat !== mcCat || _mcStMall !== mcMall){
+    mcSt = mcLoad(mcCat, mcMall);
+    _mcStCat = mcCat; _mcStMall = mcMall;
+  }
+  var h = '';
+  /* 위탁/사입 */
+  h += '<div class="mcsec"><div class="mcnav">';
+  MC_CATS.forEach(function(c){
+    h += '<button type="button" data-cat="' + c.id + '" class="' + (mcCat === c.id ? 'on' : '') + '">' + (c.id === 'consign' ? '📦' : '🛒') + ' ' + mcEsc(c.name) + '</button>';
+  });
+  h += '</div><div class="mcnav" style="margin-top:6px">';
+  MC_MALL_ORDER.forEach(function(id){
+    var m = MC_CFG[id]; if(!m) return;
+    var ok = m.categories.indexOf(mcCat) !== -1;
+    h += '<button type="button" ' + (ok ? ('data-mall="' + id + '"') : ('disabled title="' + mcEsc(m.name) + '은 ' + (mcCat === 'consign' ? '위탁' : '사입') + ' 계산이 없어요"'))
+      + ' class="' + (mcMall === id ? 'on' : '') + '" style="' + (ok ? '' : 'opacity:.45;cursor:default') + '">'
+      + '<span class="badge" style="background:' + mcEsc(m.color) + '">' + mcEsc(m.badge) + '</span>' + mcEsc(m.name) + '</button>';
+  });
+  h += '</div>';
+  h += '<div class="mchint">' + mcEsc(mall.name) + ' · ' + (mcCat === 'consign' ? '위탁' : '사입') + ' · 요율 기준일 ' + mcEsc((mall.official && mall.official.asOf) || (mall.rocket && mall.rocket.asOf) || '-') + '</div>';
+  h += '</div>';
+  h += mcInputsHtml();
+  h += '<div id="mcRes"></div>';
+  h += '<div class="mcfoot">';
+  h += '<button type="button" class="pri" data-recalc>다시 계산</button>';
+  h += '<button type="button" data-rates>공식 요율로 되돌리기</button>';
+  h += '<button type="button" data-reset>입력값 초기화</button>';
+  h += '</div>';
+  h += '<div class="mchint">계산 결과는 참고용이에요. 수수료율·정산 방식은 쇼핑몰 정책에 따라 바뀌므로 중요한 결정 전에는 판매자센터 정산 내역과 세무 전문가에게 확인하세요. 입력값(원가·마진율)은 이 기기 localStorage에만 저장되고 office 서버로는 전송되지 않아요.</div>';
+  wrap.innerHTML = h;
+  mcResults();
+}
+window.mcRender = mcRender;
+function mcBind(){
+  var wrap = document.getElementById('mcWrap'); if(!wrap || wrap._mcBound) return;
+  wrap._mcBound = true;
+  wrap.addEventListener('input', function(e){
+    var t = e.target; if(!t || !t.getAttribute) return;
+    var k = t.getAttribute('data-k'); if(!k) return;
+    var raw = String(t.value == null ? '' : t.value).replace(/[,\s원%개일cm]/g, '');
+    if(raw === ''){
+      mcSt[k] = (k === 'target' || k === 'myPrice' || k === 'retRate') ? null : 0;
+    }else{
+      var v = Number(raw);
+      if(!isFinite(v)) return;
+      mcSt[k] = v;
+    }
+    mcSaveSoon();
+    mcResults();
+  });
+  wrap.addEventListener('change', function(e){
+    var t = e.target; if(!t || !t.getAttribute) return;
+    if(t.getAttribute('data-sel')){
+      mcSt[t.getAttribute('data-sel')] = String(t.value || '');
+      var mall = MC_CFG[mcMall];
+      mcApplyOfficial(mall, mcSt);
+      mcSave(); mcRender();
+    }
+  });
+  wrap.addEventListener('click', function(e){
+    var t = e.target; if(!t || !t.closest) return;
+    var cat = t.closest('[data-cat]'), ml = t.closest('[data-mall]'), seg = t.closest('[data-seg]'), sw = t.closest('[data-sw]'),
+        r = t.closest('[data-rates]'), rs = t.closest('[data-reset]'), rc = t.closest('[data-recalc]');
+    if(cat){ mcCat = cat.getAttribute('data-cat'); mcSt = null; _mcStCat = ''; mcSaveLast(); mcRender(); return; }
+    if(ml){ mcMall = ml.getAttribute('data-mall'); mcSt = null; _mcStMall = ''; mcSaveLast(); mcRender(); return; }
+    if(seg){
+      var k = seg.getAttribute('data-seg'), v = seg.getAttribute('data-v');
+      mcSt[k] = v;
+      if(k === 'tier' || k === 'channel' || k === 'catSel' || k === 'size'){
+        var mall2 = MC_CFG[mcMall];
+        if(k === 'tier') mcApplyOfficial(mall2, mcSt, ['order', 'shipFee']);
+        else if(k === 'channel') mcApplyOfficial(mall2, mcSt, ['sale']);
+        else if(k === 'catSel') mcApplyOfficial(mall2, mcSt);
+        mcSave(); mcRender();
+      }else{
+        [].forEach.call(wrap.querySelectorAll('[data-seg="' + k + '"]'), function(b){ b.classList.toggle('on', b.getAttribute('data-v') === v); });
+        mcSaveSoon(); mcResults();
+      }
+      return;
+    }
+    if(sw){
+      var k2 = sw.getAttribute('data-sw');
+      mcSt[k2] = !mcSt[k2];
+      sw.classList.toggle('on', !!mcSt[k2]);
+      sw.setAttribute('aria-checked', mcSt[k2] ? 'true' : 'false');
+      mcSaveSoon(); mcResults();
+      return;
+    }
+    if(r){
+      var mall3 = MC_CFG[mcMall];
+      mcApplyOfficial(mall3, mcSt);
+      if(mall3.model === 'temu'){ mcSt.markup = (mall3.temu && mall3.temu.markup) || 11; mcSt.retailVat = (mall3.temu && mall3.temu.retailVat) || 10; }
+      mcSave(); mcRender(); toast('공식 요율로 되돌렸어요'); return;
+    }
+    if(rs){
+      askConfirm('이 계산기의 입력값을 처음 상태로 되돌릴까요?\\n(원가는 0원, 요율은 공식 요율로 돌아가요)', function(){
+        try{ localStorage.removeItem('mc:v123:' + mcCat + ':' + mcMall); }catch(err){}
+        mcSt = null; mcRender(); toast('입력값을 초기화했어요');
+      });
+      return;
+    }
+    if(rc){ mcSave(); mcResults(); return; }
+  });
+}
+/* 탭을 처음 열 때: 마지막에 보던 계산기 기억 */
+function mcInit(){
+  try{
+    var last = JSON.parse(localStorage.getItem('mc:last') || 'null');
+    if(last && MC_CFG[last.mall]){ mcMall = last.mall; mcCat = (last.cat === 'purchase') ? 'purchase' : 'consign'; }
+  }catch(e){}
+  mcBind();
+  mcRender();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mcInit);
+else mcInit();
+})();
 
 </script>
 </body>
