@@ -2717,7 +2717,8 @@ async function resolveStoredName(em, uid, fallback){
   try{
     var sn = await poOnce('office/approved/' + uid + '/name', 4000);
     var v = String(sn.val() || '').trim();
-    if(v && MENTION_PLACEHOLDER.indexOf(v) === -1) return v;
+    /* 방금 우리가 써 넣은 이름(이메일 앞부분)은 기존 저장 이름이 아니므로 건너뛴다 */
+    if(v && v !== String(fallback || '') && MENTION_PLACEHOLDER.indexOf(v) === -1) return v;
   }catch(e){}
   try{
     var as = await poOnce('office/assistants', 4000);
