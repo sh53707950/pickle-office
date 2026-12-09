@@ -2920,20 +2920,27 @@ async function resolveStoredRole(em, uid, fallback){
   try{
     var sn = await poOnce('office/approved/' + uid + '/role', 4000);
     var v = String(sn.val() || '').trim();
-    if(v) return v;
+    /* 방금 우리가 써 넣은 기본값(사원)은 저장된 직책으로 보지 않는다 */
+    if(v && v !== fb) return v;
   }catch(e){}
   try{
     var as = await poOnce('office/assistants', 4000);
     var all = as.val() || {};
-    var me = maskEmail(em), out = '';
+    var me = maskEmail(em), count = {};
     Object.keys(all).forEach(function(k){
       var p = all[k] || {};
-      if(!out && p.kind === 'human' && p.maskedEmail && p.maskedEmail === me){
+      if(p.kind === 'human' && p.maskedEmail && p.maskedEmail === me){
         var r = String(p.role || '').trim();
-        if(r && r !== '대장') out = r;      /* 대장 지위는 입장번호 검증 없이 복원하지 않는다 */
+        if(r && r !== '대장') count[r] = (count[r] || 0) + 1;   /* 대장 지위는 입장번호 검증 없이 복원하지 않는다 */
       }
     });
-    if(out) return out;
+    var pick = '', pickN = 0, def = '', defN = 0;
+    Object.keys(count).forEach(function(r){
+      if(r === '사원'){ if(count[r] > defN){ def = r; defN = count[r]; } return; }
+      if(count[r] > pickN){ pick = r; pickN = count[r]; }
+    });
+    if(pick) return pick;
+    if(def) return def;
   }catch(e){}
   return fb;
 }
