@@ -727,9 +727,6 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapbar .mb-stats>div.mb-soon b{color:var(--t-c2542a)}
 .mapbar .mb-stats>div.mb-win b{color:var(--t-1e7a45)}
-.mapbar .mb-recent{margin-top:6px;font-size:11px;color:var(--t-6e5b4a);line-height:1.4;word-break:break-word}
-.mapbar .mb-recent .mbr{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mapbar .mb-recent .mbr b{color:var(--t-8a5a2b);font-weight:800}
 /* ⑤ 체험단 신청 내용·사연 */
 .trblock{margin-top:6px;background:var(--s-fffdf7);border:1px solid var(--l-f1e6d6);border-radius:10px;padding:6px 8px}
 .trblock-h{font-size:9.5px;font-weight:900;color:var(--t-a6927f);letter-spacing:.02em}
@@ -1180,10 +1177,12 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 .po-morebtn:active{background:var(--card2)}
 /* 설정 v1.23 — 로그인 기기 목록 */
 .setdevs{display:flex;flex-direction:column;gap:7px;margin-top:4px}
-.setdev{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 10px}
+.setdev{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 10px}
+/* v1.27: 별칭 입력 줄은 기기 설명 아래 별도 줄로 내려간다 — 한 줄 flex 에 끼어 왼쪽 글자가 세로로 찌그러지던 문제 수정 */
 .setdev.me{border-color:var(--l-cbe9d7);background:var(--greenbg)}
 .setdev .sd-ic{flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--card);border:1px solid var(--line)}
-.setdev .sd-b{min-width:0;flex:1}
+.setdev .sd-b{min-width:0;flex:1 1 96px;word-break:break-word}
+.setdev .sd-acts{display:flex;gap:6px;flex:0 0 auto;align-items:flex-start;margin-left:auto}
 .setdev .sd-n{font-size:12.5px;font-weight:900;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .setdev .sd-n .tagme{display:inline-block;margin-left:5px;font-size:10px;font-weight:900;color:var(--t-1f7a50);background:var(--greenbg);border:1px solid var(--l-cbe9d7);border-radius:99px;padding:1px 6px;vertical-align:middle}
 .setdev .sd-m{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.45;word-break:break-word}
@@ -1194,7 +1193,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 .sd-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .sd-tools button{border:1px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:10px;padding:7px 9px;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
 .sd-tools button.on{background:var(--greenbg);border-color:var(--l-cbe9d7);color:var(--t-1f7a50)}
-.setdev-alias{display:flex;gap:6px;margin-top:6px}
+.setdev-alias,.setdev .sd-alias{display:flex;gap:6px;margin-top:6px;flex:1 0 100%;min-width:0;max-width:100%}
 .setdev-alias input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 9px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink)}
 .setdev-alias button{border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:11.5px;font-weight:900;color:var(--t-fff);background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));cursor:pointer}
 /* 화면 회전 토글 (설정) */
@@ -1298,7 +1297,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.23</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.27</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1314,7 +1313,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.16</span>
+          <span class="nc-ver" id="ncVer">v1.27</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -1329,7 +1328,6 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
           <div class="mb-win"><b id="mbWin">0</b><span>당첨</span></div>
           <div class="mb-done"><b id="mbDone">0</b><span>완료</span></div>
         </div>
-        <div class="mb-recent" id="mbRecent">체험단 내역을 불러오는 중이에요…</div>
       </div>
       <div class="week-card" id="weekCard">
         <div class="wk-head">
@@ -1412,7 +1410,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.26 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.27 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1500,7 +1498,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.26 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.27 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1532,7 +1530,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
   <div class="bw-card">
     <div class="bw-ava">👑</div>
-    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.25</span></div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.27</span></div>
     <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
     <div class="bw-locked" aria-hidden="true">
       <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
@@ -1548,7 +1546,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
       </div>
     </div>
-    <div class="bw-foot">HO그룹 총괄비서실 v1.26 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
+    <div class="bw-foot">HO그룹 총괄비서실 v1.27 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
@@ -1768,9 +1766,27 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.26';   /* v1.26 — 사람 1명 = 카드 1장(이메일 해시 기준) · 중복 카드 정리 버튼 · office/assistants 보안 규칙 축소 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.27';   /* v1.27 — 기기목록 별칭 줄바꿈 수정 · 오피스맵 체험단 하단 목록 삭제 · 대장님 참여인원 닉네임 변경 보완 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v127',
+    version: '1.27',
+    date: '2026-12-10 14:01',
+    registeredAt: 1796878864967,
+    ts: 1796878864967,          /* 실제 등록 시각(2026-12-10 14:01 KST) — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.27 — 기기 목록 별칭 글자 깨짐 수정 · 오피스맵 체험단 하단 목록 정리 · 대장님 참여인원 닉네임 변경 보완 (웹만 업데이트)',
+    items: [
+      '⚙️ 설정 → 기기 목록에서 「별칭」을 누르면 입력 줄이 기기 설명 옆에 끼어 왼쪽 글자가 세로로 찌그러지던 문제를 고쳤어요. 이제 별칭 입력 줄이 기기 설명 아래 별도 줄로 내려오고, 차단된 기기(「차단 해제」 버튼 포함)도 좁은 화면(320px)·다크 테마에서 옆으로 넘치지 않아요.',
+      '오피스 맵의 🧪 체험단 카드에서 숫자 4개(진행중 · 7일 내 마감 · 당첨 · 완료)만 남기고, 그 아래에 있던 3줄 목록을 화면에서 없앴어요. 체험단 기록·표와 🧪 체험단 탭은 그대로예요.',
+      '참여인원 ✏️ 수정에서 다른 참여인원(뮤즈·새 인원 등)의 이름을 바꾸면 참여인원 카드, 그 사람의 승인 기록(카드에 적힌 신분 전부), 이메일 승인 기록에 함께 저장돼요. 이메일이 가려진 카드도 카드에 적힌 신분을 찾아 이름을 저장해요.',
+      '대장님 카드의 ✏️ 는 「이름(닉네임)」만 바꾸는 창으로 열려요. 저장하면 이 기기 닉네임 · 다른 기기 대장님 이름(office/ownerNick) · 회의실 말풍선 · 참여인원 목록 · 승인 기록이 한 번에 바뀌고, 대장 지위와 권한은 그대로예요.',
+      '프로필 창에서 대장님 닉네임을 바꿔도 참여인원 목록과 승인 기록이 같이 바뀌어, 다시 들어오거나 다른 기기에서 들어와도 같은 이름으로 되살아나요.',
+      '📱 앱은 v1.24 그대로예요. 웹은 새로 고치면 바로 적용되고, 다음 앱 빌드는 대장님 지시 때 해요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때'
+  },
   {
     id: 'v126',
     version: '1.26',
@@ -2893,10 +2909,13 @@ function poSettingDevices(box){
     if(d.isOwner) meta += ' · 대장 권한';
     b.appendChild(el('div', 'sd-m', meta));
     row.appendChild(b);
+    /* v1.27: 버튼(별칭·차단 해제·강제 로그아웃)은 한 묶음으로 두어, 좁은 화면에서도 버튼끼리 줄이 갈라지지 않게 한다 */
+    var acts = el('div', 'sd-acts');
+    row.appendChild(acts);
     if(isCur){
       var lock = el('button', 'sd-x', '잠금');
       lock.type = 'button'; lock.disabled = true; lock.title = '지금 쓰는 기기는 강제 로그아웃할 수 없어요';
-      row.appendChild(lock);
+      acts.appendChild(lock);
       return row;
     }
     var al = el('button', 'sd-al', '별칭');
@@ -2904,7 +2923,7 @@ function poSettingDevices(box){
     al.title = '이 기기를 알아보기 쉬운 이름으로 바꿉니다';
     al.addEventListener('click', function(){
       if(row.querySelector('.setdev-alias')) return;
-      var box2 = el('div', 'setdev-alias');
+      var box2 = el('div', 'setdev-alias sd-alias');
       var inp = document.createElement('input');
       inp.type = 'text'; inp.maxLength = 24; inp.value = String(d.name || d.who || ''); inp.placeholder = '예: 거실 태블릿';
       inp.setAttribute('aria-label', '기기 별칭');
@@ -2924,7 +2943,7 @@ function poSettingDevices(box){
       row.appendChild(box2);
       setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
     });
-    row.appendChild(al);
+    acts.appendChild(al);
     if(r.rev){
       var un = el('button', 'sd-al', '차단 해제');
       un.type = 'button';
@@ -2936,7 +2955,7 @@ function poSettingDevices(box){
             function(){ say('err', '차단을 풀지 못했어요.'); });
         });
       });
-      row.appendChild(un);
+      acts.appendChild(un);
       return row;
     }
     var x = el('button', 'sd-x', '강제 로그아웃');
@@ -2959,7 +2978,7 @@ function poSettingDevices(box){
         }).catch(function(){ say('err', '해제하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); });
       });
     });
-    row.appendChild(x);
+    acts.appendChild(x);
     return row;
   }
   function load(){
@@ -4353,6 +4372,47 @@ function poOwnerNickSync(){
     if(nm){ if(nm !== local) poOwnerNickApply(nm); }
     else if(local){ poSaveOwnerNick(local); }   /* 서버에 아직 없으면 이 기기에 저장된 대장 이름을 올린다 */
   }).catch(function(){});
+}
+/* v1.27: 대장님 이름(닉네임)을 한 번에 맞춘다 — 기기 저장·office/ownerNick(다른 기기 기준)·참여인원 카드
+   (office/assistants/<대장님 카드>/name)·승인 기록(office/approved/<대장님 신분>/name)·approvedEmails/<대장님 해시>/name.
+   참여인원 ✏️ 든 프로필 창이든 이 함수 하나로 저장해, 목록·말풍선·재입장 복원이 어긋나지 않게 한다.
+   (승인 기록은 isOwner·대장님 이메일 해시·내 신분만 골라 이름만 바꾸므로 참여자 기록은 건드리지 않는다) */
+async function poSyncOwnerName(raw){
+  var v = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().slice(0, 20);
+  if(!state.isOwner || !v) return false;
+  poSaveOwnerNick(v);
+  poOwnerNickApply(v);
+  try{ renderSenders(); }catch(e){}
+  try{ renderAssistants(); }catch(e){}
+  if(!db) return true;
+  var uid = (auth && auth.currentUser && auth.currentUser.uid) || '';
+  var cards = [];
+  Object.keys(state.assistants || {}).forEach(function(k){ if(astIsOwnerCard(k)) cards.push(k); });
+  for(var i = 0; i < cards.length; i++){
+    try{
+      await db.ref('office/assistants/' + cards[i] + '/name').set(v);
+      if(state.assistants[cards[i]]) state.assistants[cards[i]].name = v;
+    }catch(e){}
+  }
+  try{
+    /* v1.27: office/approved 는 $uid 단위로만 읽을 수 있다(목록 전체 읽기는 401).
+       내 이번 신분(uid) + 대장님 카드에 적힌 신분만 하나씩 읽어 이름을 맞춘다. */
+    var targets = [];
+    if(uid) targets.push(uid);
+    cards.forEach(function(k){ Object.keys((state.assistants[k] || {}).uids || {}).forEach(function(u){ if(u && targets.indexOf(u) < 0) targets.push(u); }); });
+    for(var j = 0; j < targets.length; j++){
+      var rec = null;
+      try{ rec = (await poOnce('office/approved/' + targets[j], 5000)).val(); }catch(e){ rec = null; }
+      if(!rec || typeof rec !== 'object') continue;
+      var isMe = (rec.isOwner === true) || (OWNER_EMAIL_HASH && rec.emailHash === OWNER_EMAIL_HASH) || (!!uid && targets[j] === uid);
+      if(!isMe) continue;
+      try{ await db.ref('office/approved/' + targets[j] + '/name').set(v); }catch(e){}
+    }
+  }catch(e){}
+  if(OWNER_EMAIL_HASH){
+    try{ await db.ref('office/approvedEmails/' + OWNER_EMAIL_HASH + '/name').set(v); }catch(e){}
+  }
+  return true;
 }
 function senderById(){
   var nick = myNickname();
@@ -6320,18 +6380,61 @@ function astIsProtected(id){
   if(s && s.emailHash && id === s.emailHash) return true;
   return false;
 }
+/* v1.27: 대장님 본인 카드인가 — 이 카드는 지위·구분 변경은 막고 「이름(닉네임)」만 바꿀 수 있다.
+   참여인원 ✏️ 에서 대장님이 자기 닉네임을 바꾸면 office/ownerNick·말풍선·재입장 복원까지 함께 맞춰야 한다. */
+function astIsOwnerCard(id){
+  var a = state.assistants[id] || {};
+  if(a.role === '대장' || a.emoji === '👑') return true;
+  var uid = (auth && auth.currentUser && auth.currentUser.uid) || '';
+  var s = state.selfProfile || null;
+  if(OWNER_EMAIL_HASH && (id === OWNER_EMAIL_HASH || String(a.emailHash || '') === OWNER_EMAIL_HASH)) return true;
+  if(s && s.emailHash && id === s.emailHash) return true;
+  if(uid && id === uid) return true;
+  return false;
+}
 function astCloseEdit(){
   var m = document.getElementById('astEditModal');
   if(!m) return;
   m.classList.remove('on');
   if(m.parentNode) m.parentNode.removeChild(m);
 }
+/* v1.27: 대장님 카드 전용 이름 변경 창 — 지위(대장)·구분은 그대로 두고 이름만 바꾼다.
+   저장하면 poSyncOwnerName() 이 office/ownerNick·참여인원 카드·승인 기록·approvedEmails 를 한 번에 맞춘다. */
+function astOpenEditNameOnly(id, a){
+  a = a || {};
+  var m = el('div', 'modal on'); m.id = 'astEditModal';
+  var sh = el('div', 'msheet');
+  sh.innerHTML =
+    '<div class="mhead2"><b>✏️ 대장님 이름</b><button class="mclose" data-x="close">✕</button></div>' +
+    '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:-3px 0 9px;line-height:1.45">' +
+      esc(a.name || '') + (a.role ? ' · ' + esc(a.role) : '') + ' · 대장님 카드는 이름만 바꿀 수 있어요</div>' +
+    '<label class="lbl">이름 (닉네임)</label><input type="text" id="aeName" maxlength="20" autocomplete="off">' +
+    '<div class="mrow"><button class="btn primary" id="aeSave" style="flex:1">저장</button><button class="btn ghost" id="aeCancel" style="flex:1">취소</button></div>' +
+    '<div class="setnote" style="margin-top:8px">바꾸면 이 기기 닉네임·다른 기기 대장님 이름(office/ownerNick)·회의실 말풍선·참여인원 목록·승인 기록에 함께 반영돼요. 대장 지위와 권한은 그대로예요.</div>';
+  m.appendChild(sh);
+  document.body.appendChild(m);
+  var q = function(sel){ return sh.querySelector(sel); };
+  q('#aeName').value = a.name || '';
+  q('[data-x="close"]').addEventListener('click', astCloseEdit);
+  q('#aeCancel').addEventListener('click', astCloseEdit);
+  q('#aeSave').addEventListener('click', function(){
+    var btn = this;
+    if(btn.disabled) return;
+    btn.disabled = true; btn.textContent = '저장 중…';
+    astSaveEdit(id, { name: q('#aeName').value }, [], function(){ btn.disabled = false; btn.textContent = '저장'; });
+  });
+  setTimeout(function(){ try{ q('#aeName').focus(); }catch(e){} }, 60);
+}
 /* 대장님 화면의 참여인원 카드에 「수정」 — 이름·이모지·구분·지위·색·순서를 바꾸고
    같은 이메일(maskedEmail) 카드 · approved · approvedEmails 세 곳을 함께 맞춘다. 통째 덮어쓰기는 하지 않는다. */
 function astOpenEdit(id){
   var a = state.assistants[id] || {};
-  if(!state.isOwner || astIsProtected(id)) return;
+  /* v1.27: 대장님 카드는 지위·구분을 건드리지 않고 「이름」만 바꿀 수 있게 연다(닉네임 변경 가능 점검·보완) */
+  var nameOnly = !!astIsOwnerCard(id);
+  if(!state.isOwner) return;
+  if(!nameOnly && astIsProtected(id)) return;
   astCloseEdit();
+  if(nameOnly) return astOpenEditNameOnly(id, a);
   var sib = Object.keys(state.assistants).filter(function(k){
     var x = state.assistants[k] || {};
     var idA = astIdentityOf(a), idX = astIdentityOf(x);
@@ -6395,6 +6498,18 @@ async function astSaveEdit(id, form, sibIds, done){
   var a = state.assistants[id] || {};
   var name = String(form.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
   if(!name){ toast('이름을 입력해 주세요'); if(done) done(); return; }
+  /* v1.27: 대장님 카드는 이름(닉네임)만 바꿈 — 지위·구분·색·순서는 건드리지 않고
+     office/ownerNick·참여인원 카드·승인 기록·approvedEmails 를 poSyncOwnerName() 한 곳에서 맞춘다 */
+  if(state.isOwner && astIsOwnerCard(id)){
+    if(name === String(a.name || '')){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
+    if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+    await poSyncOwnerName(name);
+    toast('대장님 이름을 「' + name + '」로 바꿨어요');
+    if(done) done();
+    astCloseEdit();
+    try{ renderAssistants(); }catch(e){}
+    return;
+  }
   var emoji = String(form.emoji || '').trim().slice(0, 4) || (a.emoji || '👤');
   var kind = (form.kind === 'human') ? 'human' : 'ai';
   var role = form.role || '사원';
@@ -6412,20 +6527,26 @@ async function astSaveEdit(id, form, sibIds, done){
   /* v1.25: 카드가 이미 🤖 AI비서로 보여도 승인기록(approved/approvedEmails)의 aiMember 가
      아직 true 가 아니면 '바뀐 항목 없음'으로 건너뛰지 않고 함께 맞춘다. */
   var wantAi = (kind === 'ai');
-  var ap = {}, apKeys = [], eh = '', aiGap = false, emAiGap = false;
-  if(a.maskedEmail){
-    try{ ap = (await poOnce('office/approved', 8000)).val() || {}; }catch(e){ ap = {}; }
-    apKeys = Object.keys(ap);
-    apKeys.forEach(function(k3){
-      var rec0 = ap[k3] || {};
-      if(!rec0 || rec0.approved !== true || rec0.isOwner === true || rec0.maskedEmail !== a.maskedEmail) return;
-      if((rec0.aiMember === true) !== wantAi) aiGap = true;
-      if(rec0.emailHash) eh = rec0.emailHash;
-    });
-    if(!eh && a.emailHash) eh = a.emailHash;
-    if(eh){
-      try{ var emRec0 = (await poOnce('office/approvedEmails/' + eh, 8000)).val() || {}; emAiGap = ((emRec0.aiMember === true) !== wantAi); }catch(e){}
-    }
+  var eh = '', aiGap = false, emAiGap = false, apRecs = {};
+  /* v1.27: office/approved 는 $uid 단위로만 읽을 수 있어(목록 전체 읽기는 서버가 401) —
+     카드에 적힌 신분(uids)을 하나씩 읽어 대조한다. 이메일이 가려져 maskedEmail 이 비어 있는 카드도 그 신분의 이름을 고칠 수 있다. */
+  var cardUids = Object.keys(a.uids || {}).filter(function(u){ return u && a.uids[u] !== false; });
+  for(var ui = 0; ui < cardUids.length; ui++){
+    try{
+      var rr = (await poOnce('office/approved/' + cardUids[ui], 5000)).val();
+      if(rr && typeof rr === 'object') apRecs[cardUids[ui]] = rr;
+    }catch(e){}
+  }
+  var recKeys = Object.keys(apRecs);
+  recKeys.forEach(function(k3){
+    var rec0 = apRecs[k3] || {};
+    if(rec0.approved !== true || rec0.isOwner === true) return;
+    if((rec0.aiMember === true) !== wantAi) aiGap = true;
+    if(rec0.emailHash) eh = rec0.emailHash;
+  });
+  if(!eh && a.emailHash) eh = a.emailHash;
+  if(eh){
+    try{ var emRec0 = (await poOnce('office/approvedEmails/' + eh, 8000)).val() || {}; emAiGap = ((emRec0.aiMember === true) !== wantAi); }catch(e){}
   }
   if(!Object.keys(shared).length && !Object.keys(one).length && !aiGap && !emAiGap){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
   var ids = [id].concat(sibIds || []);
@@ -6434,7 +6555,12 @@ async function astSaveEdit(id, form, sibIds, done){
     for(var k in shared){ if(Object.prototype.hasOwnProperty.call(shared, k)) patch[k] = shared[k]; }
     if(ids[i] === id && Object.keys(one).length){ for(var k2 in one){ if(Object.prototype.hasOwnProperty.call(one, k2)) patch[k2] = one[k2]; } }
     if(!Object.keys(patch).length) continue;
-    try{ await db.ref('office/assistants/' + ids[i]).update(patch); }catch(e){}
+    try{
+      await db.ref('office/assistants/' + ids[i]).update(patch);
+      /* v1.27: 서버 반영 즉시 목록·말풍선에도 보이게 이 기기 상태도 같이 고친다(리스너를 기다리지 않음) */
+      var live = state.assistants[ids[i]];
+      if(live){ for(var pk in patch){ if(Object.prototype.hasOwnProperty.call(patch, pk)) live[pk] = patch[pk]; } }
+    }catch(e){}
   }
   /* 승인 기록 동기화 — 같은 이메일(maskedEmail)의 승인 계정 + approvedEmails 한 벌
      (v1.25: 이름·지위가 그대로여도 aiMember 가 어긋나 있으면 그 값만 채워 넣는다) */
@@ -6446,20 +6572,16 @@ async function astSaveEdit(id, form, sibIds, done){
   var profChanged = (shared.kind !== undefined || shared.emoji !== undefined || shared.color !== undefined || one.order !== undefined);
   if(Object.keys(apPatch).length || aiGap || emAiGap || profChanged){
     try{
-      var ap2 = (await poOnce('office/approved', 8000)).val() || {};
-      var eh2 = '';
-      var keys2 = Object.keys(ap2);
-      for(var j = 0; j < keys2.length; j++){
-        var rec = ap2[keys2[j]] || {};
-        if(!rec || rec.approved !== true || rec.isOwner === true || rec.maskedEmail !== a.maskedEmail) continue;
-        if(rec.emailHash) eh2 = rec.emailHash;
+      var eh2 = eh || a.emailHash || '';
+      for(var j = 0; j < recKeys.length; j++){
+        var rec = apRecs[recKeys[j]] || {};
+        if(rec.approved !== true || rec.isOwner === true) continue;
         var p1 = {};
         for(var kk in apPatch){ if(Object.prototype.hasOwnProperty.call(apPatch, kk)) p1[kk] = apPatch[kk]; }
         if((rec.aiMember === true) !== wantAi) p1.aiMember = wantAi;
         if(!Object.keys(p1).length) continue;
-        try{ await db.ref('office/approved/' + keys2[j]).update(p1); }catch(e){}
+        try{ await db.ref('office/approved/' + recKeys[j]).update(p1); }catch(e){}
       }
-      if(!eh2 && a.emailHash) eh2 = a.emailHash;
       if(eh2){
         var emPatch = { kind: wantAi ? 'ai' : 'human' };
         if(apPatch.name !== undefined) emPatch.name = name;
@@ -6526,7 +6648,10 @@ function buildAstCard(id){
   });
   var delBtn = card.querySelector('[data-f="del"]');
   var editBtn = card.querySelector('[data-f="edit"]');
-  if(!state.isOwner || astIsProtected(id)){ delBtn.style.display = 'none'; if(editBtn) editBtn.style.display = 'none'; }
+  /* v1.27: 대장님 카드도 ✏️ 로 이름(닉네임)을 바꿀 수 있다 — 삭제는 계속 막아 둔다 */
+  if(!state.isOwner){ delBtn.style.display = 'none'; if(editBtn) editBtn.style.display = 'none'; }
+  else { delBtn.style.display = astIsProtected(id) ? 'none' : ''; }
+  if(editBtn) editBtn.title = astIsProtected(id) ? '대장님 이름 바꾸기' : '수정';
   delBtn.addEventListener('click', function(){
     var nm = (state.assistants[id] && state.assistants[id].name) || '이 비서';
     askConfirm(nm + '를 목록에서 삭제할까요?', function(){ db.ref('office/assistants/' + id).remove(); });
@@ -6545,7 +6670,7 @@ function renderAssistants(){
     var a = state.assistants[id] || {};
     /* v1.24: 지위·이모지가 바뀌면 카드를 다시 그리지 않아도 수정·삭제 버튼 노출을 다시 판단 */
     var _prot = astIsProtected(id), _eb = card.querySelector('[data-f="edit"]'), _db = card.querySelector('[data-f="del"]');
-    if(_eb) _eb.style.display = (state.isOwner && !_prot) ? '' : 'none';
+    if(_eb){ _eb.style.display = state.isOwner ? '' : 'none'; _eb.title = _prot ? '대장님 이름 바꾸기' : '수정'; }
     if(_db) _db.style.display = (state.isOwner && !_prot) ? '' : 'none';
     card.querySelector('[data-f="emoji"]').textContent = a.emoji || '🟣';
     card.querySelector('[data-f="name"]').textContent = a.name || '비서';
@@ -7153,23 +7278,7 @@ function renderMapTrials(){
   var win = all.filter(function(t){ return t.result === '당첨'; }).length;
   var set = function(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; };
   set('mbOn', on.length); set('mbSoon', soon); set('mbWin', win); set('mbDone', done);
-  var rec = document.getElementById('mbRecent');
-  if(!rec) return;
-  rec.innerHTML = '';
-  if(!all.length){ rec.textContent = state.isOwner ? '아직 등록된 체험단이 없어요. 🧪 탭에서 추가할 수 있어요.' : '아직 등록된 체험단이 없어요. 등록되면 여기에 바로 보여요.'; return; }
-  var top = on.slice().sort(function(a, b){
-    var da = trDaysLeft(a.due), db2 = trDaysLeft(b.due);
-    if(da === null) da = 99999; if(db2 === null) db2 = 99999;
-    return da - db2;
-  }).slice(0, 3);
-  if(!top.length){ rec.textContent = '진행중인 체험단이 없어요 · 완료 ' + done + '건은 30일 보관 후 정리돼요'; return; }
-  top.forEach(function(t){
-    var d = trDaysLeft(t.due);
-    var tail = (d === null) ? '마감 미확인' : (d < 0 ? '마감 지남' : (d === 0 ? '오늘 마감' : 'D-' + d));
-    var line = el('span', 'mbr');
-    line.innerHTML = '· <b>' + esc(t.platform || '기타') + '</b> ' + esc(String(t.title || '').slice(0, 34)) + ' (' + esc(tail) + ')';
-    rec.appendChild(line);
-  });
+  /* v1.27: 오피스맵 체험단 카드 하단 3줄 목록(#mbRecent)은 화면에서 삭제 — 표시만 지우고 서버 데이터·🧪 체험단 탭은 그대로 */
 }
 function trItems(){
   var out = [];
@@ -7476,7 +7585,7 @@ function saveNickname(){
   try{
     if(next) localStorage.setItem('po_nickname', next); else localStorage.removeItem('po_nickname');
   }catch(e){}
-  if(state.isOwner){ poSaveOwnerNick(next); }   /* v1.23: 다른 기기·재설치에서도 '대장' 이름이 유지되도록 서버에도 저장 */
+  if(state.isOwner){ poSyncOwnerName(next); }   /* v1.27: 기기·ownerNick·참여인원 카드·승인 기록을 한 번에 */
   if(!state.isOwner && state.selfProfile && state.selfProfile.id && db){
     db.ref('office/approved/' + state.selfProfile.id + '/name').set(next || '인원').catch(function(){});
     /* v1.11: 닉네임을 바꾸면 참여인원 목록·답할 비서 이름도 같이 바뀐다 (빈 값이면 기존 이름 유지)
