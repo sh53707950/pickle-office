@@ -1262,8 +1262,28 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 #view-calc .mcstick .mcsum{margin-top:7px}
 #view-calc .mcsum b{white-space:nowrap;font-variant-numeric:tabular-nums}
 #view-calc .mcsum small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v1.30: 온라인 최저가 찾기 카드 */
+#view-calc .psrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+#view-calc .psrow button,#view-calc .psrow a{flex:1 1 auto;text-align:center;border:1px solid var(--line);background:var(--card2);
+  color:var(--ink2);border-radius:11px;padding:8px 6px;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer;text-decoration:none}
+#view-calc .psrow button.pri{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent;color:var(--t-fff)}
+#view-calc .psq{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card2);border-radius:11px;
+  padding:9px 10px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);outline:none}
+#view-calc .psimg{max-width:140px;max-height:140px;border-radius:11px;border:1px solid var(--line);margin-top:7px;display:block}
+#view-calc .psreq{border:1px solid var(--line);border-radius:13px;padding:9px 10px;margin-top:8px;background:var(--card2)}
+#view-calc .psreq .t{font-size:12.5px;font-weight:900;color:var(--ink);word-break:break-word}
+#view-calc .psres{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;color:var(--ink2);
+  border-top:1px solid var(--line);padding:6px 0 0;margin-top:6px;font-variant-numeric:tabular-nums}
+#view-calc .psres .best{color:var(--t-1f7a50)}
+#view-calc .psadd{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+#view-calc .psadd input,#view-calc .psadd select{flex:1 1 70px;min-width:0;border:1px solid var(--line);background:var(--card);
+  border-radius:9px;padding:6px 7px;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink);outline:none}
+#view-calc .psadd button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);
+  border-radius:9px;padding:6px 9px;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer}
 @media (max-width:380px){
-  /* 폰에서는 결과 3칸(위탁 4칸)도 한 줄 유지 — 칸을 접지 않고 글자·여백만 줄인다 */
+  /* v1.30: 위탁 4칸은 320px에서 금액이 잘려 2+2 두 줄로 (3칸은 한 줄 유지) */
+  #view-calc .mcsum.n4{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  /* 폰에서는 결과 3칸도 한 줄 유지 — 칸을 접지 않고 글자·여백만 줄인다 */
   #view-calc .mcsum{gap:4px}
   #view-calc .mcsum>div{padding:6px 6px;border-radius:11px}
   #view-calc .mcsum small{font-size:9.5px}
@@ -1788,9 +1808,27 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.29';   /* v1.29 — 마진계산기 상단 고정 카드(판매처 칩 한 줄 가로 스크롤·결과 3칸 한 줄, 위탁 4칸) (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.30';   /* v1.30 — 온라인 최저가 찾기 1단계(상품명·사진 1장, 3사 바로가기, 비서 릴레이, 상품가/총액 최저 분리) + 위탁 4칸 2+2 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v130',
+    version: '1.30',
+    date: '2026-12-10 18:58',
+    registeredAt: 1796896678409,
+    ts: 1796896678409,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.30 — 온라인 최저가 찾기 (상품명·사진 1장 · 네이버·쿠팡·11번가 · 상품가/배송비 분리) (웹만 업데이트)',
+    items: [
+      '마진계산기 탭 안에 「🔍 온라인 최저가 찾기」 카드가 생겼어요. 상품명을 넣거나 사진 1장을 첨부하면 네이버쇼핑·쿠팡·11번가 최저가순 검색을 바로 열 수 있어요.',
+      '「비서실에 조회 요청」을 누르면 AI 전용방에 요청이 올라가고, 비서가 실제로 검색해 상품가·배송비·총액·링크·확인 시각을 채워 줘요. 상품가만 비교한 최저가와 배송비 포함 총액을 따로 보여 줍니다.',
+      '결과마다 「이 가격으로 마진계산」 버튼이 있어 최저가를 내 판매가 칸에 바로 넣을 수 있어요.',
+      '요청과 사진은 본인 계정 칸(office/priceSearch)에만 저장돼요. 사진은 줄여서 저장하고 AI 전용방에는 올리지 않아요.',
+      '폰 320px에서 위탁 결과 4칸 금액이 잘리던 것을 2+2 두 줄로 바꿨어요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요. 다음 앱 빌드는 대장님 지시 때 해요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때'
+  },
   {
     id: 'v129',
     version: '1.29',
@@ -9098,7 +9136,7 @@ function mcSumHtml(items){
   if(!items || !items.length) return '<div class="mcsum"><div><small>판매가</small><b>-</b></div><div><small>순이익</small><b>-</b></div><div><small>마진율</small><b>-</b></div></div>';
   var list = items.slice(0, 4);
   /* v1.29: 칸 수만큼 한 줄로 나눈다(보통 3칸, 위탁은 지급액까지 4칸) */
-  var h = '<div class="mcsum" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))">';
+  var h = '<div class="mcsum' + (list.length > 3 ? ' n4' : '') + '" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))">';
   list.forEach(function(it){
     h += '<div><small>' + mcEsc(it[0]) + '</small><b class="' + (it[2] || '') + '">' + mcEsc(it[1]) + '</b></div>';
   });
@@ -9243,6 +9281,7 @@ function mcRender(){
       + '<span class="badge" style="background:' + mcEsc(m.color) + '">' + mcEsc(m.badge) + '</span>' + mcEsc(m.name) + '</button>';
   });
   h += '</div><div id="mcSumTop"></div></div>';
+  h += psHtml();   /* v1.30: 온라인 최저가 찾기 */
   h += mcInputsHtml();
   h += '<div id="mcResMain"></div>';
   h += mcMyPriceHtml();
@@ -9262,6 +9301,7 @@ function mcRender(){
     else { var on = nav.querySelector('button.on'); if(on) nav.scrollLeft = Math.max(0, on.offsetLeft - 8); }
   }
   mcResults();
+  psLoad();   /* v1.30: 내 최저가 요청 목록 불러오기 */
 }
 /* v1.29: 고정 카드 top — 폰 세로모드에서는 상단 탭 바 높이+12px, 그 밖에서는 12px */
 var _mcNavScroll = null;
@@ -9273,6 +9313,139 @@ function mcStickTop(){
 }
 window.addEventListener('resize', mcStickTop);
 window.mcRender = mcRender;
+
+/* ===================== v1.30 온라인 최저가 찾기 (1단계) =====================
+   저장: office/priceSearch/{uid}/{key} — 본인 uid 칸만 읽기·쓰기(오르비아 규칙 배포 2026-12-10).
+   필수 필드 ts·q, 기록 100KB 상한이라 사진은 가로 1024px 이하로 줄여 90KB 미만으로 넣는다.
+   조회 요청은 AI 전용방에도 자동 게시해 비서가 실제 검색으로 결과를 채운다(릴레이). */
+var _psOpen = false, _psQ = '', _psImg = '', _psList = null, _psBusy = false;
+function psUid(){ return (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid) || ''; }
+function psHtml(){
+  var h = '<div class="mcsec"><div class="h">🔍 온라인 최저가 찾기'
+    + '<span class="sub"><button type="button" data-ps-toggle style="border:0;background:transparent;font:inherit;font-size:11px;font-weight:900;color:var(--t-8b4a26);cursor:pointer;padding:2px 4px">'
+    + (_psOpen ? '접기 ▲' : '열기 ▼') + '</button></span></div>';
+  if(!_psOpen){
+    h += '<div class="mchint">상품명이나 사진 1장으로 네이버·쿠팡·11번가 최저가를 찾아요. 상품가와 배송비를 따로 비교해요.</div></div>';
+    return h;
+  }
+  h += '<input class="psq" id="psQ" maxlength="120" placeholder="상품명을 입력하세요 (예: 갤럭시 버즈3 프로)" value="' + mcEsc(_psQ) + '">';
+  h += '<div class="psrow">'
+    + '<button type="button" data-ps-photo>📷 사진 1장</button>'
+    + '<a data-ps-link="naver" target="_blank" rel="noopener">네이버쇼핑 최저가순</a>'
+    + '<a data-ps-link="coupang" target="_blank" rel="noopener">쿠팡 최저가순</a>'
+    + '<a data-ps-link="11st" target="_blank" rel="noopener">11번가 최저가순</a></div>';
+  h += '<input type="file" id="psFile" accept="image/*" style="display:none">';
+  if(_psImg) h += '<img class="psimg" src="' + _psImg + '" alt="첨부 사진"><div class="psrow"><button type="button" data-ps-photo-del>사진 지우기</button></div>';
+  h += '<div class="psrow"><button type="button" class="pri" data-ps-request>비서실에 조회 요청</button></div>';
+  h += '<div class="mchint">요청하면 AI 전용방에 올라가고 비서가 실제로 검색해 상품가·배송비·총액·링크·확인 시각을 채워 줘요. 배송비를 모르면 「미확인」으로 둬요.</div>';
+  h += '<div id="psList">' + psListHtml() + '</div>';
+  return h + '</div>';
+}
+function psListHtml(){
+  if(_psList == null) return '<div class="mchint">내 요청을 불러오는 중이에요…</div>';
+  if(!_psList.length) return '<div class="mchint">아직 조회 요청이 없어요.</div>';
+  var h = '';
+  _psList.forEach(function(r){
+    var res = Object.keys(r.results || {}).map(function(k){ var x = r.results[k]; x.__k = k; return x; });
+    var bestP = null, bestT = null;
+    res.forEach(function(x){
+      if(typeof x.price === 'number' && (!bestP || x.price < bestP.price)) bestP = x;
+      if(typeof x.price === 'number' && typeof x.ship === 'number' && (!bestT || x.price + x.ship < bestT.price + bestT.ship)) bestT = x;
+    });
+    h += '<div class="psreq"><div class="t">' + mcEsc(r.q || '사진 속 상품') + '</div>';
+    h += '<div class="mchint">' + psTime(r.ts) + ' 요청 · ' + mcEsc(r.status || '요청') + (r.img ? ' · 사진 첨부' : '') + '</div>';
+    if(bestP) h += '<div class="psres"><span class="best">상품가 최저 ' + MC_WON(bestP.price) + ' (' + mcEsc(bestP.mall || '') + ')</span>'
+      + (bestT ? '<span class="best">총액 최저 ' + MC_WON(bestT.price + bestT.ship) + ' (' + mcEsc(bestT.mall || '') + ')</span>' : '') + '</div>';
+    res.forEach(function(x){
+      h += '<div class="psres"><b>' + mcEsc(x.mall || '') + '</b><span>상품가 ' + (typeof x.price === 'number' ? MC_WON(x.price) : '-') + '</span>'
+        + '<span>배송비 ' + (typeof x.ship === 'number' ? MC_WON(x.ship) : '미확인') + '</span>'
+        + '<span>총액 ' + (typeof x.price === 'number' && typeof x.ship === 'number' ? MC_WON(x.price + x.ship) : '-') + '</span>'
+        + (x.link ? '<a href="' + mcEsc(x.link) + '" target="_blank" rel="noopener">링크</a>' : '')
+        + '<span>' + psTime(x.ts) + ' 확인</span>'
+        + (typeof x.price === 'number' ? '<button type="button" data-ps-tocalc="' + x.price + '" style="border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 7px;font:inherit;font-size:11px;font-weight:900;cursor:pointer">이 가격으로 마진계산</button>' : '')
+        + '</div>';
+    });
+    h += '<div class="psadd" data-ps-add="' + r.__k + '">'
+      + '<select data-f="mall"><option>네이버</option><option>쿠팡</option><option>11번가</option><option>기타</option></select>'
+      + '<input data-f="price" inputmode="numeric" placeholder="상품가">'
+      + '<input data-f="ship" inputmode="numeric" placeholder="배송비(모르면 비움)">'
+      + '<input data-f="link" placeholder="링크(선택)" style="flex:2 1 110px">'
+      + '<button type="button" data-ps-addbtn>결과 추가</button>'
+      + '<button type="button" data-ps-del="' + r.__k + '">요청 삭제</button></div>';
+    h += '</div>';
+  });
+  return h;
+}
+function psTime(ts){
+  if(!ts) return '';
+  var d = new Date(ts), p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function psLoad(){
+  var uid = psUid(); if(!uid || !_psOpen) return;
+  poOnce('office/priceSearch/' + uid).then(function(snap){
+    var v = snap.val() || {};
+    _psList = Object.keys(v).map(function(k){ var x = v[k] || {}; x.__k = k; return x; })
+      .sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }).slice(0, 20);
+    var el = document.getElementById('psList'); if(el) el.innerHTML = psListHtml();
+  }).catch(function(){
+    _psList = [];
+    var el = document.getElementById('psList'); if(el) el.innerHTML = '<div class="mchint">요청 목록을 불러오지 못했어요. 입장 상태인지 확인해 주세요.</div>';
+  });
+}
+function psLinkUrl(kind, q){
+  var e = encodeURIComponent(q);
+  if(kind === 'naver') return 'https://search.shopping.naver.com/search/all?query=' + e + '&sort=price_asc';
+  if(kind === 'coupang') return 'https://www.coupang.com/np/search?q=' + e + '&sorter=priceAsc';
+  return 'https://search.11st.co.kr/Search.tmall?kwd=' + e + '&sortCd=NP';
+}
+function psRequest(){
+  var uid = psUid();
+  if(!uid){ toast('입장한 뒤에 조회 요청을 보낼 수 있어요'); return; }
+  var q = (_psQ || '').trim().slice(0, 120);
+  if(!q && !_psImg){ toast('상품명을 입력하거나 사진을 첨부해 주세요'); return; }
+  if(_psBusy) return; _psBusy = true;
+  var rec = { q: q || '사진 속 상품', ts: Date.now(), status: '요청' };
+  if(_psImg) rec.img = _psImg;
+  var ref = db.ref('office/priceSearch/' + uid).push();
+  poSet('office/priceSearch/' + uid + '/' + ref.key, rec).then(function(){
+    _psBusy = false;
+    toast('비서실에 조회 요청을 보냈어요');
+    /* AI 전용방 자동 게시 — 비서 릴레이 (사진은 방에 올리지 않음) */
+    try{
+      if(state.isOwner || state.isAiMember){
+        var s = senderById();
+        db.ref('office/messages/ai_room').push({
+          sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '', color: s.color || '#8E5AD1',
+          text: '@all 🔍 최저가 조회 요청 — ' + rec.q + ' (요청번호 ' + ref.key + ')' + (rec.img ? ' · 사진 첨부됨(마진계산기 최저가 카드에서 확인)' : '')
+            + '\n네이버·쿠팡·11번가를 실제로 검색해 상품가·배송비(모르면 미확인)·총액·링크·확인 시각을 알려 주세요.',
+          ts: firebase.database.ServerValue.TIMESTAMP, to: null
+        }).catch(function(){});
+      }
+    }catch(e){}
+    _psQ = ''; _psImg = ''; _psList = null; mcRender();
+  }).catch(function(e){
+    _psBusy = false;
+    toast('요청 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : ''));
+  });
+}
+function psPhoto(file){
+  if(!file) return;
+  var img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function(){
+    URL.revokeObjectURL(url);
+    var w = img.naturalWidth, hgt = img.naturalHeight, scale = Math.min(1, 1024 / Math.max(w, hgt));
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(hgt * scale));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    var q = 0.82, data = cv.toDataURL('image/jpeg', q);
+    while(data.length > 90000 && q > 0.3){ q -= 0.12; data = cv.toDataURL('image/jpeg', q); }
+    if(data.length > 95000){ toast('사진이 너무 커요. 더 작은 사진으로 시도해 주세요'); return; }
+    _psImg = data; mcRender();
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); toast('사진을 읽지 못했어요'); };
+  img.src = url;
+}
 function mcBind(){
   var wrap = document.getElementById('mcWrap'); if(!wrap || wrap._mcBound) return;
   wrap._mcBound = true;
@@ -9282,6 +9455,7 @@ function mcBind(){
   }, true);
   wrap.addEventListener('input', function(e){
     var t = e.target; if(!t || !t.getAttribute) return;
+    if(t.id === 'psQ'){ _psQ = String(t.value || ''); return; }   /* v1.30 */
     var k = t.getAttribute('data-k'); if(!k) return;
     var val = String(t.value == null ? '' : t.value);
     var raw;
@@ -9316,6 +9490,7 @@ function mcBind(){
   });
   wrap.addEventListener('change', function(e){
     var t = e.target; if(!t || !t.getAttribute) return;
+    if(t.id === 'psFile'){ psPhoto(t.files && t.files[0]); return; }   /* v1.30 */
     if(t.getAttribute('data-sel')){
       mcSt[t.getAttribute('data-sel')] = String(t.value || '');
       var mall = MC_CFG[mcMall];
@@ -9327,6 +9502,48 @@ function mcBind(){
     var t = e.target; if(!t || !t.closest) return;
     var cat = t.closest('[data-cat]'), ml = t.closest('[data-mall]'), seg = t.closest('[data-seg]'), sw = t.closest('[data-sw]'),
         r = t.closest('[data-rates]'), rs = t.closest('[data-reset]'), rc = t.closest('[data-recalc]');
+    /* v1.30: 온라인 최저가 찾기 */
+    if(t.closest('[data-ps-toggle]')){ _psOpen = !_psOpen; mcRender(); return; }
+    if(t.closest('[data-ps-photo]')){ var pf = document.getElementById('psFile'); if(pf) pf.click(); return; }
+    if(t.closest('[data-ps-photo-del]')){ _psImg = ''; mcRender(); return; }
+    var pl = t.closest('[data-ps-link]');
+    if(pl){
+      var qv = ((_psQ || '').trim());
+      if(!qv){ toast('상품명을 먼저 입력해 주세요'); return; }
+      pl.setAttribute('href', psLinkUrl(pl.getAttribute('data-ps-link'), qv));
+      return;
+    }
+    if(t.closest('[data-ps-request]')){ psRequest(); return; }
+    var tc = t.closest('[data-ps-tocalc]');
+    if(tc){
+      mcSt.myPrice = Number(tc.getAttribute('data-ps-tocalc')) || null;
+      mcSave(); mcRender();
+      var ms = document.getElementById('mcMySec'); if(ms) ms.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('내 판매가 칸에 넣었어요');
+      return;
+    }
+    var pd = t.closest('[data-ps-del]');
+    if(pd){
+      var dk = pd.getAttribute('data-ps-del');
+      askConfirm('이 조회 요청을 삭제할까요?', function(){
+        db.ref('office/priceSearch/' + psUid() + '/' + dk).remove().then(function(){ _psList = null; mcRender(); });
+      });
+      return;
+    }
+    if(t.closest('[data-ps-addbtn]')){
+      var box = t.closest('[data-ps-add]'); if(!box) return;
+      var get = function(f){ var el = box.querySelector('[data-f="' + f + '"]'); return el ? String(el.value || '').trim() : ''; };
+      var price = Number(get('price').replace(/[^0-9]/g, ''));
+      if(!price){ toast('상품가를 입력해 주세요'); return; }
+      var shipRaw = get('ship').replace(/[^0-9]/g, '');
+      var link = get('link');
+      if(link && !/^https?:\/\//.test(link)) link = 'https://' + link;
+      var rec2 = { mall: get('mall'), price: price, ship: shipRaw === '' ? null : Number(shipRaw), link: link.slice(0, 500), ts: Date.now() };
+      db.ref('office/priceSearch/' + psUid() + '/' + box.getAttribute('data-ps-add') + '/results').push(rec2)
+        .then(function(){ toast('결과를 추가했어요'); _psList = null; mcRender(); })
+        .catch(function(e){ toast('결과 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
+      return;
+    }
     if(cat){ clearTimeout(mcSaveTimer); if(mcSt) mcSave(); mcCat = cat.getAttribute('data-cat'); mcSt = null; _mcStCat = ''; mcSaveLast(); mcRender(); return; }
     if(ml){ clearTimeout(mcSaveTimer); if(mcSt) mcSave(); mcMall = ml.getAttribute('data-mall'); mcSt = null; _mcStMall = ''; mcSaveLast(); mcRender(); return; }
     if(seg){
