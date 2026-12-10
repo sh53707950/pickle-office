@@ -49,6 +49,10 @@ main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
 .tab .ic{font-size:15px;line-height:1;flex:0 0 auto}
 .tab.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));color:var(--t-fff);box-shadow:0 4px 11px rgba(139,74,38,.30)}
 .tab:active{transform:scale(.97)}
+/* v1.28: 탭 이름 「마진계산기」처럼 길어져도 좁은 화면(320/360px)에서 옆 칸 글자와 겹치지 않게
+   이름 글자만 2줄까지 줄바꿈을 허용한다(아이콘은 그대로). brk(제로폭 공백) 자리에서만 끊고,
+   그 자리가 없는 이름은 keep-all 로 단어를 쪼개지 않는다. */
+.tab > span:last-child,.chattop .cttb > span:last-child{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:break-word;line-height:1.15}
 @media (max-width:560px){
   .workspace{gap:9px;padding:0 10px 20px}
   .tabs{width:88px;flex:0 0 88px;padding:6px;border-radius:16px}
@@ -1297,7 +1301,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
   <header class="top">
     <button class="ava" id="profileBtn" type="button" title="프로필 수정" aria-label="프로필 수정">👑</button>
     <div class="titles">
-      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge">v1.27</span></div>
+      <div class="t1">HO그룹 총괄비서실 <span class="ver" id="verBadge" data-pover>v1.28</span></div>
     </div>
     <div class="conn off" id="conn" style="display:none"><span class="dot"></span><span id="connText">연결 끊김 · 다시 연결 중</span></div>
   </header>
@@ -1313,7 +1317,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
       <div class="noticecard" id="mapNotice">
         <div class="nc-top">
           <span class="nc-badge">📢 공지사항</span>
-          <span class="nc-ver" id="ncVer">v1.27</span>
+          <span class="nc-ver" id="ncVer" data-pover>v1.28</span>
           <span class="nc-new">NEW</span>
           <span class="nc-hint">제목을 누르면 내용이 펼쳐져요</span>
         </div>
@@ -1410,7 +1414,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.27 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 <span data-pover>v1.28</span> · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1498,7 +1502,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.27 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 <span data-pover>v1.28</span> · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1509,7 +1513,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.25 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 <span data-pover>v1.28</span> · 설정은 이 기기에만 저장돼요</div>
     </section>
 
     <!-- 7. 🧮 쇼핑몰별 마진계산기 (v1.23 시범 · v1.25 승인된 모든 참여자에게 공개)
@@ -1530,7 +1534,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
   <div class="bw-card">
     <div class="bw-ava">👑</div>
-    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.27</span></div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer" data-pover>v1.28</span></div>
     <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
     <div class="bw-locked" aria-hidden="true">
       <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
@@ -1546,7 +1550,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
       </div>
     </div>
-    <div class="bw-foot">HO그룹 총괄비서실 v1.27 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
+    <div class="bw-foot">HO그룹 총괄비서실 <span data-pover>v1.28</span> · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
@@ -1766,9 +1770,29 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.27';   /* v1.27 — 기기목록 별칭 줄바꿈 수정 · 오피스맵 체험단 하단 목록 삭제 · 대장님 참여인원 닉네임 변경 보완 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.28';   /* v1.28 — 비서 닉네임 변경·말풍선 sid 연결 · 탭 이름 「마진계산기」 · 원가정보 모든 쇼핑몰 공통 · 천단위 콤마 · 버전 표기 자동 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v128',
+    version: '1.28',
+    date: '2026-12-10 14:43',
+    registeredAt: 1796881436085,
+    ts: 1796881436085,          /* 실제 등록 시각(2026-12-10 14:43 KST) — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.28 — 비서 닉네임 변경과 말풍선 연결 · 탭 「마진계산기」 · 원가정보 모든 쇼핑몰 공통 · 천단위 콤마 · 버전 표기 자동 (웹만 업데이트)',
+    items: [
+      '참여인원 ✏️ 에서 AI비서 카드(오르비아·이루비아·오르비아룸·뮤즈)의 이름을 바꿀 수 있어요. 지위와 구분(🤖 AI비서)은 잠긴 채 이름·이모지·표시 색·정렬 순서만 바뀌어, 실수로 「참여자」가 되거나 AI 전용방 접근을 잃지 않아요.',
+      '이름을 바꾸면 회의실 말풍선이 지난 대화까지 모두 새 이름으로 보여요. 답장 인용 카드에 적힌 원문 작성자 이름은 기록 그대로 둡니다.',
+      '대회의실에 쌓인 옛 발신 이름(orbia·orbiarum)도 참여인원 카드와 이어, 어느 이름으로 보낸 과거 글이든 지금 이름으로 보여요.',
+      '아래 탭 이름이 「마진」에서 「마진계산기」로 바뀌었어요. 320·360px 좁은 화면에서도 옆 칸 글자와 겹치지 않게 두 줄로 나뉘어 보여요.',
+      '마진계산기의 원가정보(원가·고객부담배송비·포인트·재료비·실제배송비·목표이익률·사업자구분)는 이제 모든 쇼핑몰에 함께 적용돼요. 어느 몰에서 고쳐도 스마트스토어·쿠팡·11번가·토스·쿠팡 로켓그로스·테무에 같이 반영되고, 처음 한 번은 기존 값을 백업(mc:v123:backup:v127)한 뒤 최근에 보던 몰 값으로 시작해요. 「입력값 초기화」는 공통 원가정보까지 함께 지우고, 테무·로켓 전용 칸과 토스 쿠폰·내 판매가는 지금처럼 몰마다 따로예요.',
+      '원 단위 금액 칸은 입력하는 동안 천단위 콤마가 자동으로 붙고, 커서는 방금 친 숫자 자리에 그대로 있어요. % 칸은 소수점 입력 그대로예요.',
+      '화면 아래 버전 표기는 이제 PO_VERSION 한 곳에서 그려, 버전을 올릴 때 설정 하단 등이 어긋나지 않아요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요. 다음 앱 빌드는 대장님 지시 때 해요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때'
+  },
   {
     id: 'v127',
     version: '1.27',
@@ -2097,6 +2121,19 @@ var PO_NOTICES = [
   }
 ];
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
+/* v1.28: 화면에 보이는 버전 표기를 PO_VERSION 한 곳으로 모은다.
+   (설정 하단처럼 'v1.25' 로 굳어 있던 글자가 버전을 올릴 때마다 어긋나지 않도록)
+   data-pover 를 단 자리와 상단 배지·둘러보기 배지를 같은 값으로 그린다. */
+function poPaintVersion(){
+  var v = 'v' + PO_VERSION, i, els;
+  els = document.querySelectorAll('[data-pover]');
+  for(i = 0; i < els.length; i++){ if(els[i].textContent !== v) els[i].textContent = v; }
+  ['verBadge', 'pubVer', 'ncVer'].forEach(function(id){
+    var e = document.getElementById(id);
+    if(e && e.textContent !== v) e.textContent = v;
+  });
+}
+try{ poPaintVersion(); }catch(e){}
 /* ===================== data ===================== */
 var firebaseConfig = {
   apiKey: "AIzaSyDRyswOALNJblVulyYjJxqCwYsEOVNGu44",
@@ -2240,16 +2277,45 @@ function astDisplayList(){
 }
 function astByName(name){ return astList().filter(function(a){ return a.name === name; })[0]; }
 /* v1.26: 메시지 발신자(sid)로 사람 카드 찾기 — 카드 열쇠가 이메일 해시로 바뀌어도
-   카드에 적힌 신분 목록(uids)으로 찾는다(예전 uid 열쇠 카드도 그대로 인식) */
+   카드에 적힌 신분 목록(uids)으로 찾는다(예전 uid 열쇠 카드도 그대로 인식)
+   v1.28: 카드에 적힌 sid(a.sid)를 먼저 보고, 옛 발신 sid(orbiarum·orbia 등)는 별칭표로 카드와 잇는다. */
+var AST_SID_ALIAS = {
+  orbiarum: 'a1796302308787', a1796302308787: 'orbiarum',
+  orbia: 'orvia', orvia: 'orbia',
+  iruvia: 'iruvia', a1796308787: 'a1796302308787'
+};
+function astSidHit(list, s){
+  var i;
+  for(i = 0; i < list.length; i++){ if(list[i].sid && String(list[i].sid) === s) return list[i]; }   /* a.sid 우선 */
+  for(i = 0; i < list.length; i++){ if(list[i].__key === s) return list[i]; }
+  for(i = 0; i < list.length; i++){ if(list[i].uids && list[i].uids[s] === true) return list[i]; }
+  return null;
+}
 function astBySid(sid){
   if(!sid) return null;
-  var l = astDisplayList(), i;
-  for(i = 0; i < l.length; i++){ if(l[i].__key === sid) return l[i]; }
-  for(i = 0; i < l.length; i++){ if(l[i].uids && l[i].uids[sid] === true) return l[i]; }
+  sid = String(sid);
+  var l = astDisplayList(), hit = astSidHit(l, sid);
+  if(!hit && AST_SID_ALIAS[sid]) hit = astSidHit(l, AST_SID_ALIAS[sid]);
+  if(hit) return hit;
   l = astList();
-  for(i = 0; i < l.length; i++){ if(l[i].__key === sid) return l[i]; }
-  for(i = 0; i < l.length; i++){ if(l[i].uids && l[i].uids[sid] === true) return l[i]; }
-  return null;
+  hit = astSidHit(l, sid);
+  if(!hit && AST_SID_ALIAS[sid]) hit = astSidHit(l, AST_SID_ALIAS[sid]);
+  return hit || null;
+}
+/* v1.28: 대장님 발신(sid 'me'·'sangho') 말풍선에 쓸 카드 — 대장님 신분(uid·이메일 해시) 카드를 먼저 고른다 */
+function astOwnerCard(){
+  var uid = astUid(), list = astList(), i, fb = null;
+  var nick = '';
+  try{ nick = myNickname(); }catch(e){ nick = ''; }
+  for(i = 0; i < list.length; i++){
+    var a = list[i];
+    if(!astIsOwnerCard(a.__key)) continue;
+    if(uid && (a.__key === uid || (a.uids && a.uids[uid] === true))) return a;
+    if(OWNER_EMAIL_HASH && String(a.emailHash || '') === OWNER_EMAIL_HASH) return a;
+    if(nick && a.name === nick) return a;
+    if(!fb && a.name && a.name !== '새 인원') fb = a;
+  }
+  return fb;
 }
 /* 지금 세션 사람의 카드 (없으면 null) */
 function astFindMine(){
@@ -2373,8 +2439,8 @@ var TABS = [
   {id:'map',   ic:'🗺️', label:'오피스 맵'},
   {id:'chat',  ic:'💬', label:'회의실'},
   {id:'trials',ic:'🧪', label:'체험단'},
-  {id:'calc',  ic:'🧮', label:'마진'},   /* v1.25: 쇼핑몰별 마진계산기 — 승인된 모든 참여자에게 공개 */
-  {id:'team',  ic:'📊', label:'참여인원'},
+  {id:'calc',  ic:'🧮', label:'마진계산기', brk:'마진\u200B계산기'},   /* v1.25: 쇼핑몰별 마진계산기 — 승인된 모든 참여자에게 공개 · v1.28: 탭 이름 「마진계산기」 (좁은 화면에선 '마진'/'계산기' 두 줄) */
+  {id:'team',  ic:'📊', label:'참여인원', brk:'참여\u200B인원'},
   {id:'memo',  ic:'📝', label:'메모'},
   {id:'settings', ic:'⚙️', label:'설정'}   /* v1.18: 설정 화면 신설 */
 ];
@@ -2388,7 +2454,7 @@ function buildTabs(){
   list.forEach(function(t){
     var b = el('button', 'tab' + (state.view === t.id ? ' on' : ''));
     b.setAttribute('data-view', t.id);
-    b.innerHTML = '<span class="ic">' + t.ic + '</span><span>' + t.label + '</span>';
+    b.innerHTML = '<span class="ic">' + t.ic + '</span><span>' + (t.brk || t.label) + '</span>';   /* v1.28: brk — 좁은 화면에서 끊을 자리(제로폭 공백) */
     b.addEventListener('click', function(){ setView(t.id); });
     nav.appendChild(b);
   });
@@ -3055,8 +3121,8 @@ var CHAT_TOP_TABS = [
   {id:'map',  ic:'🗺️', label:'오피스 맵'},
   {id:'chat', ic:'💬', label:'회의실'},
   {id:'trials', ic:'🧪', label:'체험단'},
-  {id:'calc', ic:'🧮', label:'마진'},   /* v1.23: 채팅 전체화면에서도 마진계산기로 바로 이동(대장 전용) */
-  {id:'team', ic:'📊', label:'참여인원'},
+  {id:'calc', ic:'🧮', label:'마진계산기', brk:'마진\u200B계산기'},   /* v1.23: 채팅 전체화면에서도 마진계산기로 바로 이동(대장 전용) · v1.28 이름 변경 */
+  {id:'team', ic:'📊', label:'참여인원', brk:'참여\u200B인원'},
   {id:'memo', ic:'📝', label:'메모'},
   {id:'settings', ic:'⚙️', label:'설정'}   /* v1.18 */
 ];
@@ -3070,7 +3136,7 @@ function renderChatTopTabs(){
     var b = el('button', 'cttb' + (state.view === t.id ? ' on' : ''));
     b.type = 'button';
     b.setAttribute('data-view', t.id);
-    b.innerHTML = '<span class="ic">' + t.ic + '</span><span>' + t.label + '</span>';
+    b.innerHTML = '<span class="ic">' + t.ic + '</span><span>' + (t.brk || t.label) + '</span>';   /* v1.28: brk */
     b.addEventListener('click', function(){ setView(t.id); });
     wrap.appendChild(b);
   });
@@ -4254,7 +4320,7 @@ function openTextSelect(m){
   ta.value = poPlainText((m && m.text) || '');       /* v1.20: 브리핑 카드는 마커/JSON 대신 읽을 글자로 */
   ta.scrollTop = 0;
   var who = document.getElementById('tsWho');
-  if(who) who.textContent = (m && m.name ? m.name : '비서') + ' · ' + fmtTime(m && m.ts);
+  if(who) who.textContent = ((astBySid(m && m.sid) || astByName(m && m.name) || {}).name || (m && m.name) || '비서') + ' · ' + fmtTime(m && m.ts);
   ovOpenModal('textSelModal');
   setTimeout(function(){ try{ ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0; }catch(e){} }, 80);
 }
@@ -4808,9 +4874,11 @@ function renderChat(){
       return;
     }
     var mine = m.sid === 'me' || m.sid === 'sangho' || m.sid === mySid;
-    /* v1.11: 메시지에 발신 정보가 비어 있으면 참여인원 기록에서 채워 표시한다 */
-    var meta = astBySid(m.sid) || astByName(m.name) || null;
-    var mName = m.name || (meta && meta.name) || '비서';
+    /* v1.11: 메시지에 발신 정보가 비어 있으면 참여인원 기록에서 채워 표시한다
+       v1.28: 이름은 참여인원 카드의 최신 이름을 먼저 쓴다 — 닉네임을 바꾸면 지나간 말풍선도 새 이름으로 보인다.
+              (카드가 없을 때만 메시지에 저장된 이름으로 되돌아간다. 답장 인용 카드는 저장된 원문 이름 그대로 둔다) */
+    var meta = astBySid(m.sid) || (mine ? astOwnerCard() : null) || astByName(m.name) || null;
+    var mName = (meta && meta.name) || m.name || '비서';
     var mEmoji = m.emoji || (meta && meta.emoji) || '🟣';
     var mColor = m.color || (meta && meta.color) || '#8E5AD1';
     var mRole = m.role || (meta && meta.role) || '';
@@ -5157,7 +5225,7 @@ function openMsgMenu(m){
   var card = $('#msgMenuCard');
   if(!card) return;
   card.innerHTML = '';
-  card.appendChild(el('div', 'mmhd', (m.emoji ? m.emoji + ' ' : '') + (m.name || '비서') + ' · ' + fmtTime(m.ts)));
+  card.appendChild(el('div', 'mmhd', (m.emoji ? m.emoji + ' ' : '') + ((astBySid(m.sid) || astByName(m.name) || {}).name || m.name || '비서') + ' · ' + fmtTime(m.ts)));
   function mb(ic, label, cls, fn){
     var b = el('button', 'mmb' + (cls ? ' ' + cls : ''));
     b.type = 'button';
@@ -6369,11 +6437,22 @@ function addTask(){
 
 /* ===================== assistants ===================== */
 /* v1.24: 대장님 카드(지위 대장·👑)와 내 계정 카드는 수정·삭제에서 보호한다
-   v1.26: 카드 열쇠가 이메일 해시로 바뀌어도 이번 신분(uid) 카드·대장님 이메일 해시 카드·내 이메일 해시 카드를 모두 보호한다 */
+   v1.26: 카드 열쇠가 이메일 해시로 바뀌어도 이번 신분(uid) 카드·대장님 이메일 해시 카드·내 이메일 해시 카드를 모두 보호한다
+   v1.28: 판별을 한 곳(astLeadCardOf)으로 모으고, 다른 사람 카드에 👑 가 붙어도 대장님 카드로 잡지 않는다
+          (일반·비서 카드의 ✏️·✕ 가 불필요하게 막히지 않게) */
+function astUid(){ return (auth && auth.currentUser && auth.currentUser.uid) || ''; }
+function astLeadCardOf(a){
+  if(!a || typeof a !== 'object') return false;
+  if(!(a.role === '대장' || a.emoji === '👑')) return false;
+  /* 이메일이 붙은 카드라면 대장님 이메일 해시일 때만 대장님 카드로 본다(참여자 카드의 👑 오인 방지) */
+  var eh = String(a.emailHash || '');
+  if(eh && OWNER_EMAIL_HASH && eh !== OWNER_EMAIL_HASH) return false;
+  return true;
+}
 function astIsProtected(id){
   var a = state.assistants[id] || {};
-  if(a.role === '대장' || a.emoji === '👑') return true;
-  var uid = (auth && auth.currentUser && auth.currentUser.uid) || '';
+  if(astLeadCardOf(a)) return true;
+  var uid = astUid();
   if(uid && id === uid) return true;
   if(OWNER_EMAIL_HASH && id === OWNER_EMAIL_HASH) return true;
   var s = state.selfProfile || null;
@@ -6384,12 +6463,12 @@ function astIsProtected(id){
    참여인원 ✏️ 에서 대장님이 자기 닉네임을 바꾸면 office/ownerNick·말풍선·재입장 복원까지 함께 맞춰야 한다. */
 function astIsOwnerCard(id){
   var a = state.assistants[id] || {};
-  if(a.role === '대장' || a.emoji === '👑') return true;
-  var uid = (auth && auth.currentUser && auth.currentUser.uid) || '';
+  if(astLeadCardOf(a)) return true;
+  var uid = astUid();
   var s = state.selfProfile || null;
   if(OWNER_EMAIL_HASH && (id === OWNER_EMAIL_HASH || String(a.emailHash || '') === OWNER_EMAIL_HASH)) return true;
-  if(s && s.emailHash && id === s.emailHash) return true;
-  if(uid && id === uid) return true;
+  if(s && s.emailHash && (id === s.emailHash || String(a.emailHash || '') === s.emailHash)) return true;
+  if(uid && (id === uid || (a.uids && a.uids[uid] === true))) return true;
   return false;
 }
 function astCloseEdit(){
@@ -6399,42 +6478,116 @@ function astCloseEdit(){
   if(m.parentNode) m.parentNode.removeChild(m);
 }
 /* v1.27: 대장님 카드 전용 이름 변경 창 — 지위(대장)·구분은 그대로 두고 이름만 바꾼다.
-   저장하면 poSyncOwnerName() 이 office/ownerNick·참여인원 카드·승인 기록·approvedEmails 를 한 번에 맞춘다. */
-function astOpenEditNameOnly(id, a){
+   저장하면 poSyncOwnerName() 이 office/ownerNick·참여인원 카드·승인 기록·approvedEmails 를 한 번에 맞춘다.
+   v1.28: 같은 창을 AI비서 카드에도 쓴다(mode='ai') — 이름·이모지·표시 색·정렬 순서만 바꾸고
+          지위·구분(🤖 AI비서)·삭제는 잠근다. 실수로 '참여자'로 바뀌어 AI 전용방 권한을 잃지 않게. */
+function astOpenEditNameOnly(id, a, mode){
   a = a || {};
+  var ai = (mode === 'ai');
   var m = el('div', 'modal on'); m.id = 'astEditModal';
   var sh = el('div', 'msheet');
   sh.innerHTML =
-    '<div class="mhead2"><b>✏️ 대장님 이름</b><button class="mclose" data-x="close">✕</button></div>' +
+    '<div class="mhead2"><b>' + (ai ? '✏️ AI비서 카드' : '✏️ 대장님 이름') + '</b><button class="mclose" data-x="close">✕</button></div>' +
     '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:-3px 0 9px;line-height:1.45">' +
-      esc(a.name || '') + (a.role ? ' · ' + esc(a.role) : '') + ' · 대장님 카드는 이름만 바꿀 수 있어요</div>' +
+      esc(a.name || '') + (a.role ? ' · ' + esc(a.role) : '') +
+      (ai ? ' · 지위·구분은 그대로 두고 이름·이모지·색·순서만 바뀔 수 있어요' : ' · 대장님 카드는 이름만 바꿀 수 있어요') + '</div>' +
     '<label class="lbl">이름 (닉네임)</label><input type="text" id="aeName" maxlength="20" autocomplete="off">' +
+    (ai ?
+      '<label class="lbl">이모지</label><input type="text" id="aeEmoji" maxlength="4" autocomplete="off">' +
+      '<label class="lbl">표시 색상</label><div id="aePal" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"></div>' +
+      '<label class="lbl">정렬 순서</label><input type="number" id="aeOrder" min="1" max="99" step="1">'
+      : '') +
     '<div class="mrow"><button class="btn primary" id="aeSave" style="flex:1">저장</button><button class="btn ghost" id="aeCancel" style="flex:1">취소</button></div>' +
-    '<div class="setnote" style="margin-top:8px">바꾸면 이 기기 닉네임·다른 기기 대장님 이름(office/ownerNick)·회의실 말풍선·참여인원 목록·승인 기록에 함께 반영돼요. 대장 지위와 권한은 그대로예요.</div>';
+    '<div class="setnote" style="margin-top:8px">' + (ai
+      ? '바꾼 이름은 회의실 말풍선(지난 대화 포함)·참여인원 목록·@지목 목록에 바로 반영되고, AI비서 구분과 전용방 권한은 그대로예요.'
+      : '바꾸면 이 기기 닉네임·다른 기기 대장님 이름(office/ownerNick)·회의실 말풍선·참여인원 목록·승인 기록에 함께 반영돼요. 대장 지위와 권한은 그대로예요.') + '</div>';
   m.appendChild(sh);
   document.body.appendChild(m);
   var q = function(sel){ return sh.querySelector(sel); };
   q('#aeName').value = a.name || '';
+  if(ai){
+    q('#aeEmoji').value = a.emoji || '🟣';
+    q('#aeOrder').value = Number(a.order || 1);
+    astPalInto(q('#aePal'), /^#[0-9a-fA-F]{6}$/.test(a.color || '') ? a.color : PALETTE[0]);
+  }
   q('[data-x="close"]').addEventListener('click', astCloseEdit);
   q('#aeCancel').addEventListener('click', astCloseEdit);
   q('#aeSave').addEventListener('click', function(){
     var btn = this;
     if(btn.disabled) return;
     btn.disabled = true; btn.textContent = '저장 중…';
-    astSaveEdit(id, { name: q('#aeName').value }, [], function(){ btn.disabled = false; btn.textContent = '저장'; });
+    var back = function(){ btn.disabled = false; btn.textContent = '저장'; };
+    if(ai) astSaveAiCard(id, { name: q('#aeName').value, emoji: q('#aeEmoji').value, color: q('#aeColor').value, order: q('#aeOrder').value }, back);
+    else astSaveEdit(id, { name: q('#aeName').value }, [], back);
   });
   setTimeout(function(){ try{ q('#aeName').focus(); }catch(e){} }, 60);
+}
+/* v1.28: AI비서 카드 저장 — 이름·이모지·색·순서만 update (kind·role·uids 는 건드리지 않는다) */
+async function astSaveAiCard(id, form, done){
+  var a = state.assistants[id] || {};
+  var name = String(form.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if(!name){ toast('이름을 입력해 주세요'); if(done) done(); return; }
+  if(!state.isOwner){ if(done) done(); return; }
+  if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  var patch = {};
+  if(name !== String(a.name || '')) patch.name = name;
+  var emoji = String(form.emoji || '').trim().slice(0, 4);
+  if(emoji && emoji !== String(a.emoji || '')) patch.emoji = emoji;
+  var color = /^#[0-9a-fA-F]{6}$/.test(form.color || '') ? form.color : '';
+  if(color && color.toLowerCase() !== String(a.color || '').toLowerCase()) patch.color = color;
+  var order = Math.max(1, Math.min(99, parseInt(form.order, 10) || Number(a.order) || 1));
+  if(order !== Number(a.order || 0)) patch.order = order;
+  if(!Object.keys(patch).length){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
+  try{ await db.ref('office/assistants/' + id).update(patch); }
+  catch(e){ toast('저장하지 못했어요 · 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  /* 서버 반영 즉시 이 기기 목록·말풍선에도 보이게 상태를 같이 고친다(리스너를 기다리지 않음) */
+  var live = state.assistants[id];
+  if(live){ for(var k in patch){ if(Object.prototype.hasOwnProperty.call(patch, k)) live[k] = patch[k]; } }
+  /* 승인 기록에도 이름을 남겨 둔다(카드에 신분·이메일 해시가 있을 때만 · 남의 기록은 건드리지 않음) */
+  if(patch.name && (a.kind !== 'human')){
+    var uids = Object.keys(a.uids || {}).filter(function(u){ return u && a.uids[u] !== false; });
+    for(var i = 0; i < uids.length; i++){
+      try{ await db.ref('office/approved/' + uids[i] + '/name').set(name); }catch(e){}
+    }
+    if(a.emailHash){ try{ await db.ref('office/approvedEmails/' + a.emailHash + '/name').set(name); }catch(e){} }
+  }
+  toast(name + ' 카드 정보를 바꿨어요');
+  if(done) done();
+  astCloseEdit();
+  try{ renderAssistants(); }catch(e){}
+  try{ renderSenders(); }catch(e){}
+  try{ if(state.view === 'chat') chatRenderKeepPos(); }catch(e){}   /* 지난·새 말풍선 모두 새 이름으로 */
+}
+/* 색상 고르기 줄 — 참여인원 수정 창(사람 카드·AI비서 카드)이 같이 쓴다 */
+function astPalInto(pal, color){
+  var ci = document.createElement('input'); ci.type = 'color'; ci.id = 'aeColor'; ci.value = color;
+  ci.style.cssText = 'width:42px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:2px';
+  pal.appendChild(ci);
+  PALETTE.forEach(function(c){
+    var b = el('button', 'poSwitch' + (String(c).toLowerCase() === String(color).toLowerCase() ? ' on' : ''));
+    b.type = 'button'; b.title = c;
+    b.style.cssText = 'width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:' + c + ';cursor:pointer';
+    b.addEventListener('click', function(){
+      ci.value = c;
+      [].forEach.call(pal.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+    pal.appendChild(b);
+  });
+  return ci;
 }
 /* 대장님 화면의 참여인원 카드에 「수정」 — 이름·이모지·구분·지위·색·순서를 바꾸고
    같은 이메일(maskedEmail) 카드 · approved · approvedEmails 세 곳을 함께 맞춘다. 통째 덮어쓰기는 하지 않는다. */
 function astOpenEdit(id){
   var a = state.assistants[id] || {};
-  /* v1.27: 대장님 카드는 지위·구분을 건드리지 않고 「이름」만 바꿀 수 있게 연다(닉네임 변경 가능 점검·보완) */
-  var nameOnly = !!astIsOwnerCard(id);
   if(!state.isOwner) return;
-  if(!nameOnly && astIsProtected(id)) return;
+  /* v1.27: 대장님 카드는 지위·구분을 건드리지 않고 「이름」만 바꿀 수 있게 연다(닉네임 변경 가능 점검·보완) */
+  if(astIsOwnerCard(id)){ astCloseEdit(); return astOpenEditNameOnly(id, a); }
+  if(astIsProtected(id)) return;
   astCloseEdit();
-  if(nameOnly) return astOpenEditNameOnly(id, a);
+  /* v1.28: AI비서 카드는 이름·이모지·색·순서만 바꾸는 안전한 창으로 —
+     실수로 구분이 '참여자'로 바뀌거나 지위가 내려가 전용방 권한을 잃지 않게 한다 */
+  if(a.kind !== 'human') return astOpenEditNameOnly(id, a, 'ai');
   var sib = Object.keys(state.assistants).filter(function(k){
     var x = state.assistants[k] || {};
     var idA = astIdentityOf(a), idX = astIdentityOf(x);
@@ -6465,21 +6618,7 @@ function astOpenEdit(id){
   q('#aeRole').value = (['사원','대리','과장','부장','사용자'].indexOf(a.role) >= 0) ? a.role : '사원';
   q('#aeOrder').value = Number(a.order || 1);
   var color = /^#[0-9a-fA-F]{6}$/.test(a.color || '') ? a.color : PALETTE[0];
-  var pal = q('#aePal');
-  var ci = document.createElement('input'); ci.type = 'color'; ci.id = 'aeColor'; ci.value = color;
-  ci.style.cssText = 'width:42px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:2px';
-  pal.appendChild(ci);
-  PALETTE.forEach(function(c){
-    var b = el('button', 'poSwitch' + (String(c).toLowerCase() === String(color).toLowerCase() ? ' on' : ''));
-    b.type = 'button'; b.title = c;
-    b.style.cssText = 'width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:' + c + ';cursor:pointer';
-    b.addEventListener('click', function(){
-      ci.value = c;
-      [].forEach.call(pal.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
-      b.classList.add('on');
-    });
-    pal.appendChild(b);
-  });
+  astPalInto(q('#aePal'), color);
   q('[data-x="close"]').addEventListener('click', astCloseEdit);
   q('#aeCancel').addEventListener('click', astCloseEdit);
   q('#aeSave').addEventListener('click', function(){
@@ -7507,12 +7646,13 @@ function postSystem(text){
 function profileTargetOf(m){
   if(!m || typeof m !== 'object') return null;
   if(m.sys || m.sid === 'system') return null;
-  var meta = astBySid(m.sid) || astByName(m.name) || null;
   var mine = isMySid(m.sid);
+  /* v1.28: 프로필 이름도 참여인원 카드의 최신 이름 우선(말풍선과 같은 이름으로 보이게) */
+  var meta = astBySid(m.sid) || (mine ? astOwnerCard() : null) || astByName(m.name) || null;
   var base = mine ? senderById() : null;
   return {
     sid: m.sid || '',
-    name: (base && base.name) || m.name || (meta && meta.name) || '비서',
+    name: (base && base.name) || (meta && meta.name) || m.name || '비서',
     emoji: (base && base.emoji) || m.emoji || (meta && meta.emoji) || '🟣',
     role: (base && base.role) || m.role || (meta && meta.role) || '',
     color: (base && base.color) || m.color || (meta && meta.color) || '#8E5AD1',
@@ -8643,20 +8783,72 @@ function mcDefaults(cat, mallId){
   if(o.cats){ st.catSel = (o.defaultCat && o.cats.some(function(c){ return mcCatId(c) === o.defaultCat; }) ? o.defaultCat : mcCatId(o.cats[0])); }
   return st;
 }
+/* v1.28: 원가정보(cost·ship·pt·mat·real·target·biz)는 어느 쇼핑몰에서 넣어도 같이 쓰도록
+   위탁/사입 각 1벌(mc:v123:shared:<cat>)에 둔다. 쇼핑몰별 저장소(mc:v123:<cat>:<mall>)에는
+   그 몰에만 해당하는 값(수수료율·테무/로켓 전용 칸·토스 쿠폰·내 판매가)만 남긴다. */
+var MC_SHARED_KEYS = ['cost', 'ship', 'pt', 'mat', 'real', 'target', 'biz'];
+function mcSharedRead(cat){
+  var raw = null;
+  try{ raw = JSON.parse(localStorage.getItem('mc:v123:shared:' + cat) || 'null'); }catch(e){ raw = null; }
+  return (raw && typeof raw === 'object') ? raw : null;
+}
+function mcSharedWrite(cat, st){
+  if(!st || typeof st !== 'object') return null;
+  var sh = {};
+  MC_SHARED_KEYS.forEach(function(k){ if(st[k] !== undefined) sh[k] = st[k]; });
+  try{ localStorage.setItem('mc:v123:shared:' + cat, JSON.stringify(sh)); }catch(e){}
+  return sh;
+}
+/* v1.28: 처음 한 번만 — 기존 몰별 값을 mc:v123:backup:v127 에 통째로 백업하고,
+   mc:last 가 기억하는 최근 몰(값이 없으면 smartstore·그것도 없으면 기본값)의 원가정보를 공통값으로 승계한다. */
+function mcSharedMigrate(){
+  try{
+    if(localStorage.getItem('mc:v123:shared:done')) return;
+    var bkKey = 'mc:v123:backup:v127';
+    if(!localStorage.getItem(bkKey)){
+      var items = {};
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(!k || k.indexOf('mc:v123:') !== 0) continue;
+        if(k === bkKey || k.indexOf('mc:v123:shared:') === 0) continue;
+        items[k] = localStorage.getItem(k);
+      }
+      localStorage.setItem(bkKey, JSON.stringify({ at: Date.now(), items: items }));
+    }
+    var last = null;
+    try{ last = JSON.parse(localStorage.getItem('mc:last') || 'null'); }catch(e){ last = null; }
+    MC_CATS.forEach(function(c){
+      if(localStorage.getItem('mc:v123:shared:' + c.id)) return;
+      var src = (last && last.cat === c.id && last.mall) ? last.mall : 'smartstore';
+      var raw = null;
+      try{ raw = JSON.parse(localStorage.getItem('mc:v123:' + c.id + ':' + src) || 'null'); }catch(e){ raw = null; }
+      var sh = {};
+      MC_SHARED_KEYS.forEach(function(k){ if(raw && raw[k] !== undefined) sh[k] = raw[k]; });
+      localStorage.setItem('mc:v123:shared:' + c.id, JSON.stringify(sh));
+    });
+    localStorage.setItem('mc:v123:shared:done', 'v127');
+  }catch(e){}
+}
 function mcLoad(cat, mallId){
   var base = mcDefaults(cat, mallId);
   var raw = null;
   try{ raw = JSON.parse(localStorage.getItem('mc:v123:' + cat + ':' + mallId) || 'null'); }catch(e){ raw = null; }
-  if(!raw || typeof raw !== 'object') return base;
-  Object.keys(raw).forEach(function(k){
-    if(!/^[A-Za-z][A-Za-z0-9]{0,23}$/.test(k)) return;
-    var v = raw[k];
-    if(v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 120)) base[k] = v;
-  });
+  if(raw && typeof raw === 'object'){
+    Object.keys(raw).forEach(function(k){
+      if(!/^[A-Za-z][A-Za-z0-9]{0,23}$/.test(k)) return;
+      var v = raw[k];
+      if(v === null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 120)) base[k] = v;
+    });
+  }
+  /* v1.28: 공통 원가정보가 있으면 몰별 값보다 우선한다(어느 몰에서 고쳐도 같게 보이게) */
+  var sh = mcSharedRead(cat);
+  if(sh){ MC_SHARED_KEYS.forEach(function(k){ if(sh[k] !== undefined) base[k] = sh[k]; }); }
   return base;
 }
 function mcSave(){
+  if(!mcSt || typeof mcSt !== 'object') return;
   try{ localStorage.setItem('mc:v123:' + mcCat + ':' + mcMall, JSON.stringify(mcSt)); }catch(e){}
+  mcSharedWrite(mcCat, mcSt);
   try{ localStorage.setItem('mc:last', JSON.stringify({ cat: mcCat, mall: mcMall })); }catch(e){}
 }
 function mcSaveSoon(){ clearTimeout(mcSaveTimer); mcSaveTimer = setTimeout(mcSave, 260); }
@@ -8695,15 +8887,18 @@ function mcRateOf(k){
   if(k === 'shipFee' && mcSt.sameShip) return mcNum(mcSt.order);
   return mcNum(mcSt[k]);
 }
-/* 숫자 입력 줄 */
+/* 숫자 입력 줄 — v1.28: 원 단위(data-won) 칸은 입력 중에도 천단위 콤마를 보여 준다 */
+function mcGroup(n){ return (n === '' || n === null || n === undefined) ? '' : Number(n).toLocaleString('en-US'); }
 function mcRow(k, label, hint, unit, st, opt){
   var v = st[k];
+  var isWon = !(unit === '%' || unit === '개' || unit === 'cm' || unit === '일');
   var show = (v === null || v === undefined) ? '' : (Number(v) === 0 && opt !== true ? '' : String(v));
+  if(isWon && show !== '' && isFinite(Number(show))) show = mcGroup(Number(show));
   var h = '<div class="mrow"><div class="lb">' + mcEsc(label) + (hint ? '<small>' + mcEsc(hint) + '</small>' : '') + '</div>';
   if(unit === '%'){
     h += '<div class="in"><input inputmode="decimal" data-k="' + k + '" value="' + mcEsc(show) + '" placeholder="입력" aria-label="' + mcEsc(label) + '"><span>%</span></div>';
   }else{
-    h += '<div class="in"><input inputmode="numeric" data-k="' + k + '" value="' + mcEsc(show) + '" placeholder="' + (opt ? '입력' : '0') + '" aria-label="' + mcEsc(label) + '"><span>' + mcEsc(unit || '원') + '</span></div>';
+    h += '<div class="in"><input inputmode="numeric"' + (isWon ? ' data-won="1"' : '') + ' data-k="' + k + '" value="' + mcEsc(show) + '" placeholder="' + (opt ? '입력' : '0') + '" aria-label="' + mcEsc(label) + '"><span>' + mcEsc(unit || '원') + '</span></div>';
   }
   return h + '</div>';
 }
@@ -8914,6 +9109,7 @@ function mcInputsHtml(){
   h += '</div>';
   /* 원가 정보 */
   h += '<div class="mcsec"><div class="h">2. 원가 정보' + (consign ? ' (위탁)' : '') + '</div>';
+  h += '<div class="mchint">여기 넣은 원가는 모든 쇼핑몰에 함께 적용돼요</div>';   /* v1.28: 공통 원가정보 안내 */
   h += mcRow('cost', consign ? '위탁 공급원가' : '매입원가(상품대)', consign ? '위탁업체가 청구하는 공급원가' : '도매 매입 원가', '원', st);
   h += mcRow('ship', '고객부담배송비', consign ? '위탁업체에 그대로 지급' : '고객이 결제하는 배송비', '원', st);
   h += mcRow('pt', '포인트지급', '네이버페이 포인트 등 (없으면 0)', '원', st);
@@ -9027,7 +9223,27 @@ function mcBind(){
   wrap.addEventListener('input', function(e){
     var t = e.target; if(!t || !t.getAttribute) return;
     var k = t.getAttribute('data-k'); if(!k) return;
-    var raw = String(t.value == null ? '' : t.value).replace(/[,\s원%개일cm]/g, '');
+    var val = String(t.value == null ? '' : t.value);
+    var raw;
+    if(t.getAttribute('data-won')){
+      /* v1.28: 원 단위 칸은 입력 중에도 천단위 콤마를 보이고, 커서를 방금 친 숫자 자리에 되돌린다.
+         (콤마를 끼우면 커서가 끝으로 튀므로 앞쪽 숫자 개수를 세어 되돌린다) */
+      var sel = null;
+      try{ sel = (typeof t.selectionStart === 'number') ? t.selectionStart : null; }catch(err){ sel = null; }
+      var before = sel == null ? 0 : val.slice(0, sel).replace(/[^0-9]/g, '').length;
+      raw = val.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+      var shown = raw === '' ? '' : Number(raw).toLocaleString('en-US');
+      if(shown !== val){
+        t.value = shown;
+        if(sel != null){
+          var idx = 0, cnt = 0;
+          while(idx < shown.length && cnt < before){ if(/[0-9]/.test(shown.charAt(idx))) cnt++; idx++; }
+          try{ t.setSelectionRange(idx, idx); }catch(err2){}
+        }
+      }
+    }else{
+      raw = val.replace(/[,\s원%개일cm]/g, '');
+    }
     if(raw === ''){
       mcSt[k] = (k === 'target' || k === 'myPrice' || k === 'retRate') ? null : 0;
     }else{
@@ -9051,8 +9267,8 @@ function mcBind(){
     var t = e.target; if(!t || !t.closest) return;
     var cat = t.closest('[data-cat]'), ml = t.closest('[data-mall]'), seg = t.closest('[data-seg]'), sw = t.closest('[data-sw]'),
         r = t.closest('[data-rates]'), rs = t.closest('[data-reset]'), rc = t.closest('[data-recalc]');
-    if(cat){ mcCat = cat.getAttribute('data-cat'); mcSt = null; _mcStCat = ''; mcSaveLast(); mcRender(); return; }
-    if(ml){ mcMall = ml.getAttribute('data-mall'); mcSt = null; _mcStMall = ''; mcSaveLast(); mcRender(); return; }
+    if(cat){ clearTimeout(mcSaveTimer); if(mcSt) mcSave(); mcCat = cat.getAttribute('data-cat'); mcSt = null; _mcStCat = ''; mcSaveLast(); mcRender(); return; }
+    if(ml){ clearTimeout(mcSaveTimer); if(mcSt) mcSave(); mcMall = ml.getAttribute('data-mall'); mcSt = null; _mcStMall = ''; mcSaveLast(); mcRender(); return; }
     if(seg){
       var k = seg.getAttribute('data-seg'), v = seg.getAttribute('data-v');
       mcSt[k] = v;
@@ -9090,6 +9306,7 @@ function mcBind(){
     if(rs){
       askConfirm('이 계산기의 입력값을 처음 상태로 되돌릴까요?\\n(원가는 0원, 요율은 공식 요율로 돌아가요)', function(){
         try{ localStorage.removeItem('mc:v123:' + mcCat + ':' + mcMall); }catch(err){}
+        try{ localStorage.removeItem('mc:v123:shared:' + mcCat); }catch(err){}   /* v1.28: 공통 원가정보도 함께 초기화 */
         mcSt = null; mcRender(); toast('입력값을 초기화했어요');
       });
       return;
@@ -9099,6 +9316,7 @@ function mcBind(){
 }
 /* 탭을 처음 열 때: 마지막에 보던 계산기 기억 */
 function mcInit(){
+  try{ mcSharedMigrate(); }catch(e){}   /* v1.28: 공통 원가정보 첫 승계(기존 값은 mc:v123:backup:v127 에 백업) */
   try{
     var last = JSON.parse(localStorage.getItem('mc:last') || 'null');
     if(last && MC_CFG[last.mall]){ mcMall = last.mall; mcCat = (last.cat === 'purchase') ? 'purchase' : 'consign'; }
