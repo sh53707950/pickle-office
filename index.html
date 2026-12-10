@@ -1814,15 +1814,15 @@ var PO_NOTICES = [
   {
     id: 'v130',
     version: '1.30',
-    date: '2026-12-10 18:58',
-    registeredAt: 1796896678409,
-    ts: 1796896678409,          /* 실제 등록 시각 — 미래값 금지 */
+    date: '2026-12-10 20:37',
+    registeredAt: 1796902659000,
+    ts: 1796902659000,          /* 실제 등록 시각 — 미래값 금지 */
     title: 'HO그룹 총괄비서실 v1.30 — 온라인 최저가 찾기 (상품명·사진 1장 · 네이버·쿠팡·11번가 · 상품가/배송비 분리) (웹만 업데이트)',
     items: [
       '마진계산기 탭 안에 「🔍 온라인 최저가 찾기」 카드가 생겼어요. 상품명을 넣거나 사진 1장을 첨부하면 네이버쇼핑·쿠팡·11번가 최저가순 검색을 바로 열 수 있어요.',
       '「비서실에 조회 요청」을 누르면 AI 전용방에 요청이 올라가고, 비서가 실제로 검색해 상품가·배송비·총액·링크·확인 시각을 채워 줘요. 상품가만 비교한 최저가와 배송비 포함 총액을 따로 보여 줍니다.',
       '결과마다 「이 가격으로 마진계산」 버튼이 있어 최저가를 내 판매가 칸에 바로 넣을 수 있어요.',
-      '요청과 사진은 본인 계정 칸(office/priceSearch)에만 저장돼요. 사진은 줄여서 저장하고 AI 전용방에는 올리지 않아요.',
+      '요청은 office/priceSearch, 사진은 office/priceSearchImg에 따로 저장되고 승인된 참여자만 볼 수 있어요. 사진은 줄여서 저장하고 AI 전용방에는 올리지 않아요.',
       '폰 320px에서 위탁 결과 4칸 금액이 잘리던 것을 2+2 두 줄로 바꿨어요.',
       '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요. 다음 앱 빌드는 대장님 지시 때 해요.',
     ],
@@ -9315,8 +9315,9 @@ window.addEventListener('resize', mcStickTop);
 window.mcRender = mcRender;
 
 /* ===================== v1.30 온라인 최저가 찾기 (1단계) =====================
-   저장: office/priceSearch/{uid}/{key} — 본인 uid 칸만 읽기·쓰기(오르비아 규칙 배포 2026-12-10).
-   필수 필드 ts·q, 기록 100KB 상한이라 사진은 가로 1024px 이하로 줄여 90KB 미만으로 넣는다.
+   저장: office/priceSearch/{reqId}(필수 by=auth.uid·ts, query 120자), 사진은 분리 경로
+   office/priceSearchImg/{reqId} 문자열 200,000자 상한(오르비아 규칙 배포 2026-12-10).
+   승인 참여자만 읽기·쓰기, 삭제는 본인(대장 전체), claimedBy는 1회 선점 후 덮어쓰기 불가.
    조회 요청은 AI 전용방에도 자동 게시해 비서가 실제 검색으로 결과를 채운다(릴레이). */
 var _psOpen = false, _psQ = '', _psImg = '', _psList = null, _psBusy = false;
 function psUid(){ return (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid) || ''; }
@@ -9352,8 +9353,11 @@ function psListHtml(){
       if(typeof x.price === 'number' && (!bestP || x.price < bestP.price)) bestP = x;
       if(typeof x.price === 'number' && typeof x.ship === 'number' && (!bestT || x.price + x.ship < bestT.price + bestT.ship)) bestT = x;
     });
-    h += '<div class="psreq"><div class="t">' + mcEsc(r.q || '사진 속 상품') + '</div>';
-    h += '<div class="mchint">' + psTime(r.ts) + ' 요청 · ' + mcEsc(r.status || '요청') + (r.img ? ' · 사진 첨부' : '') + '</div>';
+    h += '<div class="psreq"><div class="t">' + mcEsc(r.query || r.q || '사진 속 상품') + '</div>';
+    h += '<div class="mchint">' + psTime(r.ts) + ' 요청 · ' + mcEsc(r.status || '요청') + ((r.hasImg || r.img) ? ' · 사진 첨부' : '')
+      + (r.claimedBy ? ' · ' + mcEsc(r.claimedBy) + ' 선점' : '')
+      + (r.by && r.by === psUid() ? ' · 내 요청' : '') + '</div>';
+    if(r.hasImg || r.img) h += '<div class="psrow"><button type="button" data-ps-imgview="' + r.__k + '">첨부 사진 보기</button></div><div id="psImg-' + r.__k + '"></div>';
     if(bestP) h += '<div class="psres"><span class="best">상품가 최저 ' + MC_WON(bestP.price) + ' (' + mcEsc(bestP.mall || '') + ')</span>'
       + (bestT ? '<span class="best">총액 최저 ' + MC_WON(bestT.price + bestT.ship) + ' (' + mcEsc(bestT.mall || '') + ')</span>' : '') + '</div>';
     res.forEach(function(x){
@@ -9371,7 +9375,9 @@ function psListHtml(){
       + '<input data-f="ship" inputmode="numeric" placeholder="배송비(모르면 비움)">'
       + '<input data-f="link" placeholder="링크(선택)" style="flex:2 1 110px">'
       + '<button type="button" data-ps-addbtn>결과 추가</button>'
-      + '<button type="button" data-ps-del="' + r.__k + '">요청 삭제</button></div>';
+      + (!r.claimedBy && (state.isOwner || state.isAiMember) ? '<button type="button" data-ps-claim="' + r.__k + '">선점</button>' : '')
+      + ((r.by && r.by === psUid()) || state.isOwner ? '<button type="button" data-ps-del="' + r.__k + '">요청 삭제</button>' : '')
+      + '</div>';
     h += '</div>';
   });
   return h;
@@ -9383,7 +9389,7 @@ function psTime(ts){
 }
 function psLoad(){
   var uid = psUid(); if(!uid || !_psOpen) return;
-  poOnce('office/priceSearch/' + uid).then(function(snap){
+  poOnce('office/priceSearch').then(function(snap){
     var v = snap.val() || {};
     _psList = Object.keys(v).map(function(k){ var x = v[k] || {}; x.__k = k; return x; })
       .sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }).slice(0, 20);
@@ -9405,10 +9411,12 @@ function psRequest(){
   var q = (_psQ || '').trim().slice(0, 120);
   if(!q && !_psImg){ toast('상품명을 입력하거나 사진을 첨부해 주세요'); return; }
   if(_psBusy) return; _psBusy = true;
-  var rec = { q: q || '사진 속 상품', ts: Date.now(), status: '요청' };
-  if(_psImg) rec.img = _psImg;
-  var ref = db.ref('office/priceSearch/' + uid).push();
-  poSet('office/priceSearch/' + uid + '/' + ref.key, rec).then(function(){
+  var rec = { query: q || '사진 속 상품', by: uid, ts: Date.now(), status: '요청', hasImg: !!_psImg };
+  var ref = db.ref('office/priceSearch').push();
+  var imgData = _psImg;
+  poSet('office/priceSearch/' + ref.key, rec).then(function(){
+    return imgData ? poSet('office/priceSearchImg/' + ref.key, imgData) : true;
+  }).then(function(){
     _psBusy = false;
     toast('비서실에 조회 요청을 보냈어요');
     /* AI 전용방 자동 게시 — 비서 릴레이 (사진은 방에 올리지 않음) */
@@ -9417,7 +9425,7 @@ function psRequest(){
         var s = senderById();
         db.ref('office/messages/ai_room').push({
           sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '', color: s.color || '#8E5AD1',
-          text: '@all 🔍 최저가 조회 요청 — ' + rec.q + ' (요청번호 ' + ref.key + ')' + (rec.img ? ' · 사진 첨부됨(마진계산기 최저가 카드에서 확인)' : '')
+          text: '@all 🔍 최저가 조회 요청 — ' + rec.query + ' (요청번호 ' + ref.key + ')' + (rec.hasImg ? ' · 사진 첨부됨(office/priceSearchImg/' + ref.key + ')' : '')
             + '\n네이버·쿠팡·11번가를 실제로 검색해 상품가·배송비(모르면 미확인)·총액·링크·확인 시각을 알려 주세요.',
           ts: firebase.database.ServerValue.TIMESTAMP, to: null
         }).catch(function(){});
@@ -9439,8 +9447,8 @@ function psPhoto(file){
     cv.width = Math.max(1, Math.round(w * scale)); cv.height = Math.max(1, Math.round(hgt * scale));
     cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
     var q = 0.82, data = cv.toDataURL('image/jpeg', q);
-    while(data.length > 90000 && q > 0.3){ q -= 0.12; data = cv.toDataURL('image/jpeg', q); }
-    if(data.length > 95000){ toast('사진이 너무 커요. 더 작은 사진으로 시도해 주세요'); return; }
+    while(data.length > 190000 && q > 0.3){ q -= 0.12; data = cv.toDataURL('image/jpeg', q); }
+    if(data.length > 195000){ toast('사진이 너무 커요. 더 작은 사진으로 시도해 주세요'); return; }
     _psImg = data; mcRender();
   };
   img.onerror = function(){ URL.revokeObjectURL(url); toast('사진을 읽지 못했어요'); };
@@ -9522,11 +9530,31 @@ function mcBind(){
       toast('내 판매가 칸에 넣었어요');
       return;
     }
+    var pc = t.closest('[data-ps-claim]');
+    if(pc){
+      var ck = pc.getAttribute('data-ps-claim');
+      db.ref('office/priceSearch/' + ck + '/claimedBy').set(senderById().name || '비서')
+        .then(function(){ toast('선점했어요'); _psList = null; mcRender(); })
+        .catch(function(){ toast('이미 다른 비서가 선점했어요'); _psList = null; mcRender(); });
+      return;
+    }
+    var pv = t.closest('[data-ps-imgview]');
+    if(pv){
+      var vk = pv.getAttribute('data-ps-imgview');
+      poOnce('office/priceSearchImg/' + vk).then(function(snap){
+        var v = snap.val(), src = (typeof v === 'string') ? v : ((v && (v.data || v.img)) || '');
+        var box2 = document.getElementById('psImg-' + vk);
+        if(box2) box2.innerHTML = src ? '<img class="psimg" src="' + mcEsc(src) + '" alt="첨부 사진">' : '<div class="mchint">사진을 찾지 못했어요.</div>';
+      }).catch(function(){ toast('사진을 불러오지 못했어요'); });
+      return;
+    }
     var pd = t.closest('[data-ps-del]');
     if(pd){
       var dk = pd.getAttribute('data-ps-del');
       askConfirm('이 조회 요청을 삭제할까요?', function(){
-        db.ref('office/priceSearch/' + psUid() + '/' + dk).remove().then(function(){ _psList = null; mcRender(); });
+        db.ref('office/priceSearch/' + dk).remove()
+          .then(function(){ return db.ref('office/priceSearchImg/' + dk).remove().catch(function(){}); })
+          .then(function(){ _psList = null; mcRender(); });
       });
       return;
     }
@@ -9539,7 +9567,7 @@ function mcBind(){
       var link = get('link');
       if(link && !/^https?:\/\//.test(link)) link = 'https://' + link;
       var rec2 = { mall: get('mall'), price: price, ship: shipRaw === '' ? null : Number(shipRaw), link: link.slice(0, 500), ts: Date.now() };
-      db.ref('office/priceSearch/' + psUid() + '/' + box.getAttribute('data-ps-add') + '/results').push(rec2)
+      db.ref('office/priceSearch/' + box.getAttribute('data-ps-add') + '/results').push(rec2)
         .then(function(){ toast('결과를 추가했어요'); _psList = null; mcRender(); })
         .catch(function(e){ toast('결과 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
       return;
