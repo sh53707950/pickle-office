@@ -1412,7 +1412,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.25 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.26 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1422,6 +1422,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <div id="joinReqList"></div>
       </div>
       <div class="sec"><h2>참여인원 목록</h2><span class="sub" id="teamSub"></span></div>
+      <div id="dupCleanRow" style="display:none;margin:0 0 9px"><button class="btn wide ghost" id="dupCleanBtn" type="button">🧹 중복 카드 정리</button></div>
       <div id="astList"></div>
       <div class="card soft" id="addAstCard" style="display:none">
         <div class="frow">
@@ -1767,9 +1768,26 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.25';   /* v1.25 — 마진계산기 사업자구분 부가세율 즉시 반영 · 계산 결과 ①권장/②내 판매가 분리(입력칸 고정) · 테무 내 판매가 결과 · 참여인원 aiMember 저장 보완 · 안드로이드 앱 v1.25 */
+var PO_VERSION = '1.26';   /* v1.26 — 사람 1명 = 카드 1장(이메일 해시 기준) · 중복 카드 정리 버튼 · office/assistants 보안 규칙 축소 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v126',
+    version: '1.26',
+    date: '2026-12-10 13:05',
+    registeredAt: 1796990000000,
+    title: 'HO그룹 총괄비서실 v1.26 — 사람 1명 = 카드 1장(이메일 해시 기준) · 🧹 중복 카드 정리 · 참여인원 서버 권한 축소 (웹만 업데이트)',
+    items: [
+      '참여인원 카드가 이제 「사람 1명 = 카드 1장」이에요. 브라우저를 새로 열어 새 임시 신분으로 들어와도 같은 이메일이면 카드를 새로 만들지 않고, 그 카드에 이번 신분만 적어 둬요.',
+      '이미 같은 이메일로 쌓인 카드는 목록·@지목·인원수에서 대표 1장만 세요. 대장님이 정해 둔 이름을 먼저 보여 주고, 대장님 카드는 숨기지 않아요.',
+      '대장님 화면의 참여인원 탭 위에 「🧹 중복 카드 정리」 버튼이 생겼어요. 누르면 확인 창 한 번 뒤에 같은 이메일의 여분 카드를 대표 1장으로 합치고 지워요. 대장님 카드와 지금 쓰는 카드는 절대 건드리지 않아요.',
+      '🔒 서버 권한을 좁혔어요. 그동안은 승인된 참여자면 누구나 참여인원 목록을 통째로 고치고 지울 수 있었는데, 이제 대장님은 전체, 참여자는 자기 이메일 카드와 자기 신분 카드만 고칠 수 있어요. 남의 카드 수정·삭제와 목록 전체 삭제는 서버가 막아요.',
+      '말풍선 이름·아바타도 카드 열쇠가 아니라 그 신분이 적힌 사람 카드로 찾아요. 새 신분으로 들어와도 이름과 이모지가 그대로 나와요.',
+      '📱 앱은 v1.24 그대로예요. 웹은 새로 고치면 바로 적용되고, 다음 앱 빌드는 대장님 지시 때 해요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때'
+  },
   {
     id: 'v125',
     version: '1.25',
@@ -2143,32 +2161,87 @@ function listify(obj){
 }
 function byOrder(a,b){ return (a.order||99) - (b.order||99) || String(a.name||'').localeCompare(String(b.name||'')); }
 function astList(){ return listify(state.assistants).sort(byOrder); }
-/* v1.25: 같은 이메일(maskedEmail/emailHash)로 카드가 여러 장 쌓여도 목록에는 대표 1장만 보여 준다.
-   수정·저장(astSaveEdit)은 예전처럼 같은 이메일의 모든 노드를 함께 동기화한다. */
+/* v1.26: 사람 1명 = 카드 1장 — 카드 열쇠를 이메일 해시(emailHash)로 통일하고,
+   같은 이메일로 쌓인 옛 카드는 화면·@지목·인원수에서 대표 1장만 센다.
+   (가린 이메일(maskedEmail)은 앞자리가 같은 다른 주소와 겹칠 수 있어, 묶는 기준은 이메일 해시 우선) */
+function astIdentityOf(a){
+  if(!a || typeof a !== 'object') return '';
+  var h = String(a.emailHash || '').trim();
+  if(h) return 'h:' + h;
+  var m = String(a.maskedEmail || '').trim();
+  if(m) return 'm:' + m;
+  return '';                                  /* 이메일이 없는 카드(비서 등)는 사람 묶음 대상이 아니다 */
+}
+function astUidMap(a){
+  var out = {};
+  if(a && a.uids && typeof a.uids === 'object'){
+    Object.keys(a.uids).forEach(function(u){ if(u && a.uids[u] !== false) out[u] = true; });
+  }
+  return out;
+}
+/* 이 카드가 지금 이 세션 사람의 카드인가 — 이메일 해시 → 이번 신분(uid) → 가린 이메일 순 */
+function astIsMine(a){
+  if(!a) return false;
+  var s = state.selfProfile || null;
+  if(!s) return false;
+  var uid = s.id || '', eh = String(s.emailHash || ''), mm = String(s.maskedEmail || '').trim();
+  if(eh && String(a.emailHash || '') === eh) return true;
+  if(eh && a.__key === eh) return true;
+  if(uid && a.__key === uid) return true;
+  if(uid && a.uids && a.uids[uid] === true) return true;
+  if(mm && String(a.maskedEmail || '') === mm) return true;
+  return false;
+}
 function astCardScore(a){
   var sc = 0;
   if(a.role === '대장' || a.emoji === '👑') sc += 16;                                  /* 대장 카드는 숨기지 않는다 */
-  if(a.__key && state.selfProfile && a.__key === state.selfProfile.id) sc += 8;         /* 지금 이 세션 카드 */
+  if(astIsMine(a)) sc += 8;                                                             /* 지금 이 세션 사람의 카드 */
+  else if(a.__key && state.selfProfile && a.__key === state.selfProfile.id) sc += 8;
   if(a.kind === 'ai') sc += 4;
+  if(a.emailHash) sc += 3;                                                              /* 이메일 해시 카드가 대표 */
   if(a.name && MENTION_PLACEHOLDER.indexOf(String(a.name).trim()) === -1) sc += 2;
+  /* 이메일 앞자리로 자동 생긴 이름(예: 46s*** → 46su8457)은 대장님이 정한 이름 뒤로 보낸다 */
+  var _nm = String(a.name || '').trim(), _mm = String(a.maskedEmail || '');
+  if(_nm && _mm && _nm.slice(0, 3) === _mm.slice(0, 3)) sc -= 3;
   sc += Math.min(9, Number(a.order) || 0) / 100;
   return sc;
 }
 function astDisplayList(){
-  var all = astList(), best = {}, order = [];
+  var all = astList(), best = {}, order = [], alias = {};
+  /* 이메일 해시 카드와 옛 가린 이메일 카드가 섞여 있어도 한 사람으로 묶는다 */
+  all.forEach(function(a){ if(a.emailHash && a.maskedEmail) alias['m:' + a.maskedEmail] = 'h:' + a.emailHash; });
   all.forEach(function(a){
-    var k = a.maskedEmail ? ('m:' + a.maskedEmail) : (a.emailHash ? ('h:' + a.emailHash) : ('u:' + a.__key));
+    var k = astIdentityOf(a) || ('u:' + a.__key);
+    if(alias[k]) k = alias[k];
     if(!best[k]){ best[k] = a; order.push(k); return; }
     if(astCardScore(a) > astCardScore(best[k])) best[k] = a;
   });
   return order.map(function(k){ return best[k]; });
 }
 function astByName(name){ return astList().filter(function(a){ return a.name === name; })[0]; }
-/* v1.11: 메시지 발신자(sid)로 참여인원 기록 찾기 — 새로 추가된 인원의 이름·이모지·색 표시용 */
+/* v1.26: 메시지 발신자(sid)로 사람 카드 찾기 — 카드 열쇠가 이메일 해시로 바뀌어도
+   카드에 적힌 신분 목록(uids)으로 찾는다(예전 uid 열쇠 카드도 그대로 인식) */
 function astBySid(sid){
   if(!sid) return null;
-  var l = astList();
-  for(var i = 0; i < l.length; i++){ if(l[i].__key === sid) return l[i]; }
+  var l = astDisplayList(), i;
+  for(i = 0; i < l.length; i++){ if(l[i].__key === sid) return l[i]; }
+  for(i = 0; i < l.length; i++){ if(l[i].uids && l[i].uids[sid] === true) return l[i]; }
+  l = astList();
+  for(i = 0; i < l.length; i++){ if(l[i].__key === sid) return l[i]; }
+  for(i = 0; i < l.length; i++){ if(l[i].uids && l[i].uids[sid] === true) return l[i]; }
+  return null;
+}
+/* 지금 세션 사람의 카드 (없으면 null) */
+function astFindMine(){
+  var s = state.selfProfile || null;
+  if(!s) return null;
+  var uid = s.id || '', eh = String(s.emailHash || ''), mm = String(s.maskedEmail || '').trim();
+  var all = astList(), i;
+  for(i = 0; i < all.length; i++){ if(eh && all[i].__key === eh) return all[i]; }
+  for(i = 0; i < all.length; i++){ if(uid && all[i].__key === uid) return all[i]; }
+  for(i = 0; i < all.length; i++){ if(eh && String(all[i].emailHash || '') === eh) return all[i]; }
+  for(i = 0; i < all.length; i++){ if(uid && all[i].uids && all[i].uids[uid] === true) return all[i]; }
+  for(i = 0; i < all.length; i++){ if(mm && String(all[i].maskedEmail || '') === mm && all[i].role !== '대장') return all[i]; }
   return null;
 }
 /* 메시지의 답장 대상 표시 — 내 이름이면 '(나에게)'를 붙인다 */
@@ -2178,8 +2251,8 @@ function toLabel(to, myName){
   if(myName && v === myName) return v + ' (나에게)';
   return v;
 }
-function countInRoom(room){ return astList().filter(function(a){ return (a.room||'hall') === room; }); }
-function countActive(){ return astList().filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length; }
+function countInRoom(room){ return astDisplayList().filter(function(a){ return (a.room||'hall') === room; }); }
+function countActive(){ return astDisplayList().filter(function(a){ return (a.status||'대기중') !== '휴식중'; }).length; }
 function colorOf(a){ return (a && a.color) || '#8E5AD1'; }
 var _confirmCb = null;
 function askConfirm(msg, onYes){
@@ -3635,6 +3708,7 @@ function enterOffice(rec, uid){
     emoji: (rec && rec.emoji) || ((rec && rec.kind === 'ai') ? '🤖' : '👤'),
     role: (rec && rec.role) || '사원', color: (rec && rec.color) || '#2F9E68',
     maskedEmail: (rec && rec.maskedEmail) || '',
+    emailHash: (rec && rec.emailHash) || '',            /* v1.26: 사람 1명 = 카드 1장의 열쇠 */
     kind: (rec && rec.kind === 'ai') ? 'ai' : 'human',
     order: Number(rec && rec.order) || 0
   };
@@ -4234,7 +4308,7 @@ function renderRoomPills(){
 }
 function senderList(){
   var arr = [ME];
-  astList().forEach(function(a){ arr.push({id:a.__key, name:a.name, emoji:a.emoji||'🟣', role:a.role||'비서', color:colorOf(a)}); });
+  astDisplayList().forEach(function(a){ arr.push({id:a.__key, name:a.name, emoji:a.emoji||'🟣', role:a.role||'비서', color:colorOf(a)}); });
   return arr;
 }
 function myNickname(){
@@ -5085,10 +5159,11 @@ function selfId(){
 function mentionCandidates(){
   var me = selfId(), myName = selfName();
   var seen = {}, out = [];
-  astList().forEach(function(a){
+  astDisplayList().forEach(function(a){
     var nm = String(a.name || '').trim();
     if(!nm) return;
     if(me !== 'me' && a.__key === me) return;               /* 내 기록은 대상에서 뺀다 */
+    if(me !== 'me' && astIsMine(a)) return;                 /* v1.26: 카드 열쇠가 이메일 해시여도 내 카드는 뺀다 */
     if(me !== 'me' && nm === myName) return;
     if(MENTION_PLACEHOLDER.indexOf(nm) !== -1) return;
     if(seen[nm]) return;
@@ -6225,12 +6300,17 @@ function addTask(){
 }
 
 /* ===================== assistants ===================== */
-/* v1.24: 대장님 카드(지위 대장·👑)와 내 계정 카드는 수정·삭제에서 보호한다 */
+/* v1.24: 대장님 카드(지위 대장·👑)와 내 계정 카드는 수정·삭제에서 보호한다
+   v1.26: 카드 열쇠가 이메일 해시로 바뀌어도 이번 신분(uid) 카드·대장님 이메일 해시 카드·내 이메일 해시 카드를 모두 보호한다 */
 function astIsProtected(id){
   var a = state.assistants[id] || {};
   if(a.role === '대장' || a.emoji === '👑') return true;
   var uid = (auth && auth.currentUser && auth.currentUser.uid) || '';
-  return !!(state.isOwner && uid && id === uid);
+  if(uid && id === uid) return true;
+  if(OWNER_EMAIL_HASH && id === OWNER_EMAIL_HASH) return true;
+  var s = state.selfProfile || null;
+  if(s && s.emailHash && id === s.emailHash) return true;
+  return false;
 }
 function astCloseEdit(){
   var m = document.getElementById('astEditModal');
@@ -6246,7 +6326,9 @@ function astOpenEdit(id){
   astCloseEdit();
   var sib = Object.keys(state.assistants).filter(function(k){
     var x = state.assistants[k] || {};
-    return k !== id && a.maskedEmail && x.maskedEmail === a.maskedEmail && !astIsProtected(k);
+    var idA = astIdentityOf(a), idX = astIdentityOf(x);
+    var same = (idA && idX) ? (idA === idX) : !!(a.maskedEmail && x.maskedEmail === a.maskedEmail);   /* v1.26: 이메일 해시 우선 */
+    return k !== id && same && !astIsProtected(k);
   });
   var m = el('div', 'modal on'); m.id = 'astEditModal';
   var sh = el('div', 'msheet');
@@ -6481,9 +6563,122 @@ function renderAssistants(){
       rw.style.display = 'none';
     }
   });
-  $('#teamSub').textContent = ids.length + '명';
+  var _dupExtra = state.isOwner ? astDupPlan().extra : 0;
+  $('#teamSub').textContent = ids.length + '명' + (state.isOwner && _dupExtra ? (' · 카드 ' + astList().length + '장') : '');
+  /* v1.26: 대장님 전용 「중복 카드 정리」 — 같은 이메일 여분 카드가 있을 때만 보인다 */
+  var _dr = $('#dupCleanRow');
+  if(_dr){
+    if(state.isOwner && _dupExtra){ _dr.style.display = ''; var _db2 = $('#dupCleanBtn'); if(_db2) _db2.textContent = '🧹 중복 카드 정리 (' + _dupExtra + '장)'; }
+    else _dr.style.display = 'none';
+  }
   renderTaskOwners();
   renderSenders();
+}
+/* ===== v1.26: 「중복 카드 정리」 — 같은 이메일(=이메일 해시)로 쌓인 여분 카드를 대표 1장으로 함치고 지운다 ===== */
+function astDupGroups(){
+  var groups = {}, order = [];
+  astList().forEach(function(a){
+    if(a.role === '대장' || a.emoji === '👑') return;          /* 대장님 카드는 묶음·정리 대상에서 뺀다 */
+    var id = astIdentityOf(a);
+    if(!id) return;                                          /* 이메일이 없는 카드(비서 등)는 대상 아님 */
+    if(!groups[id]){ groups[id] = []; order.push(id); }
+    groups[id].push(a);
+  });
+  var out = [];
+  order.forEach(function(id){ if(groups[id].length > 1) out.push({ id: id, cards: groups[id] }); });
+  return out;
+}
+function astDupPlan(){
+  var gs = astDupGroups(), extra = 0, names = [];
+  gs.forEach(function(g){
+    var left = g.cards.filter(function(a){ return !astIsProtected(a.__key) && !astIsMine(a); }).length;
+    extra += left;
+    if(g.cards.length) names.push((g.cards[0].name || '참여인원') + ' ' + g.cards.length + '장');
+  });
+  return { groups: gs, extra: extra, names: names };
+}
+/* 대표 1장 고르기 — 이메일 해시 카드 → 지금 세션 카드 → 대장 카드 → 이름이 좋은 카드(이메일 앞자리로 자동 생긴 이름이 아닌 것)·많이 쓰인 이름 → 정렬 순서 */
+function astRepOf(cards){
+  var cnt = {};
+  cards.forEach(function(a){ var nm = String(a.name || '').trim(); if(nm) cnt[nm] = (cnt[nm] || 0) + 1; });
+  var best = null, bestSc = -1;
+  cards.forEach(function(a){
+    var sc = 0;
+    if(a.emailHash) sc += 1000;
+    if(astIsMine(a)) sc += 400;
+    if(a.role === '대장' || a.emoji === '👑') sc += 200;
+    var nm = String(a.name || '').trim(), mm = String(a.maskedEmail || '');
+    if(nm && MENTION_PLACEHOLDER.indexOf(nm) === -1 && !(mm && nm.slice(0, 3) === mm.slice(0, 3))) sc += 50;
+    sc += Math.min(20, (cnt[nm] || 0)) * 10;
+    sc += Math.min(99, Number(a.order) || 0) / 100;
+    if(sc > bestSc){ bestSc = sc; best = a; }
+  });
+  return best;
+}
+function astCleanupDuplicates(){
+  if(!state.isOwner){ toast('중복 카드 정리는 대장님만 할 수 있어요'); return; }
+  var plan = astDupPlan();
+  if(!plan.groups.length){ toast('정리할 중복 카드가 없어요'); return; }
+  askConfirm('같은 이메일로 쌓인 여분 카드 ' + plan.extra + '장을 정리할까요?\n(' + plan.names.join(', ') + ')\n대장님 카드와 지금 쓰는 카드는 그대로 둡니다.', function(){ astRunDupCleanup(); });
+}
+var _dupCleaning = false;
+async function astRunDupCleanup(){
+  if(!db || _dupCleaning) return null;
+  _dupCleaning = true;
+  var plan = astDupPlan();
+  /* 가린 이메일만 있는 옛 카드는 승인 기록에서 이메일 해시를 찾아 그 해시로 합친다 */
+  var maskToHash = {};
+  try{
+    var em = (await poOnce('office/approvedEmails', 8000)).val() || {};
+    Object.keys(em).forEach(function(h){ var m = String((em[h] || {}).maskedEmail || ''); if(h && m) maskToHash[m] = h; });
+  }catch(e){}
+  try{
+    var ap = (await poOnce('office/approved', 8000)).val() || {};
+    Object.keys(ap).forEach(function(u){ var r = ap[u] || {}; var m = String(r.maskedEmail || ''), h = String(r.emailHash || ''); if(h && m && !maskToHash[m]) maskToHash[m] = h; });
+  }catch(e){}
+  var merged = 0, removed = 0, failed = 0;
+  for(var gi = 0; gi < plan.groups.length; gi++){
+    var g = plan.groups[gi];
+    try{
+      var rep = astRepOf(g.cards) || g.cards[0];
+      var mask = String(rep.maskedEmail || (g.cards[0] || {}).maskedEmail || '');
+      var hash = String(rep.emailHash || '') || maskToHash[mask] || '';
+      var key = hash || rep.__key;
+      var uids = {};
+      g.cards.forEach(function(a){
+        var u = astUidMap(a);
+        Object.keys(u).forEach(function(k){ uids[k] = true; });
+        if(a.__key && a.__key !== hash && a.__key.length >= 20) uids[a.__key] = true;   /* 옛 카드 열쇠가 곪 이번 신분 */
+        if(a.uid && a.__key !== hash) uids[a.uid] = true;
+      });
+      var data = {
+        name: rep.name || '참여인원',
+        emoji: rep.emoji || '👤',
+        role: rep.role || '사원',
+        kind: (rep.kind === 'ai') ? 'ai' : 'human',
+        color: rep.color || PALETTE[0],
+        room: rep.room || 'hall',
+        order: Number(rep.order) || 1,
+        maskedEmail: mask
+      };
+      if(hash) data.emailHash = hash;
+      if(Object.keys(uids).length) data.uids = uids;
+      await db.ref('office/assistants/' + key).update(data);
+      merged++;
+      /* 여분 카드 삭제 — 대장님 카드·지금 쓰는 카드·방금 합친 대표 카드는 절대 지우지 않는다 */
+      for(var ci = 0; ci < g.cards.length; ci++){
+        var a = g.cards[ci];
+        if(a.__key === key) continue;
+        if(astIsProtected(a.__key) || astIsMine(a)) continue;
+        try{ await db.ref('office/assistants/' + a.__key).remove(); removed++; }
+        catch(e){ failed++; }
+      }
+    }catch(e){ failed++; }
+  }
+  _dupCleaning = false;
+  try{ renderAssistants(); }catch(e){}
+  toast('중복 카드 ' + removed + '장을 정리했어요' + (merged ? (' · 대표 카드 ' + merged + '장으로 합침') : '') + (failed ? (' · ' + failed + '장은 남았어요') : ''));
+  return { merged: merged, removed: removed, failed: failed };
 }
 function addAssistant(){
   var name = ($('#newName').value || '').trim();
@@ -6508,7 +6703,11 @@ function addAssistant(){
 }
 
 /* v1.11: 승인된 참여자가 들어올 때 참여인원 목록에 자기 기록이 없으면 자동으로 만든다
-   — 예전에 승인된 이메일로 새 기기에서 들어와 uid가 바뀌어도 목록·답할 비서에 바로 나타난다 */
+   — 예전에 승인된 이메일로 새 기기에서 들어와 uid가 바뀌어도 목록·답할 비서에 바로 나타난다
+   v1.26: 사람 1명 = 카드 1장 — 카드 열쇠를 이메일 해시로 통일한다.
+    ① 같은 이메일(해시·가린 이메일)의 카드가 이미 있으면 새 카드를 만들지 않고 그 카드에 이번 신분(uids[uid])만 잡는다.
+    ② 이메일 해시 카드가 없으면 그 해시 열쇠로 카드 한 장만 만든다(옛 uid 열쇠 카드는 대장님 「중복 카드 정리」로 합친다).
+    ③ 남의 신분 열쇠에만 있는 옛 카드는 서버 권한상 고칠 수 없으므로 그냥 둔다(화면은 1장으로 묶어 보여 준다). */
 var _ensuringSelf = false, _selfEnsured = false;
 function ensureSelfAssistant(){
   if(!db || state.isOwner || _ensuringSelf || _selfEnsured) return;
@@ -6516,17 +6715,39 @@ function ensureSelfAssistant(){
   var uid = (s && s.id) || '';
   if(!uid || uid === 'me') return;
   _ensuringSelf = true;
-  db.ref('office/assistants/' + uid).once('value').then(function(snap){
-    _ensuringSelf = false;
-    _selfEnsured = true;
-    var cur = snap.val();
+  (async function(){
+    var eh = String((s && s.emailHash) || '').trim();
+    var mm = String((s && s.maskedEmail) || '').trim();
+    if(!eh){
+      try{ eh = String((await poOnce('office/approved/' + uid + '/emailHash', 5000)).val() || '').trim(); }catch(e){}
+      if(eh && s) s.emailHash = eh;                                  /* 이번 세션에서도 같은 카드를 찾도록 */
+    }
+    var all = {};
+    try{ all = (await poOnce('office/assistants', 6000)).val() || {}; }catch(e){ all = {}; }
+    /* 내 카드 찾기 — ① 이메일 해시 열쇠 → ② 내 신분 열쇠 → ③ 카드에 적힌 이메일 해시 → ④ 신분 목록 → ⑤ 가린 이메일 */
+    var mine = null, mineKey = '';
+    if(eh && all[eh]){ mine = all[eh]; mineKey = eh; }
+    if(!mine && all[uid]){ mine = all[uid]; mineKey = uid; }
+    if(!mine && eh){
+      Object.keys(all).forEach(function(k){ if(!mine && String((all[k] || {}).emailHash || '') === eh){ mine = all[k]; mineKey = k; } });
+    }
+    if(!mine && uid){
+      Object.keys(all).forEach(function(k){ if(!mine && (all[k] || {}).uids && all[k].uids[uid] === true){ mine = all[k]; mineKey = k; } });
+    }
+    if(!mine && mm){
+      Object.keys(all).forEach(function(k){ var p = all[k] || {}; if(!mine && p.role !== '대장' && String(p.maskedEmail || '') === mm){ mine = p; mineKey = k; } });
+    }
     var role = (s && s.role) || '사원';
     var nm = String((s && s.name) || '').trim();
-    if(!cur){
-      var cnt = astList().length;
-      return db.ref('office/assistants/' + uid).set({
+    /* 카드가 한 장도 없을 때만 새로 만든다 — 옛 카드가 있으면 중복 생성하지 않는다 */
+    if(!mine){
+      var key = eh || uid;
+      var cnt = astDisplayList().length;
+      await db.ref('office/assistants/' + key).update({
         name: (nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) ? nm : (nm || '참여인원'),
-        maskedEmail: (s && s.maskedEmail) || '',
+        maskedEmail: mm,
+        emailHash: eh || null,
+        uids: (function(){ var o = {}; o[uid] = true; return o; })(),
         emoji: (s && s.emoji) || (role === '대장' ? '👑' : '👤'),
         role: role,
         kind: (s && s.kind === 'ai') ? 'ai' : 'human',   /* v1.25: 되살린 구분을 그대로 남긴다 */
@@ -6534,19 +6755,24 @@ function ensureSelfAssistant(){
         room: 'hall',
         order: (s && s.order) || (cnt + 1)
       });
+      return;
     }
-    /* 이미 있으면 비어 있는 정보만 채운다 — 대장님이 정한 이름은 그대로 둔다 */
-    var patch = {};
+    /* 이미 있으면 — 고칠 수 있는 카드(내 이메일 해시 열쇠·내 신분 열쇠)에만 이번 신분과 번 자국을 잡는다 */
+    var writable = !!(mineKey && (mineKey === uid || (eh && mineKey === eh)));
+    if(!writable) return;
+    var cur = mine, patch = {};
     var curName = String(cur.name || '').trim();
     if((!curName || MENTION_PLACEHOLDER.indexOf(curName) !== -1) && nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) patch.name = nm;
-    if(!cur.maskedEmail && s && s.maskedEmail) patch.maskedEmail = s.maskedEmail;
+    if(!cur.maskedEmail && mm) patch.maskedEmail = mm;
+    if(eh && String(cur.emailHash || '') !== eh) patch.emailHash = eh;
+    if((!cur.uids || typeof cur.uids !== 'object' || cur.uids[uid] !== true)){ patch['uids/' + uid] = true; }
     if(cur.kind == null) patch.kind = (s && s.kind === 'ai') ? 'ai' : 'human';
     if(!cur.emoji && s && s.emoji) patch.emoji = s.emoji;
     if(!cur.color && s && s.color) patch.color = s.color;
     if(role && !cur.kind && cur.role !== role) patch.role = role;   /* AI비서 기록은 건드리지 않는다 */
-    if(!Object.keys(patch).length) return null;
-    return db.ref('office/assistants/' + uid).update(patch);
-  }).catch(function(){ _ensuringSelf = false; });
+    if(!Object.keys(patch).length) return;
+    await db.ref('office/assistants/' + mineKey).update(patch);
+  })().catch(function(){}).then(function(){ _ensuringSelf = false; _selfEnsured = true; });
 }
 
 /* ===================== limits ===================== */
@@ -6767,10 +6993,33 @@ function renderJoinRequests(){
       await db.ref('office/approved/' + r.__key).set({ approved: true, emailHash: eh, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
       if(eh){
         try{
-          await db.ref('office/approvedEmails/' + eh).set({ approved: true, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
+          /* v1.26: 같은 이메일의 기존 승인 기록에 있던 표시 정보·AI비서 표시를 덮지 않는다(update) */
+          var emPrev = null;
+          try{ emPrev = (await poOnce('office/approvedEmails/' + eh, 6000)).val(); }catch(e){}
+          var emRec = { approved: true, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP };
+          if(emPrev && emPrev.aiMember === true && !isPromote) emRec.aiMember = true;
+          await db.ref('office/approvedEmails/' + eh).update(emRec);
         }catch(e){}
       }
-      await db.ref('office/assistants/' + r.__key).set({ name: r.name || '인원', maskedEmail: me, emoji: isPromote ? '👑' : '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', order: idx + 1 });
+      /* v1.26: 사람 1명 = 카드 1장 — 이메일 해시 열쇠로 카드를 만들고, 같은 이메일 카드가 이미 있으면 새로 만들지 않고 이번 신분만 잇는다 */
+      var cardKey = eh || r.__key;
+      var cardPrev = null;
+      if(eh){ try{ cardPrev = (await poOnce('office/assistants/' + eh, 6000)).val(); }catch(e){} }
+      if(!cardPrev && eh){
+        Object.keys(state.assistants || {}).forEach(function(k){ var p = state.assistants[k] || {}; if(!cardPrev && String(p.emailHash || '') === eh) cardPrev = p; });
+      }
+      if(!cardPrev && me){
+        Object.keys(state.assistants || {}).forEach(function(k){ var p = state.assistants[k] || {}; if(!cardPrev && p.role !== '대장' && String(p.maskedEmail || '') === me) cardPrev = p; });
+      }
+      var uidsPatch = {}; uidsPatch[r.__key] = true;
+      if(cardPrev){
+        var linkPatch = { uids: uidsPatch };
+        if(eh && !cardPrev.emailHash) linkPatch.emailHash = eh;
+        if(!cardPrev.maskedEmail && me) linkPatch.maskedEmail = me;
+        try{ await db.ref('office/assistants/' + cardKey).update(linkPatch); }catch(e){}
+      }else{
+        await db.ref('office/assistants/' + cardKey).set({ name: r.name || '인원', maskedEmail: me, emailHash: eh || null, uids: uidsPatch, emoji: isPromote ? '👑' : '👤', role: chosenRole, kind: 'human', color: PALETTE[idx % PALETTE.length], room: 'hall', order: idx + 1 });
+      }
       await db.ref('office/joinRequests/' + r.__key).remove();
       toast((r.name || '인원') + ' (' + chosenRole + ') 입장을 승인했어요');
     });
@@ -7222,8 +7471,10 @@ function saveNickname(){
   if(state.isOwner){ poSaveOwnerNick(next); }   /* v1.23: 다른 기기·재설치에서도 '대장' 이름이 유지되도록 서버에도 저장 */
   if(!state.isOwner && state.selfProfile && state.selfProfile.id && db){
     db.ref('office/approved/' + state.selfProfile.id + '/name').set(next || '인원').catch(function(){});
-    /* v1.11: 닉네임을 바꾸면 참여인원 목록·답할 비서 이름도 같이 바뀐다 (빈 값이면 기존 이름 유지) */
-    if(next) db.ref('office/assistants/' + state.selfProfile.id + '/name').set(next).catch(function(){});
+    /* v1.11: 닉네임을 바꾸면 참여인원 목록·답할 비서 이름도 같이 바뀐다 (빈 값이면 기존 이름 유지)
+       v1.26: 카드 열쇠가 이메일 해시일 수 있어 내 카드를 찾아 그 카드를 고친다 */
+    var _mc = astFindMine();
+    if(next && _mc && _mc.__key) db.ref('office/assistants/' + _mc.__key + '/name').set(next).catch(function(){});
     state.selfProfile.name = next || state.selfProfile.name;
   }
   var m = document.getElementById('profileModal');
@@ -7255,7 +7506,7 @@ function doLeave(){
         _leaving = true;
         try{ await postSystem(nm + '님이 탈퇴했습니다'); }catch(e){}
         try{ if(uid) await db.ref('office/approved/' + uid).remove(); }catch(e){}
-        try{ if(uid) await db.ref('office/assistants/' + uid).remove(); }catch(e){}
+        try{ var _mv = astFindMine(); if(_mv && _mv.__key && astIsMine(_mv)) await db.ref('office/assistants/' + _mv.__key).remove(); }catch(e){}
         try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_nickname'); localStorage.removeItem('po_was_approved'); }catch(e){}
         if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
         _anonTried = false;
@@ -7849,6 +8100,7 @@ function start(){
     });
   });
   $('#addAstBtn').addEventListener('click', function(){ $('#addAstCard').style.display = 'block'; $('#newName').focus(); });
+  if($('#dupCleanBtn')) $('#dupCleanBtn').addEventListener('click', astCleanupDuplicates);
   $('#newAstCancel').addEventListener('click', function(){ $('#addAstCard').style.display = 'none'; });
   $('#newAstSave').addEventListener('click', addAssistant);
   $('#newKind').addEventListener('change', function(e){
