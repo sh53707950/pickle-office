@@ -6246,6 +6246,10 @@ function renderAssistants(){
     var card = wrap.querySelector('[data-aid="' + id + '"]');
     if(!card){ card = buildAstCard(id); wrap.appendChild(card); }
     var a = state.assistants[id] || {};
+    /* v1.24: 지위·이모지가 바뀌면 카드를 다시 그리지 않아도 수정·삭제 버튼 노출을 다시 판단 */
+    var _prot = astIsProtected(id), _eb = card.querySelector('[data-f="edit"]'), _db = card.querySelector('[data-f="del"]');
+    if(_eb) _eb.style.display = (state.isOwner && !_prot) ? '' : 'none';
+    if(_db) _db.style.display = (state.isOwner && !_prot) ? '' : 'none';
     card.querySelector('[data-f="emoji"]').textContent = a.emoji || '🟣';
     card.querySelector('[data-f="name"]').textContent = a.name || '비서';
     var meEl = card.querySelector('[data-f="maskedEmail"]');
