@@ -471,8 +471,9 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .mreply-in{display:flex;gap:5px;margin-top:6px}
 .mreply-in input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font:inherit;font-size:11.5px;background:var(--s-fff);color:var(--t-463527);outline:none}
 .mreply-in button{border:0;background:var(--s-a9613a);color:var(--t-fff);border-radius:10px;padding:0 11px;font-size:11px;font-weight:900;cursor:pointer;flex:0 0 auto;font-family:inherit}
-.fimgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-.fimgs img{width:94px;height:94px;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in;border:1px solid var(--line);background:var(--s-f7efe3)}
+.fimgs{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;margin-top:7px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.fimgs::-webkit-scrollbar{display:none}
+.fimgs img{flex:0 1 auto;width:94px;min-width:46px;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;cursor:zoom-in;border:1px solid var(--line);background:var(--s-f7efe3)}
 .ffiles{display:flex;flex-direction:column;gap:5px;margin-top:7px}
 .ffile{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--s-fff4e0);color:var(--t-6b4b1e);font-size:12px;font-weight:800;text-decoration:none;max-width:100%}
 .ffile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -563,14 +564,18 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .dlhint{font-size:11px;color:var(--t-8a7563);margin-top:7px;line-height:1.45}
 #dlModal{z-index:1600}
 .t1 .ver{font-size:9.5px;font-weight:900;color:var(--t-a9613a);background:var(--s-fdf1de);border:1px solid var(--l-ead3b2);border-radius:7px;padding:1px 5px;vertical-align:middle;margin-left:4px;letter-spacing:0}
-.rfiles{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.rfiles img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.rfiles{display:flex;flex-wrap:nowrap;gap:5px;margin-top:5px;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
+.rfiles img{flex:0 0 auto;width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
 .rfiles .rf{font-size:10.5px;font-weight:800;color:var(--t-6b4b1e);background:var(--s-fff4e0);border-radius:8px;padding:3px 7px;text-decoration:none;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mreply{position:relative;padding-right:20px}
 .mreply .rdel{border:0;background:transparent;color:var(--t-c9b6a6);font-size:11px;cursor:pointer;padding:0 2px;position:absolute;right:0;top:1px;line-height:1.5}
 .mreply .rdel:hover{color:var(--t-b33b2e)}
 .scrollbottom{position:absolute;right:18px;bottom:106px;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid var(--l-e7d6bf);background:var(--s-fff);color:var(--t-8b5a2b);font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 5px 14px rgba(90,60,30,.2);display:none;align-items:center;justify-content:center;font-family:inherit}
 .scrollbottom.on{display:flex}
+/* v1.25: 위로 올려 읽는 동안 ↓ 버튼에 새 글 수를 붙이고 계속 보이게 한다 */
+.scrollbottom.hasnew{width:auto;min-width:40px;border-radius:20px;padding:0 12px;gap:5px;font-size:13px}
+.scrollbottom .sb-n{font-size:11.5px;font-weight:900;white-space:nowrap}
+.scrollbottom.keep{display:flex}
 .note textarea{margin-top:2px}
 /* ========== 12-01: 대회의실 상단 대장 전용 탭 · 말풍선 텍스트 선택 ========== */
 .chattop{display:none;flex:0 0 auto;gap:3px;margin:2px 2px 5px;padding:5px;background:var(--s-fff);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow2)}
@@ -1407,7 +1412,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.24 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.25 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1494,7 +1499,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.24 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.25 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1505,10 +1510,10 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.24 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 v1.25 · 설정은 이 기기에만 저장돼요</div>
     </section>
 
-    <!-- 7. 🧮 쇼핑몰별 마진계산기 (v1.23 시범 · 대장 전용, 둘러보기 비노출)
+    <!-- 7. 🧮 쇼핑몰별 마진계산기 (v1.23 시범 · v1.25 승인된 모든 참여자에게 공개)
          대장님이 만든 마진계산기 v1.8.0 엔진을 그대로 이식한 정적 섹션입니다.
          새 메시지가 와도 renderChat() 이 건드리지 않아 입력값이 유지되고,
          원가·매입처·마진율은 이 기기 localStorage(mc:*)에만 저장됩니다. -->
@@ -1526,7 +1531,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
   <div class="bw-card">
     <div class="bw-ava">👑</div>
-    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.24</span></div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.25</span></div>
     <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
     <div class="bw-locked" aria-hidden="true">
       <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
@@ -1542,7 +1547,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
       </div>
     </div>
-    <div class="bw-foot">HO그룹 총괄비서실 v1.24 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
+    <div class="bw-foot">HO그룹 총괄비서실 v1.25 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
@@ -1762,9 +1767,28 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.24';   /* v1.24 — 마진 탭 스와이프 · 체험단 미당첨 정리 · 댓글 항상 닫기 · 기기목록 버튼 · 브리핑 잘림/더보기/미세먼지 · 참여인원 수정 · AI비서 전용방(aiMember) · 안드로이드 앱 v1.24 */
+var PO_VERSION = '1.25';   /* v1.25 — 마진계산기 사업자구분 부가세율 즉시 반영 · 계산 결과 ①권장/②내 판매가 분리(입력칸 고정) · 테무 내 판매가 결과 · 참여인원 aiMember 저장 보완 · 안드로이드 앱 v1.25 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v125',
+    version: '1.25',
+    date: '2026-12-10 12:30',
+    registeredAt: 1796980000000,
+    title: 'HO그룹 총괄비서실 v1.25 — 마진계산기 사업자구분 부가세율 즉시 반영 · 계산 결과 ①권장 판매가/②내 판매가 분리 · 테무 내 판매가 결과 · 채팅 읽던 위치 고정 · 참여인원 AI비서 저장 보완 (웹만 업데이트)',
+    items: [
+      '🧮 마진계산기의 사업자구분(간이·일반·면세)을 누르면 「적용 부가세율」이 그 자리에서 바로 바뀌어요 — 간이 1.50% · 일반 9.09% · 면세 0.00%. 힌트도 「국가 고정값」에서 「선택에 따라 자동」으로 고쳤어요.',
+      '계산 결과를 두 단계로 나눴어요. 원가·수수료를 넣으면 ① 계산 결과(권장 판매가)가 먼저 나오고, 그 아래 「내 판매가로 확인」에 값을 넣으면 ② 내 판매가 결과가 따로 나와요. 입력칸은 그대로 두고 결과만 새로 그려서, 숫자를 치는 중에 커서가 빠지지 않아요.',
+      '테무도 「내 판매가」를 넣으면 그 가격의 기본 가격을 역산해 예상 순이익·실질 마진율·목표 대비·판정을 다른 쇼핑몰과 같은 형식으로 보여 줘요.',
+      '💬 채팅방에서 위쪽 과거 대화를 읽는 중에 새 글이 와도 화면이 맨 아래로 끌려 내려가지 않아요. 읽던 말풍선을 기준으로 그 자리에 그대로 있고(복원할 때 부드러운 스크롤도 잠깐 꺼서 흔들리지 않아요), 맨 아래를 보고 있을 때만 새 글을 따라 내려가요.',
+      '위로 올려 읽는 동안에는 새 글을 읽음 처리하지 않고, 오른쪽 아래 「↓」 버튼에 「새 글 N」으로 몇 건이 쌓였는지 보여 줘요. 버튼을 누르거나 맨 아래로 내려가면 그때 읽음 처리돼요. 내가 보낸 글·방에 들어올 때는 그 위치로 바로 이동해요.',
+      '📷 말풍선에 사진을 3장 이상 붙여도 두 줄로 접히지 않고 한 줄로 이어져요. 자리가 모자라면 사진 영역만 옆으로 밀어서 볼 수 있고, 320px 화면에서도 페이지가 옆으로 넘치지 않아요.',
+      '참여인원 수정에서 카드가 이미 🤖 AI비서로 보이는 계정도 승인 기록(aiMember)이 비어 있으면, 이름·지위를 바꾸지 않아도 저장할 때 함께 채워 AI비서 전용방이 열리게 했어요.',
+      '계산기에 넣어 둔 값은 예전과 같이 이 기기에만 저장돼요(같은 저장 키를 써서 기존 입력값이 그대로 남아요).',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때'
+  },
   {
     id: 'v124',
     version: '1.24',
@@ -2119,6 +2143,26 @@ function listify(obj){
 }
 function byOrder(a,b){ return (a.order||99) - (b.order||99) || String(a.name||'').localeCompare(String(b.name||'')); }
 function astList(){ return listify(state.assistants).sort(byOrder); }
+/* v1.25: 같은 이메일(maskedEmail/emailHash)로 카드가 여러 장 쌓여도 목록에는 대표 1장만 보여 준다.
+   수정·저장(astSaveEdit)은 예전처럼 같은 이메일의 모든 노드를 함께 동기화한다. */
+function astCardScore(a){
+  var sc = 0;
+  if(a.role === '대장' || a.emoji === '👑') sc += 16;                                  /* 대장 카드는 숨기지 않는다 */
+  if(a.__key && state.selfProfile && a.__key === state.selfProfile.id) sc += 8;         /* 지금 이 세션 카드 */
+  if(a.kind === 'ai') sc += 4;
+  if(a.name && MENTION_PLACEHOLDER.indexOf(String(a.name).trim()) === -1) sc += 2;
+  sc += Math.min(9, Number(a.order) || 0) / 100;
+  return sc;
+}
+function astDisplayList(){
+  var all = astList(), best = {}, order = [];
+  all.forEach(function(a){
+    var k = a.maskedEmail ? ('m:' + a.maskedEmail) : (a.emailHash ? ('h:' + a.emailHash) : ('u:' + a.__key));
+    if(!best[k]){ best[k] = a; order.push(k); return; }
+    if(astCardScore(a) > astCardScore(best[k])) best[k] = a;
+  });
+  return order.map(function(k){ return best[k]; });
+}
 function astByName(name){ return astList().filter(function(a){ return a.name === name; })[0]; }
 /* v1.11: 메시지 발신자(sid)로 참여인원 기록 찾기 — 새로 추가된 인원의 이름·이모지·색 표시용 */
 function astBySid(sid){
@@ -2236,14 +2280,15 @@ var TABS = [
   {id:'map',   ic:'🗺️', label:'오피스 맵'},
   {id:'chat',  ic:'💬', label:'회의실'},
   {id:'trials',ic:'🧪', label:'체험단'},
-  {id:'calc',  ic:'🧮', label:'마진'},   /* v1.23: 쇼핑몰별 마진계산기 — 대장 전용(PUBLIC_TABS 제외) */
+  {id:'calc',  ic:'🧮', label:'마진'},   /* v1.25: 쇼핑몰별 마진계산기 — 승인된 모든 참여자에게 공개 */
   {id:'team',  ic:'📊', label:'참여인원'},
   {id:'memo',  ic:'📝', label:'메모'},
   {id:'settings', ic:'⚙️', label:'설정'}   /* v1.18: 설정 화면 신설 */
 ];
 /* v1.6: 대장이 아니어도 오피스맵·회의실·체험단 메뉴는 볼 수 있다
    v1.18: 설정(알람 ON/OFF·링크 브라우저)도 참여자 모두가 쓴다 */
-var PUBLIC_TABS = ['map','chat','trials','settings'];
+/* v1.25: 마진계산기(calc)도 참여자 모두가 쓴다 (대장님 지시) */
+var PUBLIC_TABS = ['map','chat','trials','calc','settings'];
 function buildTabs(){
   var nav = $('#tabs'); nav.innerHTML = '';
   var list = state.isOwner ? TABS : TABS.filter(function(t){ return PUBLIC_TABS.indexOf(t.id) !== -1; });
@@ -2562,7 +2607,7 @@ function poSettingReplies(box){
     openReplies = {};   /* 말풍선별로 접고 편 값을 비우고 설정값을 다시 따른다 */
     toast(next ? '💬 댓글을 항상 닫아 둘게요' : '💬 댓글을 기본으로 펼칠게요');
     renderSettings();
-    try{ if(state.view === 'chat') renderChat(); }catch(e){}
+    try{ if(state.view === 'chat') chatRenderKeepPos(); }catch(e){}
   });
   row.appendChild(sw);
   box.appendChild(row);
@@ -2680,7 +2725,8 @@ function poSessionWatch(uid){
       if(_sessEnded) return;
       var v = s.val();
       /* v1.24: 대장님이 구분을 AI비서로 바꾸면 다시 로그인하지 않아도 바로 ai_room 이 열린다 */
-      if(v && v.approved === true && !state.isOwner) poApplyAiMember(v.aiMember === true);
+      /* v1.25: uid 가 바뀌어 aiMember 를 새로 쓸 수 없어도 복원한 kind 가 'ai' 면 AI비서로 유지한다 */
+      if(v && v.approved === true && !state.isOwner) poApplyAiMember(v.aiMember === true || v.kind === 'ai');
       if(v && v.approved === true){ seenAppr = true; return; }
       if(!seenAppr) return;
       poSessionEnd('대장님이 이 기기의 승인을 해제했어요. 다시 들어가려면 승인이 필요해요.');
@@ -2702,7 +2748,7 @@ function poApplyAiMember(on){
   try{ if(v && db && !_msgRefs['ai_room']) bindRoomMessages('ai_room'); }catch(e){}
   try{ renderRoomPills(); }catch(e){}
   try{ buildTabs(); }catch(e){}
-  try{ renderChat(); }catch(e){}
+  try{ chatRenderKeepPos(); }catch(e){}
 }
 function poAgoText(ms){
   if(!ms) return '기록 없음';
@@ -3580,11 +3626,17 @@ function enterOffice(rec, uid){
   var theUid = uid || ((auth && auth.currentUser && auth.currentUser.uid) || '');
   var promoted = !!(rec && rec.isOwner === true);
   state.isOwner = promoted;
-  /* v1.24: AI비서 전용방 — 대장님이 「🤖 AI비서」로 바꾼 계정은 ai_room 을 읽고 새 글·새 댓글을 쓸 수 있다 */
-  state.isAiMember = !promoted && !!(rec && rec.aiMember === true);
+  /* v1.24: AI비서 전용방 — 대장님이 「🤖 AI비서」로 바꾼 계정은 ai_room 을 읽고 새 글·새 댓글을 쓸 수 있다
+     v1.25: uid 가 바뀌어 approved/$uid 의 aiMember 를 새로 쓸 수 없어도(서버 규칙), 복원한 kind 가 'ai' 면
+     화면에서도 AI비서로 열어 준다. 실제 ai_room 읽기 권한은 서버가 approvedEmails/<emailHash>/aiMember 로 판정한다. */
+  state.isAiMember = !promoted && !!(rec && (rec.aiMember === true || rec.kind === 'ai'));
   state.selfProfile = promoted ? null : {
-    id: theUid, name: (rec && rec.name) || '참여인원', emoji: '👤',
-    role: (rec && rec.role) || '사원', color: '#2F9E68', maskedEmail: (rec && rec.maskedEmail) || ''
+    id: theUid, name: (rec && rec.name) || '참여인원',
+    emoji: (rec && rec.emoji) || ((rec && rec.kind === 'ai') ? '🤖' : '👤'),
+    role: (rec && rec.role) || '사원', color: (rec && rec.color) || '#2F9E68',
+    maskedEmail: (rec && rec.maskedEmail) || '',
+    kind: (rec && rec.kind === 'ai') ? 'ai' : 'human',
+    order: Number(rec && rec.order) || 0
   };
   state.sender = promoted ? 'me' : theUid;
   try{
@@ -3639,6 +3691,40 @@ function poOwnerGateWatch(on){
   _gateTimer = setInterval(function(){ if(state.isOwner) poOwnerGateCheck(); }, 300000);
 }
 
+/* v1.25: 재입장 프로필 복원 — 승인 기록(approved/$uid) → 참여인원 목록(assistants) → approvedEmails 순으로
+   이름·구분(kind)·AI비서 여부·이모지·지위·색·정렬 순서를 되살린다.
+   (approvedEmails 는 서버 규칙상 대장님만 읽을 수 있어, 참여자는 같은 이메일의 참여인원 기록에서 되살린다.
+    대장 지위는 어떤 경우에도 자동 복원하지 않는다.) */
+async function restoreProfileFromEmail(em, eh, uid, fbName, fbRole){
+  var out = { name: fbName || '', role: fbRole || '사원', kind: 'human', aiMember: false, emoji: '', color: '', order: 0, from: '' };
+  var take = function(src, tag){
+    if(!src || typeof src !== 'object') return;
+    var got = false;
+    if(src.name && MENTION_PLACEHOLDER.indexOf(String(src.name).trim()) === -1 && String(src.name).trim()){ out.name = String(src.name).trim(); got = true; }
+    if(src.role && src.role !== '대장'){ out.role = src.role; got = true; }
+    if(src.kind === 'ai' || src.kind === 'human'){ out.kind = src.kind; got = true; }
+    if(src.aiMember === true){ out.aiMember = true; got = true; }
+    if(src.emoji){ out.emoji = String(src.emoji).slice(0, 4); got = true; }
+    if(/^#[0-9a-fA-F]{6}$/.test(String(src.color || ''))){ out.color = src.color; got = true; }
+    var o = Number(src.order); if(isFinite(o) && o > 0){ out.order = o; got = true; }
+    if(got && tag) out.from = out.from ? (out.from + '+' + tag) : tag;
+  };
+  if(uid){ try{ take((await poOnce('office/approved/' + uid, 4000)).val(), 'approved'); }catch(e){} }
+  try{
+    var all = (await poOnce('office/assistants', 5000)).val() || {};
+    var me = maskEmail(em), best = null;
+    Object.keys(all).forEach(function(k){
+      var p = all[k] || {};
+      if(!p || !p.maskedEmail || p.maskedEmail !== me) return;
+      if(p.role === '대장' || p.emoji === '👑') return;   /* 대장 카드는 복원 근거로 쓰지 않는다 */
+      var sc = (p.kind === 'ai' ? 4 : 0) + (p.name && MENTION_PLACEHOLDER.indexOf(String(p.name).trim()) === -1 ? 2 : 0) + (Number(p.order) || 0) / 1000;
+      if(!best || sc > best.sc) best = { sc: sc, p: p };
+    });
+    if(best) take(best.p, 'assistant');
+  }catch(e){}
+  if(eh){ try{ take((await poOnce('office/approvedEmails/' + eh, 4000)).val(), 'emails'); }catch(e){} }
+  return out;
+}
 /* v1.21: 세션이 사라졌을 때(웹·PWA 재실행, 저장소 초기화 등) 기기에 남긴 승인 이메일로
    조용히 다시 들어간다. 대장님 이메일은 인증번호가 필요하므로 대상이 아니다. */
 var _autoTried = false;
@@ -3657,7 +3743,19 @@ async function autoReenter(uid){
   if(!nm) nm = em.split('@')[0];
   await waitDbAuth(uid, 6000);
   var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
-  /* v1.24: 다시 들어오면서 통째로 쓸 때 대장님이 지정한 aiMember 를 지우지 않는다 */
+  /* v1.25: 새 익명 uid 로 다시 들어와도 대장님이 정해 둔 이름·구분(🤖 AI비서)·이모지·지위·색·순서를 되살린다 */
+  var prof = null;
+  try{ prof = await restoreProfileFromEmail(em, eh, uid, nm, '사원'); }catch(e){ prof = null; }
+  if(prof){
+    if(prof.name && MENTION_PLACEHOLDER.indexOf(prof.name) === -1) rec.name = prof.name;
+    if(prof.role && prof.role !== '대장') rec.role = prof.role;
+    rec.kind = (prof.kind === 'ai') ? 'ai' : 'human';
+    if(prof.emoji) rec.emoji = prof.emoji;
+    if(prof.color) rec.color = prof.color;
+    if(prof.order) rec.order = prof.order;
+  }
+  /* v1.24: 다시 들어오면서 통째로 쓸 때 대장님이 지정한 aiMember 를 지우지 않는다
+     (서버 규칙이 스스로의 aiMember 승격을 막으므로 기존 값이 true 일 때만 유지한다) */
   try{
     var preAi = (await poOnce('office/approved/' + uid, 5000)).val();
     if(preAi && preAi.aiMember === true) rec.aiMember = true;
@@ -4154,7 +4252,7 @@ function poOwnerNickApply(name){
   if(poOwnerNickLocal() === v) return false;
   try{ localStorage.setItem('po_nickname', v); }catch(e){}
   try{ renderSenders(); }catch(e){}
-  try{ if(state.view === 'chat') renderChat(); }catch(e){}
+  try{ if(state.view === 'chat') chatRenderKeepPos(); }catch(e){}
   return true;
 }
 function poSaveOwnerNick(name){
@@ -5534,6 +5632,8 @@ function bindScrollBottom(){
     btn.classList.remove('on');
     clearTimeout(_sbTimer);
     scrollChat();
+    /* v1.25: ↓ 로 내려가면 그때 읽음 처리하고 버튼의 「새 글 N」을 지운다 */
+    try{ markRoomSeen(state.room); chatUpdateScrollBtn(state.room); }catch(e){}
   });
 }
 function highlightMentions(text){
@@ -5543,6 +5643,84 @@ function highlightMentions(text){
   var re = /[@＠][가-힣A-Za-z0-9_]+/g;
   if(names.length){ try{ re = new RegExp('[@＠](' + names.join('|') + ')(?![가-힣A-Za-z0-9_])', 'g'); }catch(e){} }
   return html.replace(re, function(m){ return '<span class="ment">' + m + '</span>'; });
+}
+/* v1.25: 위쪽 과거 메시지를 읽는 중이면 새 글이 와도 보던 위치를 지킨다.
+   - chatNearBottom: 맨 아래(48px 이내)에 있을 때만 true
+   - chatKeepScroll: 다시 그리기 전 scrollTop·scrollHeight 를 받아, 늘어난 높이만큼 내려 같은 내용을 같은 자리에 둔다 */
+function chatNearBottom(box, thr){
+  if(!box) return true;
+  return (box.scrollHeight - box.scrollTop - box.clientHeight) <= (thr == null ? 48 : thr);
+}
+function chatKeepScroll(box, prevTop, prevH){
+  if(!box) return;
+  var grew = box.scrollHeight - (prevH || 0);
+  chatSetTop(box, Math.max(0, (prevTop || 0) + (grew > 0 ? grew : 0)));
+}
+/* v1.25: scroll-behavior:smooth 를 잠깐 꺼서 복원할 때 흔들리지 않게 즉시 이동한다 */
+function chatSetTop(box, top){
+  if(!box) return;
+  var prev = box.style.scrollBehavior;
+  box.style.scrollBehavior = 'auto';
+  box.scrollTop = Math.max(0, top || 0);
+  box.style.scrollBehavior = prev || '';
+}
+/* v1.25: 지금 화면 맨 위에 걸쳐 있는 말풍선(msg-키)을 기준점으로 잡는다 */
+function chatAnchorOf(box){
+  if(!box) return null;
+  var br = box.getBoundingClientRect();
+  var list = box.querySelectorAll('.msg[id^="msg-"]');
+  for(var i = 0; i < list.length; i++){
+    var r = list[i].getBoundingClientRect();
+    if(r.bottom > br.top + 2) return { id: list[i].id, top: r.top - br.top };
+  }
+  return null;
+}
+/* 기준 말풍선이 다시 그려진 뒤에도 화면에서 같은 자리에 오도록 scrollTop 을 맞춘다 */
+function chatAnchorBack(box, a){
+  if(!box || !a) return false;
+  var node = document.getElementById(a.id);
+  if(!node) return false;
+  var br = box.getBoundingClientRect();
+  var d = (node.getBoundingClientRect().top - br.top) - a.top;
+  if(Math.abs(d) >= 1) chatSetTop(box, box.scrollTop + d);
+  return true;
+}
+/* v1.25: 다시 그려도 보던 위치 유지 — 참여인원·권한 갱신 등에서 맨 위로 튀지 않게 */
+function chatRenderKeepPos(){
+  var box = $('#chatBox');
+  if(!box){ renderChat(); return; }
+  var stick = chatNearBottom(box);
+  var anchor = stick ? null : chatAnchorOf(box);
+  var pTop = box.scrollTop, pH = box.scrollHeight;
+  renderChat();
+  var b2 = $('#chatBox');
+  if(!b2) return;
+  if(stick){ chatSetTop(b2, b2.scrollHeight); return; }
+  if(!chatAnchorBack(b2, anchor)) chatKeepScroll(b2, pTop, pH);
+}
+/* v1.25: 위로 올려 읽는 동안 쌓인 새 글 수 — ↓ 버튼에 표시하고, 내려가면 지운다 */
+function chatNewCount(room){
+  var seen = lastSeenGet(room), n = 0;
+  (state.messages[room] || []).forEach(function(m){
+    if(!m || typeof m !== 'object' || m.sys) return;
+    if(!isMySid(m.sid) && (m.ts || 0) > seen) n++;
+    listify(m.replies).forEach(function(rp){ if(rp && (rp.ts || 0) > seen && !isMySid(rp.sid)) n++; });
+  });
+  return n;
+}
+function chatUpdateScrollBtn(room){
+  var btn = $('#scrollBottomBtn');
+  if(!btn) return;
+  var n = room ? chatNewCount(room) : 0;
+  if(n > 0){
+    btn.innerHTML = '↓ <span class="sb-n">새 글 ' + n + '</span>';
+    btn.classList.add('on', 'hasnew', 'keep');
+    btn.setAttribute('aria-label', '맨 아래로 이동 — 새 글 ' + n + '건');
+  }else{
+    btn.textContent = '↓';
+    btn.classList.remove('hasnew', 'keep');
+    btn.setAttribute('aria-label', '맨 아래로 이동');
+  }
 }
 function scrollChat(){
   if(Date.now() < _jumpHold) return;   /* 12-02: 검색 이동 직후에는 맨아래로 끌어내리지 않음 */
@@ -6140,8 +6318,26 @@ async function astSaveEdit(id, form, sibIds, done){
   if(color.toLowerCase() !== String(a.color || '').toLowerCase()) shared.color = color;
   var one = {};
   if(order !== Number(a.order || 0)) one.order = order;
-  if(!Object.keys(shared).length && !Object.keys(one).length){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
   if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  /* v1.25: 카드가 이미 🤖 AI비서로 보여도 승인기록(approved/approvedEmails)의 aiMember 가
+     아직 true 가 아니면 '바뀐 항목 없음'으로 건너뛰지 않고 함께 맞춘다. */
+  var wantAi = (kind === 'ai');
+  var ap = {}, apKeys = [], eh = '', aiGap = false, emAiGap = false;
+  if(a.maskedEmail){
+    try{ ap = (await poOnce('office/approved', 8000)).val() || {}; }catch(e){ ap = {}; }
+    apKeys = Object.keys(ap);
+    apKeys.forEach(function(k3){
+      var rec0 = ap[k3] || {};
+      if(!rec0 || rec0.approved !== true || rec0.isOwner === true || rec0.maskedEmail !== a.maskedEmail) return;
+      if((rec0.aiMember === true) !== wantAi) aiGap = true;
+      if(rec0.emailHash) eh = rec0.emailHash;
+    });
+    if(!eh && a.emailHash) eh = a.emailHash;
+    if(eh){
+      try{ var emRec0 = (await poOnce('office/approvedEmails/' + eh, 8000)).val() || {}; emAiGap = ((emRec0.aiMember === true) !== wantAi); }catch(e){}
+    }
+  }
+  if(!Object.keys(shared).length && !Object.keys(one).length && !aiGap && !emAiGap){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
   var ids = [id].concat(sibIds || []);
   for(var i = 0; i < ids.length; i++){
     var patch = {};
@@ -6150,32 +6346,43 @@ async function astSaveEdit(id, form, sibIds, done){
     if(!Object.keys(patch).length) continue;
     try{ await db.ref('office/assistants/' + ids[i]).update(patch); }catch(e){}
   }
-  /* 승인 기록 동기화 — 같은 이메일(maskedEmail)의 승인 계정 + approvedEmails 한 벌 */
+  /* 승인 기록 동기화 — 같은 이메일(maskedEmail)의 승인 계정 + approvedEmails 한 벌
+     (v1.25: 이름·지위가 그대로여도 aiMember 가 어긋나 있으면 그 값만 채워 넣는다) */
   var apPatch = {};
   if(shared.name !== undefined) apPatch.name = name;
   if(shared.role !== undefined) apPatch.role = role;
-  if(shared.kind !== undefined) apPatch.aiMember = (kind === 'ai');
-  if(Object.keys(apPatch).length && a.maskedEmail){
+  /* v1.25: 승인 기록(approvedEmails)에도 표시 정보(구분·이모지·색·정렬 순서)를 함께 남겨
+     브라우저 세션이 바뀌어 새 익명 uid 로 들어와도 「뮤즈 · 🤖 AI비서」가 그대로 되살아나게 한다 */
+  var profChanged = (shared.kind !== undefined || shared.emoji !== undefined || shared.color !== undefined || one.order !== undefined);
+  if(Object.keys(apPatch).length || aiGap || emAiGap || profChanged){
     try{
-      var ap = (await poOnce('office/approved', 8000)).val() || {};
-      var eh = '';
-      var keys = Object.keys(ap);
-      for(var j = 0; j < keys.length; j++){
-        var rec = ap[keys[j]] || {};
+      var ap2 = (await poOnce('office/approved', 8000)).val() || {};
+      var eh2 = '';
+      var keys2 = Object.keys(ap2);
+      for(var j = 0; j < keys2.length; j++){
+        var rec = ap2[keys2[j]] || {};
         if(!rec || rec.approved !== true || rec.isOwner === true || rec.maskedEmail !== a.maskedEmail) continue;
-        if(rec.emailHash) eh = rec.emailHash;
-        try{ await db.ref('office/approved/' + keys[j]).update(apPatch); }catch(e){}
+        if(rec.emailHash) eh2 = rec.emailHash;
+        var p1 = {};
+        for(var kk in apPatch){ if(Object.prototype.hasOwnProperty.call(apPatch, kk)) p1[kk] = apPatch[kk]; }
+        if((rec.aiMember === true) !== wantAi) p1.aiMember = wantAi;
+        if(!Object.keys(p1).length) continue;
+        try{ await db.ref('office/approved/' + keys2[j]).update(p1); }catch(e){}
       }
-      if(eh){
-        var emPatch = {};
+      if(!eh2 && a.emailHash) eh2 = a.emailHash;
+      if(eh2){
+        var emPatch = { kind: wantAi ? 'ai' : 'human' };
         if(apPatch.name !== undefined) emPatch.name = name;
         if(apPatch.role !== undefined) emPatch.role = role;
-        if(apPatch.aiMember !== undefined) emPatch.aiMember = apPatch.aiMember;
-        try{ await db.ref('office/approvedEmails/' + eh).update(emPatch); }catch(e){}
+        if(emAiGap) emPatch.aiMember = wantAi;
+        if(emoji) emPatch.emoji = emoji;
+        if(color) emPatch.color = color;
+        if(order) emPatch.order = order;
+        try{ await db.ref('office/approvedEmails/' + eh2).update(emPatch); }catch(e){}
       }
     }catch(e){}
   }
-  toast(name + ' 정보를 바꿨어요' + (shared.kind !== undefined ? (kind === 'ai' ? ' · AI비서 전용방을 쓸 수 있어요' : ' · AI비서 전용방 접근을 해제했어요') : ''));
+  toast(name + ' 정보를 바꿨어요' + ((shared.kind !== undefined || aiGap || emAiGap) ? (wantAi ? ' · AI비서 전용방을 쓸 수 있어요' : ' · AI비서 전용방 접근을 해제했어요') : ''));
   if(done) done();
   astCloseEdit();
   try{ renderAssistants(); }catch(e){}
@@ -6238,7 +6445,7 @@ function buildAstCard(id){
 }
 function renderAssistants(){
   var wrap = $('#astList');
-  var ids = astList().map(function(a){ return a.__key; });
+  var ids = astDisplayList().map(function(a){ return a.__key; });
   [].slice.call(wrap.children).forEach(function(ch){
     if(ids.indexOf(ch.getAttribute('data-aid')) === -1) ch.remove();
   });
@@ -6320,12 +6527,12 @@ function ensureSelfAssistant(){
       return db.ref('office/assistants/' + uid).set({
         name: (nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) ? nm : (nm || '참여인원'),
         maskedEmail: (s && s.maskedEmail) || '',
-        emoji: role === '대장' ? '👑' : '👤',
+        emoji: (s && s.emoji) || (role === '대장' ? '👑' : '👤'),
         role: role,
-        kind: 'human',
-        color: PALETTE[cnt % PALETTE.length],
+        kind: (s && s.kind === 'ai') ? 'ai' : 'human',   /* v1.25: 되살린 구분을 그대로 남긴다 */
+        color: (s && s.color) || PALETTE[cnt % PALETTE.length],
         room: 'hall',
-        order: cnt + 1
+        order: (s && s.order) || (cnt + 1)
       });
     }
     /* 이미 있으면 비어 있는 정보만 채운다 — 대장님이 정한 이름은 그대로 둔다 */
@@ -6333,7 +6540,9 @@ function ensureSelfAssistant(){
     var curName = String(cur.name || '').trim();
     if((!curName || MENTION_PLACEHOLDER.indexOf(curName) !== -1) && nm && MENTION_PLACEHOLDER.indexOf(nm) === -1) patch.name = nm;
     if(!cur.maskedEmail && s && s.maskedEmail) patch.maskedEmail = s.maskedEmail;
-    if(cur.kind == null && role !== '대장') patch.kind = 'human';
+    if(cur.kind == null) patch.kind = (s && s.kind === 'ai') ? 'ai' : 'human';
+    if(!cur.emoji && s && s.emoji) patch.emoji = s.emoji;
+    if(!cur.color && s && s.color) patch.color = s.color;
     if(role && !cur.kind && cur.role !== role) patch.role = role;   /* AI비서 기록은 건드리지 않는다 */
     if(!Object.keys(patch).length) return null;
     return db.ref('office/assistants/' + uid).update(patch);
@@ -7258,6 +7467,7 @@ function bindUnreadScroll(){
     var newest = roomNewestTs(r);
     if(newest) lastSeenSet(r, newest);
     _enterSeen[r] = lastSeenGet(r);
+    chatUpdateScrollBtn(r);   /* v1.25: 새 글을 다 봤으니 ↓ 버튼의 새 글 수를 지운다 */
     [].forEach.call(box.querySelectorAll('.po-nb-b'), function(nd){ if(nd.parentNode) nd.parentNode.removeChild(nd); });
     refreshNewBadges();
   }, { passive: true });
@@ -7335,7 +7545,24 @@ function onRoomMessages(r, s){
   }
   renderRoomPills();
   refreshNewBadges();
-  if(state.room === r && state.view === 'chat'){ renderChat(); scrollChat(); markRoomSeen(r); }
+  if(state.room === r && state.view === 'chat'){
+    /* v1.25: 맨 아래를 보고 있을 때만 자동으로 따라 내려간다.
+       과거를 읽는 중이면 읽던 말풍선(msg-키) 위치를 그대로 되돌리고, 읽음 처리(N 지우기)는 보류한다. */
+    var box0 = $('#chatBox');
+    var stick = chatNearBottom(box0);
+    var anchor = stick ? null : chatAnchorOf(box0);
+    var pTop = box0 ? box0.scrollTop : 0, pH = box0 ? box0.scrollHeight : 0;
+    renderChat();
+    if(stick){
+      scrollChat();
+      markRoomSeen(r);
+      chatUpdateScrollBtn(r);
+    }else{
+      if(!chatAnchorBack($('#chatBox'), anchor)) chatKeepScroll($('#chatBox'), pTop, pH);
+      refreshNewBadges();
+      chatUpdateScrollBtn(r);
+    }
+  }
 }
 function mountApp(){
   detachAll();
@@ -7930,6 +8157,27 @@ function temu(v){
   out.rev = temuAt(v, B);
   return out;
 }
+/* v1.25: 테무 '내 판매가' — 고객 표시가격을 받아 기본 가격을 역산하고 다른 몰과 같은 형식으로 결과를 낸다 */
+function temuCheck(v, price){
+  var k = n(v.markup) / 100, vt = n(v.retailVat) / 100;
+  var den = (1 + k) * (1 + vt);
+  var B0 = den > 0 ? Math.max(0, cei(price / den)) : 0;
+  var best = null;
+  [B0, B0 - 1, B0 + 1, B0 + 2].forEach(function(B){
+    if(B < 0) return;
+    var r = temuAt(v, B);
+    var d = Math.abs(r.retail - price);
+    if(!best || d < best.d) { r.d = d; best = r; }
+  });
+  var out = best || temuAt(v, 0);
+  var m = n(v.target) / 100, tNone = v.target == null || v.target === '';
+  out.myPrice = price;
+  out.total = price * out.qty + out.custShip;
+  out.margin = out.total ? out.profit / out.total : 0;
+  out.diff = tNone ? null : out.margin - m;
+  out.verdict = tNone ? '목표 미입력' : out.margin >= m ? '목표 달성' : out.margin >= m - 0.005 ? '목표 근접' : '목표 미달';
+  return out;
+}
 var RG = {
   STORE_TIERS: [[30, 1000], [45, 2000], [60, 2000], [120, 2500], [180, 3500], [Infinity, 5000]],
   FREE_DAYS: 30, FREE_DAYS_APPAREL: 45, PROMO_END: '2027-01-31'
@@ -7985,7 +8233,7 @@ function rocket(v){
   }
   return out;
 }
-window.POCalc = { TAX: TAX, RG: RG, px: px, rnd: rnd, flr: flr, cei: cei, vatRate: vatRate, std: std, stdCalcAt: stdCalcAt, temu: temu, temuAt: temuAt, rocket: rocket, rocketAt: rocketAt, rgStorage: rgStorage, rgCbm: rgCbm };
+window.POCalc = { TAX: TAX, RG: RG, px: px, rnd: rnd, flr: flr, cei: cei, vatRate: vatRate, std: std, stdCalcAt: stdCalcAt, temu: temu, temuAt: temuAt, temuCheck: temuCheck, rocket: rocket, rocketAt: rocketAt, rgStorage: rgStorage, rgCbm: rgCbm };
 /* ---------- 화면 ---------- */
 var MC_CATS = [
   { id: 'consign', name: '위탁', targetLabel: '목표 이익률' },
@@ -8100,13 +8348,25 @@ function mcSwitch(k, label, hint, st){
   return '<div class="mrow"><div class="lb">' + mcEsc(label) + (hint ? '<small>' + mcEsc(hint) + '</small>' : '') + '</div>'
     + '<button type="button" class="poSwitch' + (st[k] ? ' on' : '') + '" data-sw="' + k + '" role="switch" aria-checked="' + (st[k] ? 'true' : 'false') + '" aria-label="' + mcEsc(label) + '"><span class="kn"></span></button></div>';
 }
-function mcValRow(label, value, cls, sub){
-  return '<div class="mrow' + (cls && cls.indexOf('key') !== -1 ? ' key' : '') + '"><div class="lb">' + mcEsc(label) + (sub ? '<small>' + mcEsc(sub) + '</small>' : '') + '</div><div class="val ' + (cls || '') + '">' + mcEsc(value) + '</div></div>';
+function mcValRow(label, value, cls, sub, id){
+  return '<div class="mrow' + (cls && cls.indexOf('key') !== -1 ? ' key' : '') + '"><div class="lb">' + mcEsc(label) + (sub ? '<small>' + mcEsc(sub) + '</small>' : '') + '</div><div class="val ' + (cls || '') + '"' + (id ? ' id="' + id + '"' : '') + '>' + mcEsc(value) + '</div></div>';
+}
+/* v1.25: 계산 결과를 ① 권장 판매가(#mcResMain)와 ② 내 판매가(#mcResMy) 두 영역으로 나눠 그린다.
+   입력 중에는 이 두 영역만 다시 그리므로 내 판매가 입력칸의 포커스가 끊기지 않는다. */
+function mcMyHtml(rows){
+  return '<div class="mcsec"><div class="h">② 내 판매가 결과</div>'
+    + (rows ? rows : '<div class="mchint">내 판매가를 입력하면 그 가격으로 팔았을 때의 순이익·실질 마진율·목표 달성을 계산해요.</div>')
+    + '</div>';
+}
+function mcDiffRow(diff){
+  return mcValRow('목표 대비', diff == null ? '-' : ((diff >= 0 ? '+' : '') + (diff * 100).toFixed(2) + '%p'), diff == null ? '' : (diff >= 0 ? 'pos' : 'neg'));
 }
 function mcResults(){
-  var box = document.getElementById('mcRes'); if(!box) return;
+  var main = document.getElementById('mcResMain'), myBox = document.getElementById('mcResMy');
+  if(!main && !myBox) return;
   var mall = MC_CFG[mcMall], st = mcSt, cat = mcCat;
-  var h = '', sum = [], err = '', info = '';
+  var h = '', sum = [], err = '', info = '', mh = '';
+  var hasMy = (typeof st.myPrice === 'number' && st.myPrice > 0);
   if(mall.model === 'temu'){
     var tr = POCalc.temu(st);
     var x = tr.res, noBase = !(mcNum(st.base) > 0);
@@ -8137,7 +8397,20 @@ function mcResults(){
     }else{
       h += '<div class="mchint">' + (tr.revEmpty ? '원가 정보(매입원가·실제 배송비)를 입력하면' : '목표 마진율을 입력하면') + ' 필요한 기본 가격이 계산됩니다.</div>';
     }
-    box.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">계산 결과</div>' + h + '</div>';
+    if(hasMy){
+      /* v1.25: 테무도 다른 몰과 같은 형식으로 '내 판매가' 결과를 보여 준다 */
+      var tc = POCalc.temuCheck(st, st.myPrice);
+      mh += mcValRow('내 판매가 (고객 표시가격)', MC_WON(tc.myPrice), 'key');
+      mh += mcValRow('기본 가격 (역산)', MC_WON(tc.base));
+      mh += mcValRow('정산예정금액', MC_WON(tc.settle));
+      mh += mcValRow('부가세', MC_WON(tc.vat));
+      mh += mcValRow('예상 순이익', MC_WON(tc.profit), 'key ' + (tc.profit < 0 ? 'neg' : 'pos'));
+      mh += mcValRow('실질 마진율', MC_PCT(tc.margin, 2));
+      mh += mcDiffRow(tc.diff);
+      mh += mcValRow('판정', tc.verdict);
+    }
+    if(main) main.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    if(myBox) myBox.innerHTML = mcMyHtml(mh);
     return;
   }
   if(mall.model === 'rocket'){
@@ -8161,18 +8434,18 @@ function mcResults(){
       info += ' 판매가·순이익이 계산됩니다.';
     }
     if(rr.check){
-      h += '<div class="h" style="margin-top:12px">내 판매가 결과</div>';
       var C = rr.check;
-      h += mcValRow('판매수수료', MC_WON(C.fee));
-      h += mcValRow('입출고·배송비', MC_WON(C.io + C.dl));
-      h += mcValRow('보관·반품비', MC_WON(C.stor + C.ret));
-      h += mcValRow('부가세', MC_WON(C.vat));
-      h += mcValRow('순이익', MC_WON(C.profit), 'key ' + (C.profit < 0 ? 'neg' : 'pos'));
-      h += mcValRow('실질 마진율', MC_PCT(C.margin, 2));
-      h += mcValRow('목표 대비', C.diff == null ? '-' : ((C.diff >= 0 ? '+' : '') + (C.diff * 100).toFixed(2) + '%p'), C.diff == null ? '' : (C.diff >= 0 ? 'pos' : 'neg'));
-      h += mcValRow('판정', C.verdict);
+      mh += mcValRow('판매수수료', MC_WON(C.fee));
+      mh += mcValRow('입출고·배송비', MC_WON(C.io + C.dl));
+      mh += mcValRow('보관·반품비', MC_WON(C.stor + C.ret));
+      mh += mcValRow('부가세', MC_WON(C.vat));
+      mh += mcValRow('순이익', MC_WON(C.profit), 'key ' + (C.profit < 0 ? 'neg' : 'pos'));
+      mh += mcValRow('실질 마진율', MC_PCT(C.margin, 2));
+      mh += mcDiffRow(C.diff);
+      mh += mcValRow('판정', C.verdict);
     }
-    box.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">계산 결과</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    if(main) main.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    if(myBox) myBox.innerHTML = mcMyHtml(mh);
     return;
   }
   /* standard (스마트스토어·쿠팡·11번가·토스쇼핑) */
@@ -8208,16 +8481,16 @@ function mcResults(){
   }
   if(r.check){
     var C2 = r.check;
-    h += '<div class="h" style="margin-top:12px">내 판매가 결과</div>';
-    h += mcValRow('총 결제금액', MC_WON(C2.total));
-    h += mcValRow('판매채널수수료', MC_WON(C2.fee));
-    h += mcValRow('부가세', MC_WON(C2.vat));
-    h += mcValRow('순이익', MC_WON(C2.profit), 'key ' + (C2.profit < 0 ? 'neg' : 'pos'));
-    h += mcValRow(consign ? '실질 이익률' : '실질 마진율', MC_PCT(C2.margin, 2));
-    h += mcValRow('목표 대비', C2.diff == null ? '-' : ((C2.diff >= 0 ? '+' : '') + (C2.diff * 100).toFixed(2) + '%p'), C2.diff == null ? '' : (C2.diff >= 0 ? 'pos' : 'neg'));
-    h += mcValRow('판정', C2.verdict);
+    mh += mcValRow('총 결제금액', MC_WON(C2.total));
+    mh += mcValRow('판매채널수수료', MC_WON(C2.fee));
+    mh += mcValRow('부가세', MC_WON(C2.vat));
+    mh += mcValRow('순이익', MC_WON(C2.profit), 'key ' + (C2.profit < 0 ? 'neg' : 'pos'));
+    mh += mcValRow(consign ? '실질 이익률' : '실질 마진율', MC_PCT(C2.margin, 2));
+    mh += mcDiffRow(C2.diff);
+    mh += mcValRow('판정', C2.verdict);
   }
-  box.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">계산 결과</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+  if(main) main.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+  if(myBox) myBox.innerHTML = mcMyHtml(mh);
 }
 function mcSumHtml(items){
   if(!items || !items.length) return '<div class="mcsum"><div><small>판매가</small><b>-</b></div><div><small>순이익</small><b>-</b></div><div><small>마진율</small><b>-</b></div></div>';
@@ -8235,7 +8508,7 @@ function mcInputsHtml(){
   /* 기본 설정 */
   h += '<div class="mcsec"><div class="h">기본 설정</div>';
   h += mcSeg('biz', '사업자구분', ['간이과세자', '일반과세자', '면세'], st, '간이 1.5% · 일반 1/11 · 면세 0%');
-  h += mcValRow('적용 부가세율', MC_PCT(POCalc.vatRate(st.biz), 2), '', '국가 고정값');
+  h += mcValRow('적용 부가세율', MC_PCT(POCalc.vatRate(st.biz), 2), '', '선택에 따라 자동', 'mcVatRateVal');
   h += '</div>';
   /* 수수료율 */
   h += '<div class="mcsec"><div class="h">1. 수수료율 <span class="sub">기준일 ' + mcEsc(o.asOf || (mall.rocket && mall.rocket.asOf) || '-') + '</span></div>';
@@ -8306,8 +8579,13 @@ function mcInputsHtml(){
     h += mcRow('base', '테무 기본 가격', '테무 가격 화면의 기본 가격', '원', st);
     h += '</div>';
   }
-  /* 내 판매가 확인 */
-  h += '<div class="mcsec"><div class="h">' + (mall.id === 'rocket' ? '5' : mall.id === 'temu' ? '4' : '3') + '. 내 판매가로 확인 (선택)</div>';
+  return h;
+}
+/* v1.25: 내 판매가 입력칸 — ① 결과와 ② 결과 사이에 고정해 두고, 입력해도 이 칸은 다시 그리지 않는다 */
+function mcMyPriceHtml(){
+  var mall = MC_CFG[mcMall], st = mcSt;
+  var h = '';
+  h += '<div class="mcsec" id="mcMySec"><div class="h">' + (mall.id === 'rocket' ? '5' : mall.id === 'temu' ? '4' : '3') + '. 내 판매가로 확인 (선택) <span class="sub">입력하면 아래에 바로 계산돼요</span></div>';
   h += mcRow('myPrice', '내 판매가' + (mall.id === 'temu' ? '' : ' (배송비 제외)'), '입력하면 순이익·목표 달성을 확인', '원', st, true);
   h += '</div>';
   return h;
@@ -8359,7 +8637,9 @@ function mcRender(){
   h += '<div class="mchint">' + mcEsc(mall.name) + ' · ' + (mcCat === 'consign' ? '위탁' : '사입') + ' · 요율 기준일 ' + mcEsc((mall.official && mall.official.asOf) || (mall.rocket && mall.rocket.asOf) || '-') + '</div>';
   h += '</div>';
   h += mcInputsHtml();
-  h += '<div id="mcRes"></div>';
+  h += '<div id="mcResMain"></div>';
+  h += mcMyPriceHtml();
+  h += '<div id="mcResMy"></div>';
   h += '<div class="mcfoot">';
   h += '<button type="button" class="pri" data-recalc>다시 계산</button>';
   h += '<button type="button" data-rates>공식 요율로 되돌리기</button>';
@@ -8413,6 +8693,11 @@ function mcBind(){
         mcSave(); mcRender();
       }else{
         [].forEach.call(wrap.querySelectorAll('[data-seg="' + k + '"]'), function(b){ b.classList.toggle('on', b.getAttribute('data-v') === v); });
+        /* v1.25: 사업자구분(간이/일반/면세)을 바꾸면 적용 부가세율을 그 자리에서 갱신 */
+        if(k === 'biz'){
+          var vrEl = document.getElementById('mcVatRateVal');
+          if(vrEl) vrEl.textContent = MC_PCT(POCalc.vatRate(v), 2);
+        }
         mcSaveSoon(); mcResults();
       }
       return;
@@ -8448,8 +8733,8 @@ function mcInit(){
     if(last && MC_CFG[last.mall]){ mcMall = last.mall; mcCat = (last.cat === 'purchase') ? 'purchase' : 'consign'; }
   }catch(e){}
   mcBind();
-  /* 대장님이 아닐 때는 그리지 않는다 — 탭 자체가 없고, 들어올 때 setView가 mcRender()를 부른다 */
-  if(state.isOwner) mcRender();
+  /* v1.25: 승인된 모든 참여자가 쓴다 — 입장 전에도 그려 두고, 탭에 들어올 때 setView가 다시 그린다 */
+  mcRender();
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mcInit);
 else mcInit();

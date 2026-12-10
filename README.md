@@ -1,10 +1,24 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.24 · 2026-12-10)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.25 · 2026-12-10)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
 - 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님·AI비서)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.25 변경 (2026-12-10)
+
+- 🧮 **마진계산기 사업자구분 부가세율** — `mcBind()` 의 `[data-seg]` 클릭 처리에서 `k === 'biz'` 일 때도 `#mcVatRateVal`(적용 부가세율 값)을 그 자리에서 다시 씁니다(`POCalc.vatRate(v)`). 간이 1.50% · 일반 9.09% · 면세 0.00% 로 즉시 전환. 힌트 문구는 `국가 고정값` → `선택에 따라 자동`.
+- 🧾 **계산결과 2단 분리** — `#mcRes` 하나를 `#mcResMain`(① 계산 결과·권장 판매가)과 `#mcResMy`(② 내 판매가 결과)로 나눴습니다. 화면 순서는 `원가·수수료 입력 → ① → 내 판매가로 확인(입력칸 고정, `mcMyPriceHtml()`) → ②`. 입력 이벤트는 두 결과 영역만 다시 그리므로 내 판매가 입력칸의 포커스가 끊기지 않습니다. `localStorage` 키 `mc:v123:<cat>:<mall>` 는 그대로.
+- 🛍 **테무 내 판매가 결과** — `POCalc.temuCheck(v, price)` 추가: 고객 표시가격에서 기본 가격을 역산(`cei(price/((1+가산율)(1+부가세율)))` 및 ±1·+2원 후보 중 소매가격이 가장 가까운 값)해 `temuAt()` 으로 정산예정금액·부가세·순이익을 내고, `목표 대비`·`판정`까지 다른 몰과 같은 형식으로 `#mcResMy` 에 출력합니다.
+- 🤖 **참여인원 `aiMember` 저장 보완** — `astSaveEdit()` 이 승인 기록(`office/approved`, `office/approvedEmails`)을 먼저 읽어 `kind === 'ai'` 인데 `aiMember !== true`(또는 `human` 인데 `true`)인 기록을 찾고, 이름·지위 변경이 없어도 「바뀐 항목이 없어요」로 건너뛰지 않고 `aiMember` 만 채워 저장합니다.
+- 🏷 버전: `PO_VERSION = '1.25'`, 캐시 `pickle-office-v125` (안드로이드 `versionCode 23` / `versionName "1.24"` 그대로 — 웹만 업데이트)
+- 💬 **채팅 읽던 위치 고정** — `chatNearBottom()`/`chatAnchorOf()`/`chatAnchorBack()`/`chatKeepScroll()`/`chatRenderKeepPos()` 추가. `onRoomMessages()` 가 다시 그리기 전 화면 맨 위 말풍선(`msg-<key>`)을 기준점으로 잡고, 맨 아래(48px 이내)일 때만 `scrollChat()` 으로 따라 내려가며, 과거를 읽는 중이면 기준 말풍선이 화면 같은 자리에 오도록 `scrollTop` 을 맞춥니다(복원 중에는 `chatSetTop()` 이 `scroll-behavior` 를 `auto` 로 잠깐 바꿔 smooth 애니메이션을 끕니다). 참여인원·권한 갱신처럼 다시 그리는 경로는 `chatRenderKeepPos()` 로 같은 복원을 씁니다.
+- 🔕 **읽는 중 읽음 보류 · ↓ 새 글 N** — 위로 올려 읽는 동안에는 `markRoomSeen()` 을 부르지 않고, `chatNewCount()`/`chatUpdateScrollBtn()` 이 하단 ↓ 버튼을 「↓ 새 글 N」 알약으로 바꿔 계속 보이게 합니다. `bindUnreadScroll()` 이 맨 아래에 닿으면 그때 읽음 처리하고 버튼을 원래 「↓」 로 되돌립니다.
+- 📷 **말풍선 사진 한 줄** — `.fimgs`(및 `.rfiles`)를 `flex-wrap:nowrap` + `overflow-x:auto` + `overscroll-behavior-x:contain` 로 바꿔 3장 이상도 한 줄에 이어지고, 사진 영역만 옆으로 밀립니다(320px 페이지 가로 넘침 0).
+- 📢 공지사항 v1.25 항목 등록 (RTDB `office/notice/-office-v125` · `office/notices/-office-v125`, `ts`·`registeredAt` = `1796980000000` — 라이브 v1.24 의 `1796970000000` 보다 크게 잡아 최상단·NEW 유지)
+- 📱 **이번 버전은 웹만 업데이트** — 대장님 지시("웹만 업데이트하고 어플은 추가 지시가 있을 때 제작")에 따라 `build-apk.yml` 을 돌리지 않고 `android/**` 는 건드리지 않았습니다(`versionCode 23`/`versionName "1.24"` 그대로 — 앱에서도 같은 웹 화면이 열립니다). 공지에는 APK 버튼을 넣지 않고 「앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때」로 안내합니다.
+- 🧪 검증: 320/360/384dp 라이트·다크에서 마진계산기 사업자구분 전환·분리된 결과 2장·테무 내 판매가 결과·참여인원 수정 모달 캡처, 가로 넘침 0·콘솔 오류 0.
 
 ## v1.24 변경 (2026-12-10)
 
