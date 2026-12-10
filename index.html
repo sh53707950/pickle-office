@@ -4877,7 +4877,7 @@ function renderChat(){
     /* v1.11: 메시지에 발신 정보가 비어 있으면 참여인원 기록에서 채워 표시한다
        v1.28: 이름은 참여인원 카드의 최신 이름을 먼저 쓴다 — 닉네임을 바꾸면 지나간 말풍선도 새 이름으로 보인다.
               (카드가 없을 때만 메시지에 저장된 이름으로 되돌아간다. 답장 인용 카드는 저장된 원문 이름 그대로 둔다) */
-    var meta = astBySid(m.sid) || (mine ? astOwnerCard() : null) || astByName(m.name) || null;
+    var meta = astBySid(m.sid) || ((m.sid === 'me' || m.sid === 'sangho') ? astOwnerCard() : null) || astByName(m.name) || null;
     var mName = (meta && meta.name) || m.name || '비서';
     var mEmoji = m.emoji || (meta && meta.emoji) || '🟣';
     var mColor = m.color || (meta && meta.color) || '#8E5AD1';
@@ -7647,8 +7647,9 @@ function profileTargetOf(m){
   if(!m || typeof m !== 'object') return null;
   if(m.sys || m.sid === 'system') return null;
   var mine = isMySid(m.sid);
-  /* v1.28: 프로필 이름도 참여인원 카드의 최신 이름 우선(말풍선과 같은 이름으로 보이게) */
-  var meta = astBySid(m.sid) || (mine ? astOwnerCard() : null) || astByName(m.name) || null;
+  /* v1.28: 프로필 이름도 참여인원 카드의 최신 이름 우선(말풍선과 같은 이름으로 보이게)
+     대장님 발신(sid 'me'·'sangho')만 대장님 카드를 쓴다 */
+  var meta = astBySid(m.sid) || ((m.sid === 'me' || m.sid === 'sangho') ? astOwnerCard() : null) || astByName(m.name) || null;
   var base = mine ? senderById() : null;
   return {
     sid: m.sid || '',
