@@ -1185,9 +1185,10 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 .setdev .sd-x{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--t-b33b2e);border-radius:9px;padding:5px 7px;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer}
 .setdev .sd-x[disabled]{opacity:.45;cursor:default;color:var(--muted)}
 .setdev .sd-al{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:9px;padding:5px 7px;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer;flex:0 0 auto}
-.setdevs .sd-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.setdevs .sd-tools button{border:1px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:10px;padding:7px 9px;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
-.setdevs .sd-tools button.on{background:var(--greenbg);border-color:var(--l-cbe9d7);color:var(--t-1f7a50)}
+/* v1.24: 기기 목록 도구 버튼은 .setdevs 밖(설정 카드 안)에 붙어 있어 선택자가 빗나갔다 → .sd-tools button */
+.sd-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.sd-tools button{border:1px solid var(--line);background:var(--card2);color:var(--ink2);border-radius:10px;padding:7px 9px;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.sd-tools button.on{background:var(--greenbg);border-color:var(--l-cbe9d7);color:var(--t-1f7a50)}
 .setdev-alias{display:flex;gap:6px;margin-top:6px}
 .setdev-alias input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 9px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink)}
 .setdev-alias button{border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:11.5px;font-weight:900;color:var(--t-fff);background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));cursor:pointer}
@@ -1242,6 +1243,38 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
   #view-calc .mrow .in{flex-basis:82px}
   #view-calc .mcsum{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* ============================================================
+   v1.24 (2026-12-10) · 브리핑 카드 잘림 해소 · 말풍선(카드) 폭 기준 레이아웃 · 미세먼지
+   · 한 줄 말줌임(white-space:nowrap + ellipsis)을 최대 2줄로 늘리고, 탭하면 그 항목만 전체 펼침(.po-x)
+   · 2단/1단·기 7일 날씨 열 나눔은 화면 폭이 아니라 카드(말풍선) 폭 기준(container query, 안 되는 브라우저는 480px 미디어 쿼리)
+   ============================================================ */
+.po-lt,.po-bc,.po-wsum b,.po-wsum span,.po-cb,.po-amt{
+  white-space:normal !important;overflow-wrap:anywhere;word-break:break-word;
+  display:-webkit-box !important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.po-lt{line-height:1.35}
+.po-bc{vertical-align:top;line-height:1.35;padding:3px 8px}
+.po-wsum{align-items:flex-end}
+.po-wsum b,.po-wsum span{max-width:100%;text-align:right}
+/* 자연 존바꿈: 칩은 도트·라벨·값을 flex로 유지해야 해서 clamp 대신 2줄 자연 줄바꿈 */
+.po-chip{white-space:normal;overflow:visible;text-overflow:clip;align-items:flex-start;line-height:1.35}
+.po-chip b{white-space:normal;overflow:visible;text-overflow:clip;text-align:right;overflow-wrap:anywhere}
+.po-lg span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* 탭한 항목은 끝까지 보인다 */
+.po-x{ -webkit-line-clamp:unset !important;display:block !important;overflow:visible !important;white-space:normal !important}
+/* 미세먼지 · 대기질 */
+.po-air{display:flex;flex-wrap:wrap;gap:3px 6px;margin-top:5px;font-size:8.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em;line-height:1.3}
+.po-air span{display:inline-flex;align-items:center;gap:3px;background:var(--s-fff6ea);border:1px solid var(--line);border-radius:6px;padding:2px 5px;min-width:0}
+.po-air b{font-weight:800;color:var(--ink)}
+.po-air .lv-good{color:var(--t-1f7a50)} .po-air .lv-mid{color:var(--t-8f7318)} .po-air .lv-bad{color:var(--t-b33b2e)}
+/* 말풍선 폭 기준: 화면 폭 360px 이 아니라 480px 이하에서 1단으로 편다
+   (카드에 container-type 을 걸면 말풍선(fit-content)이 주저않아서 쓰지 않는다) */
+@media (max-width:480px){
+  .po-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .po-cell{flex-basis:100%}
+  .po-cell+.po-cell{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:6px}
+}
+/* 말풍선이 좁거나 데스크톱 넓은 화면에서도 두 칸이 짜부러지지 않게 최소 폭을 준다 */
+.po-cell{flex-basis:120px}
 </style>
 
 </head>
@@ -1374,7 +1407,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         </select>
       </div>
       <div id="trList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.23 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
+      <div class="foot">HO그룹 총괄비서실 v1.24 · Firebase 실시간 동기화 · 브리핑 없이 이 페이지에서 관리</div>
     </section>
 
     <!-- 4. 참여인원 -->
@@ -1461,7 +1494,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <span>🔒</span>
         <div><b>허용된 Google 계정만 들어갈 수 있는 비공개 창구입니다.</b> 비밀번호, 카드번호, 주민번호 같은 민감한 정보는 그래도 절대 적지 마세요.</div>
       </div>
-      <div class="foot">HO그룹 총괄비서실 v1.23 · Firebase 실시간 동기화</div>
+      <div class="foot">HO그룹 총괄비서실 v1.24 · Firebase 실시간 동기화</div>
     </section>
 
     <!-- 6. 설정 (v1.18) · 항목은 스크립트의 PO_SETTINGS 배열에서 관리 -->
@@ -1472,19 +1505,19 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
       </div>
       <div class="sec"><h2>설정 항목</h2><span class="sub" id="setSub"></span></div>
       <div id="settingsList"></div>
-      <div class="foot">HO그룹 총괄비서실 v1.23 · 설정은 이 기기에만 저장돼요</div>
+      <div class="foot">HO그룹 총괄비서실 v1.24 · 설정은 이 기기에만 저장돼요</div>
     </section>
 
     <!-- 7. 🧮 쇼핑몰별 마진계산기 (v1.23 시범 · 대장 전용, 둘러보기 비노출)
          대장님이 만든 마진계산기 v1.8.0 엔진을 그대로 이식한 정적 섹션입니다.
          새 메시지가 와도 renderChat() 이 건드리지 않아 입력값이 유지되고,
          원가·매입처·마진율은 이 기기 localStorage(mc:*)에만 저장됩니다. -->
-    <section class="view" id="view-calc" data-noswipe>
+    <section class="view" id="view-calc">
       <div class="banner" style="padding:12px 14px">
         <h1 style="font-size:16px;margin:2px 0 3px">🧮 쇼핑몰별 마진계산기</h1>
         <p>원가·수수료·부가세를 넣으면 목표 마진을 만족하는 판매가를 계산해요. 입력값은 <b>이 기기에만</b> 저장되고 서버로 보내지 않아요.</p>
       </div>
-      <div class="mcwrap" id="mcWrap" data-noswipe><div class="mchint">계산기를 불러오는 중이에요…</div></div>
+      <div class="mcwrap" id="mcWrap"><div class="mchint">계산기를 불러오는 중이에요…</div></div>
     </section>
   </main>
   </div>
@@ -1493,7 +1526,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <div id="browse" aria-label="HO그룹 총괄비서실 둘러보기">
   <div class="bw-card">
     <div class="bw-ava">👑</div>
-    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.23</span></div>
+    <div class="bw-name">HO그룹 총괄비서실 <span class="ver" id="pubVer">v1.24</span></div>
     <div class="bw-sub">지금은 둘러보기 모드예요 · 승인된 인원만 들어올 수 있어요</div>
     <div class="bw-locked" aria-hidden="true">
       <div class="bwl-row"><span>🏛️</span>대회의실 대화<span class="lck">🔒</span></div>
@@ -1509,7 +1542,7 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
         <div class="ntc-empty">공지사항을 불러오는 중이에요…</div>
       </div>
     </div>
-    <div class="bw-foot">HO그룹 총괄비서실 v1.23 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
+    <div class="bw-foot">HO그룹 총괄비서실 v1.24 · Firebase 실시간 동기화<br>입장 문의는 대장님(상호)께</div>
   </div>
 </div>
 
@@ -1729,9 +1762,28 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.23';   /* v1.23 — 로그인 깜빡임 · 대장 닉네임 고정 · 로그인 기기 목록/강제 로그아웃 · 브리핑 더보기 · 공지 2개 · 🧮 마진계산기 · 안드로이드 앱 v1.23 */
+var PO_VERSION = '1.24';   /* v1.24 — 마진 탭 스와이프 · 체험단 미당첨 정리 · 댓글 항상 닫기 · 기기목록 버튼 · 브리핑 잘림/더보기/미세먼지 · 참여인원 수정 · AI비서 전용방(aiMember) · 안드로이드 앱 v1.24 */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v124',
+    version: '1.24',
+    date: '2026-12-10 11:45',
+    registeredAt: 1796970000000,
+    title: 'HO그룹 총괄비서실 v1.24 — 참여인원 수정 · AI비서 전용방 개방 · 브리핑 카드 잘림 해소 · 댓글 항상 닫기 정상화 · 안드로이드 앱 v1.24',
+    items: [
+      '대장님 화면의 참여인원 카드에 「✏️ 수정」이 생겼어요. 이름·이모지·구분(🤖 AI비서/👤 참여자)·지위·표시 색상·정렬 순서를 바꿀 수 있고, 같은 이메일을 쓰는 카드와 승인 기록이 한 번에 함께 바뀌어요. 바꾼 항목만 서버에 쓰고, 대장님 카드는 수정·삭제에서 보호했어요.',
+      '참여인원을 「🤖 AI비서」로 바꾸면 그 계정에 AI비서 전용방(ai_room)이 열려요. 읽기와 새 글·새 댓글쓰기만 되고, 이미 올라온 글·댓글의 수정·삭제는 계정을 열어 줘도 대장님만 할 수 있어요(서버 보안 규칙으로 막아 두었어요).',
+      '🧮 마진계산기 탭에서도 좌우 스와이프로 메뉴를 옮길 수 있게 고쳤어요. 입력칸·버튼·가로 스크롤 영역 위에서는 예전처럼 스와이프가 먹지 않아요.',
+      '체험단의 발표일 + 1일이 지난 「미당첨」 건이 실제로 정리되도록 고쳤어요. 서버 기록을 받기 전에 정리 잠금이 걸려 그동안 지워지지 않던 문제입니다. 당첨·대기·신청완료 건은 건드리지 않아요.',
+      '설정의 「댓글 항상 닫기」가 이름과 동작이 맞게 바뀌었어요. 켜면 기본 접힘, 끄면 기본 펼침이고, 댓글을 쓸 때 멋대로 펼쳐지지 않아요. 기존 설정은 한 번만 새 값으로 옮겨요.',
+      '설정 → 기기 목록 위의 버튼 3개(90일 미접속 숨기기 / 죽은 기기 정리 / 새로고침)가 다크·라이트 모두 앱 테마 색으로 나와요.',
+      '브리핑 카드에서 잘리던 정보를 최대 2줄로 보여 주고, 탭하면 그 항목이 끝까지 펼쳐져요. 메일·일정이 몇 건만 돼도 「더보기」가 바로 보이고, 말풍선이 좁을 때는 두 열을 한 열로 펴요. 날씨에 미세먼지·초미세먼지 수치가 있으면 함께 보여 줘요.',
+      '안드로이드 앱 v1.24(versionCode 23)도 함께 빌드했어요. 아래 「안드로이드 앱 내려받기」로 받아 덮어쓰기 설치하면 돼요.',
+    ],
+    files: [{ label: '안드로이드 앱 내려받기', url: 'app/HO그룹_총괄비서실_v1.24.apk', name: 'HO그룹_총괄비서실_v1.24.apk', size: '' }],
+    note: '웹은 새로 고치면 바로 적용돼요 · 안드로이드 앱은 서명 키가 매 빌드마다 달라 덮어쓰기 설치가 안 되면 기존 앱을 삭제한 뒤 v1.24를 설치해 주세요'
+  },
   {
     id: 'v123',
     version: '1.23',
@@ -2029,7 +2081,7 @@ var ME = {id:'me', name:'상호', emoji:'👑', role:'대장님', color:'#A9613A
 var state = {
   assistants:{}, joinRequests:{}, messages:{hall:[], ai_room:[]}, tasks:{}, limits:{}, notes:{}, trials:{},
   notice:null, schedule:null,
-  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, selfProfile:null
+  connected:false, view:'map', room:'hall', sender:'me', mapStyle:'clay', motion:true, isOwner:false, isAiMember:false, selfProfile:null
 };
 var db = null, refs = {};
 var _apprRef = null;            /* 승인 상태 리스너 */
@@ -2469,38 +2521,54 @@ function poSettingOwnerPin(box){
 /* ============================================================
    v1.23 설정 항목 — 댓글 영역 기본값 · 화면 회전 토글 · 대장 로그인 기기 목록
    ============================================================ */
-/* ① 댓글 영역: 기본 '항상 닫기'. 저장값은 이 기기 localStorage(po_replies_open='1' 이면 열기) */
-function poRepliesSetting(){
-  try{ return localStorage.getItem('po_replies_open') === '1'; }catch(e){ return false; }
+/* ① 댓글 영역 — v1.24: 설정을 「댓글 항상 닫기」로 바로잡았다.
+   · po_replies_always_close='1' → 항상 닫힘(기본값) · '0' → 기본 펼침
+   · 예전 키 po_replies_open('1'=열기)은 뜻이 반대라 한 번만 옮기고 지운다. */
+function poRepliesMigrate(){
+  try{
+    var v = localStorage.getItem('po_replies_always_close');
+    if(v === '1' || v === '0') return;
+    var old = localStorage.getItem('po_replies_open');
+    if(old !== null){
+      localStorage.setItem('po_replies_always_close', old === '1' ? '0' : '1');
+      localStorage.removeItem('po_replies_open');
+    }else{
+      localStorage.setItem('po_replies_always_close', '1');
+    }
+  }catch(e){}
+}
+function poRepliesAlwaysClose(){
+  try{ return localStorage.getItem('po_replies_always_close') !== '0'; }catch(e){ return true; }
 }
 function poRepliesOpen(key){
   if(!key) return false;
   if(openReplies[key] === true) return true;
   if(openReplies[key] === false) return false;
-  return poRepliesSetting();   /* 아직 이 말풍선을 직접 접고 편 적이 없으면 설정값(기본 닫기)을 따른다 */
+  return !poRepliesAlwaysClose();   /* 아직 이 말풍선을 직접 접고 편 적이 없으면 설정값을 따른다 */
 }
 function poSettingReplies(box){
-  var open = poRepliesSetting();
+  var closed = poRepliesAlwaysClose();
   var row = el('div', 'setrow');
-  row.appendChild(el('div', 'setst', open ? '💬 댓글 영역 열기 · 말풍선 아래 댓글이 펼쳐져요' : '💬 댓글 영역 항상 닫기 · 인용으로만 보여요'));
-  var sw = el('button', 'poSwitch' + (open ? ' on' : ''));
+  row.appendChild(el('div', 'setst', closed ? '💬 댓글 항상 닫기 · 인용으로만 보여요' : '💬 댓글 영역 펼치기 · 말풍선 아래 댓글이 보여요'));
+  var sw = el('button', 'poSwitch' + (closed ? ' on' : ''));
   sw.type = 'button';
   sw.setAttribute('role', 'switch');
-  sw.setAttribute('aria-checked', open ? 'true' : 'false');
-  sw.setAttribute('aria-label', '댓글 영역 ' + (open ? '항상 닫기로 바꾸기' : '열기로 바꾸기'));
+  sw.setAttribute('aria-checked', closed ? 'true' : 'false');
+  sw.setAttribute('aria-label', '댓글 항상 닫기 ' + (closed ? '꺼짐' : '켜짐'));
   sw.appendChild(el('span', 'kn'));
   sw.addEventListener('click', function(){
-    var next = !poRepliesSetting();
-    try{ localStorage.setItem('po_replies_open', next ? '1' : '0'); }catch(e){}
+    var next = !poRepliesAlwaysClose();
+    try{ localStorage.setItem('po_replies_always_close', next ? '1' : '0'); }catch(e){}
     openReplies = {};   /* 말풍선별로 접고 편 값을 비우고 설정값을 다시 따른다 */
-    toast(next ? '💬 댓글 영역을 열어요 · 말풍선 아래 댓글이 보여요' : '💬 댓글 영역을 항상 닫아요');
+    toast(next ? '💬 댓글을 항상 닫아 둘게요' : '💬 댓글을 기본으로 펼칠게요');
     renderSettings();
     try{ if(state.view === 'chat') renderChat(); }catch(e){}
   });
   row.appendChild(sw);
   box.appendChild(row);
-  box.appendChild(el('div', 'setnote', '기본값은 「항상 닫기」예요. 닫아 두어도 「↩ 댓글」 버튼과 말풍선 길게 누르기로 답장을 남길 수 있고, 답장은 말풍선 안 인용으로 보여요. 검색에서 댓글로 이동하면 그 댓글만 펼쳐져요.'));
+  box.appendChild(el('div', 'setnote', '켜면 댓글 영역이 말풍선 아래에 펴지지 않고 인용으로만 보여요. 닫아 두어도 「↩ 댓글」 버튼과 말풍선을 길게 누르기로 댓글을 남길 수 있어요. 검색에서 댓글로 이동하면 그 댓글만 펴져요.'));
 }
+try{ poRepliesMigrate(); }catch(e){}
 /* ② 화면 회전 — 누를 때마다 「회전(auto)」 ↔ 「잠금(세로 고정)」 토글 (기기 화면 회전 아이콘 형태) */
 function poOrientLocked(){ return poOrientGet() !== 'auto'; }
 function poSettingOrient(box){
@@ -2611,6 +2679,8 @@ function poSessionWatch(uid){
     _sessWatch.appr.on('value', function(s){
       if(_sessEnded) return;
       var v = s.val();
+      /* v1.24: 대장님이 구분을 AI비서로 바꾸면 다시 로그인하지 않아도 바로 ai_room 이 열린다 */
+      if(v && v.approved === true && !state.isOwner) poApplyAiMember(v.aiMember === true);
       if(v && v.approved === true){ seenAppr = true; return; }
       if(!seenAppr) return;
       poSessionEnd('대장님이 이 기기의 승인을 해제했어요. 다시 들어가려면 승인이 필요해요.');
@@ -2623,6 +2693,16 @@ function poSessionWatch(uid){
       if(s.exists()) poSessionEnd('대장님이 이 기기의 로그인을 해제했어요. 다시 들어가려면 승인이 필요해요.');
     });
   }catch(e){}
+}
+/* v1.24: AI비서 권한이 바뀌면 방 목록·탭·회의실을 즉시 다시 그린다 */
+function poApplyAiMember(on){
+  var v = !!on;
+  if(state.isAiMember === v) return;
+  state.isAiMember = v;
+  try{ if(v && db && !_msgRefs['ai_room']) bindRoomMessages('ai_room'); }catch(e){}
+  try{ renderRoomPills(); }catch(e){}
+  try{ buildTabs(); }catch(e){}
+  try{ renderChat(); }catch(e){}
 }
 function poAgoText(ms){
   if(!ms) return '기록 없음';
@@ -2978,7 +3058,7 @@ function renderMap(){
 }
 function goRoom(id){
   if(ROOM_NAME[id] === undefined) id = 'hall';
-  if(id === 'ai_room' && !state.isOwner){ toast('AI비서 전용방은 대장님만 열 수 있어요'); return; }
+  if(id === 'ai_room' && !(state.isOwner || state.isAiMember)){ toast('AI비서 전용방은 대장님과 AI비서만 열 수 있어요'); return; }
   if(state.room !== id){ try{ delete _enterSeen[state.room]; }catch(e){} }
   state.room = id;
   if(!state.messages[id]) state.messages[id] = [];
@@ -3257,6 +3337,7 @@ function clearOfficeState(){
   state.notes = {}; state.trials = {}; state.schedule = null;
   state.assistants = {}; state.joinRequests = { joinReqSection: null };
   state.room = 'hall'; state.view = 'map';
+  state.isAiMember = false;   /* v1.24: 둘러보기·로그아웃 뒤에는 AI비서 권한도 지운다 */
   try{
     renderMap(); renderSenders(); renderChat(); renderNotes(); renderTrials();
     renderAssistants(); renderWeekSchedule();
@@ -3499,6 +3580,8 @@ function enterOffice(rec, uid){
   var theUid = uid || ((auth && auth.currentUser && auth.currentUser.uid) || '');
   var promoted = !!(rec && rec.isOwner === true);
   state.isOwner = promoted;
+  /* v1.24: AI비서 전용방 — 대장님이 「🤖 AI비서」로 바꾼 계정은 ai_room 을 읽고 새 글·새 댓글을 쓸 수 있다 */
+  state.isAiMember = !promoted && !!(rec && rec.aiMember === true);
   state.selfProfile = promoted ? null : {
     id: theUid, name: (rec && rec.name) || '참여인원', emoji: '👤',
     role: (rec && rec.role) || '사원', color: '#2F9E68', maskedEmail: (rec && rec.maskedEmail) || ''
@@ -3574,6 +3657,11 @@ async function autoReenter(uid){
   if(!nm) nm = em.split('@')[0];
   await waitDbAuth(uid, 6000);
   var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
+  /* v1.24: 다시 들어오면서 통째로 쓸 때 대장님이 지정한 aiMember 를 지우지 않는다 */
+  try{
+    var preAi = (await poOnce('office/approved/' + uid, 5000)).val();
+    if(preAi && preAi.aiMember === true) rec.aiMember = true;
+  }catch(e){}
   try{
     await poSet('office/approved/' + uid, rec, 9000);
   }catch(e){ return false; }
@@ -4024,8 +4112,8 @@ function saveScheduleFromMessage(){
 function renderRoomPills(){
   var wrap = $('#roomPills');
   if(!wrap) return;
-  var list = ROOMS.filter(function(r){ return !r.ownerOnly || state.isOwner; });
-  if(!state.isOwner || list.length < 2){ wrap.innerHTML = ''; wrap.classList.remove('on'); return; }
+  var list = ROOMS.filter(function(r){ return !r.ownerOnly || state.isOwner || state.isAiMember; });
+  if(!(state.isOwner || state.isAiMember) || list.length < 2){ wrap.innerHTML = ''; wrap.classList.remove('on'); return; }
   wrap.innerHTML = '';
   list.forEach(function(r){
     var on = state.room === r.id;
@@ -4034,7 +4122,7 @@ function renderRoomPills(){
     b.setAttribute('data-room', r.id);
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', on ? 'true' : 'false');
-    b.title = r.ownerOnly ? (r.name + ' — 대장님만 열람') : r.name;
+    b.title = r.ownerOnly ? (r.name + (state.isOwner ? ' — 대장님만 열람' : ' — AI비서 열람')) : r.name;
     /* v1.15: 안 읽은 글이 있는 방 칩에만 빨간 N */
     if(unreadNew(r.id)){
       var _pnb = el('span', 'po-nb', 'N');
@@ -4184,7 +4272,8 @@ function poRowHtml(r){
    카드 HTML은 캐시해서 다시 쓰므로, 열림/닫힘은 말풍선마다 새로 붙는 클릭 처리(poCardMoreClick)가 맡는다. */
 function poRowsHtml(rows, max){
   var arr = (Array.isArray(rows) ? rows : []).filter(function(r){ return r && typeof r === 'object'; }).slice(0, 40);
-  var lim = max || 6;
+  /* v1.24: 기본 노출 행을 3줄로 낟춤 — 오늘처럼 메일 4건·일정 4건 규모에서도 「더보기」가 보인다 */
+  var lim = max || 3;
   if(arr.length <= lim) return arr.map(poRowHtml).join('');
   var head = arr.slice(0, lim).map(poRowHtml).join('');
   var rest = arr.slice(lim).map(poRowHtml).join('');
@@ -4206,6 +4295,55 @@ function poCardMoreClick(ev){
   b.setAttribute('aria-expanded', open ? 'true' : 'false');
   b.textContent = open ? '접기 ▴' : ('더보기 ' + (b.getAttribute('data-more') || '') + ' ▾');
 }
+/* v1.24: 미세먼지·초미세먼지(대기질) — 브리핑 JSON 에 pm10/pm25 또는 air 가 있으면 카드에 함께 보인다 */
+function poAirLevelCls(grade, val, kind){
+  var g = String(grade || '');
+  if(/매우|나쁨/.test(g)) return /매우/.test(g) ? 'lv-bad' : 'lv-bad';
+  if(/보통/.test(g)) return 'lv-mid';
+  if(/좋음/.test(g)) return 'lv-good';
+  var n = Number(val);
+  if(!isFinite(n) || String(val == null ? '' : val).trim() === '') return '';
+  var good = kind === 'pm25' ? 15 : 30, mid = kind === 'pm25' ? 35 : 80, bad = kind === 'pm25' ? 75 : 150;
+  return n <= good ? 'lv-good' : (n <= mid ? 'lv-mid' : 'lv-bad');
+}
+function poAirHtml(s){
+  if(!s || typeof s !== 'object') return '';
+  var air = (s.air && typeof s.air === 'object') ? s.air : {};
+  var items = [];
+  function one(kind, label, v){
+    if(v == null || v === '') return;
+    var val = v, grade = '';
+    if(v && typeof v === 'object'){
+      val = (v.value != null ? v.value : (v.v != null ? v.v : ''));
+      grade = v.grade || v.level || '';
+    }
+    var txt = String(val == null ? '' : val).trim();
+    if(!grade && txt && isNaN(Number(txt.replace(/[^0-9.\-]/g, '')))){ grade = txt; txt = ''; }   /* 「보통」처럼 등급만 온 경우 */
+    if(!txt && !grade) return;
+    var cls = poAirLevelCls(grade, txt, kind);
+    var show = (grade && txt) ? (grade + ' ' + txt) : (grade || txt);
+    items.push('<span>' + esc(label) + ' <b' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(show) + '</b></span>');
+  }
+  one('pm10', '미세먼지', s.pm10 != null ? s.pm10 : air.pm10);
+  one('pm25', '초미세먼지', s.pm25 != null ? s.pm25 : air.pm25);
+  if(!items.length && typeof s.air === 'string' && s.air.trim()){
+    items.push('<span>대기질 <b class="' + poAirLevelCls('', s.air, 'pm10') + '">' + esc(s.air) + '</b></span>');
+  }
+  if(!items.length) return '';
+  return '<div class="po-air">' + items.join('') + '</div>';
+}
+/* v1.24: 2줄로 잘린 행은 탭하면 그 항목만 전체 펼침 */
+var PO_CLIP_SEL = '.po-lt,.po-bc,.po-wsum b,.po-wsum span,.po-cb,.po-amt';
+function poClipTap(ev){
+  var t = ev && ev.target;
+  if(!t || !t.closest) return;
+  if(!t.closest('.po-card')) return;
+  var n = t.closest(PO_CLIP_SEL);
+  if(!n) return;
+  ev.stopPropagation();
+  n.classList.toggle('po-x');
+}
+document.addEventListener('click', poClipTap, false);
 function poWorkHtml(w){
   if(!w || typeof w !== 'object') return '';
   var items = Array.isArray(w.items) ? w.items.slice(0, 4).filter(function(x){ return x && typeof x === 'object'; }) : [];
@@ -4238,6 +4376,8 @@ function poCardSection(s){
       + '<div class="po-wsum">'
       + ((s.cond || s.rain) ? '<b>' + esc([s.cond, s.rain].filter(Boolean).join(' · ')) + '</b>' : '')
       + (s.tip ? '<span>' + esc(s.tip) + '</span>' : '') + '</div></div>';
+    /* v1.24: 미세먼지·초미세먼지가 있으면 날씨 카드 안에 함께 표시 */
+    h += poAirHtml(s);
     if(days.length){
       h += '<div class="po-strip">';
       days.forEach(function(d, i){
@@ -4294,7 +4434,8 @@ function poCardSection(s){
   }
   return h + '</div>';
 }
-function poBackgroundRows(s){ return poRowsHtml(s.rows, s.type === 'schedule' ? 5 : 6); }
+/* v1.24: 두 열로 나누면 250px 말풍선에서 글자가 찌그러지므로 한 단으로 그린다 */
+function poBackgroundRows(s){ return poRowsHtml(s.rows, 3); }
 function poCardHtml(c){
   if(!c || typeof c !== 'object') return '';
   var night = (c.theme === 'night');
@@ -4980,7 +5121,7 @@ function startReply(m, rp){
   if(!m || !m.__key) return;
   replyTarget = { key: m.__key, name: m.name || '비서', text: String(m.text || '').replace(/\s+/g, ' ').slice(0, 40),
                   parent: (rp && rp.__key) ? { key: rp.__key, name: rp.name || '댓글' } : null };
-  openReplies[m.__key] = true;
+  /* v1.24: 댓글을 쓸 때 댓글 영역을 강제로 펼치지 않는다(설정을 따른다) */
   renderReplyBanner();
   renderChat();
   setTimeout(function(){ var i = $('#msgInput'); if(i){ try{ i.focus(); }catch(e){} } }, 50);
@@ -5427,7 +5568,8 @@ function detectMentionTarget(text, senderSelf){
 }
 function canSeeMessage(m, myName, mySid){
   /* v1.14: AI비서 전용방은 대장님만 열람 — 화면에서도 한 번 더 막는다 (실제 읽기는 서버 규칙이 차단) */
-  if(state.room === 'ai_room' && !state.isOwner) return false;
+  /* v1.24: 대장님이 「AI비서」로 지정한 계정(aiMember)도 열람한다 */
+  if(state.room === 'ai_room' && !(state.isOwner || state.isAiMember)) return false;
   return true;
 }
 
@@ -5905,6 +6047,139 @@ function addTask(){
 }
 
 /* ===================== assistants ===================== */
+/* v1.24: 대장님 카드(지위 대장·👑)와 내 계정 카드는 수정·삭제에서 보호한다 */
+function astIsProtected(id){
+  var a = state.assistants[id] || {};
+  if(a.role === '대장' || a.emoji === '👑') return true;
+  var uid = (auth && auth.currentUser && auth.currentUser.uid) || '';
+  return !!(state.isOwner && uid && id === uid);
+}
+function astCloseEdit(){
+  var m = document.getElementById('astEditModal');
+  if(!m) return;
+  m.classList.remove('on');
+  if(m.parentNode) m.parentNode.removeChild(m);
+}
+/* 대장님 화면의 참여인원 카드에 「수정」 — 이름·이모지·구분·지위·색·순서를 바꾸고
+   같은 이메일(maskedEmail) 카드 · approved · approvedEmails 세 곳을 함께 맞춘다. 통째 덮어쓰기는 하지 않는다. */
+function astOpenEdit(id){
+  var a = state.assistants[id] || {};
+  if(!state.isOwner || astIsProtected(id)) return;
+  astCloseEdit();
+  var sib = Object.keys(state.assistants).filter(function(k){
+    var x = state.assistants[k] || {};
+    return k !== id && a.maskedEmail && x.maskedEmail === a.maskedEmail && !astIsProtected(k);
+  });
+  var m = el('div', 'modal on'); m.id = 'astEditModal';
+  var sh = el('div', 'msheet');
+  sh.innerHTML =
+    '<div class="mhead2"><b>✏️ 참여인원 수정</b><button class="mclose" data-x="close">✕</button></div>' +
+    '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin:-3px 0 9px;line-height:1.45">' +
+      esc(a.name || '') + (a.maskedEmail ? ' · ' + esc(a.maskedEmail) : '') +
+      (sib.length ? ' · 같은 이메일 카드 ' + (sib.length + 1) + '장을 함께 바꿔요' : '') + '</div>' +
+    '<label class="lbl">이름</label><input type="text" id="aeName" maxlength="20" autocomplete="off">' +
+    '<label class="lbl">이모지</label><input type="text" id="aeEmoji" maxlength="4" autocomplete="off">' +
+    '<label class="lbl">구분</label><select class="sel" id="aeKind"><option value="ai">🤖 AI비서</option><option value="human">👤 참여자</option></select>' +
+    '<label class="lbl">지위</label><select class="sel" id="aeRole"><option>사원</option><option>대리</option><option>과장</option><option>부장</option><option>사용자</option></select>' +
+    '<label class="lbl">표시 색상</label><div id="aePal" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"></div>' +
+    '<label class="lbl">정렬 순서</label><input type="number" id="aeOrder" min="1" max="99" step="1">' +
+    '<div class="mrow"><button class="btn primary" id="aeSave" style="flex:1">저장</button><button class="btn ghost" id="aeCancel" style="flex:1">취소</button></div>' +
+    '<div class="setnote" style="margin-top:8px">바꾼 항목만 서버에 반영하고, 같은 이메일을 쓰는 카드·승인 기록도 함께 맞춰요. 대장님 카드는 바꿀 수 없어요.</div>';
+  m.appendChild(sh);
+  document.body.appendChild(m);
+  var q = function(sel){ return sh.querySelector(sel); };
+  q('#aeName').value = a.name || '';
+  q('#aeEmoji').value = a.emoji || '👤';
+  q('#aeKind').value = (a.kind === 'human') ? 'human' : 'ai';
+  q('#aeRole').value = (['사원','대리','과장','부장','사용자'].indexOf(a.role) >= 0) ? a.role : '사원';
+  q('#aeOrder').value = Number(a.order || 1);
+  var color = /^#[0-9a-fA-F]{6}$/.test(a.color || '') ? a.color : PALETTE[0];
+  var pal = q('#aePal');
+  var ci = document.createElement('input'); ci.type = 'color'; ci.id = 'aeColor'; ci.value = color;
+  ci.style.cssText = 'width:42px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:2px';
+  pal.appendChild(ci);
+  PALETTE.forEach(function(c){
+    var b = el('button', 'poSwitch' + (String(c).toLowerCase() === String(color).toLowerCase() ? ' on' : ''));
+    b.type = 'button'; b.title = c;
+    b.style.cssText = 'width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:' + c + ';cursor:pointer';
+    b.addEventListener('click', function(){
+      ci.value = c;
+      [].forEach.call(pal.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+    pal.appendChild(b);
+  });
+  q('[data-x="close"]').addEventListener('click', astCloseEdit);
+  q('#aeCancel').addEventListener('click', astCloseEdit);
+  q('#aeSave').addEventListener('click', function(){
+    var btn = this;
+    if(btn.disabled) return;
+    btn.disabled = true; btn.textContent = '저장 중…';
+    astSaveEdit(id, {
+      name: q('#aeName').value, emoji: q('#aeEmoji').value,
+      kind: q('#aeKind').value, role: q('#aeRole').value,
+      color: q('#aeColor').value, order: q('#aeOrder').value
+    }, sib, function(){ btn.disabled = false; btn.textContent = '저장'; });
+  });
+  setTimeout(function(){ try{ q('#aeName').focus(); }catch(e){} }, 60);
+}
+async function astSaveEdit(id, form, sibIds, done){
+  var a = state.assistants[id] || {};
+  var name = String(form.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  if(!name){ toast('이름을 입력해 주세요'); if(done) done(); return; }
+  var emoji = String(form.emoji || '').trim().slice(0, 4) || (a.emoji || '👤');
+  var kind = (form.kind === 'human') ? 'human' : 'ai';
+  var role = form.role || '사원';
+  var color = /^#[0-9a-fA-F]{6}$/.test(form.color || '') ? form.color : (a.color || PALETTE[0]);
+  var order = Math.max(1, Math.min(99, parseInt(form.order, 10) || Number(a.order) || 1));
+  var shared = {};
+  if(name !== (a.name || '')) shared.name = name;
+  if(emoji !== (a.emoji || '')) shared.emoji = emoji;
+  if(kind !== (a.kind === 'human' ? 'human' : 'ai')) shared.kind = kind;
+  if(role !== (a.role || '')) shared.role = role;
+  if(color.toLowerCase() !== String(a.color || '').toLowerCase()) shared.color = color;
+  var one = {};
+  if(order !== Number(a.order || 0)) one.order = order;
+  if(!Object.keys(shared).length && !Object.keys(one).length){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
+  if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  var ids = [id].concat(sibIds || []);
+  for(var i = 0; i < ids.length; i++){
+    var patch = {};
+    for(var k in shared){ if(Object.prototype.hasOwnProperty.call(shared, k)) patch[k] = shared[k]; }
+    if(ids[i] === id && Object.keys(one).length){ for(var k2 in one){ if(Object.prototype.hasOwnProperty.call(one, k2)) patch[k2] = one[k2]; } }
+    if(!Object.keys(patch).length) continue;
+    try{ await db.ref('office/assistants/' + ids[i]).update(patch); }catch(e){}
+  }
+  /* 승인 기록 동기화 — 같은 이메일(maskedEmail)의 승인 계정 + approvedEmails 한 벌 */
+  var apPatch = {};
+  if(shared.name !== undefined) apPatch.name = name;
+  if(shared.role !== undefined) apPatch.role = role;
+  if(shared.kind !== undefined) apPatch.aiMember = (kind === 'ai');
+  if(Object.keys(apPatch).length && a.maskedEmail){
+    try{
+      var ap = (await poOnce('office/approved', 8000)).val() || {};
+      var eh = '';
+      var keys = Object.keys(ap);
+      for(var j = 0; j < keys.length; j++){
+        var rec = ap[keys[j]] || {};
+        if(!rec || rec.approved !== true || rec.isOwner === true || rec.maskedEmail !== a.maskedEmail) continue;
+        if(rec.emailHash) eh = rec.emailHash;
+        try{ await db.ref('office/approved/' + keys[j]).update(apPatch); }catch(e){}
+      }
+      if(eh){
+        var emPatch = {};
+        if(apPatch.name !== undefined) emPatch.name = name;
+        if(apPatch.role !== undefined) emPatch.role = role;
+        if(apPatch.aiMember !== undefined) emPatch.aiMember = apPatch.aiMember;
+        try{ await db.ref('office/approvedEmails/' + eh).update(emPatch); }catch(e){}
+      }
+    }catch(e){}
+  }
+  toast(name + ' 정보를 바꿨어요' + (shared.kind !== undefined ? (kind === 'ai' ? ' · AI비서 전용방을 쓸 수 있어요' : ' · AI비서 전용방 접근을 해제했어요') : ''));
+  if(done) done();
+  astCloseEdit();
+  try{ renderAssistants(); }catch(e){}
+}
 function buildAstCard(id){
   var card = el('div', 'card');
   card.setAttribute('data-aid', id);
@@ -5920,8 +6195,10 @@ function buildAstCard(id){
           '</select></label>' +
         '</div>' +
       '</div>' +
+      '<button class="del" data-f="edit" title="수정">✏️</button>' +
       '<button class="del" data-f="del" title="삭제">✕</button>' +
     '</div>';
+  card.querySelector('[data-f="edit"]').addEventListener('click', function(){ astOpenEdit(id); });
   var roleSel = card.querySelector('[data-f="roleSel"]');
   roleSel.addEventListener('change', function(e){
     var nextRole = e.target.value;
@@ -5951,7 +6228,8 @@ function buildAstCard(id){
     }
   });
   var delBtn = card.querySelector('[data-f="del"]');
-  if(!state.isOwner){ delBtn.style.display = 'none'; }
+  var editBtn = card.querySelector('[data-f="edit"]');
+  if(!state.isOwner || astIsProtected(id)){ delBtn.style.display = 'none'; if(editBtn) editBtn.style.display = 'none'; }
   delBtn.addEventListener('click', function(){
     var nm = (state.assistants[id] && state.assistants[id].name) || '이 비서';
     askConfirm(nm + '를 목록에서 삭제할까요?', function(){ db.ref('office/assistants/' + id).remove(); });
@@ -6333,7 +6611,7 @@ function trParse(d){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); 
 /* 마감까지 남은 일수 (날짜를 모르면 null) */
 function trDaysLeft(due){ var p = trParse(due); if(!p) return null; return Math.round((p - trToday()) / 86400000); }
 /* v1.5: 완료 후 30일 보관 뒤 자동 삭제 */
-var TR_KEEP_DAYS = 30, _trPurged = false;
+var TR_KEEP_DAYS = 30, _trPurged = false, _trLoaded = false;
 function trDoneAt(t){
   var v = (t && (t.completedAt || t.updatedAt)) || 0;
   return Number(v) || 0;
@@ -6344,7 +6622,9 @@ function trKeepLeft(t){
   return TR_KEEP_DAYS - Math.floor((Date.now() - at) / 86400000);
 }
 function trPurgeExpired(){
-  if(!db || !state.isOwner || _trPurged) return;
+  /* v1.24: RTDB office/trials 를 아직 받기 전에 불리면 _trPurged 가 잡혀 영원히 못 지우던 버그 수정
+     — 첫 스냅숏이 도착한 뒤(_trLoaded)에만 정리한다. */
+  if(!db || !state.isOwner || !_trLoaded || _trPurged) return;
   _trPurged = true;
   var limit = TR_KEEP_DAYS * 86400000, now = Date.now();
   trItems().forEach(function(t){
@@ -6926,12 +7206,12 @@ function roomNewestTs(room){
   });
   return max;
 }
-/* 권한: 비대장 계정은 ai_room 데이터·판정 모두 제외 */
-function visibleRooms(){ return state.isOwner ? ['hall', 'ai_room'] : ['hall']; }
+/* 권한: ai_room 은 대장님과 AI비서(aiMember) 계정만 */
+function visibleRooms(){ return (state.isOwner || state.isAiMember) ? ['hall', 'ai_room'] : ['hall']; }
 /* 판정 단일화 — 이 함수 하나로 탭·칩·말풍선이 같은 기준을 쓴다 */
 function unreadNew(room){
   if(!room) return false;
-  if(room === 'ai_room' && !state.isOwner) return false;
+  if(room === 'ai_room' && !(state.isOwner || state.isAiMember)) return false;
   var newest = roomNewestTs(room);
   if(!newest) return false;
   var seen = lastSeenGet(room);
@@ -7037,7 +7317,7 @@ function onRoomMessages(r, s){
       });
       if(!mineRep && par && par.__key){
         /* v1.23: 댓글 영역이 '항상 닫기'면 새 댓글이 와도 펼치지 않고 N 배지만 붙인다 */
-        if(state.room === r && state.view === 'chat' && poRepliesSetting()){ openReplies[par.__key] = true; }
+        if(state.room === r && state.view === 'chat' && !poRepliesAlwaysClose()){ openReplies[par.__key] = true; }
         else { newReplies[par.__key] = (newReplies[par.__key] || 0) + 1; }
       }
       var quiet = (Date.now() - (_lastNotifyAt[r] || 0) < NOTIFY_DEDUPE_MS);
@@ -7128,9 +7408,13 @@ function mountApp(){
   listenPath('office/notice', function(s){ state.notice = s.val() || null; renderNotice(); });
   /* v1.10: 승인된 참여인원도 오피스맵·🧪 체험단의 진행내역을 볼 수 있다 (지시 -P7u2d2WVGoyWcZJ6x1y)
      읽기는 로그인 사용자 전체 허용(office/trials .read: auth != null), 추가·수정·삭제는 계속 대장 전용 */
-  listenPath('office/trials', function(s){ state.trials = s.val() || {}; renderTrials(); renderMapTrials(); });
+  listenPath('office/trials', function(s){
+    state.trials = s.val() || {};
+    _trLoaded = true; _trPurged = false;   /* v1.24: 스냅숏마다 정리 기회를 새로 준다 */
+    renderTrials(); renderMapTrials();
+  });
   /* v1.14: 대장님만 🤖 AI비서 전용방까지 구독한다 (손님은 대회의실만) */
-  ['hall'].concat(state.isOwner ? ['ai_room'] : []).forEach(function(r){
+  ['hall'].concat((state.isOwner || state.isAiMember) ? ['ai_room'] : []).forEach(function(r){
     if(!state.messages[r]) state.messages[r] = [];
     bindRoomMessages(r);
   });

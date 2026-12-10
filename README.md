@@ -1,10 +1,22 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.22 · 2026-12-09)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.24 · 2026-12-10)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
-- 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님 전용)
+- 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님·AI비서)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.24 변경 (2026-12-10)
+
+- 🏢 **참여인원 정보 수정 (`buildAstCard`)** — 대장님 화면의 각 카드에 「✏️ 수정」. 이름·이모지·구분(🤖 AI비서/👤 참여자)·지위·표시 색상·정렬 순서를 바꾸고, 같은 `maskedEmail` 카드(예: 뮤즈님 2장)·`office/approved/$id`·`office/approvedEmails/$emailHash` 세 곳을 함께 맞춥니다. 통째 `set` 없이 바뀐 항목만 `update`. 대장 카드(지위 `대장`·👑·내 uid)는 수정·삭제 버튼을 숨겨 권한이 내려가거나 삭제되지 않게 보호합니다. 구분을 AI비서로 바꾸면 `aiMember: true`(참여자로 바꾸면 `false`)를 승인 기록에 저장하고, `assistants/$id/kind` 는 화면 표시·`@지목`용으로만 씁니다.
+- 🤖 **AI비서 전용방(ai_room) 개방** — 로그인 후 `approved/$uid/aiMember` 를 확인해 `state.isOwner || state.isAiMember` 이면 방 칩·방 목록·읽기/새 글/새 댓글이 열립니다(설정·승인·기기관리·강제 로그아웃은 계속 `state.isOwner`). 대장이 구분을 바꾸면 `approved/$uid` 실시간 리스너가 다시 로그인 없이 바로 반영합니다.
+- 🛡 **RTDB 규칙 v1.24** — ① `approved/$uid` 자기 쓰기에 `aiMember` 자가 승격 차단(기존 값이 `true` 일 때만 유지 허용) ② `messages/$room` 방 전체 쓰기(삭제)는 대장만 ③ `messages/ai_room` 읽기는 대장 + `approvedEmails/<emailHash>/aiMember == true` ④ `$mid` 쓰기는 AI비서에게 `!data.exists()`(새 글)만, 기존 글 수정·삭제는 대장만 ⑤ `replies/$rid` 도 AI비서는 새 댓글만.
+- 🧮 **마진계산기 스와이프** — `#view-calc`·`#mcWrap` 의 `data-noswipe` 제거(입력·버튼·가로 스크롤 영역은 `swipeSkip()` 이 그대로 막음).
+- 🧪 **체험단 미당첨 정리** — `trPurgeExpired()` 가 `office/trials` 첫 스냅숏 전에 돌아 `_trPurged` 로 잠기던 버그 수정(`_trLoaded` 게이트 + 스냅숏마다 재시도). `미당첨` + 발표일+1일 경과 건만 삭제.
+- 💬 **댓글 항상 닫기 정상화** — `po_replies_always_close`('1'=항상 닫기, 기본) 신설, 기존 `po_replies_open` 에서 1회 마이그레이션. 스위치 라벨·동작 일치, `startReply()` 의 강제 펼침 제거.
+- 🎨 **기기 목록 버튼 테마** — `.setdevs .sd-tools button` → `.sd-tools button` (도구 버튼은 `.setdevs` 밖에 있어 선택자가 빗나갔음).
+- 🃏 **브리핑 카드** — `.po-lt`·`.po-bc`·`.po-wsum`·`.po-cb`·`.po-amt` 를 2줄 클램프 + 탭 펼침(`.po-x`), `.po-chip` 은 자연 줄바꿈. 기본 노출 3행(`poRowsHtml`), 2단/1단·7일 날씨는 카드 폭 기준(container query + 480px 미디어 쿼리). 날씨의 `pm10`·`pm25`·`air` 표시.
+- 🏷 버전: `PO_VERSION = '1.24'`, 캐시 `pickle-office-v124`, `versionCode 23` / `versionName "1.24"`
 
 ## v1.22 변경 (2026-12-09)
 
