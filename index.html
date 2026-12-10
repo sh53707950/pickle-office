@@ -1775,8 +1775,8 @@ var PO_NOTICES = [
     id: 'v126',
     version: '1.26',
     date: '2026-12-10 13:05',
-    registeredAt: 1796990000000,
-    ts: 1796990000000,          /* RTDB 공지 정렬값 — v1.25의 1796980000000 보다 크게 */
+    registeredAt: 1796875491554,
+    ts: 1796875491554,          /* 실제 등록 시각(2026-12-10 13:04 KST) — 미래값 금지 */
     title: 'HO그룹 총괄비서실 v1.26 — 사람 1명 = 카드 1장(이메일 해시 기준) · 🧹 중복 카드 정리 · 참여인원 서버 권한 축소 (웹만 업데이트)',
     items: [
       '참여인원 카드가 이제 「사람 1명 = 카드 1장」이에요. 브라우저를 새로 열어 새 임시 신분으로 들어와도 같은 이메일이면 카드를 새로 만들지 않고, 그 카드에 이번 신분만 적어 둬요.',
@@ -1793,7 +1793,8 @@ var PO_NOTICES = [
     id: 'v125',
     version: '1.25',
     date: '2026-12-10 12:30',
-    registeredAt: 1796980000000,
+    registeredAt: 1796874726085,
+    ts: 1796874726085,
     title: 'HO그룹 총괄비서실 v1.25 — 마진계산기 사업자구분 부가세율 즉시 반영 · 계산 결과 ①권장 판매가/②내 판매가 분리 · 테무 내 판매가 결과 · 채팅 읽던 위치 고정 · 참여인원 AI비서 저장 보완 (웹만 업데이트)',
     items: [
       '🧮 마진계산기의 사업자구분(간이·일반·면세)을 누르면 「적용 부가세율」이 그 자리에서 바로 바뀌어요 — 간이 1.50% · 일반 9.09% · 면세 0.00%. 힌트도 「국가 고정값」에서 「선택에 따라 자동」으로 고쳤어요.',
@@ -1812,7 +1813,8 @@ var PO_NOTICES = [
     id: 'v124',
     version: '1.24',
     date: '2026-12-10 11:45',
-    registeredAt: 1796970000000,
+    registeredAt: 1796871124346,
+    ts: 1796871124346,
     title: 'HO그룹 총괄비서실 v1.24 — 참여인원 수정 · AI비서 전용방 개방 · 브리핑 카드 잘림 해소 · 댓글 항상 닫기 정상화 · 안드로이드 앱 v1.24',
     items: [
       '대장님 화면의 참여인원 카드에 「✏️ 수정」이 생겼어요. 이름·이모지·구분(🤖 AI비서/👤 참여자)·지위·표시 색상·정렬 순서를 바꿀 수 있고, 같은 이메일을 쓰는 카드와 승인 기록이 한 번에 함께 바뀌어요. 바꾼 항목만 서버에 쓰고, 대장님 카드는 수정·삭제에서 보호했어요.',
@@ -1831,7 +1833,8 @@ var PO_NOTICES = [
     id: 'v123',
     version: '1.23',
     date: '2026-12-10 04:05',
-    registeredAt: 1796930000000,
+    registeredAt: 1796843100000,
+    ts: 1796843100000,
     title: 'HO그룹 총괄비서실 v1.23 — 로그인 화면 깜빡임 수정 · 대장 로그인 기기 목록/강제 로그아웃 · 🧮 마진계산기 시범 · 안드로이드 앱 v1.23',
     items: [
       'PC·웹 실행 때 로그인 화면이 2~3초 먼저 보이던 현상을 고쳤어요. 세션·승인 확인이 끝날 때까지 불러오는 화면을 유지하고, 비로그인·미승인이 확정된 때만 로그인/둘러보기 화면이 나와요.',
@@ -3270,7 +3273,11 @@ function allNotices(){
   var seen = {};
   rt.forEach(function(n){ seen[(n.version || '') + '|' + (n.title || '')] = true; });
   var base = PO_NOTICES.filter(function(n){ return !seen[(n.version || '') + '|' + (n.title || '')]; });
-  return rt.concat(base).map(function(n, i){ return { n: n, i: i, v: noticeVerNum(n), when: noticeWhenMs(n) }; })
+  /* v1.26: 미래 시각으로 등록된 공지(예: v1.24·v1.25 의 1796970000000·1796980000000)가
+     지금 등록한 새 공지를 아래로 밀지 않도록 정렬 시 현재 시각으로 자른다(Math.min).
+     같은 시각이면 버전 내림차순으로 최신 판이 위에 온다. */
+  var now = Date.now();
+  return rt.concat(base).map(function(n, i){ return { n: n, i: i, v: noticeVerNum(n), when: Math.min(noticeWhenMs(n), now) }; })
     .sort(function(a, b){ return (b.when - a.when) || (b.v - a.v) || (a.i - b.i); })
     .map(function(x){ return x.n; });
 }
@@ -7506,6 +7513,8 @@ function doLeave(){
         var uid = (state.selfProfile && state.selfProfile.id) || null;
         _leaving = true;
         try{ await postSystem(nm + '님이 탈퇴했습니다'); }catch(e){}
+        /* v1.26 보안 규칙: 자기 approved/$uid 삭제는 서버가 막았다(자기 삭제 후 다른 이메일 해시로 재생성하는 우회 차단).
+           실패해도 무시하고 기기 저장만 지우며, 서버 승인 기록 정리는 대장님(설정 → 기기 관리·참여인원) 권한이다. */
         try{ if(uid) await db.ref('office/approved/' + uid).remove(); }catch(e){}
         try{ var _mv = astFindMine(); if(_mv && _mv.__key && astIsMine(_mv)) await db.ref('office/assistants/' + _mv.__key).remove(); }catch(e){}
         try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_nickname'); localStorage.removeItem('po_was_approved'); }catch(e){}
