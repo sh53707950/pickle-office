@@ -1,10 +1,18 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.28 · 2026-12-10)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.29 · 2026-12-10)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
 - 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 AI비서 전용방(대장님·AI비서)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
+
+## v1.29 변경 (2026-12-10)
+
+- 🧮 **마진계산기 상단 고정 카드** — 이루비아 사용량 초과로 뮤즈가 이어받아 구현. 판매처 칩(`#mcMallNav`)과 결과 요약(`#mcSumTop` ← `mcResults()` 가 그림)을 `.mcstick` 카드로 묶어 `position:sticky; z-index:20` 으로 고정합니다. `top` 은 `mcStickTop()` 이 폰 세로모드(≤600px)에서 **탭 바 높이+18px**(탭 바 `top:6px` + 간격 12px), 그 밖에서는 `12px` 를 `--mc-top` 으로 넣고 `resize` 때도 다시 맞춥니다. 배경은 `var(--card)` 불투명이라 다크 모드에서 아래 내용이 비치지 않습니다.
+- ↔️ **판매처 6칸 한 줄 가로 스크롤** — `.mcstick .mcnav` 는 `flex-wrap:nowrap; overflow-x:auto`(스크롤바 숨김, `overscroll-behavior-x:contain`, `touch-action:pan-x pan-y`). 스크롤 위치는 캡처 단계 `scroll` 리스너로 `_mcNavScroll` 에 기억해 다시 그릴 때 복원하고, 처음에는 선택된 칩이 보이게 맞춥니다.
+- 🔢 **결과 3칸 한 줄(위탁 4칸)** — `mcSumHtml()` 이 칸 수만큼 `grid-template-columns:repeat(N,minmax(0,1fr))` 를 넣고, ≤380px 에서도 칸을 접지 않고 글자(12.5px)·여백만 줄입니다. 값은 `white-space:nowrap` + `tabular-nums` + 말줄임.
+- 🏷 버전: `PO_VERSION = '1.29'`, 캐시 `pickle-office-v129` (안드로이드 `versionCode 23` / `versionName "1.24"` 그대로 — 웹만 업데이트, APK 빌드 없음)
+- 📢 공지사항 v1.29 항목은 `PO_NOTICES` 최상단에 내장 등록(`ts`/`registeredAt` 실제 시각). RTDB `office/notice` 등록은 합동 검증 때 확인 필요.
 
 ## v1.28 변경 (2026-12-10)
 

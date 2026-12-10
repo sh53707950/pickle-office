@@ -1249,7 +1249,25 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 #view-calc .mcfoot button.pri{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));border-color:transparent;color:var(--t-fff)}
 @media (max-width:380px){
   #view-calc .mrow .in{flex-basis:82px}
-  #view-calc .mcsum{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* v1.29: 마진계산기 상단 고정 카드 — 판매처 칩 한 줄 가로 스크롤 + 결과 칸 한 줄.
+   top 은 탭 바 높이+12px 를 JS(mcStickTop)가 --mc-top 으로 넣어 주고, z-index 20 으로
+   탭 바(z-index 30) 아래에 둔다. 배경은 불투명하게 해 다크 모드에서도 아래 내용이 비치지 않는다. */
+#view-calc .mcstick{position:sticky;top:var(--mc-top,12px);z-index:20;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:8px 10px 9px;margin-top:9px;box-shadow:var(--shadow)}
+#view-calc .mcstick .mcnav{flex-wrap:nowrap;overflow-x:auto;margin:0;padding-bottom:2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#view-calc .mcstick .mcnav::-webkit-scrollbar{display:none}
+#view-calc .mcstick .mcnav button{white-space:nowrap;padding:6px 10px}
+#view-calc .mcstick .mcsum{margin-top:7px}
+#view-calc .mcsum b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#view-calc .mcsum small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){
+  /* 폰에서는 결과 3칸(위탁 4칸)도 한 줄 유지 — 칸을 접지 않고 글자·여백만 줄인다 */
+  #view-calc .mcsum{gap:4px}
+  #view-calc .mcsum>div{padding:6px 6px;border-radius:11px}
+  #view-calc .mcsum small{font-size:9.5px}
+  #view-calc .mcsum b{font-size:12.5px}
 }
 /* ============================================================
    v1.24 (2026-12-10) · 브리핑 카드 잘림 해소 · 말풍선(카드) 폭 기준 레이아웃 · 미세먼지
@@ -1770,9 +1788,26 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.28';   /* v1.28 — 비서 닉네임 변경·말풍선 sid 연결 · 탭 이름 「마진계산기」 · 원가정보 모든 쇼핑몰 공통 · 천단위 콤마 · 버전 표기 자동 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.29';   /* v1.29 — 마진계산기 상단 고정 카드(판매처 칩 한 줄 가로 스크롤·결과 3칸 한 줄, 위탁 4칸) (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v129',
+    version: '1.29',
+    date: '2026-12-10 17:10',
+    registeredAt: 1796890230802,
+    ts: 1796890230802,          /* 실제 등록 시각(2026-12-10 17:10 KST) — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.29 — 마진계산기 상단 고정 카드 · 판매처 칩 한 줄 가로 스크롤 · 결과 3칸 한 줄 (웹만 업데이트)',
+    items: [
+      '마진계산기에서 판매처 칩과 결과 요약(판매가·순이익·실질 마진율)이 상단 고정 카드로 묶여, 아래 입력칸을 스크롤해도 계속 보여요. 입력값을 고치면 고정 카드 숫자가 바로 바뀌어요.',
+      '판매처 6칸은 한 줄로 놓고 옆으로 밀어(가로 스크롤) 고를 수 있어요. 쇼핑몰을 바꿔도 밀어 둔 위치가 그대로 유지되고, 칩을 미는 동작이 탭 전환으로 이어지지 않아요.',
+      '폰 좁은 화면(380px 이하)에서도 결과 3칸이 두 줄로 접히지 않고 한 줄로 보여요. 위탁은 위탁판매사 지급액까지 4칸 한 줄이에요.',
+      '고정 카드는 상단 탭 바 아래에 붙고 배경이 불투명해, 다크 모드에서도 아래 내용이 비치지 않아요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요. 다음 앱 빌드는 대장님 지시 때 해요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 다음 앱 빌드는 대장님 지시 때'
+  },
   {
     id: 'v128',
     version: '1.28',
@@ -8929,7 +8964,7 @@ function mcDiffRow(diff){
   return mcValRow('목표 대비', diff == null ? '-' : ((diff >= 0 ? '+' : '') + (diff * 100).toFixed(2) + '%p'), diff == null ? '' : (diff >= 0 ? 'pos' : 'neg'));
 }
 function mcResults(){
-  var main = document.getElementById('mcResMain'), myBox = document.getElementById('mcResMy');
+  var main = document.getElementById('mcResMain'), myBox = document.getElementById('mcResMy'), sumTop = document.getElementById('mcSumTop'); /* v1.29: 결과 요약은 상단 고정 카드에 그린다 */
   if(!main && !myBox) return;
   var mall = MC_CFG[mcMall], st = mcSt, cat = mcCat;
   var h = '', sum = [], err = '', info = '', mh = '';
@@ -8976,7 +9011,7 @@ function mcResults(){
       mh += mcDiffRow(tc.diff);
       mh += mcValRow('판정', tc.verdict);
     }
-    if(main) main.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    if(sumTop) sumTop.innerHTML = mcSumHtml(sum); if(main) main.innerHTML = '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
     if(myBox) myBox.innerHTML = mcMyHtml(mh);
     return;
   }
@@ -9011,7 +9046,7 @@ function mcResults(){
       mh += mcDiffRow(C.diff);
       mh += mcValRow('판정', C.verdict);
     }
-    if(main) main.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    if(sumTop) sumTop.innerHTML = mcSumHtml(sum); if(main) main.innerHTML = '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
     if(myBox) myBox.innerHTML = mcMyHtml(mh);
     return;
   }
@@ -9056,13 +9091,15 @@ function mcResults(){
     mh += mcDiffRow(C2.diff);
     mh += mcValRow('판정', C2.verdict);
   }
-  if(main) main.innerHTML = mcSumHtml(sum) + '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+  if(sumTop) sumTop.innerHTML = mcSumHtml(sum); if(main) main.innerHTML = '<div class="mcsec"><div class="h">① 계산 결과 (권장 판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
   if(myBox) myBox.innerHTML = mcMyHtml(mh);
 }
 function mcSumHtml(items){
   if(!items || !items.length) return '<div class="mcsum"><div><small>판매가</small><b>-</b></div><div><small>순이익</small><b>-</b></div><div><small>마진율</small><b>-</b></div></div>';
-  var h = '<div class="mcsum">';
-  items.slice(0, 4).forEach(function(it){
+  var list = items.slice(0, 4);
+  /* v1.29: 칸 수만큼 한 줄로 나눈다(보통 3칸, 위탁은 지급액까지 4칸) */
+  var h = '<div class="mcsum" style="grid-template-columns:repeat(' + list.length + ',minmax(0,1fr))">';
+  list.forEach(function(it){
     h += '<div><small>' + mcEsc(it[0]) + '</small><b class="' + (it[2] || '') + '">' + mcEsc(it[1]) + '</b></div>';
   });
   return h + '</div>';
@@ -9193,7 +9230,11 @@ function mcRender(){
   MC_CATS.forEach(function(c){
     h += '<button type="button" data-cat="' + c.id + '" class="' + (mcCat === c.id ? 'on' : '') + '">' + (c.id === 'consign' ? '📦' : '🛒') + ' ' + mcEsc(c.name) + '</button>';
   });
-  h += '</div><div class="mcnav" style="margin-top:6px">';
+  h += '</div>';
+  h += '<div class="mchint">' + mcEsc(mall.name) + ' · ' + (mcCat === 'consign' ? '위탁' : '사입') + ' · 요율 기준일 ' + mcEsc((mall.official && mall.official.asOf) || (mall.rocket && mall.rocket.asOf) || '-') + '</div>';
+  h += '</div>';
+  /* v1.29: 상단 고정 카드 — 판매처 칩 한 줄(가로 스크롤)과 결과 요약을 스크롤해도 보이게 고정 */
+  h += '<div class="mcstick"><div class="mcnav" id="mcMallNav">';
   MC_MALL_ORDER.forEach(function(id){
     var m = MC_CFG[id]; if(!m) return;
     var ok = m.categories.indexOf(mcCat) !== -1;
@@ -9201,9 +9242,7 @@ function mcRender(){
       + ' class="' + (mcMall === id ? 'on' : '') + '" style="' + (ok ? '' : 'opacity:.45;cursor:default') + '">'
       + '<span class="badge" style="background:' + mcEsc(m.color) + '">' + mcEsc(m.badge) + '</span>' + mcEsc(m.name) + '</button>';
   });
-  h += '</div>';
-  h += '<div class="mchint">' + mcEsc(mall.name) + ' · ' + (mcCat === 'consign' ? '위탁' : '사입') + ' · 요율 기준일 ' + mcEsc((mall.official && mall.official.asOf) || (mall.rocket && mall.rocket.asOf) || '-') + '</div>';
-  h += '</div>';
+  h += '</div><div id="mcSumTop"></div></div>';
   h += mcInputsHtml();
   h += '<div id="mcResMain"></div>';
   h += mcMyPriceHtml();
@@ -9215,12 +9254,32 @@ function mcRender(){
   h += '</div>';
   h += '<div class="mchint">계산 결과는 참고용이에요. 수수료율·정산 방식은 쇼핑몰 정책에 따라 바뀌므로 중요한 결정 전에는 판매자센터 정산 내역과 세무 전문가에게 확인하세요. 입력값(원가·마진율)은 이 기기 localStorage에만 저장되고 office 서버로는 전송되지 않아요.</div>';
   wrap.innerHTML = h;
+  mcStickTop();
+  /* v1.29: 판매처 칩 가로 스크롤 위치 복원 — 저장값이 없으면 선택된 칩이 보이게 맞춘다 */
+  var nav = document.getElementById('mcMallNav');
+  if(nav){
+    if(typeof _mcNavScroll === 'number') nav.scrollLeft = _mcNavScroll;
+    else { var on = nav.querySelector('button.on'); if(on) nav.scrollLeft = Math.max(0, on.offsetLeft - 8); }
+  }
   mcResults();
 }
+/* v1.29: 고정 카드 top — 폰 세로모드에서는 상단 탭 바 높이+12px, 그 밖에서는 12px */
+var _mcNavScroll = null;
+function mcStickTop(){
+  var wrap = document.getElementById('mcWrap'); if(!wrap) return;
+  var tabs = document.querySelector('.tabs');
+  var portrait = window.innerWidth <= 600 && window.innerHeight >= window.innerWidth;
+  wrap.style.setProperty('--mc-top', (portrait && tabs) ? (tabs.offsetHeight + 18) + 'px' : '12px');
+}
+window.addEventListener('resize', mcStickTop);
 window.mcRender = mcRender;
 function mcBind(){
   var wrap = document.getElementById('mcWrap'); if(!wrap || wrap._mcBound) return;
   wrap._mcBound = true;
+  /* v1.29: 판매처 칩 스크롤 위치를 기억해 다시 그릴 때 복원한다(scroll 이벤트는 버블링되지 않아 캡처로 받는다) */
+  wrap.addEventListener('scroll', function(e){
+    if(e.target && e.target.id === 'mcMallNav') _mcNavScroll = e.target.scrollLeft;
+  }, true);
   wrap.addEventListener('input', function(e){
     var t = e.target; if(!t || !t.getAttribute) return;
     var k = t.getAttribute('data-k'); if(!k) return;
