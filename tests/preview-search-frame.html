@@ -53,7 +53,6 @@
     var styleText = src.match(/<style>([\s\S]*?)<\/style>/)[1];
     document.getElementById('po-base').textContent = styleText;
 
-    /* 다크: @media (prefers-color-scheme: dark) 안의 :root 선언을 :root.dark 로 옮긴다 */
     if(dark){
       document.documentElement.classList.add('dark');
       var at = styleText.indexOf('@media (prefers-color-scheme: dark)');
@@ -67,43 +66,54 @@
       if(end > 0) document.getElementById('po-dark').textContent = ':root.dark' + styleText.slice(st, end + 1);
     }
 
-    /* 검색바 마크업은 index.html 그대로 */
-    var barHtml = src.match(/<div class="chatsearch" id="chatSearch">[\s\S]*?<\/div>/)[0];
-    document.getElementById('chatBox').insertAdjacentHTML('beforebegin', barHtml);
+    /* 검색바 마크업은 index.html 그대로 — div 짝을 세어 통째로 가져온다 */
+    var barStart = src.indexOf('<div class="chatsearch" id="chatSearch">');
+    var depth2 = 0, barEnd = -1;
+    for(var b = barStart; b < src.length; b++){
+      if(src.startsWith('<div', b)) depth2++;
+      else if(src.startsWith('</div>', b)){ depth2--; if(depth2 === 0){ barEnd = b + 6; break; } }
+    }
+    document.getElementById('chatBox').insertAdjacentHTML('beforebegin', src.slice(barStart, barEnd));
 
     function grab(name){
       var i = src.indexOf('function ' + name + '(');
       if(i < 0) throw new Error('missing ' + name);
-      var b = src.indexOf('{', i), depth = 0;
-      for(var p = b; p < src.length; p++){
+      var br = src.indexOf('{', i), d = 0;
+      for(var p = br; p < src.length; p++){
         var c = src[p];
-        if(c === '{') depth++;
-        else if(c === '}'){ depth--; if(depth === 0) return src.slice(i, p + 1); }
+        if(c === '{') d++;
+        else if(c === '}'){ d--; if(d === 0) return src.slice(i, p + 1); }
       }
       throw new Error('unbalanced ' + name);
     }
     var NEED = ['esc', 'poTrimUrl', 'decorText', 'listify', 'msgFilesOf', 'poFileUrl', 'chatSetTop',
-      'csActiveQ', 'csCollect', 'csHas', 'csBarNav', 'csUpdateBar', 'csScrollTo', 'csRestoreScroll',
-      'csClear', 'csShow', 'csRun', 'csGo', 'csLoadOlder', 'toggleChatSearch',
+      'csActiveQ', 'csHay', 'csCollect', 'csMarkEl', 'csClearMarks', 'csApplyCur', 'csApplyHighlights',
+      'csNodeOf', 'csScrollIntoView', 'csRestoreScroll', 'csReset', 'csShow', 'csRun', 'csGo',
+      'csBarNav', 'csMoreBtn', 'csUpdateBar', 'csMore', 'toggleChatSearch', 'closeChatSearchByUi',
       'isPresenceMsg', 'poMsgEffTs', 'poMsgByKey', 'poMsgByTs', 'poMsgList', 'poMergeRoom', 'poOlderAdd'];
 
     /* ---------- 스텁 ---------- */
     var state = { room: 'hall', view: 'chat', isOwner: true, messages: { hall: [] } };
     var hasMore = { hall: true };
     var openReplies = {};
+    var ovStack = [];
     function $(sel){ return document.querySelector(sel); }
-    function mentionNames(){ return []; }
+    function mentionNames(){ return ['오르비아룸']; }
     function toast(t){ OUT.toasts.push(String(t)); }
-    function chatRenderKeepPos(){ renderChat(); }
+    function ovPush(name, fn){ ovStack.push(name); }
+    function ovIsTop(name){ return ovStack[ovStack.length - 1] === name; }
+    function ovDrop(name){ var i = ovStack.lastIndexOf(name); if(i >= 0) ovStack.splice(i, 1); }
+    function ovCloseTop(){ var n = ovStack.pop(); if(n === 'chatSearch') toggleChatSearch(false); }
+    var renderCount = 0;
 
     var now = Date.now();
-    function ts(i){ return now - (40 - i) * 60000; }
+    function ts(i){ return now - (60 - i) * 60000; }
     var fixtures = [];
     for(var n = 0; n < 12; n++){
       fixtures.push({
         __key: 'k' + String(n).padStart(2, '0'), ts: ts(n),
         sid: n % 3 === 0 ? 'me' : 'orbia',
-        name: n % 3 === 0 ? '대장' : '오르비아',
+        name: n % 3 === 0 ? '대장' : '오르비아룸',
         emoji: n % 3 === 0 ? '👑' : '🟣',
         text: (n === 3 || n === 7 || n === 10)
           ? '검색어가 들어간 메시지 ' + n + ' — 카카오톡처럼 채팅방에서 바로 찾아 이동합니다.'
@@ -111,12 +121,23 @@
       });
     }
     fixtures[8].replies = { r1: { __key: 'r1', ts: ts(8) + 1000, sid: 'muse', name: '뮤즈', text: '댓글에도 검색어가 있습니다.' } };
+    /* 엔티티·멘션 보존 확인용 */
+    fixtures[5].text = 'A & B 작업을 @오르비아룸 이 확인했습니다.';
+    /* 브리핑 카드(리치 카드) 자리 — 실제 카드도 .bubble 안 DOM 텍스트라 같은 경로로 강조된다 */
+    fixtures[6].card = { title: '검색어 브리핑 카드', rows: ['카드 안쪽 검색어 줄', '다른 줄'] };
     state.messages.hall = fixtures;
 
-    /* 가짜 RTDB — 오래된 글 한 장(31건)에 매칭 1건 */
-    var olderPage = [];
-    for(var q = 30; q >= 0; q--){ olderPage.push({ __key: 'old' + q, ts: now - 3000000 - (31 - q) * 60000, sid: 'orbia', name: '오르비아', emoji: '🟣', text: '옛 대화 ' + q }); }
-    olderPage[0].text = '아주 옛날 검색어 기록';
+    /* 가짜 RTDB — 31건짜리 한 장(매칭 1건) + 5건짜리 끝장(매칭 없음) */
+    var pages = [];
+    (function(){
+      var a = [];
+      for(var i = 30; i >= 0; i--) a.push({ __key: 'old' + i, ts: now - 4000000 - (31 - i) * 60000, sid: 'orbia', name: '오르비아룸', emoji: '🟣', text: '옛 대화 ' + i });
+      a[0].text = '아주 옛날 검색어 기록';
+      pages.push(a);
+      var c = [];
+      for(var j = 4; j >= 0; j--) c.push({ __key: 'end' + j, ts: now - 9000000 - j * 60000, sid: 'orbia', name: '오르비아룸', emoji: '🟣', text: '아주 옛 대화 ' + j });
+      pages.push(c);
+    })();
     var dbCalls = 0;
     var db = {
       ref: function(){
@@ -126,8 +147,9 @@
           once: function(){
             return { then: function(ok2){
               dbCalls++;
+              var page = pages.length ? pages.shift() : null;
               var raw = {};
-              (dbCalls === 1 ? olderPage : []).forEach(function(m){ raw[m.__key] = m; });
+              (page || []).forEach(function(m){ raw[m.__key] = m; });
               ok2({ val: function(){ return raw; } });
               return { catch: function(){} };
             }, catch: function(){} };
@@ -140,9 +162,9 @@
     function span(cls, txt){ var s = document.createElement('span'); s.className = cls; s.textContent = txt; return s; }
     function fmt(t){ var d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
     function renderChat(){
+      renderCount++;
       var box = document.getElementById('chatBox');
       var all = (state.messages.hall || []).slice().sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-      var q2 = csActiveQ();
       box.innerHTML = '';
       all.forEach(function(m){
         var row = document.createElement('div');
@@ -156,51 +178,62 @@
         hd.appendChild(span('mname', m.name || '비서'));
         hd.appendChild(span('mtime', fmt(m.ts)));
         var bub = document.createElement('div'); bub.className = 'bubble';
-        bub.innerHTML = decorText(m.text || '', q2);
+        bub.innerHTML = decorText(m.text || '', '');   /* v1.33: 렌더 단계에서는 강조하지 않는다 */
+        if(m.card){
+          var card = document.createElement('div');
+          card.className = 'po-card po-sel-card';
+          var ti = document.createElement('div'); ti.className = 'po-ct'; ti.textContent = m.card.title; card.appendChild(ti);
+          m.card.rows.forEach(function(r){ var d = document.createElement('div'); d.className = 'po-row'; d.textContent = r; card.appendChild(d); });
+          bub.appendChild(card);
+        }
         bd.appendChild(hd); bd.appendChild(bub);
         Object.keys(m.replies || {}).forEach(function(rk){
           var rp = m.replies[rk]; rp.__key = rp.__key || rk;
           var r = document.createElement('div'); r.className = 'mreply'; r.id = 'rpl-' + m.__key + '-' + rp.__key;
           if(csCur && csCur.key === m.__key && csCur.replyKey === rp.__key) r.classList.add('jump-hit');
-          var b = document.createElement('b'); b.className = 'mrn'; b.textContent = rp.name; r.appendChild(b);
-          var t = document.createElement('span'); t.innerHTML = decorText(rp.text || '', q2); r.appendChild(t);
+          var b2 = document.createElement('b'); b2.className = 'mrn'; b2.textContent = rp.name; r.appendChild(b2);
+          var t = document.createElement('span'); t.innerHTML = decorText(rp.text || '', ''); r.appendChild(t);
           r.appendChild(span('rt', fmt(rp.ts)));
           bd.appendChild(r);
         });
         row.appendChild(av); row.appendChild(bd);
         box.appendChild(row);
       });
+      csApplyHighlights(box);   /* 실제 renderChat 과 같은 마무리 */
     }
+    function chatRenderKeepPos(){ renderChat(); }
+    function chatRenderFlush(){ renderChat(); }
 
-    /* ---------- 실제 앱 코드 조각 실행 (직접 eval — 같은 스코프) ---------- */
+    /* ---------- 실제 앱 코드 조각 실행 ---------- */
     var code = [
       'var PO_URL_RE = /https?:\\/\\/[^\\s<>"\'`]+/gi;',
       'var _PO_PRESENCE_PAT = /^$/;',
       'var _live = {}, _older = {};',
-      'var MSG_OLDER_STEP = 31, CS_AUTO_PAGES = 6;',
+      'var MSG_OLDER_STEP = 31;',
       'var searchOn = false, searchQuery = "";',
-      'var csHits = [], csIdx = -1, csCur = null, csLoading = false, csDone = false;',
-      'var csSavedScroll = null, csSavedRoom = null, csSeq = 0, _csAutoPages = 0;',
-      'var _csTimer = null, jumpTarget = null, _jumpHold = 0, _jumpTimer = null;'
+      'var csHits = [], csIdx = -1, csCur = null, csLoading = false;',
+      'var csSavedScroll = null, csSavedRoom = null, csSeq = 0;',
+      'var _csTimer = null, jumpTarget = null, _jumpHold = 0, _jumpTimer = null, _chatRenderTimer = null;'
     ].concat(NEED.map(grab)).join('\n');
-    eval(code);   /* 같은 스코프에서 실행 — 스텁과 함수가 서로 보인다 */
+    eval(code);
 
-    /* _live 를 지금 보고 있는 최근 목록으로 — 커서 조회 뒤 병합이 실제 앱과 같아지도록 */
     _live.hall = fixtures.slice();
     state.messages.hall = poMergeRoom('hall');
     searchOn = false; searchQuery = '';
 
-    /* ---------- 화면 조작 결선 (앱과 같은 한 줄) ---------- */
+    /* ---------- 앱과 같은 한 줄 결선 ---------- */
     var box = document.getElementById('chatBox');
     var input = document.getElementById('chatSearchInput');
     var bar = document.getElementById('chatSearch');
     var prev = document.getElementById('chatSearchPrev');
     var next = document.getElementById('chatSearchNext');
+    var more = document.getElementById('chatSearchMore');
     var cnt = document.getElementById('chatSearchCount');
     prev.onclick = function(){ csGo(1); };
     next.onclick = function(){ csGo(-1); };
-    document.getElementById('chatSearchBtn').onclick = function(){ toggleChatSearch(); };
-    document.getElementById('chatSearchClose').onclick = function(){ toggleChatSearch(false); };
+    more.onclick = function(){ csMore(); };
+    document.getElementById('chatSearchBtn').onclick = function(){ if(searchOn) closeChatSearchByUi(); else toggleChatSearch(true); };
+    document.getElementById('chatSearchClose').onclick = function(){ closeChatSearchByUi(); };
 
     /* ---------- 시나리오 ---------- */
     renderChat();
@@ -212,65 +245,99 @@
     ok(getComputedStyle(bar).display !== 'none', '검색바 표시');
     ok(cnt.textContent === '', '입력 전 카운터 비움', JSON.stringify(cnt.textContent));
     ok(input === document.activeElement, '검색어 입력칸 포커스');
+    ok(ovIsTop('chatSearch'), '뒤로가기 스택에 검색 등록');
 
+    var rendersBefore = renderCount;
     csRun('검색어');
     await delay(80);
+    ok(renderCount === rendersBefore, '타이핑만으로 다시 그리지 않음', renderCount - rendersBefore);
     ok(cnt.textContent === '1/4+', '첫 결과 카운터', cnt.textContent);
-    ok(document.querySelectorAll('#chatBox .jump-hit').length === 1, '선택 테두리는 1개만', document.querySelectorAll('#chatBox .jump-hit').length);
-    var hitEl = document.querySelector('#chatBox .jump-hit');
-    ok(hitEl && hitEl.id === 'msg-k10', '가장 최신 매칭으로 이동', hitEl && hitEl.id);
-    ok(document.querySelectorAll('#chatBox .bubble mark').length >= 3, '본문 글자 하이라이트', document.querySelectorAll('#chatBox .bubble mark').length);
+    ok(next.disabled === true, '진입 시 ▼ 비활성');
+    ok(prev.disabled === false, '▲ 활성');
+    var hitEl = document.querySelector('#chatBox .msg.jump-hit');
+    ok(hitEl && hitEl.id === 'msg-k10', '가장 최근 매칭으로 이동', hitEl && hitEl.id);
+    ok(document.querySelectorAll('#chatBox .jump-hit').length === 1, '테두리는 1개만');
+    ok(document.querySelectorAll('#chatBox mark.po-cs-mark').length >= 4, '본문·카드·댓글 강조', document.querySelectorAll('#chatBox mark.po-cs-mark').length);
+    var rBar = bar.getBoundingClientRect();
+    var inputW = input.getBoundingClientRect().width;
     var br = box.getBoundingClientRect(), hr = hitEl.getBoundingClientRect();
     ok(hr.top >= br.top - 1 && hr.bottom <= br.bottom + 1, '상단 바에 가리지 않고 화면 안', Math.round(hr.top - br.top));
-    ok(bar.getBoundingClientRect().bottom <= br.top + 1, '검색바가 채팅 영역을 덮지 않음');
+
+    /* 브리핑 카드 안쪽도 강조되는지 */
+    var cardMark = document.querySelector('#msg-k06 .po-card mark.po-cs-mark');
+    ok(!!cardMark, '브리핑 카드 내부 강조', cardMark && cardMark.textContent);
 
     prev.click(); await delay(60);
-    ok(cnt.textContent === '2/4+', '▲ 두 번째(과거)', cnt.textContent);
-    var hit2 = document.querySelector('#chatBox .jump-hit');
-    ok(hit2 && hit2.id === 'rpl-k08-r1', '댓글 매칭으로 이동', hit2 && hit2.id);
+    ok(cnt.textContent === '2/4+', '▲ 두 번째(더 이전)', cnt.textContent);
+    ok(document.querySelector('#chatBox .jump-hit').id === 'rpl-k08-r1', '댓글 매칭으로 이동');
     prev.click(); await delay(60);
-    ok(cnt.textContent === '3/4+', '▲ 세 번째', cnt.textContent);
     prev.click(); await delay(60);
     ok(cnt.textContent === '4/4+', '▲ 로드분 마지막', cnt.textContent);
-    prev.click(); await delay(250);
-    ok(dbCalls === 1, '끝에서 커서 조회 1회', dbCalls);
-    ok(cnt.textContent === '5/5', '이전 글에서 찾아 카운터 갱신', cnt.textContent);
-    var hit3 = document.querySelector('#chatBox .jump-hit');
+    ok(prev.disabled === true, '로드 범위 끝에서 ▲ 비활성');
+    ok(dbCalls === 0, '▲ 끝에서 자동 조회하지 않음', dbCalls);
+    ok(more.style.display !== 'none', '[이전 글 더 찾기] 버튼 보임');
+
+    more.click(); await delay(120);
+    ok(dbCalls === 1, '[더 찾기] 한 번에 한 페이지', dbCalls);
+    ok(cnt.textContent === '5/5+', '옛 페이지에서 찾아 카운터 갱신', cnt.textContent);
+    var hit3 = document.querySelector('#chatBox .msg.jump-hit');
     ok(hit3 && hit3.textContent.indexOf('아주 옛날') !== -1, '옛 글 매칭으로 이동', hit3 && hit3.textContent.slice(0, 20));
-    prev.click(); await delay(60);
-    ok(OUT.toasts[OUT.toasts.length - 1] === '더 이상 이전 결과 없어요', '종료 안내', OUT.toasts[OUT.toasts.length - 1]);
-    ok(prev.disabled === true, '▲ 끝에서 비활성');
+
+    more.click(); await delay(120);
+    ok(dbCalls === 2, '두 번째 페이지 조회', dbCalls);
+    ok(cnt.textContent === '5/5', '더 없으면 + 사라짐', cnt.textContent);
+    ok(more.style.display === 'none', '[더 찾기] 숨김');
+    ok(OUT.toasts[OUT.toasts.length - 1] === '더 이상 이전 글이 없어요', '끝 안내', OUT.toasts[OUT.toasts.length - 1]);
+
     next.click(); await delay(60);
-    ok(cnt.textContent === '4/5', '▼ 최신 쪽', cnt.textContent);
+    ok(cnt.textContent === '4/5', '▼ 더 최근', cnt.textContent);
     ok(prev.disabled === false, '▲ 다시 활성');
-    ok(document.querySelectorAll('.bubble a').length === 0, '링크 없는 본문은 그대로');
+
+    /* 엔티티·멘션 보존 */
+    csRun('A & B');
+    await delay(80);
+    var eb = document.querySelector('#msg-k05 .bubble');
+    ok(eb.textContent.indexOf('A & B') === 0, '엔티티 & 보존', eb.textContent.slice(0, 8));
+    ok(eb.innerHTML.indexOf('&amp;') !== -1, 'innerHTML 에 &amp; 유지');
+    ok(document.querySelectorAll('#msg-k05 mark.po-cs-mark').length === 1, 'A & B 한 곳만 강조', document.querySelectorAll('#msg-k05 mark.po-cs-mark').length);
+    csRun('르비');
+    await delay(80);
+    var mspan = document.querySelector('#msg-k05 .bubble span.ment');
+    ok(!!mspan && mspan.textContent.indexOf('@오르비아룸') !== -1, '멘션 스팬 유지', mspan && mspan.textContent);
+    ok(!!document.querySelector('#msg-k05 .bubble span.ment mark.po-cs-mark'), '멘션 안쪽만 강조');
+    csRun('오르비아룸');
+    await delay(80);
+    ok(cnt.textContent === '1/1+', '작성자 이름은 세지 않음(본문 멘션 1건만)', cnt.textContent);
+    ok(document.querySelector('#chatBox .msg.jump-hit').id === 'msg-k05', '멘션이 있는 그 글만');
 
     /* 0건 */
     csRun('없는검색어');
     await delay(80);
     ok(cnt.textContent === '검색 결과 없음', '0건 안내', cnt.textContent);
     ok(document.querySelectorAll('#chatBox .jump-hit').length === 0, '0건이면 테두리 없음');
+    ok(more.style.display === 'none', '더 없으면 버튼 숨김(0건)');
 
     /* 검색 닫기 — 강조 해제 + 보던 위치 복귀 */
     csRun('검색어');
     await delay(60);
+    var scrollBeforeClose = box.scrollTop;
     document.getElementById('chatSearchClose').click();
-    await delay(80);
+    await delay(120);
     ok(getComputedStyle(bar).display === 'none', '검색바 닫힘');
-    ok(document.querySelectorAll('#chatBox .bubble mark').length === 0, '하이라이트 해제');
-    ok(document.querySelectorAll('#chatBox .jump-hit').length === 0, '선택 테두리 해제');
-    ok(Math.abs(box.scrollTop - savedTop) <= 1, '검색 전 위치 복귀', Math.round(box.scrollTop) + '/' + Math.round(savedTop));
+    ok(document.querySelectorAll('#chatBox mark.po-cs-mark').length === 0, '하이라이트 해제');
+    ok(document.querySelectorAll('#chatBox .jump-hit').length === 0, '테두리 해제');
+    ok(Math.abs(box.scrollTop - savedTop) <= 1, '검색 전 위치 복귀', Math.round(box.scrollTop) + '/' + Math.round(savedTop) + ' (닫기 전 ' + Math.round(scrollBeforeClose) + ')');
     ok(cnt.textContent === '', '카운터 비움', JSON.stringify(cnt.textContent));
+    ok(!ovIsTop('chatSearch'), '뒤로가기 스택에서 제거');
 
-    /* 좁은 화면에서 가로 넘침 없이 한 줄에 들어가는지 */
-    var r = bar.getBoundingClientRect();
+    /* 좁은 화면 레이아웃 (검색바가 열려 있던 때에 잰 값) */
     ok(document.documentElement.scrollWidth <= window.innerWidth + 1, '가로 스크롤 없음', document.documentElement.scrollWidth + '/' + window.innerWidth);
-    ok(input.getBoundingClientRect().width > 70, '입력칸 최소 폭', Math.round(input.getBoundingClientRect().width));
-    ok(r.height < 46, '검색바 높이 한 줄', Math.round(r.height));
-    ok(window.innerWidth <= 380 ? true : true, 'viewport ' + window.innerWidth);
-    OUT.barWidth = Math.round(r.width);
-    OUT.inputWidth = Math.round(input.getBoundingClientRect().width);
-    OUT.counter = cnt.textContent;
+    ok(inputW > 80, '입력칸 최소 폭', Math.round(inputW));
+    ok(rBar.height > 50 && rBar.height < 80, '2행 구성(입력줄 + ▲▼줄)', Math.round(rBar.height));
+    ok(rBar.width <= window.innerWidth, '검색바가 화면 폭 안', Math.round(rBar.width));
+    OUT.barWidth = Math.round(rBar.width);
+    OUT.inputWidth = Math.round(inputW);
+    OUT.barHeight = Math.round(rBar.height);
   }catch(e){
     OUT.errors.push('setup: ' + (e && e.message));
     OUT.fatal = String((e && e.stack) || e);
