@@ -1808,9 +1808,27 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.31';   /* v1.31 — 첫 화면 최근 30건 · 커서 기반 이전 대화 더보기 경량화 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.32';   /* v1.32 — 체크리스트 오탐 수정(완료 보고·일반 의문문 제외) (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v132',
+    version: '1.32',
+    date: '2026-12-14 05:52',
+    registeredAt: 1797196900000,
+    ts: 1797196900000,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.32 — 체크리스트 오탐 수정 (완료 보고·일반 의문문에는 뜨지 않게) (웹만 업데이트)',
+    items: [
+      '말풍선의 「항목을 골라 보낼 수 있어요」 체크리스트가 이제 정말 골라 달라고 하는 글에만 보여요. 목록 바로 앞이나 뒤에 「골라 주세요 · 정해 주세요 · 어떤 것으로 할까요 · 결정 필요」 같은 요청이 있을 때만 항목으로 보여 드립니다.',
+      '완료 보고·배포 완료·업데이트 안내 글의 번호 목록에는 체크리스트가 붙지 않아요. 본문에 규칙 설명으로 「진행 여부」 같은 문구가 들어 있어도 걸리지 않습니다.',
+      '「되나요? · 인가요? · 일까요?」 같은 예/아니오 질문에는 체크리스트가 붙지 않아요.',
+      '한 글에 목록이 여러 개면, 요청이 붙은 목록만 항목으로 보여요. 글 안에 인용으로 적은 규칙 설명은 판정에서 빼요.',
+      '기본은 전부 미체크 상태이고, 보내려는 항목만 체크해 보낼 수 있어요. 이미 보낸 글에는 다시 뜨지 않습니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v131',
     version: '1.31',
@@ -2215,6 +2233,13 @@ var PO_NOTICES = [
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
 /* v1.31: 버전별 변경 요약 — 공지 카드와 별개로 화면에서 참고하는 짧은 목록 */
 var PO_VER_NOTES = [
+  { version: '1.32', date: '2026-12-14', notes: [
+    '체크리스트는 목록 앞·뒤의 실제 선택 요청이 있을 때만 표시',
+    '완료·배포·안내 보고 글의 번호 목록 오탐 제거',
+    '되나요?·인가요?·일까요? 일반 의문문 제외 · 인용 규칙 설명은 판정에서 제외',
+    '한 글에 목록이 여러 개면 요청이 붙은 목록만 사용',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] },
   { version: '1.31', date: '2026-12-14', notes: [
     '첫 화면 최근 30건 고정 · 현재 방만 즉시 구독',
     '커서 기반 이전 대화 더보기(30건씩) · 경계 글 중복 없음 · 보던 위치 유지',
@@ -5645,8 +5670,69 @@ function replyQuoteCard(m){
       번호/원문자 목록을 항목으로 쓴다.
    v1.31 (2026-12-14, 대장 지시 -P8l4i7upvNf7Jibarz7): 단순 보고·완료·착수·설계·검수 의견 글에는
       번호 목록이 있어도 체크리스트를 붙이지 않는다. 문맥 없이 "1. … 2. …"만 있다고 띄우던 예외도 없앴다.
+   v1.32 (2026-12-14, 뮤즈 검수 -P8l8OTWHatruXurKebg): 완료 보고 본문의 규칙 설명("... '진행 여부' 질문 또는 ...")이
+      맥락 판정에 걸려 1~9번 구현 목록에 체크리스트가 다시 붙던 오탐을 막는다.
+      ① '진행 여부'라는 명사만으로는 걸리지 않게, 결정·선택을 실제로 요청하는 표현만 인정한다.
+      ② 되나요?·인가요?·일까요? 같은 일반 의문문은 맥락에서 뺀다.
+      ③ 요청 표현은 '목록 바로 앞 도입 문장'에서만 본다. 보고·완료·검수 글의 번호 목록은
+         도입에 요청이 없는 설명·결과 목록이라 자연히 제외된다.
+      ④ 따옴표·백틱·괄호로 인용한 규칙 설명 문구는 맥락 판정에서 뺀다.
+      (첫 줄이 완료·배포·업데이트 안내인 글은 도입이 애매해도 시작 목록을 항목화하지 않는다.
+       명시적 m.choices/m.checklist 와 [ ] 체크박스는 모든 경우에 그대로 인정한다.)
    체크 상태의 기본값은 항상 전부 미체크며, 보내려는 항목만 체크할 수 있다. */
-var PO_SEL_CTX = /(진행\s*여부|진행할까요|진행\s*할까|진행하시겠|진행할지|선택해\s*주|선택하세요|골라\s*주|골라보세요|고르세요|고르십시오|결정해\s*주|정해\s*주|승인해\s*주|승인\s*부탁|어느\s*(?:것|쪽|안|걸로)|몇\s*번(?:으로)?\s*(?:할까|고를|고르|선택|정할)|어떤\s*(?:것|쪽|안)으로|(?:할까요|하실래요|하시겠어요|되나요|인가요|일까요)\s*[?？])/;
+var PO_SEL_CTX = /(?:진행\s*(?:할까요|할까|할지|하시겠|하실래요|여부를\s*(?:알려|선택|골라|정해|회신))|선택해\s*주|선택\s*부탁|골라\s*주|고르세요|고르십시오|결정해\s*주|정해\s*주|승인해\s*주|승인\s*부탁|확정\s*부탁|(?:결정|선택|확정|승인|진행)\s*(?:필요|부탁)|(?:어느|어떤|무엇|뭐|몇\s*번)\s*(?:것|쪽|안|걸|번|방식|방향)?\s*(?:으로|로)?\s*(?:할까|할지|할래요|하시겠|좋을|좋겠|고를|고르|선택|정할)|어떻게\s*(?:할까|할지|하시겠|진행))/;
+/* v1.32: 「완료 보고·배포 완료·업데이트 안내」 첫 줄 — 시작 번호 목록은 설명·결과 목록으로 본다. */
+var PO_REPORT_HEAD = /(완료|배포|업데이트\s*안내|반영\s*완료|검수\s*완료)/;
+function poReportLike(m){
+  var head = String((m && m.text) || '').split('\n')[0] || '';
+  if(head.length > 160) head = head.slice(0, 160);
+  return PO_REPORT_HEAD.test(head);
+}
+/* v1.32: 따옴표·백틱·괄호 안의 인용·규칙 설명은 맥락 판정에서 뺀다. */
+function poUnquoted(txt){
+  return String(txt == null ? '' : txt)
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`\n]*`/g, ' ')
+    .replace(/「[^」\n]*」/g, ' ')
+    .replace(/『[^』\n]*』/g, ' ')
+    .replace(/\u201c[^\u201d\n]{1,140}\u201d/g, ' ')
+    .replace(/"[^"\n]{1,140}"/g, ' ')
+    .replace(/'[^'\n]{1,140}'/g, ' ')
+    .replace(/[(\[][^()\[\]\n]{0,160}[)\]]/g, function(s){ return /[·\/]|등/.test(s) ? ' ' : s; });
+}
+/* v1.32: 목록 바로 앞 도입 문장(같은 줄 앞수막 + 앞 2줄, 최대 300자) — 여기에 요청이 있어야 항목화한다. */
+function poLeadIn(txt, at){
+  var pre = String(txt == null ? '' : txt).slice(0, Math.max(0, at | 0));
+  var lines = pre.split('\n'), tail = [];
+  for(var i = lines.length - 1; i >= 0 && tail.length < 2; i--){
+    var ln = lines[i].trim();
+    if(ln) tail.unshift(ln);
+  }
+  return tail.join(' ').slice(-300);
+}
+/* v1.32: 목록 바로 뒤 문장(같은 문단의 다음 두 줄, 최대 300자) — "1. … 2. … 골라 주세요"처럼
+   요청이 목록 뒤에 바로 붙는 굴도 인정한다. 빈 줄·새 구역이 나오면 멈춘다(다른 절의 문장을 요청으로 오해하지 않게). */
+function poLeadOut(txt, at){
+  var lines = String(txt == null ? '' : txt).slice(Math.max(0, at | 0)).split('\n'), tail = [];
+  for(var i = 0; i < lines.length && tail.length < 2; i++){
+    var ln = lines[i].trim();
+    if(!ln){ if(tail.length || i > 6) break; else continue; }
+    if(/^(?:■|▶|▸|#{1,6}\s|※\s|\*\*)/.test(ln)) break;
+    tail.push(ln);
+  }
+  return tail.join(' ').slice(0, 300);
+}
+var PO_CIR_ORDER = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫';
+/* v1.32: 목록을 '이어지는 한 덩어리'로 묶는다. 글 안에 목록이 여러 덩어리면 덩어리마다 도입을 본다. */
+function poListBlocks(list){
+  var blocks = [], cur = [];
+  list.forEach(function(it){
+    if(cur.length && it.num > 0 && it.num === cur[cur.length - 1].num + 1) cur.push(it);
+    else { if(cur.length >= 2) blocks.push(cur); cur = [it]; }
+  });
+  if(cur.length >= 2) blocks.push(cur);
+  return blocks;
+}
 var PO_CHK_LINE = /^\s*(?:[-*•·>]\s*)?(?:\[[ xX]?\]|☐|□|▢|◻)\s*(.+)$/;
 var PO_NUM_LINE = /^\s*(\d{1,2})[.)]\s+(.+)$/;
 var PO_CIR_LINE = /^\s*([①-⑫])\s*(.+)$/;
@@ -5696,23 +5782,36 @@ function poChoiceItems(m){
   var txt = String(m.text || '').replace(/\r/g, '');
   if(!txt || txt.length > 4000) return null;
   var boxed = [], nums = [], cirs = [];
+  var off = 0;
   txt.split('\n').forEach(function(ln){
     var a = ln.match(PO_CHK_LINE);
     if(a){ var at = String(a[1] || '').replace(/\s+/g, ' ').trim(); if(at) boxed.push(at); }
-    var b = ln.match(PO_NUM_LINE); if(b) nums.push({ n: b[1], text: b[2] });
-    var c = ln.match(PO_CIR_LINE); if(c) cirs.push({ n: c[1], text: c[2] });
+    var b = ln.match(PO_NUM_LINE); if(b) nums.push({ n: b[1], num: parseInt(b[1], 10), text: b[2], at: off, end: off + ln.length });
+    var c = ln.match(PO_CIR_LINE); if(c) cirs.push({ n: c[1], num: PO_CIR_ORDER.indexOf(c[1]) + 1, text: c[2], at: off, end: off + ln.length });
+    off += ln.length + 1;
   });
   if(boxed.length >= 2){
     return boxed.slice(0, 20).map(function(t, i){ return { n: String(i + 1), text: t.slice(0, 160) }; });
   }
-  var ctx = PO_SEL_CTX.test(txt);
-  var pick = ctx ? ((cirs.length >= 2) ? cirs : ((nums.length >= 2) ? nums : null)) : null;
+  /* v1.32: 요청 표현은 목록 바로 앞 도입이나 바로 뒤 문장에서만 찾는다. 보고·완료 글의 번호 목록은 도입이 없어 제외된다. */
+  function ctxAt(at, end){
+    if(poReportLike(m)) return false;
+    if(PO_SEL_CTX.test(poUnquoted(poLeadIn(txt, at)))) return true;
+    return end != null && PO_SEL_CTX.test(poUnquoted(poLeadOut(txt, end)));
+  }
+  var pick = null;
+  var blocks = poListBlocks(cirs).concat(poListBlocks(nums));
+  blocks.sort(function(a, b){ return a[0].at - b[0].at; });
+  for(var bi = 0; bi < blocks.length && !pick; bi++){
+    var blk = blocks[bi];
+    if(ctxAt(blk[0].at, blk[blk.length - 1].end)) pick = blk;
+  }
   /* v1.23: 선택지가 한 줄에 붙어 있는 경우(예: "…골라 주세요. 1. 지금 2. 내일")도 항목으로 나눈다.
      줄 단위 파싱(PO_NUM_LINE·PO_CIR_LINE)은 줄바꿈이 있어야만 걸려서 이런 글은 체크박스가 안 생겼다.
      v1.31: 문맥(진행 여부·선택/승인 요청)이 있을 때만. 맨 앞에 목록이 있다는 이유만으로는 띄우지 않는다. */
   if(!pick){
     var inl = poInlineChoices(txt);
-    if(inl && inl.length >= 2 && ctx){
+    if(inl && inl.length >= 2 && ctxAt(inl[0].at)){
       return inl.map(function(o){ return { n: String(o.n), text: String(o.text).slice(0, 160) }; }).slice(0, 20);
     }
     return null;
