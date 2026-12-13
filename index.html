@@ -1808,9 +1808,28 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.30';   /* v1.30 — 온라인 최저가 찾기 1단계(상품명·사진 1장, 3사 바로가기, 비서 릴레이, 상품가/총액 최저 분리) + 위탁 4칸 2+2 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.31';   /* v1.31 — 첫 화면 최근 30건 · 커서 기반 이전 대화 더보기 경량화 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v131',
+    version: '1.31',
+    date: '2026-12-14 05:29',
+    registeredAt: 1797193740653,
+    ts: 1797193740653,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.31 — 첫 화면 최근 30건 · 이전 대화 더보기 경량화 (웹만 업데이트)',
+    items: [
+      '비서실에 처음 들어올 때 채팅창이 최근 30건만 먼저 불러와요. 사진·영상이 많은 방에서도 첫 화면이 훨씬 빨리 열려요.',
+      '위쪽 「↑ 이전 대화 더보기」를 누르면 그 앞의 대화를 30건씩 이어서 불러와요. 보고 있던 대화 위치는 그대로 유지돼요.',
+      '보고 있지 않은 방은 새 글이 왔다는 표시만 하고, 그 방에 들어가면 최근 대화를 불러와요. 다른 방에 있는 동안 달린 댓글 알림은 그 방에 들어가면 확인돼요.',
+      '시각 정보가 비어 있던 글은 앞뒤 글의 시각으로 자리를 잡아, 대화 맨 위로 튀지 않아요.',
+      '새 글 알림·말풍선 N 표시, 첨부 사진·파일 열기·저장은 지금과 똑같이 동작해요.',
+      '말풍선의 「항목을 골라 보낼 수 있어요」 체크리스트는 진행 여부를 묻거나 여러 선택지 중 고르기를 요청한 글에만 보여요. 단순 보고·완료·착수 글에는 뜨지 않아요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요.',
+    ],
+    files: [],
+    note: '첫 화면 최근 30건 · 더보기 30건씩 · 웹은 새로 고치면 바로 적용 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v130',
     version: '1.30',
@@ -2194,6 +2213,22 @@ var PO_NOTICES = [
   }
 ];
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
+/* v1.31: 버전별 변경 요약 — 공지 카드와 별개로 화면에서 참고하는 짧은 목록 */
+var PO_VER_NOTES = [
+  { version: '1.31', date: '2026-12-14', notes: [
+    '첫 화면 최근 30건 고정 · 현재 방만 즉시 구독',
+    '커서 기반 이전 대화 더보기(30건씩) · 경계 글 중복 없음 · 보던 위치 유지',
+    '비활성 방은 새 글 배지만 감시 · 읽음·댓글 시드는 방 진입 후 본문 렌더 시점',
+    '시각 없는 글 자리 보정 · 첨부 URL(https) 호환',
+    '체크리스트는 진행 여부 및 다중 선택 요청에만 표시',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] },
+  { version: '1.30', date: '2026-12-10', notes: [
+    '온라인 최저가 찾기 1단계(상품명·사진 1장 · 네이버·쿠팡·11번가 · 상품가/총액 분리)',
+    '위탁 결과 4칸 2+2 두 줄',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] }
+];
 /* v1.28: 화면에 보이는 버전 표기를 PO_VERSION 한 곳으로 모은다.
    (설정 하단처럼 'v1.25' 로 굳어 있던 글자가 버전을 올릴 때마다 어긋나지 않도록)
    data-pover 를 단 자리와 상단 배지·둘러보기 배지를 같은 값으로 그린다. */
@@ -2977,7 +3012,8 @@ function poApplyAiMember(on){
   var v = !!on;
   if(state.isAiMember === v) return;
   state.isAiMember = v;
-  try{ if(v && db && !_msgRefs['ai_room']) bindRoomMessages('ai_room'); }catch(e){}
+  /* v1.31: AI비서 권한이 새로 생기면 그 방은 배지 감시만 붙인다(본문은 그 방에 들어갈 때) */
+  try{ if(v && db && !_bodyBound['ai_room'] && !(_msgRefs['ai_room'] || []).length) bindRoomBadge('ai_room'); }catch(e){}
   try{ renderRoomPills(); }catch(e){}
   try{ buildTabs(); }catch(e){}
   try{ chatRenderKeepPos(); }catch(e){}
@@ -3254,7 +3290,8 @@ function setView(id){
     /* v1.15: 방 진입 시점 스냅샷 — 이 시각 이후의 타인 글·댓글에 말풍선 N */
     if(!(state.room in _enterSeen)) _enterSeen[state.room] = lastSeenGet(state.room);
     renderChat(); scrollChat(); clearPendingNotifications();
-    markRoomSeen(state.room);
+    poSeedRoomAfterRender(state.room);   /* v1.31: 방 전환 뒤 본문이 있으면 그때 읽음·댓글 시드 */
+    if(!_seedAfterLoad[state.room]) markRoomSeen(state.room);
     setTimeout(autosizeMsg, 0);   /* v1.5: 채팅방에 들어올 때 입력창을 한 줄로 되돌린다 */
   }else{
     try{ delete _enterSeen[state.room]; }catch(e){}   /* v1.15: 방·탭 전환 시 읽음 처리 */
@@ -3340,12 +3377,24 @@ function renderMap(){
 function goRoom(id){
   if(ROOM_NAME[id] === undefined) id = 'hall';
   if(id === 'ai_room' && !(state.isOwner || state.isAiMember)){ toast('AI비서 전용방은 대장님과 AI비서만 열 수 있어요'); return; }
-  if(state.room !== id){ try{ delete _enterSeen[state.room]; }catch(e){} }
+  var prev = state.room;
+  if(prev !== id){ try{ delete _enterSeen[prev]; }catch(e){} }
   state.room = id;
   if(!state.messages[id]) state.messages[id] = [];
   if(!(id in _enterSeen)) _enterSeen[id] = lastSeenGet(id);
-  setView('chat'); renderChat(); scrollChat();
-  markRoomSeen(id);
+  /* v1.31: 들어간 방만 본문 30건 구독, 나간 방은 limitToLast(1) 배지 감시로 바꾼다 */
+  if(!_bodyBound[id]) bindRoomMessages(id);
+  if(prev && prev !== id){
+    _poMsgRefOff(prev, 'body');   /* 나간 방의 본문 리스너를 끊고 */
+    _bodyBound[prev] = false;
+    bindRoomBadge(prev);          /* 최신 1건 배지 감시로 바꾼다 */
+  }
+  /* v1.31: 읽음 처리·댓글 시드는 본문 로드·렌더가 끝난 뒤에 (배지 리스너가 건드리지 않는다) */
+  _seedAfterLoad[id] = true;
+  setView('chat');
+  chatRenderFlush();
+  scrollChat();
+  poSeedRoomAfterRender(id);
 }
 
 /* v1.9: 공지사항 — 기본값(PO_NOTICES) + RTDB office/notice 실시간 반영 · 리스트(아코디언) 표시 */
@@ -3619,6 +3668,7 @@ function poEl(id){ return document.getElementById(id); }
 /* 입장 전·로그아웃 뒤에는 화면에 남은 비서실 데이터를 모두 비운다(가림은 보안이 아니므로 실제로 지운다) */
 function clearOfficeState(){
   state.messages = { hall: [], ai_room: [] };
+  poResetMsgCache();   /* v1.31: 방별 본문·이전페이지 캐시도 함께 비운다 */
   state.notes = {}; state.trials = {}; state.schedule = null;
   state.assistants = {}; state.joinRequests = { joinReqSection: null };
   state.room = 'hall'; state.view = 'map';
@@ -4565,19 +4615,30 @@ function insertMention(txt){
   var i = $('#msgInput');
   if(i) i.focus();
 }
+/* v1.31: 첨부는 본문 base64(f.data)와 Storage URL(f.url) 둘 다 지원한다.
+   f.url 은 https:// 만 허용(다른 스킴·상대경로는 무시하고 f.data 로 돌아간다). */
+var PO_FILE_URL_RE = /^https:\/\//i;
+function poFileUrl(f){
+  var u = (f && f.url != null) ? String(f.url).trim() : '';
+  return (u && PO_FILE_URL_RE.test(u)) ? u : '';
+}
+function poFileSrc(f){
+  return poFileUrl(f) || ((f && f.data) ? String(f.data) : '');
+}
+function poFileIsUrl(f){ return !!poFileUrl(f); }
 function msgFilesOf(m){
   if(m && m.files && typeof m.files === 'object'){
     var arr = Array.isArray(m.files) ? m.files : listify(m.files);
-    return arr.filter(function(f){ return f && f.data; });
+    return arr.filter(function(f){ return !!(f && (f.data || poFileUrl(f))); });
   }
-  if(m && m.file && m.file.data) return [m.file];
+  if(m && m.file && (m.file.data || poFileUrl(m.file))) return [m.file];
   return [];
 }
 function chatImageList(){
   var out = [];
   (state.messages[state.room] || []).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); }).forEach(function(m){
     msgFilesOf(m).forEach(function(f){
-      if(String(f.type || '').indexOf('image/') === 0) out.push({ name: f.name, type: f.type, data: f.data });
+      if(String(f.type || '').indexOf('image/') === 0) out.push({ name: f.name, type: f.type, data: poFileSrc(f) });
     });
   });
   return out;
@@ -4929,11 +4990,13 @@ function renderChat(){
   var mySid = state.sender;
   /* v1.15: 말풍선 N 배지 기준 — 방 진입 시점의 마지막 확인 시각 스냅샷 */
   var _snap = (_enterSeen[state.room] != null) ? _enterSeen[state.room] : (lastSeenGet(state.room) || 0);
-  if(!q && all.length >= (msgLimit[state.room] || MSG_PAGE)){
-    var more = el('button', 'morelnk', '↑ 이전 대화 더보기');
+  /* v1.31: '더보기'는 건수 비교 대신 hasMore — 더 받을 과거 글이 없으면 버튼을 숨긴다 */
+  if(!q && all.length && hasMore[state.room] !== false){
+    var _busy = !!_loadingOlder[state.room];
+    var more = el('button', 'morelnk', _busy ? '⏳ 이전 대화 불러오는 중…' : '↑ 이전 대화 더보기');
     more.type = 'button';
     more.title = '오래된 대화를 더 불러옵니다';
-    more.addEventListener('click', function(){ loadOlderMessages(state.room); });
+    more.addEventListener('click', function(){ if(_loadingOlder[state.room]) return; loadOlderMessages(state.room); });
     box.appendChild(more);
   }
   msgs.forEach(function(m){
@@ -4998,11 +5061,13 @@ function renderChat(){
         if(imgs.length){
           var grid = el('div', 'fimgs');
           imgs.forEach(function(f){
+            var _src = poFileSrc(f);
             var im = document.createElement('img');
-            im.src = f.data;
+            im.src = _src;
             im.alt = f.name || '첨부 이미지';
             im.loading = 'lazy';
-            im.addEventListener('click', function(){ openLightboxByData(f.data); });
+            im.decoding = 'async';   /* v1.31: 그림 디코딩이 본문 그리기를 막지 않게 */
+            im.addEventListener('click', function(){ openLightboxByData(_src); });
             grid.appendChild(im);
           });
           fbox.appendChild(grid);
@@ -5010,14 +5075,16 @@ function renderChat(){
         if(others.length){
           var fl = el('div', 'ffiles');
           others.forEach(function(f){
+            var _src = poFileSrc(f);
             var a = document.createElement('a');
             a.className = 'ffile';
-            a.href = f.data;
+            a.href = _src;
             a.setAttribute('download', f.name || 'file');
             a.innerHTML = '<span>📎 ' + esc(f.name || '첨부파일') + '</span><span class="fdl">⬇</span>';
             a.addEventListener('click', function(ev){
               ev.preventDefault();
-              downloadAttachment(f.name, f.type, f.data);
+              if(poFileIsUrl(f)){ poOpenLink(_src); return; }   /* Storage URL은 브라우저로 내려받는다 */
+              downloadAttachment(f.name, f.type, _src);
             });
             fl.appendChild(a);
           });
@@ -5195,16 +5262,21 @@ function replyFileBox(rp){
   if(!files.length) return null;
   var box = el('div', 'rfiles');
   files.forEach(function(f){
+    var _src = poFileSrc(f);
     if(String(f.type || '').indexOf('image/') === 0){
       var im = document.createElement('img');
-      im.src = f.data; im.alt = f.name || '댓글 이미지'; im.loading = 'lazy';
-      im.addEventListener('click', function(ev){ ev.stopPropagation(); openLightboxByData(f.data); });
+      im.src = _src; im.alt = f.name || '댓글 이미지'; im.loading = 'lazy'; im.decoding = 'async';
+      im.addEventListener('click', function(ev){ ev.stopPropagation(); openLightboxByData(_src); });
       box.appendChild(im);
     }else{
       var a = document.createElement('a');
-      a.className = 'rf'; a.href = f.data; a.setAttribute('download', f.name || 'file');
+      a.className = 'rf'; a.href = _src; a.setAttribute('download', f.name || 'file');
       a.textContent = '📎 ' + (f.name || '첨부파일');
-      a.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); downloadAttachment(f.name, f.type, f.data); });
+      a.addEventListener('click', function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        if(poFileIsUrl(f)){ poOpenLink(_src); return; }
+        downloadAttachment(f.name, f.type, _src);
+      });
       box.appendChild(a);
     }
   });
@@ -5569,9 +5641,12 @@ function replyQuoteCard(m){
 /* ===================== v1.19: 말풍선 안 다수 선택·검수 체크박스 =====================
    ① 메시지에 구조화 배열(choices / checklist)이 있으면 그 항목을 쓴다
    ② 없으면 본문의 체크리스트 표시(- [ ] · [ ] · ☐)가 2개 이상일 때
-   ③ 선택·검수 문맥(선택·골라·검수·체크·승인·시안·후보·결정 등)이 있는 번호/원문자 목록이 2개 이상일 때
-   일반 공지·날씨·브리핑 요약처럼 문맥이 없는 단순 목록에는 붙지 않는다. */
-var PO_SEL_CTX = /(선택|골라|고르|검수|체크|승인|시안|후보|결정|정해|확인해\s*주)/;
+   ③ 그 밖에는 '진행 여부를 묻는 질문'이나 '2개 이상 중 하나를 골라 달라는 요청' 맥락이 분명할 때만
+      번호/원문자 목록을 항목으로 쓴다.
+   v1.31 (2026-12-14, 대장 지시 -P8l4i7upvNf7Jibarz7): 단순 보고·완료·착수·설계·검수 의견 글에는
+      번호 목록이 있어도 체크리스트를 붙이지 않는다. 문맥 없이 "1. … 2. …"만 있다고 띄우던 예외도 없앴다.
+   체크 상태의 기본값은 항상 전부 미체크며, 보내려는 항목만 체크할 수 있다. */
+var PO_SEL_CTX = /(진행\s*여부|진행할까요|진행\s*할까|진행하시겠|진행할지|선택해\s*주|선택하세요|골라\s*주|골라보세요|고르세요|고르십시오|결정해\s*주|정해\s*주|승인해\s*주|승인\s*부탁|어느\s*(?:것|쪽|안|걸로)|몇\s*번(?:으로)?\s*(?:할까|고를|고르|선택|정할)|어떤\s*(?:것|쪽|안)으로|(?:할까요|하실래요|하시겠어요|되나요|인가요|일까요)\s*[?？])/;
 var PO_CHK_LINE = /^\s*(?:[-*•·>]\s*)?(?:\[[ xX]?\]|☐|□|▢|◻)\s*(.+)$/;
 var PO_NUM_LINE = /^\s*(\d{1,2})[.)]\s+(.+)$/;
 var PO_CIR_LINE = /^\s*([①-⑫])\s*(.+)$/;
@@ -5634,12 +5709,10 @@ function poChoiceItems(m){
   var pick = ctx ? ((cirs.length >= 2) ? cirs : ((nums.length >= 2) ? nums : null)) : null;
   /* v1.23: 선택지가 한 줄에 붙어 있는 경우(예: "…골라 주세요. 1. 지금 2. 내일")도 항목으로 나눈다.
      줄 단위 파싱(PO_NUM_LINE·PO_CIR_LINE)은 줄바꿈이 있어야만 걸려서 이런 글은 체크박스가 안 생겼다.
-     맥락 단어(선택·골라·승인…)가 없어도 "1) … 2) …"처럼 목록이 글 맨 앞에서 시작하면 선택지로 본다. */
+     v1.31: 문맥(진행 여부·선택/승인 요청)이 있을 때만. 맨 앞에 목록이 있다는 이유만으로는 띄우지 않는다. */
   if(!pick){
     var inl = poInlineChoices(txt);
-    var lead = String(txt).length - String(txt).replace(/^\s+/, '').length;
-    var bareList = !!(inl && inl.length >= 2 && inl[0].at === lead);
-    if(inl && inl.length >= 2 && (ctx || bareList)){
+    if(inl && inl.length >= 2 && ctx){
       return inl.map(function(o){ return { n: String(o.n), text: String(o.text).slice(0, 160) }; }).slice(0, 20);
     }
     return null;
@@ -5846,21 +5919,34 @@ function paintSearchResults(all, q){
     b.addEventListener('click', function(){ jumpToMessage(it.key, it.replyKey, q); });
     box.appendChild(b);
   });
-  if(items.length > 60) box.appendChild(el('div', 'sre', '최신 60건만 보여요. 검색어를 더 좁혀 보세요.'));
+  if(items.length > 60) box.appendChild(el('div', 'sre', '지금 불러온 글(최신 30건 + 더보기로 불러온 글) 중 최신 60건만 보여요. 검색어를 더 좁히거나 「↑ 이전 대화 더보기」를 먼저 눌러 주세요.'));
   box.classList.add('on');
 }
 /* 검색 결과 → 해당 메시지(댓글이면 부모 메시지+댓글 펼치기)로 이동하고 검색어를 강조 */
-/* v1.4: 지정한 메시지가 화면에 나올 때까지 이전 대화를 더 불러온다 (최대 8회 · +120건씩) */
+/* v1.31: 지정한 메시지가 화면에 나올 때까지 이전 대화를 '커서'로 필요한 만큼만 더 불러온다.
+   (msgLimit +120 재구독은 그때마다 최신 36~58MB를 다시 받았다) */
 function ensureMsgLoaded(key, cb){
   if(!db){ cb(false); return; }
   var r = state.room, tries = 0;
   (function step(){
     if(document.getElementById('msg-' + key)){ cb(true); return; }
-    if(tries >= 8){ cb(false); return; }
+    if(tries >= 12){ cb(false); return; }
+    var loaded = state.messages[r] || [];
+    var oldest = loaded.length ? (loaded[0].__key || '') : '';
+    /* 경계 키보다 새쪽에 있거나, 첫 글까지 다 왔으면 더 찾아도 없다 */
+    if(!oldest || hasMore[r] === false || String(key) > String(oldest)){ cb(false); return; }
     tries++;
-    msgLimit[r] = Math.min((msgLimit[r] || MSG_PAGE) + 120, 2000);
-    bindRoomMessages(r);
-    setTimeout(step, 350);
+    _loadingOlder[r] = true;
+    db.ref('office/messages/' + r).orderByKey().endAt(oldest).limitToLast(MSG_OLDER_STEP).once('value').then(function(snap){
+      var raw = snap.val() || {};
+      var keys = Object.keys(raw);
+      poOlderAdd(r, poMsgList(raw));
+      hasMore[r] = keys.length >= MSG_OLDER_STEP;
+      state.messages[r] = poMergeRoom(r);
+      _loadingOlder[r] = false;
+      if(state.room === r && state.view === 'chat') renderChat();
+      setTimeout(step, 30);
+    }).catch(function(){ _loadingOlder[r] = false; cb(false); });
   })();
 }
 function jumpToMessage(key, replyKey, q){
@@ -5884,7 +5970,7 @@ function jumpToMessage(key, replyKey, q){
   var si = $('#chatSearchInput');
   if(si) si.value = '';
   _jumpHold = Date.now() + 1400;   /* 이동 직후 자동 맨아래 스크롤 방지 */
-  renderChat();
+  chatRenderFlush();               /* v1.31: 디바운스 대기 중이어도 DOM을 바로 읽는다 */
   setTimeout(function(){
     var node = document.getElementById('msg-' + key);
     if(node){ try{ node.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){ node.scrollIntoView(); } }
@@ -7778,7 +7864,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-10)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-14)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
@@ -7905,36 +7991,180 @@ function detachAll(){
   dbListeners = [];
   refs = {};
   _msgRefs = {};
+  _bodyBound = {};
 }
-/* ===================== 회의실 메시지: 최근 N개만 먼저(웹뷰 메모리 절감) · 이전 대화 더보기 ===================== */
-var MSG_PAGE = 60;
-var msgLimit = {};
-var _msgRefs = {};
+/* ===================== 회의실 메시지: 최근 30건 먼저 · 커서 기반 이전 대화 더보기 =====================
+   v1.31 (2026-12-14): 첫 화면 경량화
+   · 지금 보고 있는 방만 limitToLast(30) 본문 구독, 나간 방은 limitToLast(1)로 새 글 배지만 감시
+   · '더보기'는 limitToLast(60→120) 누적 재구독 대신 경계 키 커서(orderByKey().endAt(oldest).limitToLast(31)) 1회 조회
+   · 실시간 30건 창(_live)과 불러온 이전 페이지(_older)를 나눠 두고 키로 병합 — 새 글이 창을 밀어내도 읽던 글이 사라지지 않는다
+   ============================================================================================= */
+var MSG_PAGE = 30;         /* 첫 화면 최근 30건 (60건이면 12-12 영상 첨부 4건 때문에 첫 화면이 36MB) */
+var MSG_OLDER_STEP = 31;   /* 경계 글 1건 포함 → 한 번에 실제로 더 받는 건 30건 */
+var msgLimit = {};         /* (구버전 호환) 방별 마지막 본문 창 크기 */
+var _msgRefs = {};         /* 방별 리스너 배열 — 본문·배지 리스너를 모두 담아 detachAll()에서 함께 끊는다 */
+var _live = {};            /* 방별 실시간 창(최신 MSG_PAGE건) */
+var _older = {};           /* 방별 '더보기'로 불러온 이전 페이지 + 실시간 창에서 밀려난 글 */
+var hasMore = {};          /* 방별로 더 받을 이전 글이 있는지 */
+var _loadingOlder = {};    /* 방별 더보기 조회 진행 중 */
+var _bodyBound = {};       /* 방별 본문 구독 여부 */
+var _badgeNewest = {};     /* 비활성 방 limitToLast(1) 배지 감시에서 본 최신 타임스탬프 */
+var _seedAfterLoad = {};   /* 방 진입 뒤 본문 렌더가 끝나면 읽음·댓글 시드를 잡을 방 */
 var _chatInited = {}, _lastMsgTs = {};
 var _pushWidget = null;
+function poMsgEffTs(m){ return Number((m && (m.ts || m.createdAt)) || 0) || 0; }
+function poMsgByKey(a, b){
+  var ka = String((a && a.__key) || ''), kb = String((b && b.__key) || '');
+  return ka < kb ? -1 : (ka > kb ? 1 : 0);
+}
+function poMsgByTs(a, b){
+  var d = (Number(a && a.ts) || 0) - (Number(b && b.ts) || 0);
+  return d || poMsgByKey(a, b);
+}
+/* RTDB 스냅숏 → 정렬된 메시지 배열.
+   v1.31: ts가 없는 글(예: hall -P8ghMjScvFtqFjcC1LL — createdAt만 있음)이 0으로 맨 위에 튀지 않도록
+          ts || createdAt || 이웃(키 순서) 글의 ts 로 보정한다. */
+function poMsgList(raw){
+  var list = listify(raw).filter(function(m){
+    return m && typeof m === 'object' && (m.text || m.files || m.sys) && !isPresenceMsg(m);
+  });
+  list.sort(poMsgByKey);
+  var last = 0;
+  list.forEach(function(m){
+    var t = poMsgEffTs(m);
+    if(t){ last = t; m.ts = t; }
+    else if(last){ m.ts = last; }
+  });
+  for(var i = list.length - 2; i >= 0; i--){
+    if(!(Number(list[i].ts) || 0) && (Number(list[i + 1].ts) || 0)) list[i].ts = Number(list[i + 1].ts);
+  }
+  list.sort(poMsgByTs);
+  return list;
+}
+function poMergeRoom(r){
+  var out = [], seen = {};
+  /* 실시간 창을 먼저 넣어 같은 키는 실시간 사본(댓글·수정 포함)이 이기게 한다 */
+  (_live[r] || []).concat(_older[r] || []).forEach(function(m){
+    if(!m || typeof m !== 'object') return;
+    var k = m.__key || '';
+    if(k && seen[k]) return;
+    if(k) seen[k] = 1;
+    out.push(m);
+  });
+  out.sort(poMsgByTs);
+  return out;
+}
+function poOlderAdd(r, list){
+  var out = [], seen = {};
+  (_older[r] || []).concat(list || []).forEach(function(m){
+    if(!m || typeof m !== 'object') return;
+    var k = m.__key || '';
+    if(k && seen[k]) return;
+    if(k) seen[k] = 1;
+    out.push(m);
+  });
+  out.sort(poMsgByKey);
+  _older[r] = out;
+}
+/* 로그아웃·둘러보기 전환 시 방별 캐시를 실제로 비운다 */
+function poResetMsgCache(){
+  msgLimit = {}; _live = {}; _older = {}; hasMore = {}; _loadingOlder = {};
+  _bodyBound = {}; _badgeNewest = {}; _seedAfterLoad = {}; _chatInited = {}; _lastMsgTs = {};
+}
+function _poMsgRefAdd(r, q, kind){
+  q.__poKind = kind;
+  (_msgRefs[r] = _msgRefs[r] || []).push(q);
+  dbListeners.push(q);
+}
+function _poMsgRefOff(r, kind){
+  var arr = _msgRefs[r] || [], keep = [];
+  arr.forEach(function(q){
+    if(q && q.__poKind === kind){
+      try{ q.off(); }catch(e){}
+      var i = dbListeners.indexOf(q);
+      if(i >= 0) dbListeners.splice(i, 1);
+    }else if(q){ keep.push(q); }
+  });
+  _msgRefs[r] = keep;
+}
+/* 본문 구독 — 지금 보고 있는 방에만 붙는다 */
 function bindRoomMessages(r){
   if(!db) return;
-  var lim = msgLimit[r] || MSG_PAGE;
-  msgLimit[r] = lim;
-  var old = _msgRefs[r];
-  if(old){
-    try{ old.off(); }catch(e){}
-    var oi = dbListeners.indexOf(old);
-    if(oi >= 0) dbListeners.splice(oi, 1);
-  }
-  var q = db.ref('office/messages/' + r).limitToLast(lim);
-  _msgRefs[r] = q;
-  dbListeners.push(q);
+  _poMsgRefOff(r, 'badge');
+  _poMsgRefOff(r, 'body');
+  delete _badgeNewest[r];
+  var q = db.ref('office/messages/' + r).limitToLast(MSG_PAGE);
+  _poMsgRefAdd(r, q, 'body');
+  _bodyBound[r] = true;
   q.on('value', function(s){ onRoomMessages(r, s); });
 }
+/* v1.31: 보고 있지 않은 방은 최신 1건만 구독해 새 글 배지(N)만 센다 */
+function bindRoomBadge(r){
+  if(!db || _bodyBound[r]) return;
+  _poMsgRefOff(r, 'badge');
+  var q = db.ref('office/messages/' + r).limitToLast(1);
+  _poMsgRefAdd(r, q, 'badge');
+  q.on('value', function(s){ onRoomBadge(r, s); });
+}
+/* 비활성 방 배지 감시 — 최신 1건이 내 글·시스템 안내문이면 직전 배지 값을 그대로 두어 N이 0으로 덮이지 않게 한다 */
+function onRoomBadge(r, s){
+  var list = poMsgList(s.val());
+  var last = list.length ? list[list.length - 1] : null;
+  if(!last) return;
+  var lts = Number(last.ts) || 0;
+  var rep = latestReplyOf(list);
+  var rts = rep ? rep.ts : 0;
+  var isOther = !!(!last.sys && !isMySid(last.sid));
+  if(isOther && lts) _badgeNewest[r] = Math.max(_badgeNewest[r] || 0, lts);
+  if(rep && rts && !isMySid(rep.rp.sid)) _badgeNewest[r] = Math.max(_badgeNewest[r] || 0, rts);
+  /* 새 글 팝업은 유지한다(댓글 알림은 방에 들어가서 확인 — v1.31 공지에 명시) */
+  if(!_lastMsgTs[r]){ _lastMsgTs[r] = lts; }
+  else if(lts > _lastMsgTs[r]){
+    var dupByReply = !!(last.replyTo && (Date.now() - (_lastNotifyAt[r] || 0) < NOTIFY_DEDUPE_MS));
+    if(isOther && !dupByReply){
+      notifyArrival(r, last.name || '새 메시지', previewOf(last), (function(rr, kk){
+        return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); };
+      })(r, last.__key));
+    }
+    _lastMsgTs[r] = lts;
+  }
+  if(typeof _pushWidget === 'function'){ try{ _pushWidget(); }catch(e){} }
+  renderRoomPills();
+  refreshNewBadges();
+}
+/* v1.31: '이전 대화 더보기' — 경계 키 기준 커서 1회 조회(31건)로 과거분만 받아 앞쪽에 병합한다 */
 function loadOlderMessages(r){
+  if(!db || _loadingOlder[r]) return;
+  if(hasMore[r] === false) return;
+  var loaded = state.messages[r] || poMergeRoom(r);
+  var oldest = loaded.length ? (loaded[0].__key || '') : '';
+  if(!oldest) return;
+  _loadingOlder[r] = true;
   var box = $('#chatBox');
-  var prevH = box ? box.scrollHeight : 0;
-  msgLimit[r] = (msgLimit[r] || MSG_PAGE) + MSG_PAGE;
-  bindRoomMessages(r);
-  setTimeout(function(){
-    if(box) box.scrollTop = Math.max(0, box.scrollHeight - prevH);
-  }, 160);
+  var anchor = (state.room === r && box && !chatNearBottom(box)) ? chatAnchorOf(box) : null;
+  var pTop = box ? box.scrollTop : 0, pH = box ? box.scrollHeight : 0;
+  var _btn = document.querySelector('#chatBox .morelnk');   /* 다시 그리지 않고 버튼 글자만 바꾼다(스크롤 유지) */
+  if(_btn) _btn.textContent = '⏳ 이전 대화 불러오는 중…';
+  db.ref('office/messages/' + r).orderByKey().endAt(oldest).limitToLast(MSG_OLDER_STEP).once('value').then(function(snap){
+    var raw = snap.val() || {};
+    var keys = Object.keys(raw);
+    poOlderAdd(r, poMsgList(raw));            /* 경계 글은 키 기준 중복 제거로 한 번만 남는다 */
+    /* 받은 키가 31건보다 적으면 첫 글까지 다 온 것 — 더보기 버튼을 숨긴다 */
+    hasMore[r] = keys.length >= MSG_OLDER_STEP;
+    state.messages[r] = poMergeRoom(r);
+    _loadingOlder[r] = false;
+    if(state.room === r && state.view === 'chat'){
+      renderChat();
+      var b2 = $('#chatBox');
+      if(!anchor || !chatAnchorBack(b2, anchor)) chatKeepScroll(b2, pTop, pH);
+      renderRoomPills();
+      refreshNewBadges();
+    }
+  }).catch(function(e){
+    _loadingOlder[r] = false;
+    if(state.room === r && state.view === 'chat') renderChat();
+    toast('이전 대화를 불러오지 못했어요: ' + ((e && e.message) || e));
+  });
 }
 /* ===================== v1.14: 방별 새 메시지·새 댓글 알림 ===================== */
 var _lastReplyTs = {};   /* 방별로 마지막으로 본 댓글·대댓글 시각 */
@@ -7992,7 +8222,8 @@ function lastSeenSet(room, ts){
 /* 방별 새 글 판정의 기준 시각 — 본인 글·시스템 안내 제외, 댓글·대댓글 포함 */
 function roomNewestTs(room){
   var list = state.messages[room] || [];
-  var max = 0;
+  /* v1.31: 비활성 방은 최신 1건만 보고 있어도 배지가 0으로 덮이지 않게, 배지 감시에서 잡은 최신 시각을 함께 쓴다 */
+  var max = Number(_badgeNewest[room] || 0);
   list.forEach(function(m){
     if(!m || typeof m !== 'object' || m.sys) return;
     if(!isMySid(m.sid) && (m.ts || 0) > max) max = m.ts || 0;
@@ -8071,10 +8302,18 @@ function notifyArrival(r, who, preview, jump){
   }catch(e){}
 }
 function onRoomMessages(r, s){
-  var list = listify(s.val()).filter(function(m){
-    return m && typeof m === 'object' && (m.text || m.files || m.sys) && !isPresenceMsg(m);   /* v1.4: 비정상 항목 무시 · v1.21: 입장·퇴장 안내문은 화면에서 감춘다 */
-  }).sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
-  state.messages[r] = list;
+  var list = poMsgList(s.val());
+  /* v1.31: 실시간 30건 창이 새 글에 밀려도 이미 읽던 글이 사라지지 않게, 밀려난 글은 이전 페이지 보관함으로 옮긴다 */
+  var prev = _live[r] || [];
+  if(prev.length){
+    var cur = {};
+    list.forEach(function(m){ if(m && m.__key) cur[m.__key] = 1; });
+    var dropped = prev.filter(function(m){ return m && m.__key && !cur[m.__key]; });
+    if(dropped.length) poOlderAdd(r, dropped);
+  }
+  _live[r] = list;
+  if(!(r in hasMore)) hasMore[r] = (list.length >= MSG_PAGE);   /* 30건을 다 받았으면 더 있을 수 있다 */
+  state.messages[r] = poMergeRoom(r);
   if(typeof _pushWidget === 'function'){ try{ _pushWidget(); }catch(e){} }
   var maxTs = list.length ? (list[list.length - 1].ts || 0) : 0;
   var rep = latestReplyOf(list);
@@ -8130,23 +8369,54 @@ function onRoomMessages(r, s){
   renderRoomPills();
   refreshNewBadges();
   if(state.room === r && state.view === 'chat'){
-    /* v1.25: 맨 아래를 보고 있을 때만 자동으로 따라 내려간다.
-       과거를 읽는 중이면 읽던 말풍선(msg-키) 위치를 그대로 되돌리고, 읽음 처리(N 지우기)는 보류한다. */
-    var box0 = $('#chatBox');
-    var stick = chatNearBottom(box0);
-    var anchor = stick ? null : chatAnchorOf(box0);
-    var pTop = box0 ? box0.scrollTop : 0, pH = box0 ? box0.scrollHeight : 0;
+    /* v1.31: 연속 스냅숏은 한 번만 그린다(디바운스). 위치 보정·읽음 처리는 실제로 그릴 때 한다 */
+    scheduleRoomRender();
+  }
+}
+/* v1.31: renderChat 디바운스 — 스냅숏이 연달아 들어와도 한 번만 다시 그린다.
+   jumpToMessage·검색 점프처럼 그린 직후 DOM(msg-키)을 읽는 경로는 chatRenderFlush()로 즉시 그린다. */
+var _chatRenderTimer = null;
+function chatRenderFlush(){
+  if(_chatRenderTimer){ clearTimeout(_chatRenderTimer); _chatRenderTimer = null; }
+  renderChat();
+}
+function scheduleRoomRender(){
+  if(_chatRenderTimer) return;
+  _chatRenderTimer = setTimeout(function(){
+    _chatRenderTimer = null;
+    if(state.view !== 'chat') return;
+    var box = $('#chatBox');
+    /* v1.25 방식 유지: 맨 아래를 보고 있을 때만 따라 내려가고, 과거를 읽는 중이면 키 앵커로 자리를 지킨다 */
+    var stick = chatNearBottom(box);
+    var anchor = stick ? null : chatAnchorOf(box);
+    var pTop = box ? box.scrollTop : 0, pH = box ? box.scrollHeight : 0;
     renderChat();
+    var b2 = $('#chatBox');
     if(stick){
       scrollChat();
-      markRoomSeen(r);
-      chatUpdateScrollBtn(r);
+      poSeedRoomAfterRender(state.room);
+      markRoomSeen(state.room);
+      chatUpdateScrollBtn(state.room);
     }else{
-      if(!chatAnchorBack($('#chatBox'), anchor)) chatKeepScroll($('#chatBox'), pTop, pH);
+      if(!chatAnchorBack(b2, anchor)) chatKeepScroll(b2, pTop, pH);
       refreshNewBadges();
-      chatUpdateScrollBtn(r);
+      chatUpdateScrollBtn(state.room);
     }
-  }
+  }, 60);
+}
+/* v1.31: 방을 옮긴 뒤 본문 로드·렌더가 끝난 시점에 읽음(lastSeen)과 댓글 시드(_lastReplyTs)를 이 방의 최신 기준으로 잡는다.
+   배지 감시 리스너가 lastSeen을 건드려 보지 않은 글이 읽음 처리되는 일을 막는다. */
+function poSeedRoomAfterRender(r){
+  if(!_seedAfterLoad[r]) return;
+  var list = state.messages[r] || [];
+  if(!list.length) return;                       /* 본문이 아직 안 왔으면 스냅숏 렌더 뒤로 미룬다 */
+  delete _seedAfterLoad[r];
+  var rep = latestReplyOf(list);
+  _lastReplyTs[r] = rep ? rep.ts : 0;
+  var maxTs = 0;
+  list.forEach(function(m){ if(m && (Number(m.ts) || 0) > maxTs) maxTs = Number(m.ts) || 0; });
+  if(maxTs > (_lastMsgTs[r] || 0)) _lastMsgTs[r] = maxTs;
+  markRoomSeen(r);
 }
 function mountApp(){
   detachAll();
@@ -8228,10 +8498,13 @@ function mountApp(){
     _trLoaded = true; _trPurged = false;   /* v1.24: 스냅숏마다 정리 기회를 새로 준다 */
     renderTrials(); renderMapTrials();
   });
-  /* v1.14: 대장님만 🤖 AI비서 전용방까지 구독한다 (손님은 대회의실만) */
-  ['hall'].concat((state.isOwner || state.isAiMember) ? ['ai_room'] : []).forEach(function(r){
+  /* v1.31: 들어가 있는 방만 최근 30건 본문을 구독하고, 나머지 방은 최신 1건으로 새 글 배지만 감시한다 */
+  var _rooms = ['hall'].concat((state.isOwner || state.isAiMember) ? ['ai_room'] : []);
+  var _active = (_rooms.indexOf(state.room) >= 0) ? state.room : 'hall';
+  _rooms.forEach(function(r){
     if(!state.messages[r]) state.messages[r] = [];
-    bindRoomMessages(r);
+    if(r === _active) bindRoomMessages(r);
+    else { _bodyBound[r] = false; bindRoomBadge(r); }
   });
   if(state.isOwner){
     listenPath('office/notes', function(s){ state.notes = s.val() || {}; renderNotes(); });
@@ -8448,7 +8721,7 @@ function start(){
     $('#chatSearchInput').addEventListener('input', function(e){
       var v = e.target.value || '';
       clearTimeout(_csTimer);
-      _csTimer = setTimeout(function(){ searchQuery = v; renderChat(); }, 160);
+      _csTimer = setTimeout(function(){ searchQuery = v; chatRenderFlush(); }, 160);
     });
     $('#chatSearchInput').addEventListener('keydown', function(e){ if(e.key === 'Escape'){ toggleChatSearch(false); } });
   }
