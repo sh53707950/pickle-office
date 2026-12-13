@@ -239,6 +239,7 @@
 
     /* ---------- 시나리오 ---------- */
     renderChat();
+    await delay(120);           /* 레이아웃이 끝난 뒤에 스크롤 위치를 잡는다 */
     box.scrollTop = 200;
     var savedTop = box.scrollTop;
     ok(savedTop > 0, '검색 전 스크롤 위치 확보', Math.round(savedTop));
