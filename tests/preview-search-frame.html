@@ -50,8 +50,12 @@
   }
   try{
     var src = await (await fetch('../index.html', { cache: 'no-store' })).text();
-    var styleText = src.match(/<style>([\s\S]*?)<\/style>/)[1];
+    /* index.html 은 <style> 두 개(기본 · v1.12 테마) — 둘 다 합쳐야 변수와 다크 규칙이 산다 */
+    var styles = [];
+    src.replace(/<style[^>]*>([\s\S]*?)<\/style>/g, function(m, css){ styles.push(css); return m; });
+    var styleText = styles.join('\n');
     document.getElementById('po-base').textContent = styleText;
+    OUT.styleBlocks = styles.length;
 
     if(dark){
       /* CSSOM 으로 다크 @media 안의 :root 변수만 뽑아 :root.dark 로 옮긴다 (문자열 검색보다 정확) */
