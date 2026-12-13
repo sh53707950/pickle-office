@@ -240,7 +240,7 @@
     /* ---------- 시나리오 ---------- */
     renderChat();
     await delay(120);           /* 레이아웃이 끝난 뒤에 스크롤 위치를 잡는다 */
-    box.scrollTop = 200;
+    chatSetTop(box, 200);       /* smooth 스크롤을 잠깐 꺼서 즉시 이동(앱과 같은 함수) */
     var savedTop = box.scrollTop;
     ok(savedTop > 0, '검색 전 스크롤 위치 확보', Math.round(savedTop));
 
