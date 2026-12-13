@@ -2,23 +2,236 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F3EA">
+<meta name="description" content="베르디 텀블러 1,100ml — 샌드 아이보리·오션 블루. 인스타그램 안에서 열리지 않으면 크롬 등 외부 브라우저로 열어 주세요.">
 <title>베르디 텀블러 1,100ml</title>
 <style>
-  body{margin:0;font-family:-apple-system,'Noto Sans KR',sans-serif;background:#F7F3EA;color:#0F354A;display:flex;min-height:100vh;align-items:center;justify-content:center}
-  .card{max-width:420px;width:88%;text-align:center;padding:40px 24px}
-  h1{font-size:28px;margin:0 0 8px}
-  p{color:#4A4A4A;line-height:1.6;margin:0 0 28px}
-  a.btn{display:block;background:#1B7FA8;color:#fff;text-decoration:none;font-size:18px;font-weight:700;padding:16px;border-radius:14px}
-  .sub{font-size:13px;color:#888;margin-top:16px;line-height:1.6}
+  :root{--ink:#0F354A;--body:#4A4A4A;--cream:#F7F3EA;--blue:#1B7FA8;--blue-d:#136A8C;--line:#DCD4C4}
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;-webkit-text-size-adjust:100%}
+  .card{max-width:420px;width:100%;padding:46px 22px 40px;text-align:center}
+  h1{font-size:27px;margin:0 0 10px;letter-spacing:-.3px}
+  .lead{color:var(--body);line-height:1.65;margin:0 0 26px;font-size:15px}
+  .actions{display:flex;flex-direction:column;gap:10px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:54px;width:100%;padding:15px 18px;border-radius:14px;font-size:17px;font-weight:700;line-height:1.3;text-decoration:none;border:1.5px solid transparent;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+  .btn.primary{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(27,127,168,.22)}
+  .btn.primary:active{background:var(--blue-d)}
+  .btn.secondary{background:#fff;color:var(--blue);border-color:var(--blue)}
+  .btn.secondary:active{background:#EAF4F9}
+  .btn.ghost{background:rgba(15,53,74,.06);color:var(--ink);border-color:var(--line)}
+  .btn.ghost:active{background:rgba(15,53,74,.12)}
+  .hint{font-size:13px;color:#A8451B;background:#FBEEE4;border-radius:10px;padding:10px 12px;margin:0;line-height:1.55}
+  .guide{text-align:left;margin-top:26px;padding:16px 16px 14px;border:1px solid var(--line);border-radius:14px;background:#FFFDF7}
+  .guide h2{font-size:14px;margin:0 0 8px;color:var(--ink)}
+  .guide ol{margin:0;padding-left:19px;font-size:13.5px;color:var(--body);line-height:1.75}
+  .guide .fine{font-size:12px;color:#8A8A8A;line-height:1.6;margin:10px 0 0}
+  .dots{display:inline-block;background:rgba(15,53,74,.08);border-radius:6px;padding:0 6px;font-weight:700}
+  .urlbox{margin:18px 0 0;font-size:11.5px;color:#8A8A8A;word-break:break-all;line-height:1.55}
+  .urlbox span{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(15,53,74,.05);padding:3px 5px;border-radius:5px;user-select:all;-webkit-user-select:all}
+  .urlbox.flash span{background:#FFF3C4;color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:rgba(15,53,74,.94);color:#fff;font-size:14px;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;max-width:86vw;text-align:center;line-height:1.45;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+  @media (max-width:360px){h1{font-size:24px}.btn{font-size:16px}}
 </style>
 </head>
 <body>
 <div class="card">
   <h1>베르디 텀블러 1,100ml</h1>
-  <p>하루를 채우는 한 병.<br>샌드 아이보리와 오션 블루, 두 가지 컬러.</p>
-  <a class="btn" href="intent://www.coupang.com/vp/products/9585151626?itemId=28612513294&vendorItemId=96317325762#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url=https%3A%2F%2Fwww.coupang.com%2Fvp%2Fproducts%2F9585151626%3FitemId%3D28612513294%26vendorItemId%3D96317325762;end">쿠팡 앱에서 구매하기</a>
-  <p class="sub">버튼을 눌렀는데 쿠팡 페이지가 열리지 않으면,<br>우측 상단 메뉴에서 “외부 브라우저로 열기”를 선택해 주세요.<br>또는 쿠팡 앱에서 “베르디 텀블러”를 검색해 주세요.</p>
+  <p class="lead">하루를 채우는 한 병.<br>샌드 아이보리와 오션 블루, 두 가지 컬러.</p>
+
+  <div class="actions">
+    <a class="btn primary" id="btn-app" href="intent://product?productId=9585151626&amp;itemId=28612513294&amp;vendorItemId=96317325762#Intent;scheme=coupang;package=com.coupang.mobile;end">쿠팡 앱에서 바로 열기</a>
+    <p class="hint" id="app-hint" hidden>쿠팡 앱이 열리지 않았다면 아래 <b>크롬(외부 브라우저)으로 열기</b>를 눌러 주세요.</p>
+
+    <a class="btn secondary" id="btn-browser" href="intent://www.coupang.com/vp/products/9585151626?itemId=28612513294&amp;vendorItemId=96317325762#Intent;scheme=https;package=com.android.chrome;end">크롬(외부 브라우저)으로 열기</a>
+    <p class="hint" id="browser-hint" hidden>크롬이 없다면 아래 <b>⋮</b> 메뉴 안내대로 <b>외부 브라우저로 열기</b>를 선택해 주세요.</p>
+
+    <button class="btn ghost" id="btn-copy" type="button">쿠팡 링크 복사하기</button>
+  </div>
+
+  <section class="guide">
+    <h2>인스타그램 안에서 안 열릴 때</h2>
+    <ol>
+      <li>오른쪽 위 <span class="dots">⋮</span> 를 눌러요.</li>
+      <li><b>외부 브라우저로 열기</b> (또는 <b>Open in browser</b>)를 선택해요.</li>
+      <li>크롬·삼성 인터넷에서 상품 페이지가 바로 열립니다.</li>
+    </ol>
+    <p class="fine">쿠팡은 인스타그램 내부 브라우저 접속을 막고 있어 “요청하신 페이지의 사용권한이 없습니다”가 뜰 수 있어요. 외부 브라우저로 열면 정상적으로 구매할 수 있습니다.</p>
+  </section>
+
+  <p class="urlbox">링크 복사가 안 되면 길게 눌러 복사하세요<br><span id="url-text">https://www.coupang.com/vp/products/9585151626?itemId=28612513294&amp;vendorItemId=96317325762</span></p>
+
+  <noscript>
+    <p class="fine" style="font-size:12px;color:#8A8A8A;margin-top:14px">쿠팡 앱이 열리지 않으면 <a href="https://www.coupang.com/vp/products/9585151626?itemId=28612513294&amp;vendorItemId=96317325762" style="color:#1B7FA8">이 링크</a>를 새 창에서 열어 주세요.</p>
+  </noscript>
 </div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PRODUCT_URL = 'https://www.coupang.com/vp/products/9585151626?itemId=28612513294&vendorItemId=96317325762';
+  var QUERY = 'product?' + 'productId=9585151626&itemId=28612513294&vendorItemId=96317325762';
+  var APP_SCHEME_URL = 'coupang://' + QUERY;
+
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (/Macintosh/i.test(ua) && typeof document.ontouchend !== 'undefined');
+
+  var appBtn = document.getElementById('btn-app');
+  var browserBtn = document.getElementById('btn-browser');
+  var copyBtn = document.getElementById('btn-copy');
+  var appHint = document.getElementById('app-hint');
+  var browserHint = document.getElementById('browser-hint');
+  var urlText = document.getElementById('url-text');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+  }
+
+  /* ---------- 1. 주요 버튼: 쿠팡 앱으로 바로 열기 ----------
+     인앱 브라우저가 fallback으로 쿠팡 웹을 열어 차단되는 일을 막기 위해
+     intent 의 browser fallback URL 은 넣지 않는다. (앱이 없으면 안내 문구를 띄움) */
+  if (isAndroid) {
+    appBtn.setAttribute('href',
+      'intent://' + QUERY + '#Intent;scheme=coupang;package=com.coupang.mobile;end');
+    appBtn.removeAttribute('target');
+  } else if (isIOS) {
+    appBtn.setAttribute('href', APP_SCHEME_URL);
+    appBtn.removeAttribute('target');
+  } else {
+    // 데스크톱에는 쿠팡 앱이 없으므로 웹 상품 페이지로
+    appBtn.setAttribute('href', PRODUCT_URL);
+    appBtn.setAttribute('target', '_blank');
+    appBtn.setAttribute('rel', 'noreferrer noopener');
+    appBtn.setAttribute('referrerpolicy', 'no-referrer');
+    appBtn.textContent = '쿠팡에서 상품 보기';
+  }
+
+  /* ---------- 2. 보조 버튼: 외부 브라우저(크롬)로 열기 ---------- */
+  if (isAndroid) {
+    browserBtn.setAttribute('href',
+      'intent://www.coupang.com/vp/products/9585151626?itemId=28612513294&vendorItemId=96317325762#Intent;scheme=https;package=com.android.chrome;end');
+    browserBtn.removeAttribute('target');
+  } else {
+    browserBtn.setAttribute('href', PRODUCT_URL);
+    browserBtn.setAttribute('target', '_blank');
+    browserBtn.setAttribute('rel', 'noreferrer noopener');
+    browserBtn.setAttribute('referrerpolicy', 'no-referrer');
+  }
+
+  /* ---------- 앱/브라우저가 실제로 열렸는지 확인 ---------- */
+  var left = false;
+  function markLeft() { left = true; }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) markLeft(); });
+  window.addEventListener('blur', markLeft);
+  window.addEventListener('pagehide', markLeft);
+
+  function watchOpen(btn, hintEl, delay) {
+    if (!btn) return;
+    btn.addEventListener('click', function (ev) {
+      left = false;
+      if (isIOS && btn === appBtn) {
+        // iOS 인앱 웹뷰에서 스킴 링크가 먹히지 않는 경우를 위해 직접 이동
+        ev.preventDefault();
+        try { window.location.href = APP_SCHEME_URL; } catch (e) {}
+      }
+      setTimeout(function () {
+        if (!left && !document.hidden && hintEl) hintEl.hidden = false;
+      }, delay);
+    });
+  }
+  watchOpen(appBtn, appHint, 1400);
+  watchOpen(browserBtn, browserHint, 1400);
+
+  /* ---------- 3. 보조 버튼: 링크 복사 ---------- */
+  function copyViaTextarea(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = 'none';
+    ta.style.opacity = '0';
+    ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function selectUrlFallback() {
+    toast('자동 복사가 안 돼요. 아래 링크를 길게 눌러 복사해 주세요.');
+    if (urlText && window.getSelection && document.createRange) {
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(urlText);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (e) {}
+    }
+    if (urlText && urlText.parentNode) urlText.parentNode.classList.add('flash');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('복사되었습니다');
+      }, function () {
+        if (copyViaTextarea(text)) toast('복사되었습니다');
+        else selectUrlFallback();
+      });
+    } else if (copyViaTextarea(text)) {
+      toast('복사되었습니다');
+    } else {
+      selectUrlFallback();
+    }
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      copyText(PRODUCT_URL);
+    });
+  }
+
+  if (urlText) {
+    urlText.addEventListener('click', function () {
+      if (!window.getSelection || !document.createRange) return;
+      try {
+        var r = document.createRange();
+        r.selectNodeContents(urlText);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+      } catch (e) {}
+    });
+  }
+})();
+</script>
 </body>
 </html>
