@@ -4,3 +4,10 @@ android/app/build/
 android/build/
 android/local.properties
 *.iml
+
+# 시크릿 파일 차단
+.env
+.env.*
+!.env.example
+*.pem
+*.key
