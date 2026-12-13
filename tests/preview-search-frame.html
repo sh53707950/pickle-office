@@ -54,16 +54,22 @@
     document.getElementById('po-base').textContent = styleText;
 
     if(dark){
+      /* CSSOM 으로 다크 @media 안의 :root 변수만 뽑아 :root.dark 로 옮긴다 (문자열 검색보다 정확) */
       document.documentElement.classList.add('dark');
-      var at = styleText.indexOf('@media (prefers-color-scheme: dark)');
-      var rootAt = styleText.indexOf(':root{', at);
-      var st = rootAt + ':root'.length, depth = 0, end = -1;
-      for(var p = st; p < styleText.length; p++){
-        var ch = styleText[p];
-        if(ch === '{') depth++;
-        else if(ch === '}'){ depth--; if(depth === 0){ end = p; break; } }
+      var vars = '';
+      var sheet = document.getElementById('po-base').sheet;
+      var rules = sheet ? sheet.cssRules : [];
+      for(var ri = 0; ri < rules.length; ri++){
+        var ru = rules[ri];
+        if(ru.type === 4 && /prefers-color-scheme:\s*dark/.test(ru.conditionText || '')){
+          for(var rj = 0; rj < ru.cssRules.length; rj++){
+            var inner = ru.cssRules[rj];
+            if(inner.selectorText && inner.selectorText.indexOf(':root') !== -1) vars += '\n' + inner.style.cssText;
+          }
+        }
       }
-      if(end > 0) document.getElementById('po-dark').textContent = ':root.dark' + styleText.slice(st, end + 1);
+      document.getElementById('po-dark').textContent = ':root.dark{' + vars + '\n}';
+      OUT.darkVars = vars.length;
     }
 
     /* 검색바 마크업은 index.html 그대로 — div 짝을 세어 통째로 가져온다 */
@@ -340,6 +346,7 @@
     ok(inputW > 80, '입력칸 최소 폭', Math.round(inputW));
     ok(rBar.height > 50 && rBar.height < 80, '2행 구성(입력줄 + ▲▼줄)', Math.round(rBar.height));
     ok(rBar.width <= window.innerWidth, '검색바가 화면 폭 안', Math.round(rBar.width));
+    if(dark) ok(/rgb\((1[0-9]|[0-9]), /.test(getComputedStyle(document.body).backgroundColor), '다크 배경 적용', getComputedStyle(document.body).backgroundColor);
     OUT.barWidth = Math.round(rBar.width);
     OUT.inputWidth = Math.round(inputW);
     OUT.barHeight = Math.round(rBar.height);
@@ -347,6 +354,12 @@
     OUT.errors.push('setup: ' + (e && e.message));
     OUT.fatal = String((e && e.stack) || e);
   }
+  try{
+    toggleChatSearch(true);
+    csRun('검색어');
+    await delay(80);
+    OUT.showcase = true;
+  }catch(e){ OUT.results.push('FAIL showcase ' + e); }
   OUT.done = true;
   window.__v133 = OUT;
 })();
