@@ -17,6 +17,8 @@ HTML = (ROOT / "index.html").read_text(encoding="utf-8")
 # 실제 코드를 그대로 가져와 실행할 함수들
 REAL = [
     "listify",
+    "msgFileArr",          # v1.34: msgFilesOf 가 부르는 첨부 추출
+    "poReplyFilesByRef",   # v1.34: 미러 메시지의 댓글 첨부 복구
     "msgFilesOf",
     "isPresenceMsg",
     "poMsgEffTs",
@@ -68,16 +70,16 @@ var state = { room: 'hall', messages: { hall: [] } };
 var hasMore = { hall: true };
 var openReplies = {};
 var __renders = 0, __toasts = [], __scrolled = [];
-var __nodes = {}, __marks = 0;
+var __nodes = {}, __dom = {}, __marks = 0;   /* v1.34: __dom 은 document.getElementById 가 보는 실제 노드 표 */
 var __els = {
   chatSearchCount: { textContent: '', className: '' },
   chatSearchPrev: { disabled: false },
   chatSearchNext: { disabled: false },
   chatSearchMore: { disabled: false, textContent: '', style: {} }
 };
-var document = { getElementById: function(id){ return __els[id] || null; } };
+var document = { getElementById: function(id){ return __els[id] || __dom[id] || null; } };
 var $ = function(sel){ return __els[String(sel).replace('#', '')] || null; };
-function renderChat(){ __renders++; }
+function renderChat(){ __renders++; drawAll(); }   /* v1.34: 다시 그리면 노드도 새로 생긴다 */
 function chatRenderFlush(){ __renders++; }
 function chatRenderKeepPos(){ __renders++; }
 function chatSetTop(){}
@@ -139,8 +141,17 @@ function reset(){
   __els.chatSearchMore.disabled = false; __els.chatSearchMore.style = {};
 }
 function drawAll(){
-  __nodes = {};
-  (state.messages.hall || []).forEach(function(m){ __nodes[m.__key] = { id: 'msg-' + m.__key }; });
+  __nodes = {}; __dom = {};
+  (state.messages.hall || []).forEach(function(m){
+    __nodes[m.__key] = { id: 'msg-' + m.__key };
+    __dom['msg-' + m.__key] = __nodes[m.__key];
+    /* 실제 renderChat 과 같다 — 댓글은 펼친 말풍선만 그린다 */
+    if(openReplies[m.__key] && m.replies){
+      Object.keys(m.replies).forEach(function(k){
+        __dom['rpl-' + m.__key + '-' + k] = { id: 'rpl-' + m.__key + '-' + k };
+      });
+    }
+  });
 }
 
 /* 1. 말풍선 1개 = 1정거장 · 본문·댓글·파일명에서 찾는다 */
@@ -181,6 +192,21 @@ ok(__els.chatSearchCount.textContent === '1/2+', '카운터 ' + __els.chatSearch
 ok(__els.chatSearchPrev.disabled === false, '▲ 활성');
 ok(__els.chatSearchNext.disabled === true, '진입 시 ▼ 비활성');
 ok(__renders === 0, '타이핑만으로 다시 그리지 않음', __renders);
+
+/* 3-b. v1.34: 댓글에만 있는 검색어 — 댓글이 접혀 있으면 펼쳐서 그 댓글로 간다 */
+reset();
+state.messages.hall = [ msg('r0', 100, '무관한 본문', { replies: { k1: reply('k1', 110, '댓글에만 검색어') } }) ];
+drawAll();
+ok(!document.getElementById('rpl-r0-k1'), '댓글은 접혀 있어 노드가 없다');
+csRun('검색어');
+ok(__renders === 1, '댓글 노드가 없어 한 번 다시 그린다', __renders);
+ok(csCur && csCur.replyKey === 'k1', '매칭은 그 댓글');
+ok(openReplies['r0'] === true, '그 댓글을 펼친다');
+ok(!!document.getElementById('rpl-r0-k1'), '다시 그린 뒤 댓글 노드가 생겼다');
+ok(__marks >= 1, '그 댓글에 강조·이동 표시');
+var _r2 = __renders;
+csGo(-1);
+ok(__renders === _r2, '이미 있는 댓글로 옮길 때는 다시 그리지 않는다', __renders);
 
 /* 4. ▲ 더 이전 / ▼ 더 최근 / 양 끝에서 멈춘다 */
 reset();

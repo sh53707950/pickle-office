@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>v1.34 검색·체크리스트 미리보기 검사</title>
+<style id="po-base"></style>
+<style id="po-dark"></style>
+<style>html,body{margin:0;height:100%;background:var(--bg,#FAF5EC)}</style>
+</head>
+<body>
+<div class="app"><main>
+  <section class="view on chatview" id="view-chat">
+    <div class="chatbox" id="chatBox"></div>
+  </section>
+</main></div>
+<script>
+(async function(){
+  var OUT = { results: [], errors: [], width: window.innerWidth };
+  window.__v134s = OUT;
+  var params = new URLSearchParams(location.search);
+  var dark = params.get('dark') === '1';
+  function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function ok(cond, label, extra){
+    OUT.results.push((cond ? 'PASS ' : 'FAIL ') + label + (extra != null ? (' [' + extra + ']') : ''));
+    if(!cond) OUT.errors.push(label + (extra != null ? (' [' + extra + ']') : ''));
+  }
+  try{
+    var src = await (await fetch('../index.html', { cache: 'no-store' })).text();
+    var styles = [];
+    src.replace(/<style[^>]*>([\s\S]*?)<\/style>/g, function(m, css){ styles.push(css); return m; });
+    document.getElementById('po-base').textContent = styles.join('\n');
+    if(dark){
+      document.documentElement.classList.add('dark');
+      var vars = '';
+      var sheet = document.getElementById('po-base').sheet;
+      var rules = sheet ? sheet.cssRules : [];
+      for(var ri = 0; ri < rules.length; ri++){
+        var ru = rules[ri];
+        if(ru.type === 4 && /prefers-color-scheme:\s*dark/.test(ru.conditionText || '')){
+          for(var rj = 0; rj < ru.cssRules.length; rj++){
+            var inner = ru.cssRules[rj];
+            if(inner.selectorText && inner.selectorText.indexOf(':root') !== -1) vars += '\n' + inner.style.cssText;
+          }
+        }
+      }
+      document.getElementById('po-dark').textContent = ':root.dark{' + vars + '\n}';
+    }
+    function grab(name){
+      var i = src.indexOf('function ' + name + '(');
+      if(i < 0) throw new Error('missing ' + name);
+      var br = src.indexOf('{', i), d = 0;
+      for(var p = br; p < src.length; p++){
+        var c = src[p];
+        if(c === '{') d++;
+        else if(c === '}'){ d--; if(d === 0) return src.slice(i, p + 1); }
+      }
+      throw new Error('unbalanced ' + name);
+    }
+    function grabVar(name){
+      var i = src.indexOf('var ' + name + ' =');
+      if(i < 0) throw new Error('missing var ' + name);
+      var e = src.indexOf('\n', i);
+      return src.slice(i, e);
+    }
+
+    /* ---------- 스텁 (실제 함수가 쓰는 이름 그대로) ---------- */
+    var state = { room: 'hall', messages: { hall: [] } };
+    var openReplies = {}, hasMore = { hall: true };
+    var searchOn = true, searchQuery = '';
+    var csHits = [], csIdx = -1, csCur = null, csLoading = false;
+    var jumpTarget = null, _jumpHold = 0, _chatRenderTimer = null, csSeq = 0, _csTimer = null;
+    var csSavedScroll = null, csSavedRoom = null;
+    var renderCount = 0;
+    function $(sel){ return String(sel).replace('#', '') === 'chatBox' ? document.getElementById('chatBox') : null; }
+    function toast(){}
+    function csUpdateBar(){}
+    function csBarNav(){}
+    function csMoreBtn(){}
+    function poChkNum(n){ return String(n) + '.'; }
+    function listify(obj){
+      if(!obj) return [];
+      return Object.keys(obj).map(function(k){ var v = obj[k]; v = (v && typeof v === 'object') ? v : {}; v.__key = k; return v; });
+    }
+    function msgFilesOf(m){ return (m && m.files) || []; }
+    function poUnquoted(txt){ return String(txt == null ? '' : txt); }
+
+    /* 실제 renderChat 이 아니라 같은 구조의 최소 렌더러 — 댓글은 openReplies 일 때만 그린다(실제와 동일 규칙) */
+    function renderChat(){
+      renderCount++;
+      var box = document.getElementById('chatBox');
+      box.innerHTML = '';
+      (state.messages.hall || []).slice().sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); }).forEach(function(m){
+        var row = document.createElement('div');
+        row.className = 'msg';
+        row.id = 'msg-' + m.__key;
+        var bd = document.createElement('div');
+        bd.className = 'bd';
+        var bub = document.createElement('div');
+        bub.className = 'bubble';
+        bub.innerHTML = m.html != null ? m.html : '';
+        if(m.text && m.html == null) bub.textContent = m.text;
+        bd.appendChild(bub);
+        var reps = listify(m.replies);
+        if(reps.length && openReplies[m.__key]){
+          var wrap = document.createElement('div');
+          wrap.className = 'mreplies po-rshow';
+          reps.forEach(function(rp){
+            var r = document.createElement('div');
+            r.className = 'mreply';
+            r.id = 'rpl-' + m.__key + '-' + rp.__key;
+            r.textContent = rp.text || '';
+            wrap.appendChild(r);
+          });
+          bd.appendChild(wrap);
+        }
+        row.appendChild(bd);
+        box.appendChild(row);
+      });
+      csApplyHighlights();   /* 실제 renderChat 과 같은 마무리 */
+    }
+    function chatRenderFlush(){ renderChat(); }
+
+    var NEED = ['csActiveQ', 'csHay', 'csCollect', 'csNodeOf', 'csScrollIntoView', 'csReset', 'csShow', 'csRun',
+      'csApplyCur', 'csApplyHighlights', 'csMarkEl', 'csClearMarks', 'csSkipNode', 'csGo'];
+    eval([grabVar('CS_SKIP_TAGS'), grabVar('CS_SKIP_CLASS')].concat(NEED.map(grab)).join('\n'));
+
+    /* ---------- 실데이터 모양의 고정 자료 ---------- */
+    function ts(i){ return Date.now() - (100 - i) * 60000; }
+    var anchorHtml = '첨부: <a class="lnk" href="https://example.com/x.pdf" target="_blank" rel="noopener noreferrer">부록파일.pdf</a> 링크입니다';
+    state.messages.hall = [
+      { __key: 'A1', ts: ts(1), sid: 'orbia', name: '오르비아', text: '일반 대화 하나' },
+      { __key: 'A2', ts: ts(2), sid: 'orbia', name: '오르비아', text: '두 번째 일반 대화',
+        replies: { R1: { __key: 'R1', ts: ts(2) + 1000, sid: 'me', name: '대장', text: '여기에만 댓글단어가 있습니다' } } },
+      { __key: 'A3', ts: ts(3), sid: 'orbia', name: '오르비아', text: '', html: anchorHtml }
+    ];
+    renderChat();
+    await delay(60);
+
+    /* ① 댓글에만 있는 검색어 — 기본 설정(댓글 닫힘)에서 그 댓글로 펼쳐 이동해야 한다 */
+    ok(!document.getElementById('rpl-A2-R1'), '처음에는 댓글이 접혀 있다(기본 설정)');
+    ok(document.getElementById('msg-A2'), '부모 말풍선은 이미 그려져 있다');
+    var before = renderCount;
+    csRun('댓글단어');
+    await delay(80);
+    ok(csHits.length === 1 && csHits[0].replyKey === 'R1', '댓글 매칭을 찾았다', csHits.length && csHits[0] && csHits[0].replyKey);
+    ok(renderCount > before, '댓글 노드가 없어 다시 그렸다(예전에는 안 그려서 못 갔다)', renderCount - before);
+    var rnode = document.getElementById('rpl-A2-R1');
+    ok(!!rnode, '댓글이 펼쳐져 그 댓글 노드가 생겼다');
+    ok(!!rnode && rnode.classList.contains('jump-hit'), '그 댓글에 이동 표시(jump-hit)', rnode && rnode.className);
+    ok(!!rnode && rnode.querySelectorAll('mark.po-cs-mark').length === 1, '댓글 안 검색어 강조', rnode && rnode.querySelectorAll('mark.po-cs-mark').length);
+
+    /* ② 두 번째 매칭(본문)으로 — 댓글 노드는 그대로 두고 강조만 옮긴다 */
+    before = renderCount;
+    csGo(1);
+    await delay(40);
+    ok(document.querySelector('#msg-A2').classList.contains('jump-hit'), '본문 매칭으로 이동 표시');
+    ok(document.querySelectorAll('#chatBox mark.po-cs-mark').length >= 1, '강조 유지');
+
+    /* ③ 첨부 파일명·링크 글자에도 강조 (<a> 안) */
+    csRun('부록파일');
+    await delay(80);
+    var mk = document.querySelector('#msg-A3 .bubble a.lnk mark.po-cs-mark');
+    ok(!!mk, '링크(<a>) 안 글자에도 강조가 붙는다', mk && mk.textContent);
+    ok(!!document.querySelector('#msg-A3 .bubble a.lnk'), '링크는 그대로 남아 있다');
+    var a = document.querySelector('#msg-A3 .bubble a.lnk');
+    ok(a && a.getAttribute('href') === 'https://example.com/x.pdf', '링크 주소가 깨지지 않았다', a && a.getAttribute('href'));
+
+    /* ④ 강조를 지우면 글자가 원래대로 돌아온다 */
+    csRun('');
+    await delay(60);
+    ok(document.querySelectorAll('#chatBox mark.po-cs-mark').length === 0, '강조 해제');
+    var a2 = document.querySelector('#msg-A3 .bubble a.lnk');
+    ok(a2 && a2.textContent === '부록파일.pdf', '링크 글자 원상 복구', a2 && a2.textContent);
+
+    /* ⑤ 폰 폭에서 가로 스크롤 없음 */
+    ok(document.documentElement.scrollWidth <= window.innerWidth + 1, '가로 스크롤 없음',
+      document.documentElement.scrollWidth + '/' + window.innerWidth);
+
+    /* 결과 화면은 댓글 매칭 이동 상태로 남긴다 */
+    csRun('댓글단어');
+    await delay(80);
+  }catch(e){
+    OUT.errors.push('setup: ' + (e && e.message));
+    OUT.fatal = String((e && e.stack) || e);
+  }
+  OUT.done = true;
+  window.__v134s = OUT;
+})();
+</script>
+</body>
+</html>

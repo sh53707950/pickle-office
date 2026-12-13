@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v1.34 댓글 첨부 미리보기 검사</title>
+<style>
+  body{margin:0;padding:14px;background:#F2EEE8;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",system-ui,sans-serif;color:#2b241d}
+  h1{font-size:16px;margin:0 0 4px}
+  p.lead{margin:0 0 14px;font-size:12px;color:#6b5d4f}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  .col{background:#fff;border:1px solid #e2d8cc;border-radius:12px;padding:8px}
+  .col h2{font-size:12px;margin:0 0 6px;color:#8b5a2b}
+  iframe{border:0;border-radius:10px;display:block;background:#faf5ec}
+  .log{max-width:360px;margin-top:6px;font-size:11px;line-height:1.45;white-space:pre-wrap}
+  .fail{color:#b3261e;font-weight:700}
+  .pass{color:#1f7a50;font-weight:700}
+</style>
+</head>
+<body>
+<h1>v1.34 댓글 첨부 — 폰 폭 320 / 360 · 라이트·다크</h1>
+<p class="lead">index.html 의 실제 CSS·함수(replyFileBox · poBubbleFiles · msgFilesOf)를 그대로 불러와 iframe 안에서 그린 결과입니다. 회색 로그가 실제 검사 항목입니다.</p>
+<div class="row" id="row"></div>
+<script>
+  var cases = [
+    { w: 320, h: 660, dark: 0 },
+    { w: 360, h: 700, dark: 0 },
+    { w: 320, h: 660, dark: 1 },
+    { w: 360, h: 700, dark: 1 }
+  ];
+  var row = document.getElementById('row');
+  var allDone = { ok: 0, bad: 0 };
+  cases.forEach(function(c){
+    var col = document.createElement('div');
+    col.className = 'col';
+    var h = document.createElement('h2');
+    h.textContent = c.w + 'px · ' + (c.dark ? '다크' : '라이트');
+    var f = document.createElement('iframe');
+    f.width = c.w; f.height = c.h;
+    f.src = 'preview-reply-files-frame.html?w=' + c.w + (c.dark ? '&dark=1' : '');
+    var log = document.createElement('div');
+    log.className = 'log';
+    log.textContent = '검사 중…';
+    col.appendChild(h); col.appendChild(f); col.appendChild(log);
+    row.appendChild(col);
+
+    var tries = 0;
+    var t = setInterval(function(){
+      tries++;
+      var o = null;
+      try{ o = f.contentWindow.__v134; }catch(e){ o = null; }
+      if(o && (o.done || o.fatal)){
+        clearInterval(t);
+        allDone.ok += o.results.length - o.errors.length;
+        allDone.bad += o.errors.length;
+        var lines = o.results.concat(o.errors.map(function(e){ return 'FAIL ' + e; }));
+        log.innerHTML = (o.errors.length ? '<span class="fail">' : '<span class="pass">')
+          + (o.errors.length ? ('실패 ' + o.errors.length + '건') : ('전체 ' + o.results.length + '건 통과'))
+          + '</span>\n' + lines.join('\n')
+          + (o.fatal ? ('\n' + o.fatal) : '');
+      }else if(tries > 240){
+        clearInterval(t);
+        log.innerHTML = '<span class="fail">검사 결과를 받지 못했어요</span>';
+      }
+    }, 250);
+  });
+</script>
+</body>
+</html>

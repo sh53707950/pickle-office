@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>v1.34 댓글 첨부 미리보기</title>
+<style id="po-base"></style>
+<style id="po-dark"></style>
+<style>html,body{margin:0;height:100%;background:var(--bg,#FAF5EC)}
+  .pvwrap{padding:8px}
+</style>
+</head>
+<body>
+<div class="app"><main>
+  <section class="view on chatview" id="view-chat">
+    <div class="chatbox" id="chatBox"></div>
+  </section>
+</main></div>
+<script>
+(async function(){
+  var OUT = { results: [], errors: [], width: window.innerWidth, toasts: [] };
+  window.__v134 = OUT;
+  var params = new URLSearchParams(location.search);
+  var dark = params.get('dark') === '1';
+  function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function ok(cond, label, extra){
+    OUT.results.push((cond ? 'PASS ' : 'FAIL ') + label + (extra != null ? (' [' + extra + ']') : ''));
+    if(!cond) OUT.errors.push(label + (extra != null ? (' [' + extra + ']') : ''));
+  }
+  try{
+    var src = await (await fetch('../index.html', { cache: 'no-store' })).text();
+
+    /* 실제 CSS 두 블록(기본 · v1.12 테마)을 그대로 */
+    var styles = [];
+    src.replace(/<style[^>]*>([\s\S]*?)<\/style>/g, function(m, css){ styles.push(css); return m; });
+    document.getElementById('po-base').textContent = styles.join('\n');
+    OUT.styleBlocks = styles.length;
+
+    if(dark){
+      document.documentElement.classList.add('dark');
+      var vars = '';
+      var sheet = document.getElementById('po-base').sheet;
+      var rules = sheet ? sheet.cssRules : [];
+      for(var ri = 0; ri < rules.length; ri++){
+        var ru = rules[ri];
+        if(ru.type === 4 && /prefers-color-scheme:\s*dark/.test(ru.conditionText || '')){
+          for(var rj = 0; rj < ru.cssRules.length; rj++){
+            var inner = ru.cssRules[rj];
+            if(inner.selectorText && inner.selectorText.indexOf(':root') !== -1) vars += '\n' + inner.style.cssText;
+          }
+        }
+      }
+      document.getElementById('po-dark').textContent = ':root.dark{' + vars + '\n}';
+    }
+
+    function grab(name){
+      var i = src.indexOf('function ' + name + '(');
+      if(i < 0) throw new Error('missing ' + name);
+      var br = src.indexOf('{', i), d = 0;
+      for(var p = br; p < src.length; p++){
+        var c = src[p];
+        if(c === '{') d++;
+        else if(c === '}'){ d--; if(d === 0) return src.slice(i, p + 1); }
+      }
+      throw new Error('unbalanced ' + name);
+    }
+
+    /* ---------- 스텁 ---------- */
+    var state = { room: 'ai_room', messages: { ai_room: [] }, isOwner: true };
+    var openReplies = {}, newReplies = {};
+    var ovStack = [];
+    function toast(t){ OUT.toasts.push(String(t)); }
+    function ovPush(n){ ovStack.push(n); }
+    function ovIsTop(n){ return ovStack[ovStack.length - 1] === n; }
+    function ovDrop(n){ var i = ovStack.lastIndexOf(n); if(i >= 0) ovStack.splice(i, 1); }
+    var __lb = null;
+    function openLightbox(list, idx){ __lb = { n: (list || []).length, idx: idx, names: (list || []).map(function(x){ return x.name; }) }; }
+    function downloadAttachment(name){ OUT.toasts.push('저장 창:' + name); }
+    function poOpenLink(u){ OUT.toasts.push('링크:' + u); }
+    function jumpToMessage(){ OUT.toasts.push(' jump'); }
+    function fmtTime(ts){ return ts ? '오후 6:57' : ''; }
+    function mentionNames(){ return ['오르비아룸']; }
+    var PO_URL_RE = /https?:\/\/[^\s<>"'`]+/gi;
+    var NEED = ['esc', 'el', 'poTrimUrl', 'decorText', 'listify', 'msgFileArr', 'poReplyFilesByRef', 'msgFilesOf',
+      'poFileUrl', 'poFileSrc', 'poFileIsUrl', 'poBubbleFiles', 'replyFileBox', 'replyQuoteCard', 'chatImageList', 'openLightboxByData'];
+    eval(NEED.map(grab).join('\n'));
+
+    /* ---------- 그림 ---------- */
+    function svg(c1, c2, label){
+      var s = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120">'
+        + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>'
+        + '<rect width="120" height="120" fill="url(#g)"/>'
+        + '<text x="60" y="68" font-size="16" text-anchor="middle" fill="#fff" font-family="sans-serif">' + label + '</text></svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    }
+    var IMG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    var IMG_SVG1 = svg('#D98B5F', '#8E5AD1', '4156');
+    var IMG_SVG2 = svg('#5FA3D9', '#3B7A57', '캡처');
+    var PDF = { name: '검수.pdf', type: 'application/pdf', data: 'data:application/pdf;base64,JVBERi0xLjQK' };
+
+    var now = Date.now();
+    var P1 = {
+      __key: 'P1', ts: now - 60000, sid: 'orbia', name: '이루비아', emoji: '🟣', text: '메뉴 폰트 컬러 검수 요청',
+      replies: { R1: { __key: 'R1', ts: now - 50000, sid: 'me', name: '대장', emoji: '👑', text: '이 색으로 바꿔 주세요',
+        files: [ { name: '4156.png', type: 'image/svg+xml', data: IMG_SVG1 }, PDF ] } }
+    };
+    var M1 = {
+      __key: 'M1', ts: now - 49000, sid: 'me', name: '대장', emoji: '👑', text: '이 색으로 바꿔 주세요',
+      files: [ { name: '4156.png', type: 'image/svg+xml', data: IMG_SVG1 }, PDF ],
+      replyTo: { key: 'P1', name: '이루비아', text: '메뉴 폰트 컬러 검수 요청', parent: '', replyKey: 'R1' }
+    };
+    var M2 = {
+      __key: 'M2', ts: now - 30000, sid: 'me', name: '대장', emoji: '👑', text: '',
+      files: [ { name: '캡처.png', type: 'image/svg+xml', data: IMG_SVG2 } ],
+      replyTo: { key: 'P1', name: '이루비아', text: '메뉴 폰트 컬러 검수 요청', parent: '', replyKey: 'R1' }
+    };
+    /* v1.33 이하에서 만들어진 옛 미러 — files 가 없다 */
+    var M3 = {
+      __key: 'M3', ts: now - 20000, sid: 'me', name: '대장', emoji: '👑', text: '옛 답장(첨부 누락)',
+      replyTo: { key: 'P1', name: '이루비아', text: '메뉴 폰트 컬러 검수 요청', parent: '', replyKey: 'R1' }
+    };
+    var M4 = { __key: 'M4', ts: now - 10000, sid: 'me', name: '대장', emoji: '👑', text: '방금 보낸 일반 글' };
+    state.messages.ai_room = [P1, M1, M2, M3, M4];
+
+    /* ---------- renderChat 과 같은 구조로 그리기 ---------- */
+    var box = document.getElementById('chatBox');
+    function rowOf(m, repliesOpen){
+      var mine = m.sid === 'me';
+      var r = document.createElement('div');
+      r.className = 'msg' + (mine ? ' me' : '');
+      r.id = 'msg-' + m.__key;
+      var av = el('div', 'av cp', m.emoji || '🟣');
+      av.style.background = 'color-mix(in srgb, #8E5AD1 14%, var(--s-fff7ef))';
+      var bd = el('div', 'bd');
+      var hd = el('div', 'mhead');
+      hd.appendChild(el('span', 'mname', m.name || '비서'));
+      hd.appendChild(el('span', 'mtime', fmtTime(m.ts)));
+      bd.appendChild(hd);
+      var bub = el('div', 'bubble');
+      if(m.text) bub.textContent = m.text;
+      if(m.replyTo && m.replyTo.key){
+        var q = replyQuoteCard(m);
+        if(q) bub.insertBefore(q, bub.firstChild);
+      }
+      poBubbleFiles(bub, m);
+      bd.appendChild(bub);
+
+      var reps = listify(m.replies);
+      if(reps.length && repliesOpen){
+        var rwrap = el('div', 'mreplies po-rshow');
+        var rhd = el('div', 'mreplies-hd');
+        rhd.appendChild(el('span', 'rl', '💬 댓글 ' + reps.length));
+        rwrap.appendChild(rhd);
+        reps.forEach(function(rp){
+          var rr = el('div', 'mreply');
+          rr.id = 'rpl-' + m.__key + '-' + rp.__key;
+          rr.appendChild(el('b', 'mrn', (rp.emoji ? rp.emoji + ' ' : '') + (rp.name || '댓글')));
+          var tx = el('span', '');
+          tx.innerHTML = decorText(rp.text || '', '');
+          rr.appendChild(tx);
+          rr.appendChild(el('span', 'rt', fmtTime(rp.ts)));
+          var rfb = replyFileBox(rp);
+          if(rfb) rr.appendChild(rfb);
+          rwrap.appendChild(rr);
+        });
+        bd.appendChild(rwrap);
+      }
+      r.appendChild(av); r.appendChild(bd);
+      return r;
+    }
+
+    /* ① 댓글을 접은 상태(기본) — 미러 말풍선만 보인다 */
+    [P1, M1, M2, M3, M4].forEach(function(m){ box.appendChild(rowOf(m, false)); });
+    await delay(120);
+
+    function imgs(sel){ return [].slice.call(document.querySelectorAll(sel)); }
+    var b1 = document.querySelector('#msg-M1 .bubble');
+    var f1 = imgs('#msg-M1 .fimgs img');
+    ok(f1.length === 1, '미러 말풍선에 댓글 사진이 그려진다', f1.length);
+    ok(f1[0] && f1[0].complete && f1[0].naturalWidth > 0, '사진이 실제로 로드된다', f1[0] && (f1[0].complete + '/' + f1[0].naturalWidth));
+    var w1 = f1[0] ? Math.round(f1[0].getBoundingClientRect().width) : 0;
+    ok(Math.abs(w1 - 94) <= 2, '말풍선 사진 폭 94px(.fimgs)', w1);
+    ok(f1[0] && getComputedStyle(f1[0]).borderRadius === '10px', '사진 모서리 둥글게', f1[0] && getComputedStyle(f1[0]).borderRadius);
+    ok(!!document.querySelector('#msg-M1 .bubble .ffile'), '미러 말풍선에 문서 첨부도 보인다');
+    ok(document.querySelector('#msg-M1 .bubble .ffile').textContent.indexOf('검수.pdf') >= 0, '문서 이름 표시', document.querySelector('#msg-M1 .bubble .ffile').textContent.trim().slice(0, 20));
+
+    var f2 = imgs('#msg-M2 .fimgs img');
+    ok(f2.length === 1 && f2[0].src !== f1[0].src, '사진만 보낸 댓글 미러도 사진이 보인다', f2.length);
+
+    var f3 = imgs('#msg-M3 .fimgs img');
+    ok(f3.length === 1, '옛 미러(files 없음)도 원 댓글 사진으로 복구된다', f3.length);
+    ok(f3.length === 1 && f3[0].src === f1[0].src, '복구한 사진은 원 댓글과 같은 사진', f3[0] && f3[0].src === f1[0].src);
+    ok(imgs('#msg-M4 .fimgs img').length === 0, '첨부 없는 일반 글은 그대로');
+    ok(!!document.querySelector('#msg-M1 .bubble .bq'), '답장 인용 카드가 말풍선 위쪽에 있다');
+    ok(document.querySelector('#msg-M1 .bubble').firstChild.className === 'bq', '인용 카드는 말풍선 맨 위', document.querySelector('#msg-M1 .bubble').firstChild.className);
+
+    /* 클릭 → 크게 보기 (같은 사진은 한 번만, 미러 사진도 눌린다) */
+    f2[0].click();
+    ok(__lb && __lb.idx === 1 && __lb.n === 2, '미러 사진을 눌러도 크게 보기(중복 없는 2장)', __lb && (__lb.idx + '/' + __lb.n));
+    __lb = null;
+    f1[0].click();
+    ok(__lb && __lb.idx === 0 && __lb.names[0] === '4156.png', '말풍선 사진 위치로 크게 보기', __lb && (__lb.idx + ' ' + __lb.names.join(',')));
+    __lb = null;
+
+    /* 댓글을 펼쳤을 때 — 말풍선 위쪽 인용 + 댓글 첨부 썸네일 */
+    box.innerHTML = '';
+    box.appendChild(rowOf(P1, true));
+    await delay(120);
+    var rimg = imgs('#rpl-P1-R1 .rfiles img');
+    ok(rimg.length === 1, '펼친 댓글에 사진 썸네일', rimg.length);
+    var rw = rimg[0] ? Math.round(rimg[0].getBoundingClientRect().width) : 0;
+    var rh = rimg[0] ? Math.round(rimg[0].getBoundingClientRect().height) : 0;
+    ok(rw === 46 && rh === 46, '댓글 썸네일 46×46', rw + '×' + rh);
+    ok(!!document.querySelector('#rpl-P1-R1 .rfiles .rf'), '댓글 문서 첨부 이름', document.querySelector('#rpl-P1-R1 .rfiles .rf') && document.querySelector('#rpl-P1-R1 .rfiles .rf').textContent);
+
+    rimg[0].click();
+    ok(__lb && __lb.n === 2, '크게 보기 목록은 중복 없이 2장', __lb && __lb.n);
+    ok(__lb && __lb.idx === 0 && __lb.names[0] === '4156.png', '누른 사진 위치로 연다', __lb && (__lb.idx + ' ' + __lb.names.join(',')));
+    __lb = null;
+
+    /* 문서 첨부 클릭 → 저장 창(스텁) */
+    document.querySelector('#rpl-P1-R1 .rfiles .rf').click();
+    ok(OUT.toasts.length > 0 && OUT.toasts[OUT.toasts.length - 1].indexOf('저장 창:검수.pdf') === 0, '문서 첨부를 누르면 저장 창', OUT.toasts[OUT.toasts.length - 1]);
+
+    /* 좁은 화면 레이아웃 */
+    ok(document.documentElement.scrollWidth <= window.innerWidth + 1, '가로 스크롤 없음',
+      document.documentElement.scrollWidth + '/' + window.innerWidth);
+    var bb = document.querySelector('#msg-P1 .bubble');
+    ok(bb.getBoundingClientRect().right <= window.innerWidth + 1, '말풍선이 화면 폭 안', Math.round(bb.getBoundingClientRect().right));
+    if(dark){
+      var bg = getComputedStyle(document.body).backgroundColor;
+      ok(/rgb\((2[0-9]|1[0-9]|[0-9]), /.test(bg), '다크 배경 적용', bg);
+    }
+    OUT.dark = dark;
+    OUT.widthUsed = window.innerWidth;
+  }catch(e){
+    OUT.errors.push('setup: ' + (e && e.message));
+    OUT.fatal = String((e && e.stack) || e);
+  }
+  /* 결과 화면은 기본 설정(댓글 항상 닫기) 그대로 — 미러 말풍선만 보이는 상태로 남긴다 */
+  try{
+    var bx = document.getElementById('chatBox');
+    bx.innerHTML = '';
+    [P1, M1, M2, M3, M4].forEach(function(m){ bx.appendChild(rowOf(m, false)); });
+    OUT.showcase = true;
+  }catch(e){ OUT.errors.push('showcase: ' + (e && e.message)); }
+  OUT.done = true;
+  window.__v134 = OUT;
+})();
+</script>
+</body>
+</html>

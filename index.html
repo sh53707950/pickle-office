@@ -1826,9 +1826,30 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.33';   /* v1.33 — 채팅 검색: 별도 결과 창 없이 채팅방에서 바로 찾아 이동 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.34';   /* v1.34 — 댓글 첨부가 채팅방 최신글에도 보이게 수정 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v134',
+    version: '1.34',
+    date: '2026-12-14 07:09',
+    registeredAt: 1797199789790,
+    ts: 1797199789790,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.34 — 댓글 첨부가 채팅방에도 보입니다 · 접힌 댓글 검색 이동 · 체크리스트 오탐 보완 (웹만 업데이트)',
+    items: [
+      '메시지에 댓글로 사진이나 파일을 붙여 보내면, 채팅방 맨 아래에 올라오는 답장 말풍선에도 그 사진·파일이 함께 보여요. 「댓글 항상 닫기」 상태에서도 채팅방에서 바로 확인할 수 있습니다.',
+      '사진은 누르면 크게 보기, 파일은 누르면 저장 창이 열립니다 — 댓글 안의 첨부와 똑같이 동작해요.',
+      '이미 지나간 대화 중 사진이 보이지 않던 답장 말풍선(12-14 06:57 ai_room 댓글 등)도 원 댓글이 화면에 있으면 첨부가 다시 보입니다.',
+      '검색어가 댓글에만 있는 경우, 댓글이 접혀 있어도 그 댓글을 펼쳐 그 자리로 이동합니다(예전엔 부모 말풍선까지만 갔어요).',
+      '첨부 파일명과 본문 속 링크 주소 글자에도 검색 강조가 붙습니다.',
+      '체크리스트가 첫 줄에 「완료」가 들어간 선택 질문(예: 검수 완료 후 골라 주세요)에서도 뜨고, 보고 목록 뒤에 다른 목록이 이어질 때 그 요청 문구를 끌어와 잘못 뜨지 않습니다.',
+      '댓글에 붙인 사진이 채팅방과 댓글에 두 번 보이면, 크게 보기로 넘겨볼 때 같은 사진은 한 번만 나와요.',
+      '댓글에 붙일 수 있는 파일은 전과 같아요(한 파일 8MB까지, 한 번에 32MB까지). 큰 사진 여러 장은 16MB 쓰기 한도를 넘지 않게 나눠 올라갑니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용돼요.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v133',
     version: '1.33',
@@ -2271,6 +2292,17 @@ var PO_NOTICES = [
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
 /* v1.31: 버전별 변경 요약 — 공지 카드와 별개로 화면에서 참고하는 짧은 목록 */
 var PO_VER_NOTES = [
+  { version: '1.34', date: '2026-12-14 07:09', notes: [
+    '댓글로 보낸 사진·파일을 채팅방 최신 답장 말풍선에도 함께 표시',
+    '「댓글 항상 닫기」에서도 댓글 첨부가 채팅방에서 바로 보임',
+    'files 없는 옛 미러 메시지는 원 댓글의 첨부로 복구해 표시',
+    '큰 첨부 여러 개는 16MB 쓰기 한도에 맞춰 미러를 나눠 올림',
+    '댓글에만 있는 검색어 — 접힌 댓글을 펼쳐 그 댓글로 이동',
+    '첨부 파일명·링크 글자에도 검색 강조',
+    '체크리스트: 첫 줄 「완료」 오탐·뒤 목록 요청 끌어오기 보완',
+    '크게 보기 사진 목록 중복 제거',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] },
   { version: '1.33', date: '2026-12-14', notes: [
     '채팅 검색: 별도 결과 창 없이 채팅방에서 바로 매칭 말풍선으로 이동',
     '2행 검색바 · [▲] 이전 / [▼] 최근 · 1 = 최근 매칭 · 0건이면 검색 결과 없음',
@@ -4707,7 +4739,7 @@ function poFileSrc(f){
   return poFileUrl(f) || ((f && f.data) ? String(f.data) : '');
 }
 function poFileIsUrl(f){ return !!poFileUrl(f); }
-function msgFilesOf(m){
+function msgFileArr(m){
   if(m && m.files && typeof m.files === 'object'){
     var arr = Array.isArray(m.files) ? m.files : listify(m.files);
     return arr.filter(function(f){ return !!(f && (f.data || poFileUrl(f))); });
@@ -4715,11 +4747,36 @@ function msgFilesOf(m){
   if(m && m.file && (m.file.data || poFileUrl(m.file))) return [m.file];
   return [];
 }
+/* v1.34 (2026-12-14): 댓글을 채팅방 최신글로 올린 미러 메시지에 files 가 비어 있던 v1.33 이하 기록도,
+   원 댓글이 화면에 있으면 그 첨부를 그대로 보여 준다 — 옛 기록 복구 + 미러 쓰기가 실패해도 첨부가 사라지지 않게. */
+function poReplyFilesByRef(m){
+  var rt = m && m.replyTo;
+  if(!rt || !rt.key || !rt.replyKey) return [];
+  var list = state.messages[state.room] || [], out = [], i, j;
+  for(i = 0; i < list.length; i++){
+    var p = list[i];
+    if(!p || p.__key !== rt.key || !p.replies) continue;
+    var reps = listify(p.replies);
+    for(j = 0; j < reps.length; j++){
+      if(reps[j] && reps[j].__key === rt.replyKey){ out = msgFileArr(reps[j]); break; }
+    }
+    break;
+  }
+  return out;
+}
+function msgFilesOf(m){
+  var own = msgFileArr(m);
+  return own.length ? own : poReplyFilesByRef(m);
+}
 function chatImageList(){
-  var out = [];
+  var out = [], seen = {};
   (state.messages[state.room] || []).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); }).forEach(function(m){
     msgFilesOf(m).forEach(function(f){
-      if(String(f.type || '').indexOf('image/') === 0) out.push({ name: f.name, type: f.type, data: poFileSrc(f) });
+      if(String(f.type || '').indexOf('image/') !== 0) return;
+      var d = poFileSrc(f);
+      if(!d || seen[d]) return;   /* v1.34: 같은 사진이 원 댓글·미러에 두 번 있어도 넘겨보기는 한 장만 */
+      seen[d] = 1;
+      out.push({ name: f.name, type: f.type, data: d });
     });
   });
   return out;
@@ -5130,45 +5187,7 @@ function renderChat(){
         var _qc = replyQuoteCard(m);
         if(_qc) bub.insertBefore(_qc, bub.firstChild);
       }
-      var files = msgFilesOf(m);
-      if(files.length){
-        var fbox = el('div'); fbox.style.marginTop = m.text ? '7px' : '0';
-        var imgs = [], others = [];
-        files.forEach(function(f){ (String(f.type || '').indexOf('image/') === 0 ? imgs : others).push(f); });
-        if(imgs.length){
-          var grid = el('div', 'fimgs');
-          imgs.forEach(function(f){
-            var _src = poFileSrc(f);
-            var im = document.createElement('img');
-            im.src = _src;
-            im.alt = f.name || '첨부 이미지';
-            im.loading = 'lazy';
-            im.decoding = 'async';   /* v1.31: 그림 디코딩이 본문 그리기를 막지 않게 */
-            im.addEventListener('click', function(){ openLightboxByData(_src); });
-            grid.appendChild(im);
-          });
-          fbox.appendChild(grid);
-        }
-        if(others.length){
-          var fl = el('div', 'ffiles');
-          others.forEach(function(f){
-            var _src = poFileSrc(f);
-            var a = document.createElement('a');
-            a.className = 'ffile';
-            a.href = _src;
-            a.setAttribute('download', f.name || 'file');
-            a.innerHTML = '<span>📎 ' + esc(f.name || '첨부파일') + '</span><span class="fdl">⬇</span>';
-            a.addEventListener('click', function(ev){
-              ev.preventDefault();
-              if(poFileIsUrl(f)){ poOpenLink(_src); return; }   /* Storage URL은 브라우저로 내려받는다 */
-              downloadAttachment(f.name, f.type, _src);
-            });
-            fl.appendChild(a);
-          });
-          fbox.appendChild(fl);
-        }
-        bub.appendChild(fbox);
-      }
+      poBubbleFiles(bub, m);
       /* v1.19: 선택·검수 항목이 여러 개면 말풍선 안에 체크박스 + [선택 완료 전송] */
       var _ck = poChoiceBox(m, mine);
       if(_ck) bub.appendChild(_ck);
@@ -5329,6 +5348,50 @@ function decorText(text, q){
     });
   }
   return html;
+}
+/* v1.34: 말풍선 안의 첨부 그림·파일 목록 — 댓글 미리보기 검사도 같은 코드를 쓰도록 분리했다.
+   (그림은 .fimgs 격자, 그림이 아닌 파일은 .ffiles 목록. 누르면 크게 보기 / 저장 창) */
+function poBubbleFiles(bub, m, files){
+  if(!bub) return null;
+  files = files || msgFilesOf(m);
+  if(!files.length) return null;
+  var fbox = el('div'); fbox.style.marginTop = (m && m.text) ? '7px' : '0';
+  var imgs = [], others = [];
+  files.forEach(function(f){ (String(f.type || '').indexOf('image/') === 0 ? imgs : others).push(f); });
+  if(imgs.length){
+    var grid = el('div', 'fimgs');
+    imgs.forEach(function(f){
+      var _src = poFileSrc(f);
+      var im = document.createElement('img');
+      im.src = _src;
+      im.alt = f.name || '첨부 이미지';
+      im.loading = 'lazy';
+      im.decoding = 'async';   /* v1.31: 그림 디코딩이 본문 그리기를 막지 않게 */
+      im.addEventListener('click', function(){ openLightboxByData(_src); });
+      grid.appendChild(im);
+    });
+    fbox.appendChild(grid);
+  }
+  if(others.length){
+    var fl = el('div', 'ffiles');
+    others.forEach(function(f){
+      var _src = poFileSrc(f);
+      var a = document.createElement('a');
+      a.className = 'ffile';
+      a.href = _src;
+      a.setAttribute('download', f.name || 'file');
+      a.innerHTML = '<span>📎 ' + esc(f.name || '첨부파일') + '</span><span class="fdl">⬇</span>';
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        if(poFileIsUrl(f)){ poOpenLink(_src); return; }   /* Storage URL은 브라우저로 내려받는다 */
+        downloadAttachment(f.name, f.type, _src);
+      });
+      fl.appendChild(a);
+    });
+    fbox.appendChild(fl);
+  }
+  bub.appendChild(fbox);
+  return fbox;
 }
 function replyFileBox(rp){
   var files = msgFilesOf(rp);
@@ -5670,8 +5733,32 @@ function pushReplyTo(key, base, text, files, parent){
   return ref;
 }
 /* v1.4: 답글을 대회의실 맨 아래 새 말풍선으로도 등록. 원글 키·미리보기를 replyTo에 담는다.
-   답글 → 새 메시지 → (그 새 메시지에 또 답글)로 이어질 때만 다시 올라가므로 무한 루프가 없다. */
-function postReplyLatest(rt, base, text, fileCount, replyKey){
+   답글 → 새 메시지 → (그 새 메시지에 또 답글)로 이어질 때만 다시 올라가므로 무한 루프가 없다.
+   v1.34 (2026-12-14, ai_room 댓글 -P8lPCOosirYvMQ2zXzm): 댓글에 붙인 파일을 미러 메시지에도 함께 실어
+   「댓글 항상 닫기」에서도 채팅방에서 바로 보이게 한다. 파일이 많으면 1회 쓰기 한도(16MB)를 넘지 않게 나눠 올린다. */
+var PO_MIRROR_FILE_MAX = 11 * 1024 * 1024;   /* 미러 1건에 담는 base64 글자수 합계 상한 */
+function poMirrorChunks(list){
+  var out = [], cur = [], size = 0;
+  (list || []).forEach(function(f){
+    var d = String((f && (f.data || poFileUrl(f))) || '');
+    if(!d) return;
+    if(cur.length && size + d.length > PO_MIRROR_FILE_MAX){ out.push(cur); cur = []; size = 0; }
+    cur.push(f); size += d.length;
+  });
+  if(cur.length) out.push(cur);
+  return out;
+}
+function poMirrorMsg(base, rt, parent, pv, body, files, replyKey){
+  var o = {
+    sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
+    text: body, ts: firebase.database.ServerValue.TIMESTAMP, to: null,
+    replyTo: { key: rt.key, name: (parent && parent.name) || rt.name || '비서', text: pv,
+               parent: (rt.parent && rt.parent.name) || '', replyKey: replyKey || '' }
+  };
+  if(files && files.length) o.files = files;
+  return o;
+}
+function postReplyLatest(rt, base, text, files, replyKey){
   if(!db || !rt || !rt.key) return Promise.resolve();
   var parent = (state.messages[state.room] || []).filter(function(x){ return x && x.__key === rt.key; })[0] || null;
   var pv = '';
@@ -5680,15 +5767,29 @@ function postReplyLatest(rt, base, text, fileCount, replyKey){
     if(!pt){ var pf = msgFilesOf(parent); if(pf.length) pt = '📎 ' + (pf[0].name || '첨부파일'); }
     pv = pt.slice(0, 90);
   }
+  /* files 는 첨부 payload 배열(권장) 또는 예전처럼 개수(number)도 받아 준다 */
+  var list = [];
+  if(files && typeof files === 'object' && typeof files.length === 'number'){
+    list = [].slice.call(files).filter(function(f){ return !!(f && (f.data || poFileUrl(f))); });
+  }
+  var fileCount = list.length || (typeof files === 'number' ? files : 0);
   var body = String(text || '').trim();
-  if(!body) body = fileCount ? ('📎 파일 ' + fileCount + '개') : '(내용 없음)';
-  var obj = {
-    sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
-    text: body, ts: firebase.database.ServerValue.TIMESTAMP, to: null,
-    replyTo: { key: rt.key, name: (parent && parent.name) || rt.name || '비서', text: pv,
-               parent: (rt.parent && rt.parent.name) || '', replyKey: replyKey || '' }
-  };
-  return db.ref('office/messages/' + state.room).push(obj).catch(function(){});
+  function ship(b, fs){
+    return db.ref('office/messages/' + state.room).push(poMirrorMsg(base, rt, parent, pv, b, fs, replyKey));
+  }
+  var chunks = poMirrorChunks(list);
+  if(!chunks.length){
+    return ship(body || (fileCount ? ('📎 파일 ' + fileCount + '개') : '(내용 없음)'), null).catch(function(){});
+  }
+  var chain = Promise.resolve(), first = true;
+  chunks.forEach(function(ch){
+    chain = chain.then(function(){
+      var b = first ? body : '';   /* 첫 미러에만 글 본문, 나머지는 첨부만 */
+      first = false;
+      return ship(b, ch);
+    });
+  });
+  return chain.catch(function(){});
 }
 /* v1.19: 답장 말풍선 안쪽 맨 위 인용 영역 ( 탭하거나 Enter·Space 로 원글로 이동 )
    첫 줄 「{원글 작성자}에게 답장」 → 원글 1줄 미리보기 → 얇은 구분선 → 그 아래 답장 본문 */
@@ -5729,11 +5830,20 @@ function replyQuoteCard(m){
        명시적 m.choices/m.checklist 와 [ ] 체크박스는 모든 경우에 그대로 인정한다.)
    체크 상태의 기본값은 항상 전부 미체크며, 보내려는 항목만 체크할 수 있다. */
 var PO_SEL_CTX = /(?:진행\s*(?:할까요|할까|할지|하시겠|하실래요|여부를\s*(?:알려|선택|골라|정해|회신))|선택해\s*주|선택\s*부탁|골라\s*주|고르세요|고르십시오|결정해\s*주|정해\s*주|승인해\s*주|승인\s*부탁|확정\s*부탁|(?:결정|선택|확정|승인|진행)\s*(?:필요|부탁)|(?:어느|어떤|무엇|뭐|몇\s*번)\s*(?:것|쪽|안|걸|번|방식|방향)?\s*(?:으로|로)?\s*(?:할까|할지|할래요|하시겠|좋을|좋겠|고를|고르|선택|정할)|어떻게\s*(?:할까|할지|하시겠|진행))/;
-/* v1.32: 「완료 보고·배포 완료·업데이트 안내」 첫 줄 — 시작 번호 목록은 설명·결과 목록으로 본다. */
-var PO_REPORT_HEAD = /(완료|배포|업데이트\s*안내|반영\s*완료|검수\s*완료)/;
+/* v1.32: 「완료 보고·배포 완료·업데이트 안내」 첫 줄 — 시작 번호 목록은 설명·결과 목록으로 본다.
+   v1.34 (오르비아룸 검수 -P8lQ_7gKkLoUWke3hew): 첫 줄 아무 곳의 「완료」까지 보고 글로 보던 것을
+   ① 제목 위치(또는 제목 꼴 = 완료·배포 뒤가 끝·꼴호·구분자)로 한정하고 ② 첫 줄이 이미 선택·진행을 요청하는
+   문장이면 보고 글이 아니라고 본다. 「검수 완료 후 다음 작업을 골라 주세요」가 통째로 걸러지지 않게. */
+var PO_REPORT_HEAD = /(?:완료\s*보고|배포\s*완료|반영\s*완료|검수\s*완료|업데이트\s*안내|완료|배포)(?=\s*(?:\(|\[|·|ㆍ|-|—|:|,|$|!|~|…))/;
 function poReportLike(m){
   var head = String((m && m.text) || '').split('\n')[0] || '';
+  /* 줄 앞머리의 체크·이모지·기호는 제목 장식으로 보고 건너뛴다 */
+  head = head.replace(/^[\s\[\]【】<>(){}✅☑✔🔧🚀📢🏷🤖💬🖼🧩♻⭐✨✳▶▸·•\-–—>*_]+/, '');
+  if(!head) return false;
   if(head.length > 160) head = head.slice(0, 160);
+  /* ① 첫 줄이 이미 골라 달라·정해 달라는 문장이면 보고 글이 아니다 */
+  if(PO_SEL_CTX.test(poUnquoted(head))) return false;
+  /* ② 완료·배포가 제목 꼴(뒤가 끝·꼴호·구분자·날짜)로 있을 때만 */
   return PO_REPORT_HEAD.test(head);
 }
 /* v1.32: 따옴표·백틱·괄호 안의 인용·규칙 설명은 맥락 판정에서 뺀다. */
@@ -5765,7 +5875,10 @@ function poLeadOut(txt, at){
   for(var i = 0; i < lines.length && tail.length < 2; i++){
     var ln = lines[i].trim();
     if(!ln){ if(tail.length || i > 6) break; else continue; }
-    if(/^(?:■|▶|▸|#{1,6}\s|※\s|\*\*)/.test(ln)) break;
+    if(/^(?:■|▶|▸|#{1,6}\s|※\s|\*\*|---)/.test(ln)) break;
+    /* v1.34 (오르비아룸 검수): 바로 뒤 어울리는 다음 목록이 시작되면 거기서 끊는다 —
+       앞 보고 목록에 뒤 선택 목록의 요청 문구가 붙지 않게 */
+    if(PO_NUM_LINE.test(ln) || PO_CIR_LINE.test(ln) || PO_CHK_LINE.test(ln)) break;
     tail.push(ln);
   }
   return tail.join(' ').slice(0, 300);
@@ -5946,7 +6059,7 @@ function poSendChoices(m, items, st, box, go){
   pushReplyTo._lastKey = null;
   try{ if(navigator.vibrate) navigator.vibrate(20); }catch(e){}
   pushReplyTo(m.__key, base, text, null, null).then(function(){
-    return postReplyLatest({ key: m.__key, name: m.name || '비서' }, base, text, 0, pushReplyTo._lastKey);
+    return postReplyLatest({ key: m.__key, name: m.name || '비서' }, base, text, null, pushReplyTo._lastKey);
   }).then(function(){
     _sending = false;
     _poChkSent[m.__key] = Date.now();
@@ -6047,8 +6160,10 @@ function csCollect(list, q){
   return out;
 }
 /* ---------- 하이라이트: DOM 텍스트 노드만 감싼다 ---------- */
-var CS_SKIP_TAGS = { A: 1, MARK: 1, IMG: 1, SCRIPT: 1, STYLE: 1, BUTTON: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, SVG: 1, VIDEO: 1, CANVAS: 1, IFRAME: 1 };
-var CS_SKIP_CLASS = { mrn: 1, rt: 1, mrtg: 1, mhead: 1, mname: 1, mtime: 1, rfiles: 1, morelnk: 1 };
+/* v1.34 (오르비아룸 검수 -P8lQ_7gKkLoUWke3hew): A 를 빼서 첨부 파일명·URL 링크 글자에도 강조가 붙게 했다.
+   (mark 는 a 안에 넣어도 링크·다운로드 동작이 그대로다) */
+var CS_SKIP_TAGS = { MARK: 1, IMG: 1, SCRIPT: 1, STYLE: 1, BUTTON: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, SVG: 1, VIDEO: 1, CANVAS: 1, IFRAME: 1 };
+var CS_SKIP_CLASS = { mrn: 1, rt: 1, mrtg: 1, mhead: 1, mname: 1, mtime: 1, morelnk: 1 };
 function csSkipNode(el){
   if(!el || el.nodeType !== 1) return false;
   if(CS_SKIP_TAGS[String(el.tagName || '').toUpperCase()]) return true;
@@ -6158,13 +6273,16 @@ function csShow(idx){
   jumpTarget = null;
   if(hit.replyKey) openReplies[hit.key] = true;   /* 댓글에서 찾았으면 그 댓글이 보이게 펼친다 */
   _jumpHold = Date.now() + 1500;                  /* 이동 직후 맨 아래로 끌어내리지 않는다 */
-  var node = csNodeOf(csCur);
-  if(!node){
+  /* v1.34 (오르비아룸 검수): 댓글 매칭은 댓글 노드(rpl-…)가 있어야 이동한 것이다. 부모 말풍선(msg-…)만
+     있는 상태에서 「이미 있다」고 판단해 다시 그리지 않으면, 댓글이 접혀 있을 때 그 댓글로 갈 수 없었다. */
+  var need = hit.replyKey ? !document.getElementById('rpl-' + hit.key + '-' + hit.replyKey)
+                          : !document.getElementById('msg-' + hit.key);
+  if(need){
     if(_chatRenderTimer) chatRenderFlush(); else renderChat();   /* 아직 안 그린 글일 때만 — 렌더 끝에 강조가 같이 붙는다 */
   }else{
     csApplyCur();
   }
-  node = csNodeOf(csCur);
+  var node = csNodeOf(csCur);
   if(node) csScrollIntoView(node);
   csUpdateBar();
 }
@@ -6548,6 +6666,7 @@ function doSend(){
   if(cur.length) batches.push(cur);
   var chain = Promise.resolve();
   pushReplyTo._lastKey = null;   /* v1.14: 이번 전송의 첫 댓글 키(미러 연결용) */
+  var sentPayloads = [];         /* v1.34: 댓글로 보낸 첨부 payload — 미러 새 메시지에도 그대로 싣는다 */
   if(!batches.length){
     chain = chain.then(function(){
       if(rt) return pushReplyTo(rt.key, base, text, null, rt.parent);
@@ -6561,7 +6680,7 @@ function doSend(){
         return Promise.all(batch.map(function(pf){ return readAsDataURL(pf.file); })).then(function(datas){
           var payload = batch.map(function(pf, i){ return { name: pf.name, type: pf.type, data: datas[i] }; });
           var t = (bi === 0) ? text : '';
-          if(rt) return pushReplyTo(rt.key, base, t, payload, rt.parent);
+          if(rt){ sentPayloads = sentPayloads.concat(payload); return pushReplyTo(rt.key, base, t, payload, rt.parent); }
           var msg = { sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
             text: t || ('📎 파일 ' + payload.length + '개'), files: payload,
             ts: firebase.database.ServerValue.TIMESTAMP, to: detectMentionTarget(t || '', s) || null };
@@ -6573,8 +6692,9 @@ function doSend(){
   chain.then(function(){
     _sending = false;
     if(rt){
-      /* v1.4: 답글은 원글 댓글에 달리면서 대회의실 최신 메시지로도 올린다 (원글 카드 포함) */
-      postReplyLatest(rt, base, text, files.length, pushReplyTo._lastKey);
+      /* v1.4: 답글은 원글 댓글에 달리면서 대회의실 최신 메시지로도 올린다 (원글 카드 포함)
+         v1.34: 미러에도 댓글의 첨부 파일을 함께 싣어, 댓글을 접어 둬도 채팅방에서 바로 보이게 */
+      postReplyLatest(rt, base, text, sentPayloads, pushReplyTo._lastKey);
       cancelReply();
     }
     scrollChat();
