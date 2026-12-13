@@ -1,23 +1,23 @@
 {
-  "version": "1.1.8",
-  "versionCode": 26,
-  "releasedAt": "2026-12-12T18:38:00+09:00",
+  "version": "1.1.9",
+  "versionCode": 27,
+  "releasedAt": "2026-12-14T07:16:47+09:00",
   "signingCertSha256": "18:5A:E4:AD:A5:46:4F:84:CB:F8:EA:A9:59:74:08:E7:7D:9D:11:4A:7B:76:8E:9C:09:69:36:FE:7A:35:BE:E4",
   "phone": {
-    "file": "smartt-phone-bridge-v1.1.8.apk",
-    "url": "https://sh53707950.github.io/pickle-office/app/smartt-phone-bridge-v1.1.8.apk",
-    "bytes": 347499,
-    "sha256": "8e3372946f4204cdee6447c9e481b8588befe0784c448213ac288536c7e9129f"
+    "file": "smartt-phone-bridge-v1.1.9.apk",
+    "url": "https://sh53707950.github.io/pickle-office/app/smartt-phone-bridge-v1.1.9.apk",
+    "bytes": 368343,
+    "sha256": "65b679d02073fea07bc4da2cef786a3f68ffcc269735e61cd63f89eb1919314e"
   },
   "watch": {
-    "file": "smartt-watch5-wearos-v1.1.8.apk",
-    "url": "https://sh53707950.github.io/pickle-office/app/smartt-watch5-wearos-v1.1.8.apk",
+    "file": "smartt-watch5-wearos-v1.1.9.apk",
+    "url": "https://sh53707950.github.io/pickle-office/app/smartt-watch5-wearos-v1.1.9.apk",
     "bytes": 343428,
-    "sha256": "83ba431ef8f6740eddbccd14069d68e67b176a1b6aeb4f2b5b9198ebd0a7b132"
+    "sha256": "0c7d065afb7d69596a2e36fe5251bd5b4016289dd467ae3a4593b59dbcac74b6"
   },
   "build": {
-    "actionsRun": 48958257118,
-    "commit": "81aa5ed",
+    "actionsRun": 49171056028,
+    "commit": "5c6b224",
     "sourceRepo": "sh53707950/smartt-watch-bridge",
     "hostingRepo": "sh53707950/pickle-office"
   }
