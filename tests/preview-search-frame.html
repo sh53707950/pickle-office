@@ -87,7 +87,7 @@
       throw new Error('unbalanced ' + name);
     }
     var NEED = ['esc', 'poTrimUrl', 'decorText', 'listify', 'msgFilesOf', 'poFileUrl', 'chatSetTop',
-      'csActiveQ', 'csHay', 'csCollect', 'csMarkEl', 'csClearMarks', 'csApplyCur', 'csApplyHighlights',
+      'csActiveQ', 'csHay', 'csCollect', 'csSkipNode', 'csMarkEl', 'csClearMarks', 'csApplyCur', 'csApplyHighlights',
       'csNodeOf', 'csScrollIntoView', 'csRestoreScroll', 'csReset', 'csShow', 'csRun', 'csGo',
       'csBarNav', 'csMoreBtn', 'csUpdateBar', 'csMore', 'toggleChatSearch', 'closeChatSearchByUi',
       'isPresenceMsg', 'poMsgEffTs', 'poMsgByKey', 'poMsgByTs', 'poMsgList', 'poMergeRoom', 'poOlderAdd'];
@@ -213,7 +213,9 @@
       'var searchOn = false, searchQuery = "";',
       'var csHits = [], csIdx = -1, csCur = null, csLoading = false;',
       'var csSavedScroll = null, csSavedRoom = null, csSeq = 0;',
-      'var _csTimer = null, jumpTarget = null, _jumpHold = 0, _jumpTimer = null, _chatRenderTimer = null;'
+      'var _csTimer = null, jumpTarget = null, _jumpHold = 0, _jumpTimer = null, _chatRenderTimer = null;',
+      'var CS_SKIP_TAGS = { A: 1, MARK: 1, IMG: 1, SCRIPT: 1, STYLE: 1, BUTTON: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, SVG: 1, VIDEO: 1, CANVAS: 1, IFRAME: 1 };',
+      'var CS_SKIP_CLASS = { mrn: 1, rt: 1, mrtg: 1, mhead: 1, mname: 1, mtime: 1, rfiles: 1, morelnk: 1 };'
     ].concat(NEED.map(grab)).join('\n');
     eval(code);
 
