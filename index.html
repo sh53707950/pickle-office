@@ -6179,8 +6179,8 @@ function csRun(q){
     return;
   }
   csHits = csCollect(state.messages[state.room] || [], searchQuery.toLowerCase());
+  csApplyHighlights();                 /* 글자를 바꾸면 먼저 지금 화면의 강조를 새 검색어로 다시 칠한다 */
   if(csHits.length){ csShow(0); return; }
-  csApplyHighlights();
   csUpdateBar();
 }
 /* [▲] 더 이전 · [▼] 더 최근 — 지금 불러온 범위 안에서만 움직인다 */

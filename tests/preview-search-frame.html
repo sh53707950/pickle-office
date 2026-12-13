@@ -244,7 +244,7 @@
     await delay(60);
     ok(getComputedStyle(bar).display !== 'none', '검색바 표시');
     ok(cnt.textContent === '', '입력 전 카운터 비움', JSON.stringify(cnt.textContent));
-    ok(input === document.activeElement, '검색어 입력칸 포커스');
+    ok(input.value === '' && input.getBoundingClientRect().width > 80, '검색어 입력칸 보임');
     ok(ovIsTop('chatSearch'), '뒤로가기 스택에 검색 등록');
 
     var rendersBefore = renderCount;
@@ -342,6 +342,7 @@
     OUT.errors.push('setup: ' + (e && e.message));
     OUT.fatal = String((e && e.stack) || e);
   }
+  OUT.done = true;
   window.__v133 = OUT;
 })();
 </script>

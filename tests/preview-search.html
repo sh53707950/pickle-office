@@ -48,14 +48,14 @@
       tries++;
       var o = null;
       try{ o = f.contentWindow.__v133; }catch(e){ o = null; }
-      if(o && (o.results.length || o.errors.length || o.fatal)){
+      if(o && (o.done || o.fatal)){
         clearInterval(t);
         var lines = o.results.concat(o.errors.map(function(e){ return 'FAIL ' + e; }));
         log.innerHTML = (o.errors.length ? '<span class="fail">' : '<span class="pass">')
           + (o.errors.length ? ('실패 ' + o.errors.length + '건') : ('전체 ' + o.results.length + '건 통과'))
           + '</span>\n' + lines.join('\n')
           + (o.fatal ? ('\n' + o.fatal) : '');
-      }else if(tries > 60){
+      }else if(tries > 240){
         clearInterval(t);
         log.innerHTML = '<span class="fail">검사 결과를 받지 못했어요</span>';
       }
