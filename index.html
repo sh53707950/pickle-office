@@ -5951,6 +5951,8 @@ function ensureMsgLoaded(key, cb){
 }
 function jumpToMessage(key, replyKey, q){
   if(!key) return;
+  /* v1.31: 디바운스로 아직 그리지 않은 새 글로 이동할 수 있으니, DOM을 읽기 전에 먼저 즉시 그린다 */
+  if(_chatRenderTimer) chatRenderFlush();
   if(!document.getElementById('msg-' + key)){
     /* v1.4: 아직 불러오지 않은 오래된 원글이면 ‘이전 대화’를 더 불러와 찾는다 */
     toast('원글을 불러오고 있어요…');
