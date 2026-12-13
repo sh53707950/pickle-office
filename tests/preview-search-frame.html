@@ -70,6 +70,7 @@
       }
       document.getElementById('po-dark').textContent = ':root.dark{' + vars + '\n}';
       OUT.darkVars = vars.length;
+      OUT.diag = { hasMediaInText: styleText.indexOf('@media (prefers-color-scheme: dark)'), rules: (sheet ? sheet.cssRules.length : -1), conds: (sheet ? Array.prototype.slice.call(sheet.cssRules).filter(function(r){ return r.type === 4; }).map(function(r){ return r.conditionText; }) : []) };
     }
 
     /* 검색바 마크업은 index.html 그대로 — div 짝을 세어 통째로 가져온다 */
