@@ -19,7 +19,7 @@
 - 💬 **댓글은 원글 작성자에게만(@all 제외)** — `startReply` 가 원글(대댓글이면 그 댓글) 작성자 `authorSid`/`authorName` 을 보관하고, `pushReplyTo` 가 `to`/`toSid` 를 기록합니다. 채팅방 미러 메시지도 `to: null` 대신 원글 작성자를 기록하고 본문 앞에 `@원글작성자` 를 붙입니다(글 없이 사진만 보낸 댓글은 접두어 없음). `to` 가 지정된 글·댓글은 받는 사람(`toSid`)이 나일 때만 팝업·푸시·`N` 배지·새 댓글 수에 잡히고, 방 안 목록에는 그대로 남습니다. 댓글 모드에서 ＋「답할 비서」 시트는 `@all` 대신 원글 작성자로 고정됩니다.
 - 🏷 버전: `PO_VERSION = '1.35'`, 캐시 `pickle-office-v135` (앱 v1.24 그대로 — 웹만 업데이트, APK 빌드 없음)
 - 🧪 검증: `tests/test_v135.py`(정산 계산식·`.xlsx` 생성 후 Python `openpyxl` 실제 파싱·삭제/댓글 로직, QuickJS) **62항목 PASS**, `tests/test_v135_layout.py`(Chromium, 320/360 × 라이트·다크 — `#view-settle` 가로 오버플로 0, `isOwner=false` 입력 폼 DOM 0·토글 버튼 0·「읽기 전용」 배지, 일일 저장 RTDB 쓰기 확인, 댓글 모드 답할 비서 고정) **4회 PASS**. 기존 회귀: `tests/test_reply_flow.py` 21 · `tests/test_reply_files.py` 23 · `tests/test_choice_context.py` 25 · `tests/test_search.py` **전항목 PASS**(v1.35 접두어 규칙에 맞춰 미러 본문 기대값 3건 갱신).
-- 📢 공지사항 v1.35 항목 등록 (RTDB `office/notice/-office-v135` · `office/notices/-office-v135`) — `ts`/`registeredAt` 는 실제 등록 시각(2026-12-14 14:2x KST).
+- 📢 공지사항 v1.35 항목 등록 (RTDB `office/notice/-office-v135` · `office/notices/-office-v135`) — `ts`/`registeredAt` 는 실제 등록 시각(2026-12-14 14:39 KST).
 
 ## v1.34 변경 (2026-12-14)
 
