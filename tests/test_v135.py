@@ -205,9 +205,13 @@ def run_js() -> dict:
     return json.loads(out)
 
 
+_N = [0]
+
+
 def check(label: str, got, want):
     if got != want:
         raise AssertionError("%s: got %r, want %r" % (label, got, want))
+    _N[0] += 1
     print("  ✓ %s" % label)
 
 
@@ -304,7 +308,7 @@ def main() -> int:
     check("내 글에 댓글이면 작성자=나", res["rtSelf"], {"name": "상호", "sid": "me"})
     check("내 글 미러 toSid=me", res["mirrorSelf"]["toSid"], "me")
     check("다른 사람에게 간 글 판정", res["directForOther"], True)
-    print("\n모든 v1.35 단위 테스트 통과 (%d개)" % 1)
+    print("\n모든 v1.35 단위 테스트 통과 (%d개)" % _N[0])
     return 0
 
 
