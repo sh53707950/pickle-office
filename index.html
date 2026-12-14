@@ -443,9 +443,12 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 #plusSheet.on .ps-dim{opacity:1}
 #plusSheet .ps-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s-fff);border-radius:22px 22px 0 0;
   padding:6px 12px calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;max-height:82vh;overflow-y:auto;
-  box-shadow:0 -12px 34px rgba(46,32,20,.26);transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.9,.3,1);touch-action:none}
+  box-shadow:0 -12px 34px rgba(46,32,20,.26);transform:translateY(100%);transition:transform .22s cubic-bezier(.2,.9,.3,1);
+  /* v1.38: 목록이 길어도 손가락으로 스크롤되게 (예전 touch-action:none 이 스크롤을 막았다) */
+  touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 #plusSheet.on .ps-sheet{transform:translateY(0)}
-.ps-bar{display:flex;justify-content:center;padding:8px 0 6px}
+/* v1.38: 상단 바만 세로 드래그(아래로 닫기)를 브라우저 스크롤에 뺏기지 않게 */
+.ps-bar{display:flex;justify-content:center;padding:8px 0 6px;touch-action:none}
 .ps-bar span{width:40px;height:4px;border-radius:999px;background:var(--s-e3d6c6);display:block}
 .ps-sec{font-size:11px;font-weight:900;color:var(--t-a6927f);padding:9px 6px 4px;letter-spacing:-.01em}
 .ps-item{display:flex;align-items:center;gap:11px;width:100%;border:0;background:var(--s-fff);border-radius:14px;padding:11px 10px;
@@ -1988,9 +1991,26 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.37';   /* v1.37 — 🧾 정산 입력 권한 완화(승인 참여자 전원·삭제는 대장/본인 줄) · 종합 KPI 5종·월별 차트·대분류 11개 막대 · .xlsx 종합 요약표·퍼센트 서식 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.38';   /* v1.38 — ＋ 첨부 팝업에서 대장·부대장 삭제(AI 비서만) · 팝업 메뉴 세로 스크롤 추가 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v138',
+    version: '1.38',
+    date: '2026-12-15 00:56',
+    registeredAt: 1797263819000,
+    ts: 1797263819000,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.38 — ＋ 첨부 팝업에서 대장·부대장 삭제 · 팝업 메뉴 스크롤 추가 (웹만 업데이트)',
+    items: [
+      '📎 ＋(첨부) 팝업의 「답할 비서 선택」 목록에서 대장·부대장(사람 참여자)을 뺐어요. 이제 AI 비서만 나오고, 맨 위 @all은 그대로입니다.',
+      '📜 목록이 길어 화면 아래가 잘려 보이던 문제를 고쳤어요. 팝업 안에서 손가락으로 위아래로 스크롤하면 카메라·사진·파일 선택까지 끝까지 보입니다(PC는 마우스 휠).',
+      '위쪽 손잡이 막대를 아래로 내리면 닫히는 동작은 그대로예요.',
+      '대화 말풍선의 @대장·@부대장 멘션 강조는 그대로예요. 대장님이나 부대장님이 쓴 글에 @를 붙여 알리는 건 변함없이 됩니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v137',
     version: '1.37',
@@ -5856,6 +5876,9 @@ function mentionCandidates(){
     if(me !== 'me' && astIsMine(a)) return;                 /* v1.26: 카드 열쇠가 이메일 해시여도 내 카드는 뺀다 */
     if(me !== 'me' && nm === myName) return;
     if(MENTION_PLACEHOLDER.indexOf(nm) !== -1) return;
+    /* v1.38: 답할 비서 목록은 AI 비서만 — 대장·부대장(사람)은 ＋ 팝업에서 숨긴다 */
+    if(a.kind === 'human') return;
+    if(nm === '대장' || nm === '부대장') return;
     if(seen[nm]) return;
     seen[nm] = true;
     out.push({ key: a.__key, name: nm, emoji: a.emoji || '🟣',
@@ -5867,6 +5890,12 @@ function mentionCandidates(){
 /* 멘션으로 인식할 이름 (답할 비서 후보 + 내 이름 + 예전 이름) */
 function mentionNames(){
   var names = mentionCandidates().map(function(c){ return c.name; });
+  /* v1.38: 답할 비서 목록에서 뺀 사람(대장·부대장)의 @멘션 강조는 그대로 유지한다 */
+  astDisplayList().forEach(function(a){
+    var nm = String(a.name || '').trim();
+    if(!nm || MENTION_PLACEHOLDER.indexOf(nm) !== -1) return;
+    if(names.indexOf(nm) === -1) names.push(nm);
+  });
   var my = selfName();
   if(my && names.indexOf(my) === -1) names.push(my);
   MENTION_LEGACY.forEach(function(nm){ if(names.indexOf(nm) === -1) names.push(nm); });
@@ -5923,7 +5952,7 @@ function openPlusSheet(){
   s.classList.add('on');
   s.setAttribute('aria-hidden', 'false');
   var sheet = $('#psSheet');
-  if(sheet){ sheet.style.transition = ''; sheet.style.transform = ''; }
+  if(sheet){ sheet.style.transition = ''; sheet.style.transform = ''; sheet.scrollTop = 0; }   /* v1.38: 열 때마다 맨 위부터 */
   if(!ovIsTop('plussheet')) ovPush('plussheet', function(){
     var e = $('#plusSheet');
     if(e){ e.classList.remove('on'); e.setAttribute('aria-hidden', 'true'); }
