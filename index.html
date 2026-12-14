@@ -1925,9 +1925,28 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.35';   /* v1.35 (2026-12-14) — 🧾 정산 탭 신설(빈 양식·대장만 수정·.xlsx 내려받기) · 채팅 삭제 후 미갱신 수정 · 댓글은 원글 작성자에게만 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.36';   /* v1.36 (2026-12-14 16:30) — 🧾 정산 원본 2026년 자료 입력·1원 대조 완료 · 혜택정산 차감 수정 · .xlsx 내보내기(위탁 수령자명·쿠팡 합계·수수료 부호) 수정 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v136',
+    version: '1.36',
+    date: '2026-12-14 16:30',
+    registeredAt: 1797233459493,
+    ts: 1797233459493,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.36 — 🧾 정산 2026년 자료 입력·원본 대조 완료 · 혜택정산 차감 수정 · .xlsx 내보내기 수정 (웹만 업데이트)',
+    items: [
+      '🧾 정산 탭에 「2026년 종합」 원본 자료를 모두 넣었어요 — 일일상세입력 39건 · 네이버 44건 · 쿠팡 21줄(5~11월) · 위탁 7건. 이제 정산 탭을 열면 바로 올해 장부가 보입니다.',
+      '원본 엑셀과 1원 단위로 대조했어요. 1~12월 네이버·쿠팡 매출과 정산, 지출(수수료 2항목 제외), 수익이 모두 같고, 월별 지출 체크리스트 46항목 × 12개월도 전부 같습니다.',
+      '혜택정산(예: 500원)을 정산금액 빈칸으로 두면 그만큼 더해지던 계산을 고쳤어요. 이제 매출에서 빼고 계산합니다.',
+      '📥 .xlsx 내보내기 세 곳을 고쳤어요 — 위탁의 수령자명이 빈칸으로 나오던 것, 쿠팡 합계 줄이 매출을 두 배로 잡던 것, 네이버 수수료·혜택·공제를 원본처럼 음수로 적도록.',
+      '위탁 입력에 「수령자명」 칸을 더했어요(내보낼 때 그대로 들어갑니다).',
+      '한 가지 참고 — 종합의 「수수료」 열은 원본이 일일 입력에서, 앱은 정산서에서 가져와서 연간 숫자가 조금 다릅니다(네이버 10만3,021 vs 9만6,684 · 쿠팡 18만1,116 vs 19만7,980). 수익 계산에는 영향이 없어요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v135',
     version: '1.35',
@@ -2411,6 +2430,16 @@ var PO_NOTICES = [
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
 /* v1.31: 버전별 변경 요약 — 공지 카드와 별개로 화면에서 참고하는 짧은 목록 */
 var PO_VER_NOTES = [
+  { version: '1.36', date: '2026-12-14 16:30', notes: [
+    '정산 원본 2026년 자료 입력 — 일일 39 · 네이버 44 · 쿠팡 21 · 위탁 7건(RTDB office/settle)',
+    '원본 엑셀과 1원 단위 대조 — 월별/연간 매출·정산·지출·수익, 46항목×12개월 전부 일치',
+    '혜택정산을 더하던 자동 정산식을 차감으로 수정(부호 무관하게 절댓값 차감)',
+    '.xlsx 네이버: 수수료·혜택·공제를 원본처럼 음수 표기, 일반정산금액 빈칸 보완',
+    '.xlsx 쿠팡: 합계 줄은 <합계> 행만 합산, 업체 정보 빈 줄은 앞 줄 값 이어 씀',
+    '.xlsx 위탁: 수령자명 내보내기 · 입력 폼에 수령자명 칸 추가',
+    '.xlsx 숫자 반올림 2자리 → 6자리(판매비율 0.46 → 0.4621)',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] },
   { version: '1.35', date: '2026-12-14', notes: [
     '🧾 정산 탭 신설 — 종합·일일상세입력·네이버·쿠팡·위탁 5개 화면 + 조회 전용 아코디언 3종',
     '빈 양식으로 시작 · 원본 엑셀의 시트명·헤더·열 순서 그대로 (46항목 × 11대분류 · 세무일정 16줄)',
@@ -10890,15 +10919,30 @@ function settleDailyMatrix(daily, year){
   for(var k in itemTotals){ if(settleHas(itemTotals, k)) total += itemTotals[k]; }
   return { byItem: byItem, byCat: byCat, itemTotals: itemTotals, monthTotal: monthTotal, total: total };
 }
-/* 네이버 한 줄 — 정산금액을 비워 두면 매출·수수료·혜택·공제로 자동 계산한다 */
+/* 네이버 한 줄 — 정산금액을 비워 두면 매출·수수료·혜택·공제로 자동 계산한다
+   v1.36: 혜택정산도 차감한다(원본 시트는 수수료·혜택·공제를 음수로 적는다).
+          정산금액 = 매출 − 수수료 − 혜택 − 일별공제 − 지급보류 − 월렛상계 − 반품안심케어 + 우대수수료환급
+          부호가 반대로 들어와도 같은 금액이 나오도록 차감 항목은 절댓값을 쓴다. */
 function settleNaverRow(r){
   r = r || {};
   var sales = settleNum(r.sales), fee = settleNum(r.fee), benefit = settleNum(r.benefit),
       ded = settleNum(r.dailyDeduct), hold = settleNum(r.hold), wallet = settleNum(r.wallet),
       care = settleNum(r.returnCare), refund = settleNum(r.feeRefund);
-  var auto = sales - fee + benefit - ded - hold - wallet - care + refund;
+  var auto = sales - Math.abs(fee) - Math.abs(benefit) - Math.abs(ded) - Math.abs(hold) - Math.abs(wallet) - Math.abs(care) + refund;
   var has = !(r.settle === undefined || r.settle === null || r.settle === '');
   return { sales: sales, fee: fee, benefit: benefit, auto: auto, settle: has ? settleNum(r.settle) : auto };
+}
+/* v1.36: .xlsx 내보내기용 — 원본 시트와 같은 부호(수수료·혜택·공제는 음수) */
+function settleNaverSigned(r){
+  r = r || {};
+  var v = settleNaverRow(r);
+  var hasGen = !(r.general === undefined || r.general === null || r.general === '');
+  return { settle: v.settle,
+           general: hasGen ? settleNum(r.general) : v.settle, fast: settleNum(r.fast),
+           sales: v.sales, fee: -Math.abs(v.fee), benefit: -Math.abs(v.benefit),
+           ded: -Math.abs(settleNum(r.dailyDeduct)), hold: -Math.abs(settleNum(r.hold)),
+           wallet: -Math.abs(settleNum(r.wallet)), care: -Math.abs(settleNum(r.returnCare)),
+           refund: settleNum(r.feeRefund) };
 }
 function settleNaverMonth(rows, year, m){
   var o = { sales: 0, fee: 0, settle: 0, auto: 0, count: 0 };
@@ -11113,7 +11157,7 @@ function settleCellXml(ref, cell){
   if(cell === null || cell === undefined || cell === '') return '';
   if(typeof cell === 'number'){
     if(!isFinite(cell)) return '';
-    return '<c r="' + ref + '"><v>' + (Math.round(cell * 100) / 100) + '</v></c>';
+    return '<c r="' + ref + '"><v>' + (Math.round(cell * 1000000) / 1000000) + '</v></c>';
   }
   if(typeof cell === 'object'){
     if(cell.d){
@@ -11248,16 +11292,14 @@ function settleSheetNaver(naver, year){
   });
   var lastMonth = 0;
   list.forEach(function(r){
-    var m = settleMonthNum(r.m), v = settleNaverRow(r);
+    var m = settleMonthNum(r.m), v = settleNaverSigned(r);
     var row = [m === lastMonth ? null : (SET_MONTHS[m - 1] || ''),
-               String(r.due || ''), String(r.done || ''), v.settle, settleNum(r.general), settleNum(r.fast),
-               v.sales, v.fee, v.benefit, settleNum(r.dailyDeduct), settleNum(r.hold), settleNum(r.wallet),
-               settleNum(r.returnCare), settleNum(r.feeRefund), String(r.method || ''), m || null];
+               String(r.due || ''), String(r.done || ''), v.settle, v.general, v.fast,
+               v.sales, v.fee, v.benefit, v.ded, v.hold, v.wallet,
+               v.care, v.refund, String(r.method || ''), m || null];
     lastMonth = m;
     rows.push(row);
-    tot[3] += v.settle; tot[4] += settleNum(r.general); tot[5] += settleNum(r.fast);
-    tot[6] += v.sales; tot[7] += v.fee; tot[8] += v.benefit; tot[9] += settleNum(r.dailyDeduct);
-    tot[10] += settleNum(r.hold); tot[11] += settleNum(r.wallet); tot[12] += settleNum(r.returnCare); tot[13] += settleNum(r.feeRefund);
+    for(var ti = 3; ti <= 13; ti++){ tot[ti] += row[ti]; }
   });
   rows.splice(1, 0, tot);
   return { name: '네이버', rows: rows, widths: [9.3, 12.7, 12.1, 16.7, 16.7, 18.3, 14.3, 11.9, 18, 11.9, 26.4, 21.6, 19.1, 10.3, 14.3, 10] };
@@ -11265,6 +11307,7 @@ function settleSheetNaver(naver, year){
 function settleSheetCoupang(coupang, year){
   var rows = [SET_COUPANG_COLS.map(function(x){ return { s: x, b: true }; })];
   var tot = [null, null, null, null, null, null, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var lastV = { id: '', name: '', type: '' };   /* v1.36: 폼으로 넣은 줄은 업체 정보가 비므로 앞 줄 값을 이어 쓴다 */
   var list = (coupang || []).filter(function(r){
     var y = parseInt(r.y, 10) || 0; return !(year && y && y !== Number(year));
   }).sort(function(a, b){
@@ -11277,10 +11320,19 @@ function settleSheetCoupang(coupang, year){
   var lastMonth = 0;
   list.forEach(function(r){
     var m = settleMonthNum(r.m), v = settleCoupangRow(r);
-    rows.push([String(r.vendorId || ''), String(r.vendor || ''), m === lastMonth ? null : (SET_MONTHS[m - 1] || m + '월'),
-               String(r.settleType || ''), String(r.period || ''), String(r.kind || ''),
+    if(r.vendorId){ lastV.id = String(r.vendorId); }
+    if(r.vendor){ lastV.name = String(r.vendor); }
+    if(r.settleType){ lastV.type = String(r.settleType); }
+    rows.push([String(r.vendorId || lastV.id || ''), String(r.vendor || lastV.name || ''), m === lastMonth ? null : (SET_MONTHS[m - 1] || m + '월'),
+               String(r.settleType || lastV.type || ''), String(r.period || ''), String(r.kind || ''),
                v.sales, v.coupon, settleNum(r.instant), settleNum(r.download), v.fee, v.myshop, v.target, settleNum(r.deduct), v.final]);
     lastMonth = m;
+  });
+  /* v1.36: 합계 줄은 <합계> 행만 더한다(판매액·배송료와 겹쳐 두 배로 잡히던 문제) */
+  var cpTotals = list.filter(function(r){ return settleIsTotalKind(r.kind); });
+  var cpUse = cpTotals.length ? cpTotals : list;
+  cpUse.forEach(function(r){
+    var v = settleCoupangRow(r);
     tot[6] += v.sales; tot[7] += v.coupon; tot[8] += settleNum(r.instant); tot[9] += settleNum(r.download);
     tot[10] += v.fee; tot[11] += v.myshop; tot[12] += v.target; tot[13] += settleNum(r.deduct); tot[14] += v.final;
   });
@@ -11303,7 +11355,7 @@ function settleSheetWittak(wittak, year){
                String(r.product || ''), String(r.option || ''), settleNum(r.qty) || null,
                settleNum(r.cost), settleNum(r.supply), settleNum(r.vat), settleNum(r.paid),
                settleNum(r.emoney), settleNum(r.point), settleNum(r.extra), settleNum(r.shipping),
-               String(r.orderedAt || r.date || ''), '', String(r.memo || '')]);
+               String(r.orderedAt || r.date || ''), String(r.receiver || ''), String(r.memo || '')]);
     lastMonth = m;
     tot[3] += settleNum(r.qty); tot[4] += settleNum(r.cost); tot[5] += settleNum(r.supply); tot[6] += settleNum(r.vat);
     tot[7] += settleNum(r.paid); tot[8] += settleNum(r.emoney); tot[9] += settleNum(r.point); tot[10] += settleNum(r.extra); tot[11] += settleNum(r.shipping);
@@ -11715,6 +11767,7 @@ function settleFormWittak(){
     + '<label class="full">날짜<input type="date" name="date" value="' + settleToday() + '"></label>'
     + '<label class="full">상품명<input type="text" name="product" maxlength="80" placeholder="상품명"></label>'
     + '<label class="full">주문옵션<input type="text" name="option" maxlength="60" placeholder="옵션"></label>'
+    + '<label class="full">수령자명<input type="text" name="receiver" maxlength="20" placeholder="받는 사람"></label>'
     + '<label>주문수량<input type="text" name="qty" inputmode="numeric" placeholder="1"></label>'
     + '<label>배송비<input type="text" name="shipping" inputmode="numeric" placeholder="0"></label>'
     + '<label>상품비<input type="text" name="cost" inputmode="numeric" placeholder="0"></label>'
@@ -11805,6 +11858,7 @@ function settleSaveForm(form){
     rec.y = Number(d2.slice(0, 4)) || settleYearNow();
     rec.m = settleMonthNum(d2.slice(5, 7));
     rec.product = val('product'); rec.option = val('option');
+    rec.receiver = val('receiver');
     rec.qty = settleNum(val('qty')); rec.cost = settleNum(val('cost'));
     rec.supply = settleNum(val('supply'));
     rec.vat = val('vat') === '' ? Math.round(rec.supply * 0.1) : settleNum(val('vat'));
