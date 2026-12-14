@@ -268,6 +268,8 @@ def main() -> int:
             page = ctx.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+            cons = []
+            page.on("console", lambda msg: cons.append(msg.text) if msg.type == "error" else None)
             page.goto(HTML.as_uri())
             page.wait_for_timeout(900)
             page.evaluate(HIDE)
@@ -428,6 +430,13 @@ def main() -> int:
                 bad(f"{tag}: 페이지 JS 오류 {errors[:2]}")
             else:
                 ok(f"{tag}: JS 오류 없음")
+            # 콘솔 오류 — 스크립트/네트워크 로드 실패(스텁 환경)는 빼고 본다
+            real = [c for c in cons if not any(k in c for k in
+                    ("ERR_FAILED", "ERR_BLOCKED", "net::", "Failed to load resource", "firebase"))]
+            if real:
+                bad(f"{tag}: 콘솔 오류 {real[:2]}")
+            else:
+                ok(f"{tag}: 콘솔 오류 없음")
             print()
             ctx.close()
         browser.close()
