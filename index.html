@@ -990,6 +990,11 @@ body.public-mode .app{display:none}
   --t-b5421b:#b5421b;--t-b8546f:#b8546f;--t-bcaa97:#bcaa97;--t-bfb0a0:#bfb0a0;--t-c0392b:#c0392b;--t-c08a4e:#c08a4e;
   --t-c0b0a0:#c0b0a0;--t-c0b1a1:#c0b1a1;--t-c2542a:#c2542a;--t-c9b6a6:#c9b6a6;--t-cbbcac:#cbbcac;--t-fbe6d2:#fbe6d2;
   --t-fff:#fff;
+  /* v1.40: 정산 채널색·금액색 — 라이트. 채널색은 카드·배지·2단 그룹 헤더·비중 바에만 쓰고,
+     금액 숫자는 수익(파랑)·지출/적자(빨강) 세 색만 쓴다. 카드(#FFFBF4)/흰 배경 대비 4.5:1 이상. */
+  --st-naver:#1F7A50;--st-naver-bg:#EBF5EF;
+  --st-coupang:#A34A1E;--st-coupang-bg:#F9EFE8;
+  --st-rev:#14539A;--st-exp:#B33B2E;
 }
 @media (prefers-color-scheme: dark){
 :root{
@@ -1033,6 +1038,10 @@ body.public-mode .app{display:none}
   --t-b5421b:#e69c83;--t-b8546f:#d4a6b2;--t-bcaa97:#b9aa9a;--t-bfb0a0:#b5a797;--t-c0392b:#e39e97;--t-c08a4e:#d7bea2;
   --t-c0b0a0:#b5a697;--t-c0b1a1:#b5a697;--t-c2542a:#e3ac96;--t-c9b6a6:#b5a08e;--t-cbbcac:#b2a08d;--t-fbe6d2:#fbe6d2;
   --t-fff:#ffffff;
+  /* v1.40: 정산 채널색·금액색 — 다크(카드 #1B1712 기준 8:1 안팎) */
+  --st-naver:#62D09D;--st-naver-bg:#192B22;
+  --st-coupang:#FF9B7A;--st-coupang-bg:#2D1F18;
+  --st-rev:#6FB1FF;--st-exp:#F08A7E;
 }
   /* 지도 그림 위에 얹히는 요소는 라이트 화면 그대로 두고, 그림만 살짝 눌러 눈부심을 줄인다 */
   .mapwrap{filter:brightness(.9) saturate(.96)}
@@ -1385,12 +1394,13 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
 .stcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 12px;box-shadow:var(--shadow2);min-width:0}
 .stcl{font-size:10.5px;font-weight:800;color:var(--ink2)}
 .stcv{font-size:17px;font-weight:900;letter-spacing:-.02em;color:var(--ink);margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stcv.expmark{color:var(--st-exp)}
 .stcard.stnet .stcv{color:var(--brown)}
 .stcm{font-size:10.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .stratio{display:flex;flex-direction:column;gap:4px;margin-top:2px}
 .strb{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
-.strb .na{background:var(--green);display:block;height:100%;overflow:hidden}
-.strb .cp{background:var(--brown2);display:block;height:100%;overflow:hidden}
+.strb .na{background:var(--st-naver);display:block;height:100%;overflow:hidden}
+.strb .cp{background:var(--st-coupang);display:block;height:100%;overflow:hidden}
 .strb span i{display:flex;align-items:center;justify-content:center;height:100%;font-style:normal;font-size:9px;font-weight:900;color:#fff;letter-spacing:-.02em;white-space:nowrap}
 .strl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:10.5px;font-weight:800;color:var(--ink2)}
 .strl b{color:var(--ink);font-weight:900}
@@ -1403,6 +1413,18 @@ table.stt th,table.stt td{padding:6px 8px;border-bottom:1px solid var(--line);wh
 table.stt th{font-size:10.5px;color:var(--ink2);background:var(--card2);font-weight:800}
 table.stt th:first-child,table.stt td:first-child{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;font-weight:800;box-shadow:1px 0 0 var(--line)}
 table.stt th:first-child{background:var(--card2)}
+/* v1.40: 2단 그룹 헤더 — sticky 는 '월' 한 칸만 남긴다(2행 첫 칸이 '월'을 덮던 문제 수정) */
+table.stt thead tr:nth-child(2) th:first-child{position:static;box-shadow:none}
+table.stt thead tr:nth-child(1) th:first-child{z-index:3}
+table.stt tbody td:first-child{position:sticky;left:0;z-index:2;background:var(--card)}
+/* v1.40: 채널·금액 색 — 네이버/쿠팡은 배지·그룹 헤더·비중 바에만, 금액 숫자는 수익(파랑)·지출/적자(빨강)만 */
+table.stt th.grp.naver{background:var(--st-naver-bg);color:var(--st-naver)}
+table.stt th.grp.coupang{background:var(--st-coupang-bg);color:var(--st-coupang)}
+table.stt th.grp{font-weight:900;letter-spacing:-.01em}
+table.stt td.num{font-variant-numeric:tabular-nums}
+.stnum{font-weight:900;font-variant-numeric:tabular-nums}
+.stnum.rev{color:var(--st-rev)} .stnum.exp{color:var(--st-exp)}
+.std{font-style:normal;font-size:9.5px;font-weight:900;color:var(--st-exp);margin-left:2px}
 table.stt tr:last-child td{border-bottom:0}
 table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:ellipsis}
 .stnone{color:var(--muted)!important;font-weight:600!important}
@@ -1453,7 +1475,7 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 .stchwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 7px 8px;box-shadow:var(--shadow2);min-width:0}
 .stchlg{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:9.5px;font-weight:800;color:var(--ink2);margin:0 3px 7px}
 .stchlg i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:3px;vertical-align:-1px}
-.stchlg .s i{background:var(--green)} .stchlg .e i{background:var(--t-b33b2e)} .stchlg .n i{background:var(--brown2)}
+.stchlg .s i{background:var(--st-rev)} .stchlg .e i{background:var(--st-exp)} .stchlg .n i{background:linear-gradient(90deg,var(--st-rev) 50%,var(--st-exp) 50%)}
 .stchplot{display:flex;align-items:flex-end;gap:1px;min-width:0}
 .stchcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:2px 0 3px;cursor:pointer;font-family:inherit;border-radius:9px}
 .stchcol.on{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
@@ -1461,13 +1483,14 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 @media (min-width:480px){.stchv{display:block}}
 .stchbars{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;height:84px;border-bottom:1.5px solid var(--line)}
 .stchbars i{display:block;width:6px;border-radius:3px 3px 0 0}
-.stchbars i.s{background:var(--green)} .stchbars i.e{background:var(--t-b33b2e);opacity:.9}
+.stchbars i.s{background:var(--st-rev)} .stchbars i.e{background:var(--st-exp);opacity:.9}
 .stchbars.dash{align-items:center;border-bottom-style:dashed;color:var(--muted)}
 .stchbars.dash em{font-style:normal;font-size:12px;font-weight:900}
 .stchm{font-size:9.5px;font-weight:800;color:var(--muted);white-space:nowrap}
 .stchcol.on .stchm{color:var(--brown)}
 .stchnet{font-size:8.5px;font-weight:900;white-space:nowrap;letter-spacing:-.04em;min-height:12px;line-height:12px}
-.stchnet.pos{color:var(--t-1f7a50)} .stchnet.neg{color:var(--t-b33b2e)}
+.stchnet.pos{color:var(--st-rev)} .stchnet.neg{color:var(--st-exp)}
+.stchnet em.dl{font-style:normal;font-size:8px;font-weight:900;letter-spacing:-.04em;margin-left:1px}
 .stchnet.na{color:var(--muted);font-weight:700;letter-spacing:-.06em}
 .stchnet.na em{font-style:normal;font-size:9px}
 .stchnet.na b{display:none;font-weight:700}
@@ -1480,22 +1503,57 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 .stchdt small{font-size:9.5px;font-weight:700;color:var(--muted);margin-left:4px}
 .stchdg{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:10.5px;font-weight:800;color:var(--ink2)}
 .stchdg b{display:inline-block;font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.stchdg b.pos{color:var(--t-1f7a50)} .stchdg b.neg{color:var(--t-b33b2e)}
+.stchdg b.pos{color:var(--st-rev)} .stchdg b.neg{color:var(--st-exp)}
+.stchdg i.dl{font-style:normal;font-size:9.5px;font-weight:900;color:var(--st-exp);margin-left:2px}
 .stcatbars{display:flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 11px;box-shadow:var(--shadow2);min-width:0}
 .stcb{min-width:0}
 .stcbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;color:var(--ink2)}
 .stcbl b{font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .stcb.zero .stcbl{color:var(--muted)} .stcb.zero .stcbl b{color:var(--muted);font-weight:700}
 .stcbt{height:7px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:2px}
-.stcbt i{display:block;height:100%;background:var(--brown2);border-radius:999px}
+.stcbt i{display:block;height:100%;background:var(--st-exp);opacity:.8;border-radius:999px}
 .stcb.zero .stcbt i{background:transparent}
 .stcbnote{font-size:9px;font-weight:700;color:var(--muted);margin-top:2px}
 .stcbsum{margin-top:4px;font-size:10.5px;font-weight:800;color:var(--ink2);line-height:1.5}
 .stcbsum b{color:var(--ink);font-weight:900}
+.stcbsum em{font-style:normal;font-weight:800}
+.stcbl b.chexp{color:var(--st-exp)}
 .stcbsum .ok{color:var(--t-1f7a50);font-weight:900}
 .stcbsum .no{color:var(--t-b33b2e);font-weight:900}
 .stsaveyr{font-size:10px;font-weight:800;color:var(--brown);background:var(--peach);border-radius:9px;padding:6px 9px;text-align:center}
 .stby{font-style:normal;font-size:9.5px;font-weight:700;color:var(--muted);margin-left:3px}
+/* ===================== v1.40: 네이버·쿠팡 분리 카드 · 금액 색 ===================== */
+.stchans{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
+.stchan{background:var(--card);border:1px solid var(--line);border-top-width:3px;border-radius:16px;padding:9px 11px 10px;box-shadow:var(--shadow2);min-width:0}
+.stchan.naver{border-top-color:var(--st-naver)}
+.stchan.coupang{border-top-color:var(--st-coupang)}
+.stchanhd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stcbadge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:900;border-radius:999px;padding:2px 9px;letter-spacing:-.01em;white-space:nowrap}
+.stcbadge.naver{background:var(--st-naver-bg);color:var(--st-naver)}
+.stcbadge.coupang{background:var(--st-coupang-bg);color:var(--st-coupang)}
+.stchanpct{font-size:10.5px;font-weight:900;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stchanbar{height:7px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:6px 0 5px}
+.stchanbar i{display:block;height:100%;border-radius:999px}
+.stchan.naver .stchanbar i{background:var(--st-naver)}
+.stchan.coupang .stchanbar i{background:var(--st-coupang)}
+.stchanrows{display:flex;flex-direction:column;gap:2px}
+.stchanrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;color:var(--ink2)}
+.stchanrow b{font-size:11.5px;font-weight:900;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stchanrow b.rev{color:var(--st-rev)} .stchanrow b.exp{color:var(--st-exp)}
+.stkpis .stkpiv.rev{color:var(--st-rev)}
+.stkpis .stkpiv.exp{color:var(--st-exp)}
+.stkpi.hi .stkpiv.rev{color:var(--st-rev)}
+.stkpi.hi .stkpiv.exp{color:var(--st-exp)}
+.stm{font-style:normal;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stm.rev{color:var(--st-rev)} .stm.exp{color:var(--st-exp)}
+.strow .stm{font-size:11.5px}
+@media (max-width:400px){
+  /* 320px·360px: 채널 카드를 1열로 쌓아 금액이 말줄임으로 잘리지 않게 한다 */
+  .stchans{grid-template-columns:1fr}
+  .stchans .stchanrow b{font-size:12px}
+  /* v1.40: KPI 금액도 좁은 화면에서 말줄임 대신 줄바꿈 — 큰 금액이 조용히 잘리지 않게 */
+  .stkpiv{font-size:14px;letter-spacing:-.045em;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;line-height:1.15}
+}
 @media (max-width:400px){
   .stform{grid-template-columns:1fr}
   .stcards2{grid-template-columns:1fr}
@@ -2018,9 +2076,28 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.39';   /* v1.39 — ＋ 첨부 팝업을 컴팩트 버튼식으로(답할 비서 2~3개씩 한 줄 · 촬영/사진·동영상/파일 3버튼 가로 한 줄) (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.40';   /* v1.40 — 정산 네이버·쿠팡 분리(채널 카드·2단 그룹 헤더·일치 배지) + 지출 빨강/수익 파랑 색 통일 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v140',
+    version: '1.40',
+    date: '2026-12-15 04:27',
+    registeredAt: 1797276420000,
+    ts: 1797276420000,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.40 — 🟢 네이버 · 🟠 쿠팡을 카드로 분리 · 지출은 빨강, 수익은 파랑 (+/−·적자 라벨 병기) (웹만 업데이트)',
+    items: [
+      '🟢🟠 정산 종합 탭에 네이버·쿠팡 카드를 따로 놓았어요. 카드마다 채널 배지·매출 비중 막대·매출·정산·건수가 나오고, 작은 화면(400px 이하)에서는 카드가 위아래로 쌓여 금액이 잘리지 않습니다.',
+      '🔎 카드 두 장을 더한 값이 전체 KPI(총매출·총정산·건수)와 1원까지 같은지 「일치 / 차이」 배지로 바로 보여 줍니다.',
+      '🎨 색 규칙을 하나로 맞췄어요 — 지출(수수료·비용)은 빨강(–), 수익(매출·정산·순이익)은 파랑(+). 색만으로 구분하지 않도록 +/− 부호를 붙이고, 적자는 빨강에 「적자」 글자를 꼭 함께 적었습니다.',
+      '📊 1~12월 표는 네이버·쿠팡 2단 머리글로 나눴고, 가로로 밀어도 왼쪽 「월」 칸 하나만 고정됩니다(머리글이 겹쳐 보이던 문제 수정).',
+      '📉 월별 막대·지출 대분류 11개·선택한 달 상세도 같은 색으로 맞췄고, 라이트·다크 모두 읽기 쉬운 색을 따로 썼어요.',
+      '📥 .xlsx도 수익 셀은 파랑, 지출·적자 셀은 빨강으로 나오고, 종합 시트 비고·월별 상태 열에 「적자」 글자가 함께 적힙니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v139',
     version: '1.39',
@@ -2580,6 +2657,17 @@ var PO_NOTICES = [
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
 /* v1.31: 버전별 변경 요약 — 공지 카드와 별개로 화면에서 참고하는 짧은 목록 */
 var PO_VER_NOTES = [
+  { version: '1.40', date: '2026-12-15 04:27', notes: [
+    '정산 채널 분리 — 네이버·쿠팡 카드 2장(배지·비중 바·매출/정산/건수) · 400px 이하 1열 스택',
+    '카드 합계 ↔ 전체 KPI(총매출·총정산·건수) 일치/차이 배지 — 월별 집계와 원본 건수를 따로 세어 대조',
+    '색 토큰 6종(--st-naver/--st-coupang/--st-rev/--st-exp + 배경 2종) 라이트·다크 짝, AA 4.5:1 이상',
+    '금액은 수익(파랑,+)/지출·적자(빨강,−) 3색만 — 적자에는 「적자」 라벨 병기',
+    '1~12월 표 2단 그룹 헤더(월|네이버3|쿠팡3|지출|순이익) · 불투명 그룹 배경 · sticky는 「월」 한 칸만',
+    '목록 4곳(일일·네이버·쿠팡·위탁) 금액 분리 — settleMoneyRow()',
+    '.xlsx styles.xml에 수익 파랑·지출 빨강 폰트와 네이버/쿠팡 그룹 배경 — 숫자는 그대로 두고 비고·상태에 「적자」 라벨',
+    'settleTable() 2단 머리글·셀 cls 확장(다른 8개 표는 기존과 동일)',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] },
   { version: '1.37', date: '2026-12-14 17:53', notes: [
     '정산 입력 권한 완화 — enterOffice() 에서 state.isApproved=true, 폼·세무 토글은 isOwner || isApproved',
     '삭제는 대장 또는 본인 줄(byUid)만 — 저장 시 byUid 기록, 목록에 입력자·입력시각 표시',
@@ -11391,8 +11479,9 @@ function settleDateSerial(iso){
   var t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   return Math.round(t / 86400000) + 25569;
 }
-/* cell: null | number | string | {d:'YYYY-MM-DD'} | {s:'…', b:true} | {p:0.1234}
-   v1.37: {p:소수} 는 엑셀 내장 서식 10(0.00%) — 셀에 12.34% 로 보이고 값은 0.1234 다. */
+/* cell: null | number | string | {d:'YYYY-MM-DD'} | {s:'…', b:true} | {p:0.1234} | {v:숫자, st:스타일} | {s:'…', st:스타일}
+   v1.37: {p:소수} 는 엑셀 내장 서식 10(0.00%) — 셀에 12.34% 로 보이고 값은 0.1234 다.
+   v1.40: {v:숫자, st:4|5} 로 수익(파랑)·지출(빨강) 셀 서식을 넣는다. 값은 순수 숫자로 남겨 합계가 살아 있게 한다. */
 function settleCellXml(ref, cell){
   if(cell === null || cell === undefined || cell === '') return '';
   if(typeof cell === 'number'){
@@ -11400,16 +11489,21 @@ function settleCellXml(ref, cell){
     return '<c r="' + ref + '"><v>' + (Math.round(cell * 1000000) / 1000000) + '</v></c>';
   }
   if(typeof cell === 'object'){
+    var st = (cell.st === undefined || cell.st === null || cell.st === '') ? '' : ' s="' + (Number(cell.st) || 0) + '"';
     if(cell.d){
       var ser = settleDateSerial(cell.d);
       return ser === null ? settleCellXml(ref, String(cell.d)) : '<c r="' + ref + '" s="1"><v>' + ser + '</v></c>';
+    }
+    if(typeof cell.v === 'number'){
+      if(!isFinite(cell.v)) return '';
+      return '<c r="' + ref + '"' + st + '><v>' + (Math.round(cell.v * 1000000) / 1000000) + '</v></c>';
     }
     if(cell.p !== null && cell.p !== undefined && cell.s === undefined){
       var pv = Number(cell.p);
       if(!isFinite(pv)) return '';
       return '<c r="' + ref + '" s="3"><v>' + (Math.round(pv * 1000000) / 1000000) + '</v></c>';
     }
-    var style = cell.b ? ' s="2"' : '';
+    var style = st || (cell.b ? ' s="2"' : '');
     return '<c r="' + ref + '"' + style + ' t="inlineStr"><is><t xml:space="preserve">' + settleXmlEsc(cell.s) + '</t></is></c>';
   }
   return '<c r="' + ref + '" t="inlineStr"><is><t xml:space="preserve">' + settleXmlEsc(cell) + '</t></is></c>';
@@ -11467,15 +11561,27 @@ function settleXlsxBytes(d){
     + '</Relationships>' });
   files.push({ name: 'xl/styles.xml', text: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-    + '<numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/></numFmts>'
-    + '<fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font></fonts>'
-    + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+    /* v1.40: 수익 셀은 파랑(+부호), 지출·적자 셀은 빨강. 네이버/쿠팡 그룹 헤더는 불투명 배경 */
+    + '<numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/>'
+    + '<numFmt numFmtId="165" formatCode="+#,##0;[Red]-#,##0"/></numFmts>'
+    + '<fonts count="4"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font>'
+    + '<font><sz val="10"/><color rgb="FF14539A"/><name val="맑은 고딕"/></font>'
+    + '<font><sz val="10"/><color rgb="FFB33B2E"/><name val="맑은 고딕"/></font></fonts>'
+    + '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFEBF5EF"/><bgColor indexed="64"/></patternFill></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFF9EFE8"/><bgColor indexed="64"/></patternFill></fill>'
+    + '<fill><patternFill patternType="solid"><fgColor rgb="FFF3EBDF"/><bgColor indexed="64"/></patternFill></fill></fills>'
     + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
     + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-    + '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    + '<cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
     + '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
     + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
-    + '<xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>'
+    + '<xf numFmtId="10" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+    + '<xf numFmtId="165" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
+    + '<xf numFmtId="3" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+    + '<xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
     + '</styleSheet>' });
   sheets.forEach(function(s, i){
     files.push({ name: 'xl/worksheets/sheet' + (i + 1) + '.xml', text: settleSheetXml(s.rows, s.widths) });
@@ -11495,46 +11601,57 @@ function settleSortDaily(list){
 function settleSheetSummary(agg, year){
   var t = agg.totals, rows = [];
   function p6(v){ return Math.round(settleNum(v) * 1000000) / 1000000; }
-  rows.push([{ s: year + '년', b: true }, { s: '수익', b: true }, { s: '지출', b: true },
-             { s: '네이버 스마트스토어', b: true }, null, null, { s: '쿠팡윙', b: true }, null, null]);
-  rows.push([null, null, null, { s: '매출', b: true }, { s: '수수료', b: true }, { s: '정산', b: true },
-             { s: '매출', b: true }, { s: '수수료', b: true }, { s: '정산(예정)', b: true }]);
-  rows.push([null, t.net, t.expense, t.nSales, t.nFee, t.nSettle, t.cSales, t.cFee, t.cSettle]);
+  /* v1.40: 셀 서식 — 4=수익(파랑,+부호) 5=지출/적자(빨강) 6=네이버 그룹 7=쿠팡 그룹 8=일반 머리글 */
+  var S_REV = 4, S_EXP = 5, S_NAV = 6, S_CP = 7, S_HD = 8;
+  function rev(n){ return { v: settleNum(n), st: S_REV }; }
+  function exp(n){ return { v: Math.abs(settleNum(n)), st: S_EXP }; }
+  function net(n){ var v = settleNum(n); return { v: v, st: v < 0 ? S_EXP : S_REV }; }
+  rows.push([{ s: year + '년', st: S_HD }, { s: '수익', st: S_HD }, { s: '지출', st: S_HD },
+             { s: '네이버 스마트스토어', st: S_NAV }, { s: '', st: S_NAV }, { s: '', st: S_NAV },
+             { s: '쿠팡윙', st: S_CP }, { s: '', st: S_CP }, { s: '', st: S_CP }, { s: '비고', st: S_HD }]);
+  rows.push([null, null, null, { s: '매출', st: S_NAV }, { s: '수수료', st: S_NAV }, { s: '정산', st: S_NAV },
+             { s: '매출', st: S_CP }, { s: '수수료', st: S_CP }, { s: '정산(예정)', st: S_CP }, null]);
+  rows.push([null, net(t.net), exp(t.expense), rev(t.nSales), exp(t.nFee), rev(t.nSettle),
+             rev(t.cSales), exp(t.cFee), rev(t.cSettle), t.net < 0 ? '적자' : '']);
   agg.months.forEach(function(m){
-    rows.push([m.m, m.net, m.expense, m.nSales, m.nFee, m.nSettle, m.cSales, m.cFee, m.cSettle]);
+    rows.push([m.m, net(m.net), exp(m.expense), rev(m.nSales), exp(m.nFee), rev(m.nSettle),
+               rev(m.cSales), exp(m.cFee), rev(m.cSettle), m.net < 0 ? '적자' : '']);
   });
   rows.push([]);
-  rows.push([{ s: '판매처', b: true }, null, { s: '매출', b: true }, { s: '판매비율', b: true }]);
-  rows.push(['네이버 스마트스토어', null, t.nSales, { p: p6(agg.ratio.naver) }]);
-  rows.push(['쿠팡윙', null, t.cSales, { p: p6(agg.ratio.coupang) }]);
-  rows.push([{ s: '합계', b: true }, null, agg.ratio.total, { p: 1 }]);
+  rows.push([{ s: '판매처', st: S_HD }, null, { s: '매출', st: S_HD }, { s: '판매비율', st: S_HD }]);
+  rows.push(['네이버 스마트스토어', null, rev(t.nSales), { p: p6(agg.ratio.naver) }]);
+  rows.push(['쿠팡윙', null, rev(t.cSales), { p: p6(agg.ratio.coupang) }]);
+  rows.push([{ s: '합계', b: true }, null, rev(agg.ratio.total), { p: 1 }]);
 
   /* v1.37: 종합 시트에 KPI 요약표 · 대분류 11개 합계 · 월별 순이익률을 덧붙인다(네이티브 차트는 다음 단계). */
   var k = settleKpi(agg), ms = settleMonthSeries(agg), ct = settleCatTotals(agg.matrix);
   rows.push([]);
-  rows.push([{ s: '요약 지표', b: true }]);
-  rows.push([{ s: '지표', b: true }, { s: '금액', b: true }, { s: '비고', b: true }]);
-  rows.push(['총매출', k.sales, '네이버 매출 + 쿠팡 매출']);
-  rows.push(['총정산', k.settle, '네이버 정산 + 쿠팡 정산 (순이익 검산용)']);
-  rows.push(['총지출', k.expense, '플랫폼 판매수수료 2항목 제외']);
-  rows.push(['순이익', k.net, '총정산 − 총지출']);
-  rows.push(['순이익률', k.rate === null ? '—' : { p: p6(k.rate) }, '매출 기준 · 위탁 제외']);
+  rows.push([{ s: '요약 지표', st: S_HD }]);
+  rows.push([{ s: '지표', st: S_HD }, { s: '금액', st: S_HD }, { s: '비고', st: S_HD }]);
+  rows.push(['총매출', rev(k.sales), '네이버 매출 + 쿠팡 매출']);
+  rows.push(['총정산', rev(k.settle), '네이버 정산 + 쿠팡 정산 (순이익 검산용)']);
+  rows.push(['총지출', exp(k.expense), '플랫폼 판매수수료 2항목 제외']);
+  rows.push(['순이익', net(k.net), '총정산 − 총지출' + (k.net < 0 ? ' · 적자' : '')]);
+  rows.push(['순이익률', k.rate === null ? '—' : { p: p6(k.rate) }, '매출 기준 · 위탁 제외' + (k.net < 0 ? ' · 적자' : '')]);
   rows.push(['네이버 매출 비중', { p: p6(agg.ratio.naver) }, '매출 기준']);
   rows.push(['쿠팡 매출 비중', { p: p6(agg.ratio.coupang) }, '매출 기준']);
   rows.push([]);
-  rows.push([{ s: '지출 대분류 11개', b: true }, { s: '연간 합계', b: true }, { s: '비고', b: true }]);
+  rows.push([{ s: '지출 대분류 11개', st: S_HD }, { s: '연간 합계', st: S_HD }, { s: '비고', st: S_HD }]);
   ct.cats.forEach(function(c, i){
-    rows.push([c.cat, c.total, i === 1 ? '판매수수료 2항목 제외(정산에서 이미 차감)' : '']);
+    rows.push([c.cat, exp(c.total), i === 1 ? '판매수수료 2항목 제외(정산에서 이미 차감)' : '']);
   });
-  rows.push([{ s: '대분류 합계', b: true }, ct.sum, '총지출과 같은 금액']);
+  rows.push([{ s: '대분류 합계', b: true }, exp(ct.sum), '총지출과 같은 금액']);
   rows.push([]);
-  rows.push([{ s: '월', b: true }].concat(SET_MONTHS.map(function(m){ return { s: m, b: true }; })));
+  rows.push([{ s: '월', st: S_HD }].concat(SET_MONTHS.map(function(m){ return { s: m, st: S_HD }; })));
   rows.push([{ s: '월별 순이익률(매출 기준)', b: true }].concat(ms.months.map(function(m){
     return m.rate === null ? '—' : { p: p6(m.rate) };
   })));
-  rows.push([{ s: '월별 순이익', b: true }].concat(ms.months.map(function(m){ return m.has ? m.net : '—'; })));
+  rows.push([{ s: '월별 순이익', b: true }].concat(ms.months.map(function(m){ return m.has ? net(m.net) : '—'; })));
+  rows.push([{ s: '월별 상태', b: true }].concat(ms.months.map(function(m){
+    return m.has ? (m.net < 0 ? '적자' : '흑자') : '자료 없음';
+  })));
   rows.push([{ s: '자료 여부', b: true }].concat(ms.months.map(function(m){ return m.has ? '자료 있음' : '자료 없음'; })));
-  return { name: '종합', rows: rows, widths: [9.3, 15.7, 15.7, 15.7, 15.7, 15.7, 15.7, 15.7, 15.7] };
+  return { name: '종합', rows: rows, widths: [9.3, 15.7, 15.7, 15.7, 15.7, 15.7, 15.7, 15.7, 15.7, 12] };
 }
 function settleSheetDaily(daily, year){
   var rows = [
@@ -11549,7 +11666,7 @@ function settleSheetDaily(daily, year){
   })).forEach(function(e){
     var date = String(e.date || '');
     rows.push([date && /^\d{4}-\d{2}-\d{2}/.test(date) ? { d: date.slice(0, 10) } : date,
-               String(e.item || ''), settleCatOf(e.item), settleNum(e.amt), String(e.memo || '')]);
+               String(e.item || ''), settleCatOf(e.item), { v: settleNum(e.amt), st: 5 }, String(e.memo || '')]);
   });
   return { name: '일일상세입력', rows: rows, widths: [13.6, 35.7, 20.7, 13, 57.7] };
 }
@@ -11566,13 +11683,16 @@ function settleSheetNaver(naver, year){
   var lastMonth = 0;
   list.forEach(function(r){
     var m = settleMonthNum(r.m), v = settleNaverSigned(r);
+    /* v1.40: 매출·정산 칸은 수익(파랑, +부호), 수수료·공제 칸은 지출(빨강). 값은 순수 숫자로 남긴다 */
     var row = [m === lastMonth ? null : (SET_MONTHS[m - 1] || ''),
-               String(r.due || ''), String(r.done || ''), v.settle, v.general, v.fast,
-               v.sales, v.fee, v.benefit, v.ded, v.hold, v.wallet,
-               v.care, v.refund, String(r.method || ''), m || null];
+               String(r.due || ''), String(r.done || ''), { v: v.settle, st: 4 }, { v: v.general, st: 4 }, { v: v.fast, st: 4 },
+               { v: v.sales, st: 4 }, { v: v.fee, st: 5 }, { v: v.benefit, st: 5 }, { v: v.ded, st: 5 }, { v: v.hold, st: 5 },
+               { v: v.wallet, st: 5 }, { v: v.care, st: 5 }, { v: v.refund, st: 4 }, String(r.method || ''), m || null];
     lastMonth = m;
     rows.push(row);
-    for(var ti = 3; ti <= 13; ti++){ tot[ti] += row[ti]; }
+    tot[3] += v.settle; tot[4] += v.general; tot[5] += v.fast; tot[6] += v.sales;
+    tot[7] += v.fee; tot[8] += v.benefit; tot[9] += v.ded; tot[10] += v.hold;
+    tot[11] += v.wallet; tot[12] += v.care; tot[13] += v.refund;
   });
   rows.splice(1, 0, tot);
   return { name: '네이버', rows: rows, widths: [9.3, 12.7, 12.1, 16.7, 16.7, 18.3, 14.3, 11.9, 18, 11.9, 26.4, 21.6, 19.1, 10.3, 14.3, 10] };
@@ -11598,7 +11718,8 @@ function settleSheetCoupang(coupang, year){
     if(r.settleType){ lastV.type = String(r.settleType); }
     rows.push([String(r.vendorId || lastV.id || ''), String(r.vendor || lastV.name || ''), m === lastMonth ? null : (SET_MONTHS[m - 1] || m + '월'),
                String(r.settleType || lastV.type || ''), String(r.period || ''), String(r.kind || ''),
-               v.sales, v.coupon, settleNum(r.instant), settleNum(r.download), v.fee, v.myshop, v.target, settleNum(r.deduct), v.final]);
+               { v: v.sales, st: 4 }, { v: v.coupon, st: 5 }, { v: settleNum(r.instant), st: 5 }, { v: settleNum(r.download), st: 5 },
+               { v: v.fee, st: 5 }, { v: v.myshop, st: 5 }, { v: v.target, st: 4 }, { v: settleNum(r.deduct), st: 5 }, { v: v.final, st: 4 }]);
     lastMonth = m;
   });
   /* v1.36: 합계 줄은 <합계> 행만 더한다(판매액·배송료와 겹쳐 두 배로 잡히던 문제) */
@@ -11626,8 +11747,8 @@ function settleSheetWittak(wittak, year){
     var m = settleMonthNum(r.m);
     rows.push([m === lastMonth ? null : (SET_MONTHS[m - 1] || ''),
                String(r.product || ''), String(r.option || ''), settleNum(r.qty) || null,
-               settleNum(r.cost), settleNum(r.supply), settleNum(r.vat), settleNum(r.paid),
-               settleNum(r.emoney), settleNum(r.point), settleNum(r.extra), settleNum(r.shipping),
+               { v: settleNum(r.cost), st: 5 }, { v: settleNum(r.supply), st: 5 }, { v: settleNum(r.vat), st: 5 }, { v: settleNum(r.paid), st: 5 },
+               { v: settleNum(r.emoney), st: 5 }, { v: settleNum(r.point), st: 5 }, { v: settleNum(r.extra), st: 5 }, { v: settleNum(r.shipping), st: 5 },
                String(r.orderedAt || r.date || ''), String(r.receiver || ''), String(r.memo || '')]);
     lastMonth = m;
     tot[3] += settleNum(r.qty); tot[4] += settleNum(r.cost); tot[5] += settleNum(r.supply); tot[6] += settleNum(r.vat);
@@ -11722,6 +11843,34 @@ function settleFmt(n){
   return (v < 0 ? '-' : '') + s;
 }
 function settleWon(n){ return settleFmt(n) + '원'; }   /* v1.37: settleFmt 가 이미 부호를 붙인다(음수에서 '--' 되던 것 수정) */
+/* v1.40: 금액 색·부호 — 수익은 '+'(파랑), 지출은 '−'(빨강), 적자는 '−' + '적자' 라벨.
+   settleSignedNum/SpentNum 은 표 안(원 단위 열)에서, settleSignedWon/SpentWon 은 문장에서 쓴다. */
+function settleSignedNum(n){
+  var v = Math.round(settleNum(n));
+  if(!v) return '0';
+  return (v > 0 ? '+' : '−') + settleFmt(Math.abs(v));
+}
+function settleSpentNum(n){
+  var v = Math.round(Math.abs(settleNum(n)));
+  return (v ? '−' : '') + settleFmt(v);
+}
+function settleSignedWon(n){ return settleSignedNum(n) + '원'; }
+function settleSpentWon(n){ return settleSpentNum(n) + '원'; }
+function settleTone(n){ return settleNum(n) < 0 ? 'exp' : 'rev'; }
+/* 금액 셀 — 수익/지출/적자 색과 '적자' 라벨을 함께 그린다(색만으로 구분하지 않게) */
+function settleMoneyCell(n, kind){
+  var v = Math.round(settleNum(n));
+  if(kind === 'exp') return '<b class="stnum exp">' + settleSpentNum(v) + '</b>';
+  var html = '<b class="stnum ' + (v < 0 ? 'exp' : 'rev') + '">' + settleSignedNum(v) + '</b>';
+  if(v < 0) html += '<em class="std">적자</em>';
+  return html;
+}
+function settleMoneyRow(n, kind){
+  if(kind === 'exp') return '<b class="stm exp">' + settleSpentWon(n) + '</b>';
+  var v = Math.round(settleNum(n));
+  return '<b class="stm ' + (v < 0 ? 'exp' : 'rev') + '">' + settleSignedWon(v) + '</b>'
+    + (v < 0 ? '<em class="std">적자</em>' : '');
+}
 function settlePct(v){ return (Math.round(settleNum(v) * 1000) / 10) + '%'; }
 function settleToday(){
   var d = new Date();
@@ -11764,18 +11913,40 @@ function settleYearSelect(){
     return '<option value="' + y + '"' + (y === cur ? ' selected' : '') + '>' + y + '년</option>';
   }).join('') + '</select>';
 }
+/* 표 — head 는 1행 배열(기존) 또는 2행 배열(2단 그룹 헤더). 2행일 때 각 칸은
+   문자열이나 {s, colspan, rowspan, cls} 로 준다. 셀은 숫자·문자열·{html}·{html, cls}. */
 function settleTable(head, rows, wide){
-  var h = '<div class="stScroll' + (wide ? ' wide' : '') + '"><table class="stt"><thead><tr>';
-  head.forEach(function(x){ h += '<th>' + esc(x) + '</th>'; });
-  h += '</tr></thead><tbody>';
+  var two = !!(head.length && (head[0] instanceof Array));
+  var h = '<div class="stScroll' + (wide ? ' wide' : '') + '"><table class="stt"><thead>';
+  if(two){
+    head.forEach(function(row){
+      h += '<tr>';
+      row.forEach(function(c){
+        var o = (c && typeof c === 'object') ? c : { s: c };
+        var at = '';
+        if(o.colspan) at += ' colspan="' + (Number(o.colspan) || 1) + '"';
+        if(o.rowspan) at += ' rowspan="' + (Number(o.rowspan) || 1) + '"';
+        if(o.cls) at += ' class="' + esc(o.cls) + '"';
+        h += '<th' + at + '>' + esc(o.s == null ? '' : o.s) + '</th>';
+      });
+      h += '</tr>';
+    });
+  }else{
+    h += '<tr>';
+    head.forEach(function(x){ h += '<th>' + esc(x) + '</th>'; });
+    h += '</tr>';
+  }
+  h += '</thead><tbody>';
   rows.forEach(function(r){
     h += '<tr>';
     r.forEach(function(c, i){
-      var body;
+      var body, cls = '';
       if(typeof c === 'number') body = settleFmt(c);
-      else if(c && typeof c === 'object' && c.html != null) body = c.html;   /* 세무일정 완료 버튼처럼 미리 만든 조각 */
+      else if(c && typeof c === 'object' && c.html != null){ body = c.html; cls = c.cls || ''; }   /* 세무일정 완료 버튼·v1.40 금액 셀 */
+      else if(c && typeof c === 'object'){ body = esc(c.s == null ? '' : c.s); cls = c.cls || ''; }
       else body = esc(c == null ? '' : c);
-      h += '<td' + (i === 0 ? ' class="f"' : '') + '>' + body + '</td>';
+      var k = ((i === 0 ? 'f ' : '') + cls).replace(/\s+$/, '');
+      h += '<td' + (k ? ' class="' + k + '"' : '') + '>' + body + '</td>';
     });
     h += '</tr>';
   });
@@ -11862,9 +12033,9 @@ function settleSaveYearLine(){
 }
 /* ---------------- 종합 */
 var stMonth = 0;   /* v1.37: 차트에서 고른 달(0이면 현재/최근 달) */
-function settleKpiCard(label, value, sub, hi, wide){
+function settleKpiCard(label, value, sub, hi, wide, tone){
   return '<div class="stkpi' + (hi ? ' hi' : '') + (wide ? ' wide' : '') + '"><div class="stkpil">' + esc(label) + '</div>'
-    + '<div class="stkpiv">' + esc(value) + '</div><div class="stkpim">' + esc(sub) + '</div></div>';
+    + '<div class="stkpiv' + (tone ? ' ' + tone : '') + '">' + esc(value) + '</div><div class="stkpim">' + esc(sub) + '</div></div>';
 }
 function settleMonthNow(ms){
   if(stMonth >= 1 && stMonth <= 12) return stMonth;
@@ -11895,7 +12066,8 @@ function settleChartHtml(agg){
       h += '<span class="stchv">' + esc(settleMonthCompact(m.sales)) + '</span>'
         + '<span class="stchbars"><i class="s" style="height:' + hs + '%"></i><i class="e" style="height:' + he + '%"></i></span>'
         + '<span class="stchm">' + m.m + '월</span>'
-        + '<span class="stchnet ' + (m.net >= 0 ? 'pos' : 'neg') + '">' + (m.net >= 0 ? '▲' : '▼') + '<b>' + esc(settleMonthCompact(m.net)) + '</b></span>';
+        + '<span class="stchnet ' + (m.net >= 0 ? 'pos' : 'neg') + '">' + (m.net >= 0 ? '▲' : '▼') + '<b>' + esc(settleMonthCompact(Math.abs(m.net))) + '</b>'
+        + (m.net < 0 ? '<em class="dl">적자</em>' : '') + '</span>';
     }else{
       h += '<span class="stchv">—</span><span class="stchbars dash"><em>—</em></span>'
         + '<span class="stchm">' + m.m + '월</span><span class="stchnet na"><b>자료 없음</b><em>—</em></span>';
@@ -11906,24 +12078,69 @@ function settleChartHtml(agg){
   var pick = ms.months[sel - 1];
   if(pick && pick.has){
     h += '<div class="stchdet" aria-live="polite"><div class="stchdt">' + esc(pick.m + '월') + ' <small>선택한 달</small></div>'
-      + '<div class="stchdg"><span>매출 <b>' + settleWon(pick.sales) + '</b></span><span>지출 <b>' + settleWon(pick.expense) + '</b></span>'
-      + '<span>순이익 <b class="' + (pick.net >= 0 ? 'pos' : 'neg') + '">' + settleWon(pick.net) + '</b></span></div>'
-      + '<div class="sthint">순이익률 ' + (pick.rate === null ? '—' : settlePct(pick.rate)) + ' (매출 기준) · 달을 누르면 바뀌어요</div></div>';
+      + '<div class="stchdg"><span>매출 <b class="pos">' + settleSignedWon(pick.sales) + '</b></span>'
+      + '<span>지출 <b class="neg">' + settleSpentWon(pick.expense) + '</b></span>'
+      + '<span>순이익 <b class="' + (pick.net >= 0 ? 'pos' : 'neg') + '">' + settleSignedWon(pick.net) + '</b>'
+      + (pick.net < 0 ? '<i class="dl">적자</i>' : '') + '</span></div>'
+      + '<div class="sthint">순이익률 ' + (pick.rate === null ? '—' : ((pick.net < 0 ? '−' : '+') + settlePct(Math.abs(pick.rate)))) + ' (매출 기준) · 달을 누르면 바뀌어요</div></div>';
   }else{
     h += '<div class="stchdet" aria-live="polite"><div class="stchdt">' + esc(sel + '월') + ' <small>선택한 달</small></div>'
       + '<div class="stchdg"><span>이 달은 자료가 없어요</span></div></div>';
   }
   return h;
 }
-function settleChanHtml(agg, k){
-  var n = settleNum(agg.ratio.naver), c = settleNum(agg.ratio.coupang);
-  return '<div class="stcard2"><div class="stchanh"><b>채널별 매출 비중</b><span class="sthint">매출 기준</span></div>'
-    + '<div class="strb" role="img" aria-label="네이버 ' + settlePct(n) + ', 쿠팡 ' + settlePct(c) + '">'
-    + '<span class="na" style="width:' + (n * 100) + '%">' + (n >= 0.16 ? '<i>네이버 ' + settlePct(n) + '</i>' : '') + '</span>'
-    + '<span class="cp" style="width:' + (c * 100) + '%">' + (c >= 0.16 ? '<i>쿠팡 ' + settlePct(c) + '</i>' : '') + '</span></div>'
-    + '<div class="strl"><span><b>네이버 ' + settlePct(n) + '</b> · 매출 ' + settleFmt(k.nSales) + ' · 정산 ' + settleFmt(k.nSettle) + '</span>'
-    + '<span><b>쿠팡 ' + settlePct(c) + '</b> · 매출 ' + settleFmt(k.cSales) + ' · 정산 ' + settleFmt(k.cSettle) + '</span></div>'
-    + '<div class="sthint">막대는 매출 비중이에요(정산 기준 아님). 위탁은 종합 매출에 합산하지 않아요.</div></div>';
+/* v1.40: 채널 카드 합계 — 월별 집계 경로로 따로 더해 KPI 와 1원까지 대조한다.
+   월(1~12) 밖으로 벗어난 줄이나 연도가 다른 줄은 여기엔 안 들어오므로,
+   원본 줄 건수와 비교하면 누락·이중 집계를 화면에서 바로 잡아낸다. */
+function settleChanSum(naver, coupang, year){
+  var o = { nSales: 0, nSettle: 0, cSales: 0, cSettle: 0, nCount: 0, cCount: 0 };
+  for(var m = 1; m <= 12; m++){
+    var n = settleNaverMonth(naver, year, m), c = settleCoupangMonth(coupang, year, m);
+    o.nSales += n.sales; o.nSettle += n.settle; o.nCount += n.count;
+    o.cSales += c.sales; o.cSettle += c.settle; o.cCount += c.count;
+  }
+  o.sales = o.nSales + o.cSales; o.settle = o.nSettle + o.cSettle;
+  o.count = o.nCount + o.cCount;
+  return o;
+}
+function settleCountRecs(list, year){
+  var n = 0;
+  (list || []).forEach(function(r){
+    var y = parseInt(r && r.y, 10) || 0;
+    if(!(year && y && y !== Number(year))) n++;
+  });
+  return n;
+}
+function settleSameHtml(a, b, won){
+  var d = Math.round(settleNum(a) - settleNum(b));
+  if(!d) return ' <span class="ok">일치</span>';
+  return ' <span class="no">차이 ' + (won ? settleSignedWon(d) : settleFmt(d) + '건') + '</span>';
+}
+/* v1.40: 네이버·쿠팡 채널 카드 2장 + 카드 합계·전체 KPI 대조 배지 */
+function settleChanCardsHtml(agg, k, naver, coupang, y){
+  var cs = settleChanSum(naver, coupang, y);
+  var recN = settleCountRecs(naver, y), recC = settleCountRecs(coupang, y);
+  var nPct = settleNum(agg.ratio.naver), cPct = settleNum(agg.ratio.coupang);
+  function card(cls, name, pct, sales, settle, count){
+    return '<div class="stchan ' + cls + '">'
+      + '<div class="stchanhd"><span class="stcbadge ' + cls + '">' + esc(name) + '</span>'
+      + '<span class="stchanpct">' + settlePct(pct) + '</span></div>'
+      + '<div class="stchanbar"><i style="width:' + Math.max(0, Math.min(100, Math.round(pct * 100))) + '%"></i></div>'
+      + '<div class="stchanrows">'
+      + '<div class="stchanrow"><span>매출</span><b class="' + settleTone(sales) + '">' + settleSignedWon(sales) + '</b></div>'
+      + '<div class="stchanrow"><span>정산</span><b class="' + settleTone(settle) + '">' + settleSignedWon(settle) + '</b></div>'
+      + '<div class="stchanrow"><span>건수</span><b>' + settleFmt(count) + '건</b></div>'
+      + '</div></div>';
+  }
+  var h = '<div class="stchans">'
+    + card('naver', '네이버', nPct, cs.nSales, cs.nSettle, cs.nCount)
+    + card('coupang', '쿠팡', cPct, cs.cSales, cs.cSettle, cs.cCount)
+    + '</div>';
+  h += '<div class="stcbsum">네이버 + 쿠팡 카드 합계 ↔ 전체 KPI — <b>총매출</b>' + settleSameHtml(cs.sales, k.sales, true)
+    + ' · <b>총정산</b>' + settleSameHtml(cs.settle, k.settle, true)
+    + ' · <b>건수</b>' + settleSameHtml(cs.count, recN + recC, false) + '</div>';
+  h += '<div class="sthint">비중 막대는 매출 기준이에요(정산 기준 아님). 위탁은 종합 매출에 합산하지 않아요.</div>';
+  return h;
 }
 function settleCatBarsHtml(agg){
   var ct = settleCatTotals(agg.matrix), k = settleKpi(agg), max = 0;
@@ -11933,12 +12150,12 @@ function settleCatBarsHtml(agg){
     var w = max ? Math.round(Math.abs(c.total) / max * 100) : 0;
     if(c.total && w < 2) w = 2;
     h += '<div class="stcb' + (c.total ? '' : ' zero') + '"><div class="stcbl">'
-      + '<span>' + esc(c.cat) + '</span><b>' + settleWon(c.total) + '</b></div>'
+      + '<span>' + esc(c.cat) + '</span><b class="chexp">' + settleSpentWon(c.total) + '</b></div>'
       + '<div class="stcbt"><i style="width:' + w + '%"></i></div>'
       + (i === 1 ? '<div class="stcbnote">정산에서 이미 차감된 판매수수료 2항목 제외</div>' : '') + '</div>';
   });
-  h += '<div class="stcbsum">대분류 11개 합계 <b>' + settleWon(ct.sum) + '</b> · 총지출 <b>' + settleWon(k.expense) + '</b>'
-    + (ct.sum === k.expense ? ' <span class="ok">일치</span>' : ' <span class="no">차이 ' + settleWon(ct.sum - k.expense) + '</span>') + '</div>'
+  h += '<div class="stcbsum">대분류 11개 합계 <b class="chexp">' + settleSpentWon(ct.sum) + '</b> · 총지출 <b class="chexp">' + settleSpentWon(k.expense) + '</b>'
+    + (ct.sum === k.expense ? ' <span class="ok">일치</span>' : ' <span class="no">차이 ' + settleSpentWon(ct.sum - k.expense) + '</span>') + '</div>'
     + '<div class="sthint">② 플랫폼·판매수수료만 정산에서 이미 차감된 네이버·쿠팡 판매수수료 2항목을 빼고 세요. 그래서 11개 합계가 총지출과 같습니다.</div></div>';
   return h;
 }
@@ -11949,18 +12166,19 @@ function settleHtmlSummary(){
   var k = settleKpi(agg);
   var hasAny = !!(daily.length + naver.length + coupang.length + wittak.length);
   var h = '<div class="stbar">' + settleYearSelect() + '<span class="stbarhint">' + (hasAny ? '입력된 자료 기준' : '빈 양식 — 아직 입력된 자료가 없어요') + '</span></div>';
-  /* KPI 5종 */
+  /* KPI 5종 — v1.40: 금액 색(수익 파랑 / 지출·적자 빨강)과 +/− 부호 병기 */
   h += '<div class="stkpis">'
-    + settleKpiCard('총매출', settleWon(k.sales), '네이버 ' + settleFmt(k.nSales) + ' + 쿠팡 ' + settleFmt(k.cSales))
-    + settleKpiCard('총정산', settleWon(k.settle), '네이버 ' + settleFmt(k.nSettle) + ' + 쿠팡 ' + settleFmt(k.cSettle) + ' · 순이익 검산용')
-    + settleKpiCard('총지출', settleWon(k.expense), '수수료 2항목 제외')
-    + settleKpiCard('순이익', settleWon(k.net), '총정산 − 총지출', true)
-    + settleKpiCard('순이익률', k.rate === null ? '—' : settlePct(k.rate), '매출 기준 · 위탁 제외', true, true)
+    + settleKpiCard('총매출', settleSignedWon(k.sales), '네이버 ' + settleSignedNum(k.nSales) + ' + 쿠팡 ' + settleSignedNum(k.cSales), false, false, 'rev')
+    + settleKpiCard('총정산', settleSignedWon(k.settle), '네이버 ' + settleSignedNum(k.nSettle) + ' + 쿠팡 ' + settleSignedNum(k.cSettle) + ' · 순이익 검산용', false, false, 'rev')
+    + settleKpiCard('총지출', settleSpentWon(k.expense), '수수료 2항목 제외', false, false, 'exp')
+    + settleKpiCard('순이익', settleSignedWon(k.net), '총정산 − 총지출' + (k.net < 0 ? ' · 적자' : ''), true, false, settleTone(k.net))
+    + settleKpiCard('순이익률', k.rate === null ? '—' : ((k.net < 0 ? '−' : '+') + settlePct(Math.abs(k.rate))), '매출 기준 · 위탁 제외' + (k.net < 0 ? ' · 적자' : ''), true, true, settleTone(k.net))
     + '</div>';
   /* 월 요약 한 줄 */
   h += '<div class="stmonthsum"><b>월 요약</b> ' + esc(settleMonthSummary(agg)) + '</div>';
-  /* 채널 비중 */
-  h += settleChanHtml(agg, k);
+  /* 채널 분리 카드 — 네이버 / 쿠팡 */
+  h += '<div class="sec"><h2>채널별 — 네이버 · 쿠팡</h2><span class="sub">카드 합계 = 전체 매출·정산</span></div>';
+  h += settleChanCardsHtml(agg, k, naver, coupang, y);
   /* 월별 차트 */
   h += '<div class="sec"><h2>월별 매출 · 지출 · 순이익</h2><span class="sub">1~12월 · 달을 눌러 보세요</span></div>';
   h += settleChartHtml(agg);
@@ -11970,11 +12188,23 @@ function settleHtmlSummary(){
   /* 위탁 참고 */
   h += '<div class="stcard2"><b>위탁 (참고)</b> 결제 ' + settleFmt(wt.paid) + '원 · 상품비 ' + settleFmt(wt.cost) + '원 · 공급가 ' + settleFmt(wt.supply) + '원 · 부가세 ' + settleFmt(wt.vat) + '원'
     + '<div class="sthint">위탁 매출은 종합 매출에 자동 합산하지 않고 위탁 카드에만 표시해요.</div></div>';
-  h += '<div class="sec"><h2>1~12월</h2><span class="sub">네이버·쿠팡 정산 − 지출 = 수익</span></div>';
+  h += '<div class="sec"><h2>1~12월</h2><span class="sub">네이버·쿠팡 정산 − 지출 = 순이익</span></div>';
   var rows = agg.months.map(function(m){
-    return [m.m + '월', m.nSales, m.nFee, m.nSettle, m.cSales, m.cFee, m.cSettle, m.expense, m.net];
+    return [m.m + '월',
+      { html: settleMoneyCell(m.nSales, 'rev'), cls: 'num' },
+      { html: settleMoneyCell(m.nFee, 'exp'), cls: 'num' },
+      { html: settleMoneyCell(m.nSettle, 'rev'), cls: 'num' },
+      { html: settleMoneyCell(m.cSales, 'rev'), cls: 'num' },
+      { html: settleMoneyCell(m.cFee, 'exp'), cls: 'num' },
+      { html: settleMoneyCell(m.cSettle, 'rev'), cls: 'num' },
+      { html: settleMoneyCell(m.expense, 'exp'), cls: 'num' },
+      { html: settleMoneyCell(m.net, 'rev'), cls: 'num' }];
   });
-  h += settleTable(['월', '네이버 매출', '수수료', '정산', '쿠팡 매출', '수수료', '정산', '지출', '수익'], rows, true);
+  h += settleTable([
+    [{ s: '월', rowspan: 2 }, { s: '네이버', colspan: 3, cls: 'grp naver' }, { s: '쿠팡', colspan: 3, cls: 'grp coupang' },
+     { s: '지출', rowspan: 2 }, { s: '순이익', rowspan: 2 }],
+    ['매출', '수수료', '정산', '매출', '수수료', '정산']
+  ], rows, true);
   /* 아코디언 3종 */
   h += '<div class="sec"><h2>조회 전용 표</h2><span class="sub">접어서 봐요</span></div>';
   h += settleAcc('ck', '월별 지출 체크리스트', '46항목 × 12개월', settleChecklistHtml(agg.matrix));
@@ -11990,13 +12220,14 @@ function settleMonthSummary(agg){
   var ms = settleMonthSeries(agg);
   if(!ms.latest) return '아직 입력된 자료가 없어요 — 1~12월 모두 「자료 없음」';
   var parts = [];
-  if(ms.bestSales) parts.push('최고 매출월 ' + ms.bestSales.m + '월 ' + settleFmt(ms.bestSales.sales) + '원');
-  if(ms.worstNet) parts.push('최저 순이익월 ' + ms.worstNet.m + '월 ' + settleWon(ms.worstNet.net));
+  if(ms.bestSales) parts.push('최고 매출월 ' + ms.bestSales.m + '월 ' + settleSignedWon(ms.bestSales.sales));
+  if(ms.worstNet) parts.push('최저 순이익월 ' + ms.worstNet.m + '월 ' + settleSignedWon(ms.worstNet.net)
+    + (ms.worstNet.net < 0 ? '(적자)' : '(흑자)'));
   if(ms.last && ms.before){
     var d = ms.last.net - ms.before.net;
-    parts.push('전월 대비 ' + ms.last.m + '월 ' + settleWon(ms.last.net) + ' (' + (d >= 0 ? '+' : '−') + settleFmt(Math.abs(d)) + '원)');
+    parts.push('전월 대비 ' + ms.last.m + '월 ' + settleSignedWon(ms.last.net) + ' (' + (d >= 0 ? '+' : '−') + settleFmt(Math.abs(d)) + '원)');
   }else if(ms.last){
-    parts.push(ms.last.m + '월 순이익 ' + settleWon(ms.last.net) + ' · 비교할 이전 달 없음');
+    parts.push(ms.last.m + '월 순이익 ' + settleSignedWon(ms.last.net) + ' · 비교할 이전 달 없음');
   }
   return parts.join(' · ') + ' · 자료 없는 달은 비교에서 제외';
 }
@@ -12072,7 +12303,7 @@ function settleHtmlDaily(){
   var list = settleSortDaily(settleRecs('daily')).filter(function(e){ return !(parseInt(e.y, 10) && parseInt(e.y, 10) !== y); });
   var h = '<div class="stbar">' + settleYearSelect() + '<span class="stbarhint">46항목 드롭다운 · 대분류 자동</span></div>';
   h += settleFormDaily();
-  h += '<div class="sec"><h2>' + y + '년 지출 ' + list.length + '건</h2><span class="sub">' + settleFmt(list.reduce(function(a, e){ return a + settleNum(e.amt); }, 0)) + '원</span></div>';
+  h += '<div class="sec"><h2>' + y + '년 지출 ' + list.length + '건</h2><span class="sub"><b class="stm exp">' + settleSpentWon(list.reduce(function(a, e){ return a + settleNum(e.amt); }, 0)) + '</b></span></div>';
   var rows = list.slice().reverse().slice(0, 60).map(function(e){
     return [String(e.date || ''), String(e.item || ''), settleCatOf(e.item), settleNum(e.amt), String(e.memo || '')];
   });
@@ -12081,7 +12312,7 @@ function settleHtmlDaily(){
     h += '<div class="sec"><h2>최근 입력</h2><span class="sub">' + (state.isOwner ? '대장 · 전체 삭제' : '본인 줄만 삭제') + '</span></div><div class="strows">'
       + list.slice().reverse().slice(0, 60).map(function(e){
           var del = settleCanDelete(e) ? '<button type="button" class="stdel" data-st-del="daily|' + esc(e.__key) + '">삭제</button>' : '';
-          return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc(e.date || '') + ' · ' + esc(e.item || '') + ' · ' + settleFmt(e.amt) + '원'
+          return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc(e.date || '') + ' · ' + esc(e.item || '') + ' · ' + settleMoneyRow(e.amt, 'exp')
             + ' <i class="stby">' + esc(settleWho(e)) + '</i></span>' + del + '</div>';
         }).join('') + '</div>';
   }
@@ -12115,7 +12346,7 @@ function settleHtmlNaver(){
   h += settleFormNaver();
   var sum = { sales: 0, fee: 0, settle: 0 };
   list.forEach(function(r){ var v = settleNaverRow(r); sum.sales += v.sales; sum.fee += v.fee; sum.settle += v.settle; });
-  h += '<div class="sec"><h2>' + y + '년 네이버 ' + list.length + '건</h2><span class="sub">정산 ' + settleFmt(sum.settle) + '원</span></div>';
+  h += '<div class="sec"><h2>' + y + '년 네이버 ' + list.length + '건</h2><span class="sub">정산 <b class="stm ' + settleTone(sum.settle) + '">' + settleSignedWon(sum.settle) + '</b></span></div>';
   var rows = list.map(function(r){
     var v = settleNaverRow(r);
     return [settleMonthNum(r.m) + '월', String(r.due || ''), String(r.done || ''), v.sales, v.fee, v.settle, String(r.method || '')];
@@ -12125,7 +12356,7 @@ function settleHtmlNaver(){
     h += '<div class="sec"><h2>입력 줄</h2><span class="sub">' + (state.isOwner ? '대장 · 전체 삭제' : '본인 줄만 삭제') + '</span></div>'
       + '<div class="strows">' + list.map(function(r){
       var del = settleCanDelete(r) ? '<button type="button" class="stdel" data-st-del="naver|' + esc(r.__key) + '">삭제</button>' : '';
-      return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc((settleMonthNum(r.m)) + '월 · ' + (r.done || r.due || '')) + ' · ' + settleFmt(settleNaverRow(r).settle) + '원'
+      return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc((settleMonthNum(r.m)) + '월 · ' + (r.done || r.due || '')) + ' · ' + settleMoneyRow(settleNaverRow(r).settle, 'rev')
         + ' <i class="stby">' + esc(settleWho(r)) + '</i></span>' + del + '</div>';
     }).join('') + '</div>';
   }
@@ -12165,13 +12396,13 @@ function settleHtmlCoupang(){
     var v = settleCoupangRow(r);
     return [settleMonthNum(r.m) + '월', String(r.period || ''), String(r.kind || ''), v.sales, v.fee, v.target, v.final];
   });
-  h += '<div class="sec"><h2>' + y + '년 쿠팡 ' + list.length + '줄</h2><span class="sub">정산 ' + settleFmt(sum) + '원</span></div>';
+  h += '<div class="sec"><h2>' + y + '년 쿠팡 ' + list.length + '줄</h2><span class="sub">정산 <b class="stm ' + settleTone(sum) + '">' + settleSignedWon(sum) + '</b></span></div>';
   h += settleTable(['월', '판매기간', '구분', '매출', '수수료', '정산대상', '최종지급'], rows, true);
   if(settleCanEdit() && list.length){
     h += '<div class="sec"><h2>입력 줄</h2><span class="sub">' + (state.isOwner ? '대장 · 전체 삭제' : '본인 줄만 삭제') + '</span></div>'
       + '<div class="strows">' + list.map(function(r){
       var del = settleCanDelete(r) ? '<button type="button" class="stdel" data-st-del="coupang|' + esc(r.__key) + '">삭제</button>' : '';
-      return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc((settleMonthNum(r.m)) + '월 ' + (r.kind || '') + ' · ' + settleFmt(settleCoupangRow(r).final) + '원')
+      return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc((settleMonthNum(r.m)) + '월 ' + (r.kind || '')) + ' · ' + settleMoneyRow(settleCoupangRow(r).final, 'rev')
         + ' <i class="stby">' + esc(settleWho(r)) + '</i></span>' + del + '</div>';
     }).join('') + '</div>';
   }
@@ -12202,8 +12433,8 @@ function settleHtmlWittak(){
   var t = settleWittakTotal(list, y);
   var h = '<div class="stbar">' + settleYearSelect() + '<span class="stbarhint">종합 매출에 합산하지 않아요</span></div>';
   h += settleFormWittak();
-  h += '<div class="stcards stcards2"><div class="stcard"><div class="stcl">결제금액</div><div class="stcv">' + settleWon(t.paid) + '</div><div class="stcm">' + t.count + '건 · 배송비 ' + settleFmt(t.shipping) + '</div></div>'
-    + '<div class="stcard"><div class="stcl">상품비 · 공급가</div><div class="stcv">' + settleWon(t.cost) + '</div><div class="stcm">공급가 ' + settleFmt(t.supply) + ' · 부가세 ' + settleFmt(t.vat) + '</div></div></div>';
+  h += '<div class="stcards stcards2"><div class="stcard"><div class="stcl">결제금액</div><div class="stcv expmark">' + settleSpentWon(t.paid) + '</div><div class="stcm">' + t.count + '건 · 배송비 ' + settleFmt(t.shipping) + '</div></div>'
+    + '<div class="stcard"><div class="stcl">상품비 · 공급가</div><div class="stcv expmark">' + settleSpentWon(t.cost) + '</div><div class="stcm">공급가 ' + settleFmt(t.supply) + ' · 부가세 ' + settleFmt(t.vat) + '</div></div></div>';
   var rows = list.map(function(r){
     return [String(r.date || ''), String(r.product || ''), String(r.option || ''), settleNum(r.qty), settleNum(r.cost), settleNum(r.supply), settleNum(r.vat), settleNum(r.paid), String(r.memo || '')];
   });
@@ -12212,7 +12443,7 @@ function settleHtmlWittak(){
     h += '<div class="sec"><h2>입력 줄</h2><span class="sub">' + (state.isOwner ? '대장 · 전체 삭제' : '본인 줄만 삭제') + '</span></div>'
       + '<div class="strows">' + list.map(function(r){
       var del = settleCanDelete(r) ? '<button type="button" class="stdel" data-st-del="wittak|' + esc(r.__key) + '">삭제</button>' : '';
-      return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc((r.date || '') + ' · ' + (r.product || '(상품명 없음)'))
+      return '<div class="strow' + (del ? '' : ' ro') + '"><span>' + esc((r.date || '') + ' · ' + (r.product || '(상품명 없음)')) + ' · ' + settleMoneyRow(r.paid, 'exp')
         + ' <i class="stby">' + esc(settleWho(r)) + '</i></span>' + del + '</div>';
     }).join('') + '</div>';
   }

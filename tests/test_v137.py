@@ -247,7 +247,8 @@ def main() -> int:
     check("11개 합계 = 총지출", res["catSum"], res["expense"])
 
     print(".xlsx 종합 요약표")
-    check("총매출 행", res["totalRow"][1], 1102000)
+    _tv = res["totalRow"][1]
+    check("총매출 행", _tv["v"] if isinstance(_tv, dict) else _tv, 1102000)   # v1.40: 금액 셀에 색 서식({v,st})이 붙는다
     check("순이익률 셀은 퍼센트 객체", isinstance(res["kpiRow"][1], dict) and "p" in res["kpiRow"][1], True)
     check("순이익률 값", round(res["kpiRow"][1]["p"], 6), round(258000 / 1102000, 6))
     check("대분류 11행", res["catRows"], 11)
