@@ -7,7 +7,7 @@
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
 - 🧾 정산 — 네이버·쿠팡 정산, 일일 지출(46항목·11대분류), 위탁, 세무일정 + 원본 엑셀과 같은 .xlsx 8시트 내려받기 (2026년 자료 입력 완료) · 입력은 승인 참여자 전원, 삭제는 대장·본인 줄만 · 종합 KPI 5종·월별 차트
 
-## v1.37 변경 (2026-12-14 18:00)
+## v1.37 변경 (2026-12-14 17:53)
 
 - 🔓 **정산 자료 입력 권한 완화** — `enterOffice()` 가 `state.isApproved = true` 를 세우고, 일일상세입력·네이버·쿠팡·위탁 입력 폼(`settleFormDaily`·`settleFormNaver`·`settleFormCoupang`·`settleFormWittak`)과 연간 세무일정 완료 토글(`settleTaxHtml`·`settleToggleTax`)을 `state.isOwner || state.isApproved` 에서 만듭니다. 저장(`settleSaveForm`)도 같은 조건이고, `settleStamp`(meta 기록)만 대장 전용으로 남겼습니다. 서버 규칙 `office/settle` 의 `.write` 가 승인 참여자에게 열려 있는 것을 `/.settings/rules.json` 으로 확인했습니다.
 - 🗑 **삭제는 대장 또는 본인 줄만** — 저장할 때 `byUid: state.user.uid` 를 함께 기록하고, `settleCanDelete(row)` 가 `state.isOwner` 이거나 `row.byUid === state.user.uid` 일 때만 삭제 버튼을 그립니다. `settleDelete()` 도 같은 조건을 한 번 더 확인합니다(직접 호출 방어). 원본 엑셀에서 넣은 줄은 `by: '원본 엑셀'` 이고 `byUid` 가 없어 대장만 지울 수 있습니다. 목록에는 입력자·입력시각(`settleWho`)을 함께 보여 주고, 확인 창은 기존 `askConfirm('이 줄을 지울까요?')` 을 그대로 씁니다.
