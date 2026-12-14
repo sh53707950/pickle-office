@@ -261,7 +261,7 @@ def main() -> int:
         })""")
         if not st["denied"]:
             fails.append(f"권한거부: stDenied=false (attached={st['attached']})")
-        if st["hidden"] or "권한 설정 대기 중" not in st["warn"]:
+        if st["hidden"] or "불러오지 못했" not in st["warn"]:
             fails.append(f"권한거부: 안내 문구 없음 ({st['warn'][:40]})")
         if st["accs"] < 3 or st["exp"] < 1:
             fails.append(f"권한거부: 아코디언/내려받기 버튼 {st['accs']}/{st['exp']}")
