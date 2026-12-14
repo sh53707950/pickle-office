@@ -90,6 +90,14 @@ STUB = r"""
 })();
 """ % json.dumps(FIX, ensure_ascii=False)
 
+T_DENY_STUB = STUB.replace(
+    "on: function(ev, cb){",
+    "on: function(ev, cb, er){"
+).replace(
+    "setTimeout(function(){ cb({ val: function(){ return window.__settle[key] || null; } }); }, 0);",
+    "setTimeout(function(){ if(er){ er({ code: 'PERMISSION_DENIED' }); } else { cb({ val: function(){ return null; } }); } }, 0);"
+)
+
 HIDE = """() => {
   try{ showBrowse = function(){}; }catch(e){}
   try{ openEntry = function(){}; }catch(e){}
@@ -228,6 +236,41 @@ def main() -> int:
             if errors:
                 fails.append(f"{width}/{scheme}: 페이지 오류 {errors[:2]}")
             ctx.close()
+        # 권한 거부(PERMISSION_DENIED) 방어 — 앱이 죽지 않고 빈 양식 + 안내 + 내려받기가 살아 있어야 한다
+        DENY = T_DENY_STUB
+        ctx = browser.new_context(viewport={"width": 360, "height": 760})
+        ctx.add_init_script(DENY)
+        ctx.route(lambda url: ("gstatic" in url) or ("firebaseio" in url), lambda route: route.abort())
+        page = ctx.new_page()
+        errs = []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        page.goto(HTML.as_uri())
+        page.wait_for_timeout(900)
+        page.evaluate(HIDE)
+        page.wait_for_timeout(900)
+        page.evaluate(HIDE)
+        render(page, True, "summary")
+        page.wait_for_timeout(250)
+        st = page.evaluate("""() => ({
+          denied: stDenied, attached: stAttached,
+          warn: (document.getElementById('stWarn') || {}).textContent || '',
+          hidden: (document.getElementById('stWarn') || {}).hidden,
+          accs: document.querySelectorAll('#view-settle .stacc').length,
+          exp: document.querySelectorAll('#view-settle [data-st-export]').length,
+          body: (document.getElementById('stBody') || {}).textContent || ''
+        })""")
+        if not st["denied"]:
+            fails.append(f"권한거부: stDenied=false (attached={st['attached']})")
+        if st["hidden"] or "권한 설정 대기 중" not in st["warn"]:
+            fails.append(f"권한거부: 안내 문구 없음 ({st['warn'][:40]})")
+        if st["accs"] < 3 or st["exp"] < 1:
+            fails.append(f"권한거부: 아코디언/내려받기 버튼 {st['accs']}/{st['exp']}")
+        if "정산 화면을 그리지 못했어요" in st["body"]:
+            fails.append("권한거부: 화면 렌더 실패")
+        if errs:
+            fails.append(f"권한거부: 페이지 오류 {errs[:2]}")
+        page.screenshot(path=str(SHOTS / "v135-settle-denied-360.png"))
+        ctx.close()
         browser.close()
     print()
     if fails:
