@@ -88,7 +88,7 @@ var __p = step(function(){
   ok(__pushes.length === 1, '글+사진 댓글 → 미러 1건', __pushes.length);
   ok(m.__path === 'office/messages/ai_room', '미러는 지금 방에 올라간다', m.__path);
   ok(Array.isArray(m.files) && m.files.length === 1 && m.files[0].name === '4156.png', '미러에 댓글 사진이 함께 실린다', JSON.stringify((m.files || []).map(function(f){ return f && f.name; })));
-  ok(m.text === '이 색으로 바꿔 주세요', '미러 본문은 댓글 글 그대로', m.text);
+  ok(m.text === '@이루비아 이 색으로 바꿔 주세요', '미러 본문은 @원글작성자 + 댓글 글 (v1.35)', m.text);
   ok(m.replyTo && m.replyTo.key === 'M1' && m.replyTo.replyKey === 'R1', '원글·댓글 연결 유지', JSON.stringify(m.replyTo));
   ok(m.replyTo && m.replyTo.text === '메뉴 폰트 컬러 검수 요청', '원글 미리보기 유지', m.replyTo && m.replyTo.text);
 });
@@ -109,7 +109,7 @@ __p = step(function(){ reset(); return postReplyLatest({ key: 'M1', name: '이�
 /* ---------- 4. 첨부 없는 댓글 (기존 동작 유지) ---------- */
 __p = step(function(){ reset(); return postReplyLatest({ key: 'M1', name: '이루비아' }, base, '글만', null, 'R4'); }).then(function(){
   var m = __pushes[0] || {};
-  ok(__pushes.length === 1 && m.text === '글만' && m.files === undefined, '첨부 없는 댓글은 예전과 같다');
+  ok(__pushes.length === 1 && m.text === '@이루비아 글만' && m.files === undefined, '첨부 없는 댓글도 @원글작성자 접두어');
 });
 
 /* ---------- 5. 예전 호출 방식(개수) 호환 ---------- */
@@ -167,7 +167,7 @@ __p = step(function(){
 }).then(function(){
   var a = __pushes[0] || {}, b = __pushes[1] || {};
   ok(__pushes.length === 2, '큰 첨부 미러는 2건으로 올라간다', __pushes.length);
-  ok(a.text === '큰 사진 둘' && b.text === '', '나눈 미러는 첫 건에만 본문', JSON.stringify(a.text) + ' / ' + JSON.stringify(b.text));
+  ok(a.text === '@이루비아 큰 사진 둘' && b.text === '', '나눈 미러는 첫 건에만 본문(v1.35 접두어)', JSON.stringify(a.text) + ' / ' + JSON.stringify(b.text));
   ok(a.files && a.files.length === 1 && b.files && b.files.length === 1, '두 건 모두 첨부를 가진다');
 });
 

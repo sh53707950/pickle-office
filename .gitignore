@@ -11,3 +11,7 @@ android/local.properties
 !.env.example
 *.pem
 *.key
+
+# v1.35: 테스트 실행 캐시
+__pycache__/
+*.pyc

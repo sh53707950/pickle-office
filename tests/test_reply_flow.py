@@ -118,7 +118,7 @@ var __p = step(function(){
   ok(m.length === 1, '채팅방 미러 1건', m.length);
   ok(m[0] && m[0].obj.files && m[0].obj.files.length === 1 && m[0].obj.files[0].name === '4156.png', '미러에도 사진이 실린다', m[0] && JSON.stringify((m[0].obj.files || []).map(function(f){ return f.name; })));
   ok(m[0] && m[0].obj.replyTo && m[0].obj.replyTo.replyKey === 'K1', '미러는 댓글 키를 가리킨다', m[0] && m[0].obj.replyTo && m[0].obj.replyTo.replyKey);
-  ok(m[0] && m[0].obj.text === '이 색으로 바꿔 주세요', '미러 본문 그대로', m[0] && m[0].obj.text);
+  ok(m[0] && m[0].obj.text === '@이루비아 이 색으로 바꿔 주세요', '미러 본문은 @원글작성자 + 댓글 글 (v1.35)', m[0] && m[0].obj.text);
   ok(pendingFiles.length === 0 && __input.value === '', '전송 뒤 입력창·대기 첨부 비움');
   ok(!_sending, '전송 상태 해제');
 });
