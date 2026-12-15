@@ -1,0 +1,23 @@
+# 예시: 허용 패턴 (정규식 1줄 1개 · `#` 주석 줄은 무시됩니다)
+# 저장 위치 예: .scan-allow  (저장소 루트 · 커밋해도 되는 '근거' 기록)
+#
+# ── 우리 인프라 (외부 도메인 검사에서 빼기) ─────────────────────────────
+^pickle-joint-office-a0440-default-rtdb\.asia-southeast1\.firebasedatabase\.app \(
+^www\.gstatic\.com \(
+^calendar\.google\.com \(
+^sh53707950\.github\.io \(
+#
+# ── 스마트T 계열: 디버그 키 유지 (2026-12-06 대장 결정) ────────────────
+#   "추후 공지 전까지 이루비아 스마트T는 디버그 키 유지"
+디버그 키로 서명되었습니다
+#
+# ── Firebase 웹 apiKey: 공개 값 (값은 출력하지 않고 위치만 남김) ────────
+#   별도 예외 처리가 기본 내장이라 보통은 이 줄이 필요 없습니다.
+
+# ── 문서·예시·안드로이드 디버그 서명 설정 (오탐 근거) ──────────────────
+# scan-pii.example 안의 010-0000-0000 예시 문자열
+^\./scripts/scan-pii\.example:
+# README.md에서 javascript: 스킴 차단을 설명하는 문서 문구
+^\./README\.md:.*javascript:
+# Android Gradle 표준 디버그 키스토어 설정 및 환경변수 참조
+^\./android/app/build\.gradle:(62|63|64|71|72|73):

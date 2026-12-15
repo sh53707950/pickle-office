@@ -15,3 +15,8 @@ android/local.properties
 # v1.35: 테스트 실행 캐시
 __pycache__/
 *.pyc
+
+# security_check.py
+.scan-pii
+scan-pii*
+*.log
