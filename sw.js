@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pickle-office-v140';
+const CACHE_NAME = 'pickle-office-v141';
 
 self.addEventListener('install', (event) => {
   /* v1.12: 새 캐시가 준비되면 바로 활성화해, 홈 화면 앱(구 manifest·구 CSS 캐시)이 남지 않게 한다 */
@@ -19,5 +19,6 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;
   }
+  /* v1.41: 새 파일을 먼저 받고, 실패하면 캐시(오프라인)로 돌아간다 */
   event.respondWith(fetch(event.request, { cache: 'no-cache' }).catch(() => caches.match(event.request)));
 });

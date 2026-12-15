@@ -1102,7 +1102,8 @@ body.public-mode .app{display:none}
 @media (max-width:360px){ .po-strip{grid-template-columns:repeat(4,minmax(0,1fr))} }
 /* 2단 분할 */
 .po-two{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
-.po-cell{flex:1 1 108px;min-width:0}
+/* v1.41: flex-basis 를 미디어쿼리보다 앞에 둔다 — 뒤에 두면 480px 이하 1단 규칙을 덮어 390·500px 에서 짜부러졌다 */
+.po-cell{flex:1 1 120px;min-width:0}
 .po-cell+.po-cell{border-left:1px solid var(--line);padding-left:7px}
 @media (max-width:360px){
   .po-cell{flex-basis:100%}
@@ -1365,8 +1366,93 @@ body.po-boot #browse,body.po-boot #entry,body.po-boot .modal{display:none!import
   .po-cell{flex-basis:100%}
   .po-cell+.po-cell{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:6px}
 }
-/* 말풍선이 좁거나 데스크톱 넓은 화면에서도 두 칸이 짜부러지지 않게 최소 폭을 준다 */
-.po-cell{flex-basis:120px}
+/* v1.41: 두 칸 최소 폭은 위 .po-cell 기본 규칙(flex:1 1 120px)으로 옮겼다 —
+   여기(미디어쿼리 뒤)에 있으면 @media(max-width:480px){flex-basis:100%} 를 덮어 390·500px 에서 2단으로 짜부러졌다. */
+
+/* ============================================================
+   v1.41 (2026-12-16) · 브리핑 카드 가독성 보완
+   · 본문 13px · 상세 11.5px · 섹션 제목 13.5px · 항목 제목 14.5px · 금액 15px
+     — 같은 화면의 일반 말풍선(13.5px)과 비슷하게. 카드 안에서만 글자가 반으로 줄어 보이던 문제
+   · 카드형 말풍선만 폭 100%(.bd.bd-wide) — 일반 텍스트 말풍선은 기존 82% 유지
+   · 중요한 행(.po-lrow.po-imp — 보안·기한)은 3줄, 나머지 2줄 · 실제로 잘린 행은 ▾ 표시(JS poMarkClips)
+   · 480px 이하에서 2단 칸·알약 칸을 1단으로 — 320px 세로 쪼개짐 · 390/500px 짜부러짐 방지
+   · 라이트 보조 글자 --muted(3.09:1) → --ink2(#6E5B4A, 6.25:1) · 다크는 기존보다 밝게 유지
+   ============================================================ */
+/* v1.41: 카드형 말풍선만 폭 100% — .bd 는 flex-grow 가 없어 내용 폭만큼만 차지하므로 함께 늘린다 */
+.bd.bd-wide,.msg.me .bd.bd-wide{max-width:100%;flex:1 1 auto;width:100%}
+.po-card{font-size:13px;line-height:1.48}
+.po-banner{padding:11px 13px 10px}
+.po-bl{font-size:11px;line-height:1.4;margin-bottom:5px;color:rgba(255,255,255,.92)}
+.po-bt{font-size:clamp(16px,4.8vw,19px)}
+.po-bc{font-size:12px;line-height:1.45;padding:3px 9px;margin-top:8px}
+.po-sec{margin-top:8px;padding:11px 12px;border-radius:12px}
+.po-sh{gap:6px;margin-bottom:7px}
+.po-si{font-size:12px}
+.po-st{font-size:13.5px;line-height:1.35;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.po-badge{max-width:48%;font-size:11px;line-height:1.3;padding:2.5px 7px}
+/* 날씨 */
+.po-wtemp b{font-size:clamp(21px,6vw,25px)}
+.po-wtemp span{font-size:11px;color:var(--ink2)}
+.po-wsum{gap:2px}
+.po-wsum b{font-size:11.5px}
+.po-wsum span{font-size:11px}
+.po-strip{gap:2px;padding:5px 3px}
+.po-dc{gap:2px;padding:3px 0}
+.po-dc i{font-size:11px;color:var(--ink2)}
+.po-dc em{font-size:12px}
+.po-dc b{font-size:11px;line-height:1.25}
+.po-svc{font-size:11px;padding:1.5px 5px;margin-bottom:4px;color:var(--ink2)}
+.po-cb{font-size:14.5px;line-height:1.4}
+.po-cd{font-size:11.5px;line-height:1.5;color:var(--ink2);margin-top:3px}
+.po-amt{font-size:15px;line-height:1.35}
+.po-amt small{font-size:11px;color:var(--ink2)}
+.po-mini{gap:6px;margin-top:7px;padding-top:6px}
+.po-chip{font-size:11px;line-height:1.4;padding:4px 6px;gap:4px;color:var(--ink2)}
+.po-dot{width:5px;height:5px}
+/* 한 줄 행 (메일·일정) */
+.po-lrow{padding:6px 0;gap:6px;align-items:flex-start}
+.po-tag{font-size:11px;line-height:1.3;padding:2px 5px;border-radius:5px;margin-top:1px}
+.po-lt{font-size:13px;line-height:1.48;letter-spacing:-.01em;position:relative}
+.po-lrow.po-imp .po-lt{-webkit-line-clamp:3}
+/* 실제로 잘린 항목에만 ▾ — 탭하면 그 항목만 펼쳐진다(poClipTap) */
+.po-lt,.po-cb,.po-amt,.po-bc{position:relative}
+.po-lt.po-cut::after,.po-cb.po-cut::after,.po-amt.po-cut::after{content:'▾';position:absolute;right:0;bottom:0;
+  font-size:9px;font-weight:900;line-height:1;color:var(--ink2);background:var(--card2);padding:1px 0 1px 3px}
+.po-bc.po-cut::after{content:'▾';position:absolute;right:3px;bottom:0;font-size:9px;font-weight:900;line-height:1;
+  color:rgba(255,255,255,.95);padding:0 0 0 3px}
+.po-lm{font-size:11px;line-height:1.35;color:var(--ink2);max-width:42%}
+.po-snote{font-size:11.5px;line-height:1.5;color:var(--ink2);margin-top:6px}
+/* 업무 비중 */
+.po-wlab{gap:5px;margin-bottom:5px}
+.po-wlab b,.po-wlab span{font-size:11px;color:var(--ink2)}
+.po-bar{height:7px}
+.po-legend{gap:3px;margin-top:5px}
+.po-lg{font-size:11px;line-height:1.35;color:var(--ink2)}
+/* 미세먼지 · 대기질 */
+.po-air{font-size:11.5px;line-height:1.4;gap:4px 7px;margin-top:7px}
+.po-air span{padding:2px 6px;border-radius:7px}
+/* 더보기 버튼 — 손가락 탭 34px 이상 */
+.po-morebtn{display:flex;align-items:center;justify-content:center;min-height:34px;font-size:12px;padding:6px 8px;margin-top:6px}
+/* v1.41: 라이트에서 주황 태그·배지 글자가 3.85:1 로 묽었다 — 글자를 키운 만큼 4.78:1 로 맞춘다(다크는 기존 8.87:1 유지) */
+@media (prefers-color-scheme: light){
+  .po-tag.amber,.po-badge.amber{color:#7C6512}
+}
+@media (max-width:600px){
+  .po-cell{flex-basis:100%}
+  .po-cell+.po-cell{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:7px}
+  /* v1.41: 좁은 화면의 메일·일정 행 — 태그·시간을 첫 줄에 두고 본문이 줄 전체 폭을 쓰게 한다
+     (태그+시간이 좌우를 먹여 13px 본문이 8~9자마다 줄바꿈되던 문제) */
+  .po-lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px;row-gap:2px;align-items:start}
+  .po-lrow>.po-tag{grid-column:1;grid-row:1;justify-self:start;margin-top:0}
+  .po-lrow>.po-lt{grid-column:1/-1;grid-row:2}
+  .po-lrow>.po-lm{grid-column:3;grid-row:1;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:2px 6px;max-width:100%}
+  .po-lrow:not(:has(.po-tag))>.po-lm{grid-column:2/-1}
+}
+@media (max-width:480px){
+  .po-mini .po-chip{flex:1 1 100%;align-items:center}
+  .po-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 
 /* ===================== v1.35: 🧾 정산 ===================== */
 #view-settle{padding-bottom:30px}
@@ -2076,9 +2162,28 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.40';   /* v1.40 — 정산 네이버·쿠팡 분리(채널 카드·2단 그룹 헤더·일치 배지) + 지출 빨강/수익 파랑 색 통일 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.41';   /* v1.41 — 브리핑 카드 가독성 보완(글자 12.5~15px 상향·카드 말풍선 폭 100%·2단/알약 칸 1단·잘린 행 ▾·라이트 대비 보강) (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v141',
+    version: '1.41',
+    date: '2026-12-16 04:15',
+    registeredAt: 1797362100000,
+    ts: 1797362100000,          /* 실제 등록 시각 — 미래값 금지 */
+    title: 'HO그룹 총괄비서실 v1.41 — 📖 브리핑 카드 글자를 키우고 잘림을 없앴어요 (본문 13px · 카드 폭 100% · 320~390px 1단) (웹만 업데이트)',
+    items: [
+      '📖 브리핑 카드 글자가 너무 작다는 지적을 반영해 본문을 9px → 13px로 키웠어요. 상세 11.5px, 섹션 제목 13.5px, 항목 제목·금액 14.5~15px로 같은 화면의 일반 채팅 글자(13.5px)와 비슷해졌습니다.',
+      '💬 카드가 들어 있는 말풍선만 화면 폭을 꽉 채웁니다(일반 글 말풍선은 그대로). 좁은 화면에서 카드가 넓어져 줄바꿈이 덜해졌어요.',
+      '📱 320px에서 알약 칸(스토어 이름·값)이 한 글자씩 세로로 쪼개지고 390·500px에서 두 칸이 짜부러지던 문제를 고쳤습니다. 작은 화면에서는 두 칸·알약 칸이 한 줄에 하나로 쌓입니다.',
+      '✂️ 메일·일정 행은 두 줄에서 잘려 문장 끝이 사라지던 것을, 보안·기한처럼 중요한 행은 세 줄까지 보이게 했고, 실제로 잘린 행에만 맨 끝 작은 ▾ 표시를 붙였어요. 행을 탭하면 그 항목만 끝까지 펼쳐집니다.',
+      '🔤 라이트 모드의 회색 보조 글자 대비를 3.1:1 → 6.25:1로 보강해 흐릿하게 보이던 날짜·설명이 또렷해졌습니다(다크 모드는 기존보다 밝게 유지).',
+      '👆 「더보기」 버튼 높이를 34px로 키워 손가락으로 누르기 쉽게 했고, 7일 날씨 칸과 행·섹션 여백을 넓혔습니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v140',
     version: '1.40',
@@ -2657,6 +2762,17 @@ var PO_NOTICES = [
 var PO_NOTICE = PO_NOTICES[0];   /* 예전 코드 호환용(최신 공지) */
 /* v1.31: 버전별 변경 요약 — 공지 카드와 별개로 화면에서 참고하는 짧은 목록 */
 var PO_VER_NOTES = [
+  { version: '1.41', date: '2026-12-16 04:15', notes: [
+    '브리핑 카드 글자 상향 — 본문 .po-lt 9→13px(행간 1.48) · 상세 8.5→11.5px · 섹션 제목 11→13.5px',
+    '항목 제목 .po-cb 14.5px · 금액 .po-amt 15px · 태그·배지·시간·범례·날씨 7~8→11px · 더보기 버튼 34px',
+    '.po-cell flex-basis:120px 를 @media(max-width:480px) 앞으로 옮김 — 390·500px 2단 짜부러짐 수정',
+    '480px 이하 2단 칸·알약 칸(.po-chip) 1단 — 320px 글자 세로 쪼개짐 해결',
+    '카드형 말풍선만 .bd-wide 로 폭 100% (일반 말풍선 82% 유지)',
+    '중요 행(tone:sec) 3줄 · 실제로 잘린 행만 ▾ 표시(poMarkClips) · 탭하면 펼침',
+    '라이트 보조 글자 --muted(3.09:1) → --ink2(#6E5B4A, 6.25:1) · 다크는 기존보다 밝게',
+    '행 상하 여백 6px · 섹션 여백 11px 12px · 7일 날씨 셀 여백 2px · 배지 max-width 48%',
+    '웹만 업데이트 · 앱 v1.24 유지'
+  ] },
   { version: '1.40', date: '2026-12-15 04:27', notes: [
     '정산 채널 분리 — 네이버·쿠팡 카드 2장(배지·비중 바·매출/정산/건수) · 400px 이하 1열 스택',
     '카드 합계 ↔ 전체 KPI(총매출·총정산·건수) 일치/차이 배지 — 월별 집계와 원본 건수를 따로 세어 대조',
@@ -5257,7 +5373,8 @@ function poSecHead(s, type){
 function poRowHtml(r){
   if(!r || typeof r !== 'object') return '';
   var tone = (r.tone === 'sec' || r.tone === 'amber' || r.tone === 'info') ? r.tone : 'info';
-  return '<div class="po-lrow">'
+  /* v1.41: 보안·기한처럼 중요한 행(tone:sec)은 3줄까지 보여 문장 끝이 사라지지 않게 한다 */
+  return '<div class="po-lrow' + (tone === 'sec' ? ' po-imp' : '') + '">'
     + (r.tag ? '<span class="po-tag ' + tone + '">' + esc(r.tag) + '</span>' : '')
     + '<div class="po-lt">' + esc(r.text || r.title || '') + '</div>'
     + ((r.time || r.sub) ? '<div class="po-lm">' + (r.time ? '<span>' + esc(r.time) + '</span>' : '')
@@ -5330,6 +5447,24 @@ function poAirHtml(s){
 }
 /* v1.24: 2줄로 잘린 행은 탭하면 그 항목만 전체 펼침 */
 var PO_CLIP_SEL = '.po-lt,.po-bc,.po-wsum b,.po-wsum span,.po-cb,.po-amt';
+/* v1.41: 2~3줄로 잘린 행에만 ▾ 를 붙인다 — 잘리지 않은 행에는 붙지 않는다. 창 폭이 바뀌면 다시 잰다. */
+function poMarkClips(root){
+  if(!root || !root.querySelectorAll) return;
+  if(root.getBoundingClientRect && !root.getBoundingClientRect().width) return;   /* 화면에 없으면 건너뛴다 */
+  [].forEach.call(root.querySelectorAll('.po-lt,.po-bc,.po-wsum b,.po-wsum span,.po-cb,.po-amt'), function(n){
+    if(n.classList.contains('po-x')){ n.classList.remove('po-cut'); return; }
+    if(n.scrollHeight > n.clientHeight + 1) n.classList.add('po-cut');
+    else n.classList.remove('po-cut');
+  });
+}
+var _poMarkT = 0;
+function poMarkAllClips(){
+  clearTimeout(_poMarkT);
+  _poMarkT = setTimeout(function(){
+    [].forEach.call(document.querySelectorAll('.po-card'), poMarkClips);
+  }, 90);
+}
+window.addEventListener('resize', poMarkAllClips, false);
 function poClipTap(ev){
   var t = ev && ev.target;
   if(!t || !t.closest) return;
@@ -5338,6 +5473,8 @@ function poClipTap(ev){
   if(!n) return;
   ev.stopPropagation();
   n.classList.toggle('po-x');
+  var card = n.closest('.po-card');
+  if(card) poMarkClips(card);
 }
 document.addEventListener('click', poClipTap, false);
 function poWorkHtml(w){
@@ -5614,6 +5751,8 @@ function renderChat(){
     /* 12-01: 말풍선 아래 💬 댓글 버튼은 삭제. 이미 달린 댓글의 펌침 머리글만 남긴다. */
     bd.appendChild(hd);
     bd.appendChild(bub);   /* v1.19: 원글 인용은 말풍선 안쪽 상단(replyQuoteCard)에서 그린다 */
+    /* v1.41: 카드형 말풍선만 폭 100% — 일반 텍스트 말풍선은 기존 82% 그대로 */
+    if(bub.classList.contains('po-has-card')) bd.classList.add('bd-wide');
     if(m.__key && !m.sys){
       /* v1.5: 피클 채팅방처럼 말풍선마다 보이는 댓글 버튼 */
       var bar = el('div', 'mreplybar');
@@ -5710,6 +5849,8 @@ function renderChat(){
   });
   /* v1.33: 지금 그려진 화면에 검색어 강조를 입힌다 (엔티티·멘션·카드 내부까지) */
   csApplyHighlights(box);
+  /* v1.41: 카드에 그려진 뒤 실제로 잘린 행에 ▾ 표시 (DOM 에 붙은 다음에 재야 한다) */
+  poMarkAllClips();
 }
 /* ===================== 검색·팝업메뉴·공용 입력창 ===================== */
 /* v1.15: 본문·댓글의 http(s):// 주소를 바로 누를 수 있는 링크로 만든다.
@@ -8850,7 +8991,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-14)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-16)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
