@@ -2162,7 +2162,7 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.41';   /* v1.41 — 브리핑 카드 가독성 보완(글자 12.5~15px 상향·카드 말풍선 폭 100%·2단/알약 칸 1단·잘린 행 ▾·라이트 대비 보강) (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.42';   /* v1.42 — AI비서 새 UID 로그인·승인 복원 시 approvedEmails/assistants의 AI비서 정보(kind·이름·이모지·색·aiMember) 승계 보완 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
   {
@@ -4640,7 +4640,7 @@ async function restoreProfileFromEmail(em, eh, uid, fbName, fbRole){
     if(src.name && MENTION_PLACEHOLDER.indexOf(String(src.name).trim()) === -1 && String(src.name).trim()){ out.name = String(src.name).trim(); got = true; }
     if(src.role && src.role !== '대장'){ out.role = src.role; got = true; }
     if(src.kind === 'ai' || src.kind === 'human'){ out.kind = src.kind; got = true; }
-    if(src.aiMember === true){ out.aiMember = true; got = true; }
+    if(src.aiMember === true){ out.aiMember = true; if(out.kind !== 'ai') out.kind = 'ai'; got = true; }
     if(src.emoji){ out.emoji = String(src.emoji).slice(0, 4); got = true; }
     if(/^#[0-9a-fA-F]{6}$/.test(String(src.color || ''))){ out.color = src.color; got = true; }
     var o = Number(src.order); if(isFinite(o) && o > 0){ out.order = o; got = true; }
@@ -4652,9 +4652,11 @@ async function restoreProfileFromEmail(em, eh, uid, fbName, fbRole){
     var me = maskEmail(em), best = null;
     Object.keys(all).forEach(function(k){
       var p = all[k] || {};
-      if(!p || !p.maskedEmail || p.maskedEmail !== me) return;
+      if(!p) return;
+      var sameEm = (eh && p.emailHash && p.emailHash === eh) || (p.maskedEmail && p.maskedEmail === me);
+      if(!sameEm) return;
       if(p.role === '대장' || p.emoji === '👑') return;   /* 대장 카드는 복원 근거로 쓰지 않는다 */
-      var sc = (p.kind === 'ai' ? 4 : 0) + (p.name && MENTION_PLACEHOLDER.indexOf(String(p.name).trim()) === -1 ? 2 : 0) + (Number(p.order) || 0) / 1000;
+      var sc = (p.kind === 'ai' ? 4 : 0) + (eh && p.emailHash === eh ? 2 : 0) + (p.name && MENTION_PLACEHOLDER.indexOf(String(p.name).trim()) === -1 ? 2 : 0) + (Number(p.order) || 0) / 1000;
       if(!best || sc > best.sc) best = { sc: sc, p: p };
     });
     if(best) take(best.p, 'assistant');
@@ -4686,7 +4688,7 @@ async function autoReenter(uid){
   if(prof){
     if(prof.name && MENTION_PLACEHOLDER.indexOf(prof.name) === -1) rec.name = prof.name;
     if(prof.role && prof.role !== '대장') rec.role = prof.role;
-    rec.kind = (prof.kind === 'ai') ? 'ai' : 'human';
+    rec.kind = (prof.kind === 'ai' || prof.aiMember === true) ? 'ai' : 'human';
     if(prof.emoji) rec.emoji = prof.emoji;
     if(prof.color) rec.color = prof.color;
     if(prof.order) rec.order = prof.order;
@@ -4712,6 +4714,7 @@ async function autoReenter(uid){
       try{ await poSet('office/approved/' + uid, rec, 6000); }catch(e){}
     }
   }catch(e){}
+  if(prof && prof.aiMember === true) rec.aiMember = true;
   setBrowseMsg('이 기기에서 다시 들어가는 중이에요…', 'pending');
   enterOffice(rec, uid);
   return true;
@@ -4777,7 +4780,24 @@ async function doEnter(){
     _entryStage = 'pre';
     try{ pre = (await poOnce('office/approved/' + uid, 7000)).val(); }catch(e){ pre = null; }
     if(pre && pre.approved === false && !ownerEmail){ entryPanel('denied'); return; }
-    if(pre && pre.approved === true && !ownerEmail){ _entryStage = 'done'; enterOffice(pre, uid); return; }
+    if(pre && pre.approved === true && !ownerEmail){
+      try{
+        var preProf = await restoreProfileFromEmail(em, eh, uid, pre.name || '', pre.role || '사원');
+        if(preProf){
+          var prePatch = {};
+          var preKind = (preProf.kind === 'ai' || preProf.aiMember === true) ? 'ai' : (pre.kind === 'ai' ? 'ai' : 'human');
+          if(preKind !== pre.kind){ prePatch.kind = preKind; pre.kind = preKind; }
+          if(preProf.name && MENTION_PLACEHOLDER.indexOf(preProf.name) === -1 && preProf.name !== pre.name){ prePatch.name = preProf.name; pre.name = preProf.name; }
+          if(preProf.role && preProf.role !== '대장' && preProf.role !== pre.role){ prePatch.role = preProf.role; pre.role = preProf.role; }
+          if(preProf.emoji && preProf.emoji !== pre.emoji){ prePatch.emoji = preProf.emoji; pre.emoji = preProf.emoji; }
+          if(preProf.color && preProf.color !== pre.color){ prePatch.color = preProf.color; pre.color = preProf.color; }
+          if(preProf.order && preProf.order !== pre.order){ prePatch.order = preProf.order; pre.order = preProf.order; }
+          if(Object.keys(prePatch).length){ try{ await db.ref('office/approved/' + uid).update(prePatch); }catch(e){} }
+          if(preProf.aiMember === true) pre.aiMember = true;
+        }
+      }catch(e){}
+      _entryStage = 'done'; enterOffice(pre, uid); return;
+    }
     /* 대장님: 서버가 대조하는 인증번호 챌린지 (규칙이 office/ownerGate/pinHash 와 비교) */
     if(ownerEmail){
       _entryStage = 'pin';
@@ -4847,19 +4867,32 @@ async function doEnter(){
       return;
     }
     try{ localStorage.setItem('po_guest_email', em); }catch(e){}
-    /* v1.21: 기존에 저장된 닉네임이 있으면 그 이름으로 고정하고, v1.22: 저장된 직책(role)도 되살린다 */
+    /* v1.21/v1.42: 기존에 저장된 닉네임·직책·AI비서 구분(kind·이모지·색·정렬)을 되살린다 */
     _entryStage = 'name';
     try{
-      var keepNm = await resolveStoredName(em, uid, nm);
-      var keepRole = ownerEmail ? rec.role : await resolveStoredRole(em, uid, rec.role);
+      var prof2 = (!ownerEmail) ? await restoreProfileFromEmail(em, eh, uid, nm, rec.role) : null;
+      var keepNm = (prof2 && prof2.name && MENTION_PLACEHOLDER.indexOf(prof2.name) === -1) ? prof2.name : await resolveStoredName(em, uid, nm);
+      var keepRole = ownerEmail ? rec.role : ((prof2 && prof2.role && prof2.role !== '대장') ? prof2.role : await resolveStoredRole(em, uid, rec.role));
       var patch = {};
       if(keepNm && keepNm !== rec.name) patch.name = keepNm;
       if(keepRole && keepRole !== rec.role) patch.role = keepRole;
+      if(prof2 && !ownerEmail){
+        var rKind = (prof2.kind === 'ai' || prof2.aiMember === true) ? 'ai' : 'human';
+        if(rKind !== rec.kind) patch.kind = rKind;
+        if(prof2.emoji && prof2.emoji !== rec.emoji) patch.emoji = prof2.emoji;
+        if(prof2.color && prof2.color !== rec.color) patch.color = prof2.color;
+        if(prof2.order && prof2.order !== rec.order) patch.order = prof2.order;
+      }
       if(Object.keys(patch).length){
         try{ await db.ref('office/approved/' + uid).update(patch); }catch(e){}
         if(patch.name) rec.name = patch.name;
         if(patch.role) rec.role = patch.role;
+        if(patch.kind) rec.kind = patch.kind;
+        if(patch.emoji) rec.emoji = patch.emoji;
+        if(patch.color) rec.color = patch.color;
+        if(patch.order) rec.order = patch.order;
       }
+      if(prof2 && prof2.aiMember === true && !ownerEmail) rec.aiMember = true;
     }catch(e){}
     _entryStage = 'done';
     enterOffice(rec, uid);
@@ -8548,14 +8581,22 @@ function renderJoinRequests(){
       var eh = r.emailHash || '';
       if(!eh && r.email){ try{ eh = await sha256Hex(String(r.email).trim().toLowerCase()); }catch(e){} }
       var me = r.maskedEmail || (r.email ? maskEmail(r.email) : '');
-      await db.ref('office/approved/' + r.__key).set({ approved: true, emailHash: eh, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP });
+      var emPrev = null;
+      if(eh){ try{ emPrev = (await poOnce('office/approvedEmails/' + eh, 6000)).val(); }catch(e){} }
+      var prevIsAi = !!(emPrev && (emPrev.aiMember === true || emPrev.kind === 'ai') && !isPromote);
+      var apName = (emPrev && emPrev.name && MENTION_PLACEHOLDER.indexOf(String(emPrev.name).trim()) === -1) ? String(emPrev.name).trim() : (r.name || '인원');
+      var apRole = (emPrev && emPrev.role && emPrev.role !== '대장' && !isPromote) ? emPrev.role : chosenRole;
+      var apRec = { approved: true, emailHash: eh, maskedEmail: me, name: apName, role: apRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP };
+      if(prevIsAi){ apRec.kind = 'ai'; apRec.aiMember = true; }
+      if(emPrev && emPrev.emoji && !isPromote) apRec.emoji = emPrev.emoji;
+      if(emPrev && emPrev.color && !isPromote) apRec.color = emPrev.color;
+      if(emPrev && emPrev.order && !isPromote) apRec.order = emPrev.order;
+      await db.ref('office/approved/' + r.__key).set(apRec);
       if(eh){
         try{
-          /* v1.26: 같은 이메일의 기존 승인 기록에 있던 표시 정보·AI비서 표시를 덮지 않는다(update) */
-          var emPrev = null;
-          try{ emPrev = (await poOnce('office/approvedEmails/' + eh, 6000)).val(); }catch(e){}
-          var emRec = { approved: true, maskedEmail: me, name: r.name || '인원', role: chosenRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP };
-          if(emPrev && emPrev.aiMember === true && !isPromote) emRec.aiMember = true;
+          /* v1.26/v1.42: 같은 이메일의 기존 승인 기록에 있던 표시 정보·AI비서 표시를 덮지 않는다(update) */
+          var emRec = { approved: true, maskedEmail: me, name: apName, role: apRole, isOwner: isPromote, ts: firebase.database.ServerValue.TIMESTAMP };
+          if(prevIsAi){ emRec.aiMember = true; emRec.kind = 'ai'; }
           await db.ref('office/approvedEmails/' + eh).update(emRec);
         }catch(e){}
       }
