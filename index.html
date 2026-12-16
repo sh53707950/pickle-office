@@ -2162,7 +2162,7 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.42.1'; /* v1.42.1 — v1.42 긴급 패치 보완: 기존 승인기록 이름·직책 덮어쓰기 방지(AI 계정 및 빈 필드만 보완) (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.42.2'; /* v1.42.2 — autoReenter()에서 poSet('office/approved/'+uid) 실행 후 restoreProfileFromEmail()을 호출하도록 순서 수정(미승인 UID의 PERMISSION_DENIED 방지) (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
   {
@@ -4681,18 +4681,7 @@ async function autoReenter(uid){
   try{ nm = localStorage.getItem('po_guest_name') || ''; }catch(e){}
   if(!nm) nm = em.split('@')[0];
   await waitDbAuth(uid, 6000);
-  var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
-  /* v1.25: 새 익명 uid 로 다시 들어와도 대장님이 정해 둔 이름·구분(🤖 AI비서)·이모지·지위·색·순서를 되살린다 */
-  var prof = null;
-  try{ prof = await restoreProfileFromEmail(em, eh, uid, nm, '사원'); }catch(e){ prof = null; }
-  if(prof){
-    if(prof.name && MENTION_PLACEHOLDER.indexOf(prof.name) === -1) rec.name = prof.name;
-    if(prof.role && prof.role !== '대장') rec.role = prof.role;
-    rec.kind = (prof.kind === 'ai' || prof.aiMember === true) ? 'ai' : 'human';
-    if(prof.emoji) rec.emoji = prof.emoji;
-    if(prof.color) rec.color = prof.color;
-    if(prof.order) rec.order = prof.order;
-  }
+  var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', kind: 'human', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
   /* v1.24: 다시 들어오면서 통째로 쓸 때 대장님이 지정한 aiMember 를 지우지 않는다
      (서버 규칙이 스스로의 aiMember 승격을 막으므로 기존 값이 true 일 때만 유지한다) */
   try{
@@ -4702,19 +4691,35 @@ async function autoReenter(uid){
   try{
     await poSet('office/approved/' + uid, rec, 9000);
   }catch(e){ return false; }
-  try{
-    var keepNm = await resolveStoredName(em, uid, nm);
-    var keepRole = await resolveStoredRole(em, uid, rec.role);
-    var patch = {};
-    if(keepNm && keepNm !== nm) patch.name = keepNm;
-    if(keepRole && keepRole !== rec.role) patch.role = keepRole;
-    if(Object.keys(patch).length){
-      if(patch.name) rec.name = patch.name;
-      if(patch.role) rec.role = patch.role;
-      try{ await poSet('office/approved/' + uid, rec, 6000); }catch(e){}
-    }
-  }catch(e){}
-  if(prof && prof.aiMember === true) rec.aiMember = true;
+  /* v1.42.2: poSet으로 office/approved/{uid}가 생성된 뒤(assistants·approvedEmails 읽기 권한 확보 후)
+     restoreProfileFromEmail()을 호출해 AI비서 정보(kind·이름·이모지·색·정렬)를 승계한다 */
+  var prof = null;
+  try{ prof = await restoreProfileFromEmail(em, eh, uid, nm, '사원'); }catch(e){ prof = null; }
+  if(prof && (prof.kind === 'ai' || prof.aiMember === true)){
+    var aiPatch = { kind: 'ai' };
+    rec.kind = 'ai';
+    if(prof.name && MENTION_PLACEHOLDER.indexOf(prof.name) === -1 && prof.name !== rec.name){ aiPatch.name = prof.name; rec.name = prof.name; }
+    if(prof.role && prof.role !== '대장' && prof.role !== rec.role){ aiPatch.role = prof.role; rec.role = prof.role; }
+    if(prof.emoji && prof.emoji !== rec.emoji){ aiPatch.emoji = prof.emoji; rec.emoji = prof.emoji; }
+    if(prof.color && prof.color !== rec.color){ aiPatch.color = prof.color; rec.color = prof.color; }
+    if(prof.order && prof.order !== rec.order){ aiPatch.order = prof.order; rec.order = prof.order; }
+    try{ await db.ref('office/approved/' + uid).update(aiPatch); }catch(e){}
+    if(prof.aiMember === true) rec.aiMember = true;
+  }else{
+    try{
+      var keepNm = (prof && prof.name && MENTION_PLACEHOLDER.indexOf(prof.name) === -1) ? prof.name : await resolveStoredName(em, uid, nm);
+      var keepRole = (prof && prof.role && prof.role !== '대장') ? prof.role : await resolveStoredRole(em, uid, rec.role);
+      var patch = {};
+      if(keepNm && keepNm !== rec.name){ patch.name = keepNm; rec.name = keepNm; }
+      if(keepRole && keepRole !== rec.role){ patch.role = keepRole; rec.role = keepRole; }
+      if(prof && prof.emoji && prof.emoji !== rec.emoji){ patch.emoji = prof.emoji; rec.emoji = prof.emoji; }
+      if(prof && prof.color && prof.color !== rec.color){ patch.color = prof.color; rec.color = prof.color; }
+      if(prof && prof.order && prof.order !== rec.order){ patch.order = prof.order; rec.order = prof.order; }
+      if(Object.keys(patch).length){
+        try{ await db.ref('office/approved/' + uid).update(patch); }catch(e){}
+      }
+    }catch(e){}
+  }
   setBrowseMsg('이 기기에서 다시 들어가는 중이에요…', 'pending');
   enterOffice(rec, uid);
   return true;
