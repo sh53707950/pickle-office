@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.44 점검 — AI비서 전용방 작업장 탭 + 체험단 마감+7일 발표미확인 → [완료] 보관.
+"""v1.44 점검 — 작업실 작업장 탭 + 체험단 마감+7일 발표미확인 → [완료] 보관.
 
 로컬 index.html 을 실제 Chromium 으로 열고(firebase·RTDB 스텁) 화면을 그려 잰다.
 - 작업장 탭: ai_room 에서만 보이는 7개 탭(general·office·smartt·allinone·shop·trial·marketing),
@@ -234,7 +234,7 @@ def main() -> int:
             page.wait_for_timeout(400)
             m = page.evaluate(MEASURE_WT)
             if not m["visible"]:
-                bad(f"{tag}: AI비서 전용방에서 작업장 탭이 보이지 않음")
+                bad(f"{tag}: 작업실에서 작업장 탭이 보이지 않음")
             elif m["ids"] != WT_IDS:
                 bad(f"{tag}: 탭 ID/순서 이상 {m['ids']}")
             else:

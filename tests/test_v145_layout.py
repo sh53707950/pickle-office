@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""v1.45 점검 — [AI대화방] 신설 + 3공간(대회의실·AI비서 전용방·AI대화방) 역할 구분.
+"""v1.45 점검 — [AI대화방] 신설 + 3공간(대회의실·작업실·AI대화방) 역할 구분.
 
 로컬 index.html 을 실제 Chromium 으로 열고(firebase·RTDB 스텁) 화면을 그려 잰다.
-- 방 칩 3개(🏛️ 대회의실 · 🤖 AI비서 전용방 · 💬 AI대화방) · 지금 고른 방의 역할 한 줄(roomLegend)
+- 방 칩 3개(🏛️ 대회의실 · 🤖 작업실 · 💬 AI대화방) · 지금 고른 방의 역할 한 줄(roomLegend)
 - 방 전환: 방마다 그 방의 글만 · AI대화방에서는 작업장 탭 7종이 숨고 입력창 안내가 바뀐다
-- AI대화방에 쓴 글은 office/messages/ai_talk 로 저장(tab 필드 없음), AI비서 전용방 글은 tab 유지
+- AI대화방에 쓴 글은 office/messages/ai_talk 로 저장(tab 필드 없음), 작업실 글은 tab 유지
 - 참여인원(비AI): 방 칩이 보이지 않고, visibleRooms()는 hall 뿐, goRoom('ai_talk')은 거부
 - ⚙️ 설정 → 📖 사용 설명서(3공간): 대장/비서는 3개, 참여인원은 대회의실 1개만
-- v1.44 회귀: AI비서 전용방 작업장 탭 7종·탭 필터 그대로
+- v1.44 회귀: 작업실 작업장 탭 7종·탭 필터 그대로
 - 320·360·390px 라이트/다크 + PC(1280): 가로 넘침 없음 · JS/콘솔 오류 0
 
 실행:  python3 tests/test_v145_layout.py
@@ -229,6 +229,13 @@ def main() -> int:
                 bad(f"{tag}: 방 칩이 한 줄에 다 보이지 않음 {m['pillScroll']}")
             else:
                 ok(f"{tag}: 방 칩 3개가 가로 잘림 없이 보임 {m['pillScroll']}")
+            # v1.45.1: 둘째 칩 이름은 「🤖 작업실」 — 옛 이름(전용방)이 화면 어디에도 남지 않는다
+            if m["pills"][1]["t"] != "🤖 작업실":
+                bad(f"{tag}: 둘째 칩 이름 '{m['pills'][1]['t']}' (🤖 작업실 기대)")
+            elif page.evaluate("(o) => { const q = s => document.querySelector(s); const t = ((q('#roomPills')||{}).textContent||'') + ((q('#roomLegend')||{}).textContent||'') + ((q('#workTabs')||{}).textContent||'') + ((q('#msgInput')||{}).placeholder||''); return t.indexOf('전용방') !== -1; }"):
+                bad(f"{tag}: 방 칩·역할 안내·입력창에 옛 이름(전용방)이 남아 있음")
+            else:
+                ok(f"{tag}: 칩 이름 🤖 작업실 · 방 칩·역할 안내·입력창에 옛 이름 0건")
             if not m["legendOn"] or "대회의실" not in m["legend"] or "결과만 공유" not in m["legend"]:
                 bad(f"{tag}: 대회의실 역할 안내가 없음 '{m['legend']}'")
             else:
@@ -245,24 +252,24 @@ def main() -> int:
                 ok(f"{tag}: 대회의실 가로 넘침 없음")
             page.screenshot(path=str(SHOTS / f"v145-hall-{width}-{scheme}.png"), full_page=True)
 
-            # ---------- AI비서 전용방: 작업장 탭 7종 유지 ----------
+            # ---------- 작업실: 작업장 탭 7종 유지 ----------
             page.click("#roomPills .rpill[data-room='ai_room']")
             page.wait_for_timeout(400)
             m = page.evaluate(MEASURE)
             if m["room"] != "ai_room":
-                bad(f"{tag}: AI비서 전용방으로 전환되지 않음 room={m['room']}")
+                bad(f"{tag}: 작업실로 전환되지 않음 room={m['room']}")
             elif not m["wtOn"] or m["wtCount"] != 7:
-                bad(f"{tag}: AI비서 전용방 작업장 탭 {m['wtCount']}개 (7개 기대)")
-            elif "AI비서 전용방" not in m["legend"] or "작업장 탭 7종" not in m["legend"]:
-                bad(f"{tag}: AI비서 전용방 역할 안내 이상 '{m['legend']}'")
+                bad(f"{tag}: 작업실 작업장 탭 {m['wtCount']}개 (7개 기대)")
+            elif "작업실" not in m["legend"] or "작업장 탭 7종" not in m["legend"]:
+                bad(f"{tag}: 작업실 역할 안내 이상 '{m['legend']}'")
             elif len(m["bubbles"]) != 3:
-                bad(f"{tag}: AI비서 전용방 글 {len(m['bubbles'])}건 (3건 기대) {m['bubbles']}")
+                bad(f"{tag}: 작업실 글 {len(m['bubbles'])}건 (3건 기대) {m['bubbles']}")
             else:
-                ok(f"{tag}: AI비서 전용방 — 작업장 탭 7종 · 글 3건 · 역할 안내")
+                ok(f"{tag}: 작업실 — 작업장 탭 7종 · 글 3건 · 역할 안내")
             if m["doc"] > m["w"] + 1 or m["bad"]:
-                bad(f"{tag}: AI비서 전용방 가로 넘침 doc={m['doc']} w={m['w']} {m['bad'][:4]}")
+                bad(f"{tag}: 작업실 가로 넘침 doc={m['doc']} w={m['w']} {m['bad'][:4]}")
             else:
-                ok(f"{tag}: AI비서 전용방 가로 넘침 없음")
+                ok(f"{tag}: 작업실 가로 넘침 없음")
             page.screenshot(path=str(SHOTS / f"v145-airoom-{width}-{scheme}.png"), full_page=True)
 
             # ---------- AI대화방 ----------
@@ -303,7 +310,7 @@ def main() -> int:
             else:
                 ok(f"{tag}: AI대화방 글 → {w[-1]['path']} (tab 없음)")
 
-            # AI비서 전용방 글은 tab 유지(v1.44 회귀)
+            # 작업실 글은 tab 유지(v1.44 회귀)
             page.click("#roomPills .rpill[data-room='ai_room']")
             page.wait_for_timeout(300)
             page.click("#workTabs .wtb[data-wt='shop']")
@@ -313,9 +320,9 @@ def main() -> int:
             page.wait_for_timeout(500)
             w2 = page.evaluate("() => (window.__WRITES || []).filter(x => x.op === 'push' && String(x.path).indexOf('office/messages/') === 0)")
             if not w2 or w2[-1]["path"] != "office/messages/ai_room" or (w2[-1]["val"] or {}).get("tab") != "shop":
-                bad(f"{tag}: AI비서 전용방 글의 tab 기록 이상 {w2[-1] if w2 else None}")
+                bad(f"{tag}: 작업실 글의 tab 기록 이상 {w2[-1] if w2 else None}")
             else:
-                ok(f"{tag}: AI비서 전용방 글 → ai_room · tab='shop' 유지")
+                ok(f"{tag}: 작업실 글 → ai_room · tab='shop' 유지")
 
             # ---------- 설정 → 📖 사용 설명서(3공간) ----------
             page.evaluate("() => { setView('settings'); }")
@@ -331,7 +338,7 @@ def main() -> int:
             }""")
             if not g:
                 bad(f"{tag}: 설정에 「사용 설명서 (3공간)」 항목이 없음")
-            elif g["rows"] != ["대회의실", "AI비서 전용방", "AI대화방"]:
+            elif g["rows"] != ["대회의실", "작업실", "AI대화방"]:
                 bad(f"{tag}: 사용 설명서 3공간 행 {g['rows']}")
             elif "AI대화방" not in g["flow"] or "대회의실" not in g["flow"]:
                 bad(f"{tag}: 사용 설명서 흐름 안내 이상 '{g['flow']}'")
@@ -390,7 +397,7 @@ def main() -> int:
             elif gm["pillsOn"]:
                 bad(f"{tag}: 참여인원에게 방 칩이 보임")
             else:
-                ok(f"{tag}: 참여인원 — AI대화방·AI비서 전용방 진입 거부 · 방 칩 비노출")
+                ok(f"{tag}: 참여인원 — AI대화방·작업실 진입 거부 · 방 칩 비노출")
             if gm["guideRows"] != ["대회의실"]:
                 bad(f"{tag}: 참여인원 사용 설명서 행 {gm['guideRows']} (대회의실 1개 기대)")
             else:
