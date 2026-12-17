@@ -381,7 +381,7 @@ def main() -> int:
                 keys |= set((u["val"] or {}).keys())
             if len(auto) != 3:
                 bad(f"{tag}: [완료] 탭 자동 보관 카드 {len(auto)}장 (3장 기대) {titles}")
-            elif keys - {"status", "prevStatus", "prevResult", "autoArchived", "completedAt", "archivedAt"}:
+            elif keys - {"status", "prevStatus", "prevResult", "autoArchived", "completedAt", "archivedAt", "updatedAt"}:
                 bad(f"{tag}: 자동 보관이 다른 값을 덮었음 {sorted(keys)}")
             elif not all(c["revert"] for c in auto):
                 bad(f"{tag}: 되돌리기 버튼이 없는 카드 {[c['title'] for c in auto if not c['revert']]}")

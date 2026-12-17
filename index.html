@@ -9089,7 +9089,8 @@ function trAutoArchive(){
       prevResult: String(t.result || ''),
       autoArchived: 'v1.44',
       completedAt: Date.now(),
-      archivedAt: firebase.database.ServerValue.TIMESTAMP
+      archivedAt: firebase.database.ServerValue.TIMESTAMP,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP   /* 규칙(office/trials/$tid validate: title·updatedAt) 유지 + 고친 시각 기록 */
     }).then(function(){ done++; }).catch(function(){});
   })).then(function(){
     _trAutoBusy = false;
@@ -9105,7 +9106,8 @@ function trRestoreAuto(key){
   askConfirm('이 건을 [완료]에서 되돌릴까요?\n\n' + (t.title || '') + '\n\n' + st + ' / ' + rs + ' 상태로 돌아갑니다.', function(){
     db.ref('office/trials/' + key).update({
       status: st, result: rs,
-      completedAt: null, autoArchived: null, prevStatus: null, prevResult: null, archivedAt: null
+      completedAt: null, autoArchived: null, prevStatus: null, prevResult: null, archivedAt: null,
+      updatedAt: firebase.database.ServerValue.TIMESTAMP
     }).then(function(){ toast('되돌렸어요 · ' + st); })
       .catch(function(e){ toast('되돌리지 못했어요: ' + ((e && e.message) || e)); });
   });
