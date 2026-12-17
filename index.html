@@ -632,6 +632,22 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .roompills .rpill{flex:0 0 auto;border:1px solid var(--line);background:var(--s-fff);border-radius:999px;padding:5px 11px;font:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
 .roompills .rpill.on{background:linear-gradient(180deg,var(--s-a9613a),var(--s-8b4a26));color:var(--t-fff);border-color:transparent;box-shadow:0 3px 9px rgba(139,74,38,.28)}
 .roompills .rpill:active{transform:scale(.97)}
+/* v1.44: AI비서 전용방 작업장 탭 — 하단 탭(회의실·체험단·…)과 겹치지 않게 채팅방 상단에
+   가로 스크롤 한 줄로 둔다. 방 칩(갈색)과 구분되게 선택 색은 파랑. */
+.wtabs{display:none;flex:0 0 auto;gap:5px;margin:0 2px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px}
+.wtabs::-webkit-scrollbar{display:none}
+.wtabs.on{display:flex}
+.wtabs .wtb{position:relative;flex:0 0 auto;border:1px solid var(--line);background:var(--s-fff);border-radius:999px;padding:5px 10px;
+  font:inherit;font-size:11.5px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}
+.wtabs .wtb.on{background:linear-gradient(180deg,#3D8BD9,#2C6FAE);color:#fff;border-color:transparent;box-shadow:0 3px 9px rgba(44,111,174,.3)}
+.wtabs .wtb:active{transform:scale(.97)}
+.wtabs .wtb .wtc{flex:0 0 auto;min-width:15px;height:15px;line-height:15px;font-size:9.5px;font-weight:900;text-align:center;padding:0 3px;border-radius:999px;
+  background:#D0453A;color:#fff;box-shadow:0 1px 3px rgba(160,30,20,.35)}
+.wtabs .wtb.on .wtc{background:#fff;color:#2C6FAE}
+/* 말풍선 머리의 작업장 이름표 — '일반/전체'에서는 어느 탭 글인지 바로 보이게 */
+.mwt{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:6px;background:var(--s-e4eefb);color:var(--t-37699f);border:1px solid var(--line)}
+.wtempty{flex:0 0 auto;margin:2px 2px 6px;padding:8px 10px;border-radius:12px;background:var(--s-fff8ec);border:1px solid var(--l-e7c8a3);
+  font-size:11.5px;font-weight:700;color:var(--t-7a5a2b);line-height:1.4}
 /* v1.14: 댓글 버튼의 새 댓글 배지 */
 .mreplybar .newrep{color:var(--t-b33b2e);font-weight:900}
 /* ========== v1.15: 채팅 링크 · 프로필 보기 · 새 글 N 배지 ========== */
@@ -734,6 +750,10 @@ button.ava{-webkit-appearance:none;appearance:none;padding:0;cursor:pointer;font
 .trtitle{font-size:13.5px;font-weight:900;color:var(--t-3f2e1e);line-height:1.35;letter-spacing:-.02em;word-break:break-word}
 .trmeta{font-size:11px;color:var(--t-8a7563);margin-top:3px;line-height:1.45;word-break:break-word}
 .trmeta b{color:var(--t-7a5a2b);font-weight:800}
+/* v1.44: 체험단 카드 — 자동 보관 되돌리기 버튼 */
+.trcard > .trmore{display:inline-block;margin-top:5px;border:1px solid var(--l-e7c8a3);background:var(--s-fff8ec);color:var(--t-7a5a2b);
+  border-radius:999px;padding:4px 10px;font:inherit;font-size:10.5px;font-weight:900;cursor:pointer}
+.trcard > .trmore:active{transform:scale(.97)}
 .trnote{margin-top:5px;font-size:11px;color:var(--t-6e5b4a);background:var(--s-fffbf2);border:1px dashed var(--l-f0e3d0);border-radius:9px;padding:5px 8px;line-height:1.45;word-break:break-word}
 .trempty{background:var(--s-fff);border:1px dashed var(--line);border-radius:14px;padding:18px 14px;text-align:center;color:var(--t-a6927f);font-size:12px;margin-top:10px;line-height:1.6}
 .trdel{width:100%;margin-top:12px;border:1px solid var(--l-f0c9c4);background:var(--s-fff6f4);color:var(--t-b33b2e);border-radius:12px;padding:10px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
@@ -1759,6 +1779,8 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
       </div>
       <!-- v1.14: 방 선택 칩 (대장님만) — 🏛️ 대회의실 / 🤖 AI비서 전용방 -->
       <div class="roompills" id="roomPills" role="tablist" aria-label="채팅방 선택"></div>
+      <!-- v1.44: 작업장 탭 — AI비서 전용방에서만 보인다(일반/전체 + 6개 작업장) -->
+      <div class="wtabs" id="workTabs" role="tablist" aria-label="작업장 탭"></div>
       <!-- v1.5: 안내 문구를 채팅방 상단으로 이동 · v1.7: 줄바꿈·전송 안내(cn-sub) 삭제 -->
       <div id="chatNotice"><span class="cn-main">⏱️ AI 비서는 최대 5분 이내에 확인 후 답장합니다.</span></div>
       <!-- v1.33: 카카오톡처럼 별도 결과 창 없이 채팅방 안에서 바로 찾아 이동한다 (2행 · 320px 대응) -->
@@ -2200,9 +2222,27 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.43'; /* v1.43 — 체험단 발표일 경과 건은 자동 삭제 대신 '종료된 체험단(N)' 묶음으로 접고 정리는 askConfirm 수동 버튼으로, 로그인 기기 목록은 최신순·(계정·기기·브라우저) 묶음 + 접속내역 펼침으로 개편, ≤360px 배지 줄바꿈 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.44'; /* v1.44 — 체험단 발표 미확인 + 마감+7일 경과 건은 삭제 대신 [완료] 탭으로 보관, AI비서 전용방 상단 작업장 탭 7종(general·office·smartt·allinone·shop·trial·marketing) + Tab별 미확인 배지·tab 필드 저장 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v144',
+    version: '1.44',
+    date: '2026-12-17 20:12',
+    registeredAt: 1797505900000,
+    ts: 1797505900000,
+    title: 'HO그룹 총괄비서실 v1.44 — 🗂 AI비서 전용방 「작업장 탭」 7종 신설 · 🧪 체험단 마감+7일 발표미확인 건은 [완료] 탭에 보관 (웹만 업데이트)',
+    items: [
+      '🗂 AI비서 전용방 채팅방 위에 작업장 탭이 생겼습니다 — 일반/전체 · 총괄비서실 · 스마트T · 올인원 · 쇼핑몰·자사몰 · 체험단·무료응모 · 마케팅·수익화. 탭을 누르면 그 작업장의 글만 보이고, 「일반/전체」는 지금까지 모든 글을 보여 줍니다.',
+      '🔖 저장 위치는 새 방을 만들지 않고 기존 AI비서 전용방(office/messages/ai_room) 안의 tab 항목 하나로만 나뉩니다 — 탭 ID는 general · office · smartt · allinone · shop · trial · marketing(영문 소㰌자 고정)이고, tab이 없는 기존 글은 「일반/전체」로 보입니다. 5분 감시와 서버 보안 규칙은 바뀌지 않았습니다.',
+      '🔴 탭마다 마지막으로 본 뒤 새 글 수가 빨간 숫자로 붙고, 그 탭을 보고 맨 아래까지 내리면 사라집니다. 앱 알림도 「이루비아 · 스마트T」처럼 어느 작업장 글인지 함께 보여 줍니다.',
+      '✍️ 글을 보낼 때는 지금 고른 작업장이 함께 저장되고, 답글도 그 작업장으로 갑니다. 입력창 예) “「스마트T」 작업장에 메시지”.',
+      '🧪 체험단: 발표일이 미확인(빈 값·미공개·개별 연락 등)인데 마감일에서 7일이 지난 건은 지우지 않고 [완료] 탭으로 올려 보관합니다. 신청일·제목·사이트·URL·메모가 그대로 남아 나중에 당첨 연락을 받아도 확인할 수 있고, 카드의 「↩ 되돌리기」로 옮기기 전 상태로 돌릴 수 있어요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로'
+  },
   {
     id: 'v141',
     version: '1.41',
@@ -5299,6 +5339,160 @@ function saveScheduleFromMessage(){
 
 /* ===================== chat ===================== */
 /* v1.14: 방 선택 칩 — 대장님에게만 대회의실·AI비서 전용방을 보여준다 (손님은 목록에도 보이지 않는다) */
+/* ===================== v1.44: AI비서 전용방 작업장 탭 =====================
+   탭 ID는 영문 소문자 7종 고정. 저장 구조는 새 RTDB 방을 만들지 않고
+   office/messages/ai_room/<key>/tab 필드 하나로만 나눈다(5분 감시·보안 규칙 변경 없음).
+   tab 이 없는 기존 글은 general(일반/전체) 로 본다. */
+var WT_TABS = [
+  {id:'general',   ic:'🗂', label:'일반/전체'},
+  {id:'office',    ic:'🏛', label:'총괄비서실'},
+  {id:'smartt',    ic:'🚗', label:'스마트T'},
+  {id:'allinone',  ic:'🧩', label:'올인원'},
+  {id:'shop',      ic:'🛒', label:'쇼핑몰·자사몰'},
+  {id:'trial',     ic:'🧪', label:'체험단·무료응모'},
+  {id:'marketing', ic:'📣', label:'마케팅·수익화'}
+];
+var WT_IDS = {}, WT_LABEL = {};
+WT_TABS.forEach(function(t){ WT_IDS[t.id] = 1; WT_LABEL[t.id] = t.label; });
+var LS_WORKTAB = 'po_workTab', LS_WTSEEN = 'po_wtSeen';
+var workTab = (function(){
+  try{ var v = String(localStorage.getItem(LS_WORKTAB) || ''); return WT_IDS[v] ? v : 'general'; }catch(e){ return 'general'; }
+})();
+function wtRoomOn(){ return state.room === 'ai_room' && !!(state.isOwner || state.isAiMember); }
+function wtTabOf(m){
+  var t = (m && typeof m.tab === 'string') ? m.tab.replace(/\s+/g, '').toLowerCase() : '';
+  return WT_IDS[t] ? t : 'general';
+}
+function wtSetTab(id){
+  if(!WT_IDS[id]) id = 'general';
+  workTab = id;
+  try{ localStorage.setItem(LS_WORKTAB, id); }catch(e){}
+}
+function wtSeenMap(){
+  try{ var o = JSON.parse(localStorage.getItem(LS_WTSEEN) || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; }
+}
+function wtSeenGet(tab){ var v = Number(wtSeenMap()[tab] || 0); return (isFinite(v) && v > 0) ? v : 0; }
+function wtSeenSet(tab, ts){
+  ts = Number(ts || 0);
+  if(!tab || !ts) return;
+  var m = wtSeenMap();
+  if(Number(m[tab] || 0) >= ts) return;
+  m[tab] = ts;
+  try{ localStorage.setItem(LS_WTSEEN, JSON.stringify(m)); }catch(e){}
+}
+/* 탭별 새 글 수 — 내 글·시스템 안내·다른 사람에게만 간 글은 빼고 센다(댓글 포함) */
+function wtUnreadCount(tab){
+  if(!wtRoomOn()) return 0;
+  var seen = wtSeenGet(tab);
+  if(!seen) return 0;                       /* 첫 접속 시드는 아래 wtSeedSeen 이 한다 */
+  var n = 0, list = state.messages['ai_room'] || [];
+  list.forEach(function(m){
+    if(!m || typeof m !== 'object' || m.sys) return;
+    if(wtTabOf(m) !== tab) return;
+    if(!isMySid(m.sid) && !poDirectForOther(m) && (m.ts || 0) > seen) n++;
+    listify(m.replies).forEach(function(rp){
+      if(!rp || !rp.ts || isMySid(rp.sid) || poDirectForOther(rp)) return;
+      if(wtTabOf(rp) !== tab) return;
+      if(rp.ts > seen) n++;
+    });
+  });
+  return n;
+}
+/* 처음 보는 탭은 '지금까지 온 글'을 이미 본 것으로 시드한다 — 과거 글 N 도배 방지 */
+function wtSeedSeen(){
+  if(!wtRoomOn()) return;
+  var list = state.messages['ai_room'] || [];
+  if(!list.length) return;
+  WT_TABS.forEach(function(t){
+    if(wtSeenGet(t.id)) return;
+    var newest = 0;
+    list.forEach(function(m){
+      if(!m || typeof m !== 'object' || m.sys) return;
+      if(wtTabOf(m) !== t.id) return;
+      if(!isMySid(m.sid) && !poDirectForOther(m) && (m.ts || 0) > newest) newest = m.ts || 0;
+    });
+    if(newest) wtSeenSet(t.id, newest);
+  });
+}
+/* 보고 있는 작업장을 읽음으로 — '일반/전체'는 모든 글이 보이므로 7개 탭 모두 */
+function wtMarkSeen(){
+  if(!wtRoomOn()) return;
+  var ids = (workTab === 'general') ? WT_TABS.map(function(t){ return t.id; }) : [workTab];
+  var list = state.messages['ai_room'] || [];
+  ids.forEach(function(id){
+    var newest = 0;
+    list.forEach(function(m){
+      if(!m || typeof m !== 'object' || m.sys) return;
+      if(wtTabOf(m) !== id) return;
+      if(!isMySid(m.sid) && !poDirectForOther(m) && (m.ts || 0) > newest) newest = m.ts || 0;
+      listify(m.replies).forEach(function(rp){
+        if(!rp || !rp.ts || isMySid(rp.sid) || poDirectForOther(rp)) return;
+        if(wtTabOf(rp) !== id) return;
+        if(rp.ts > newest) newest = rp.ts;
+      });
+    });
+    if(newest) wtSeenSet(id, newest);
+  });
+  wtUpdateBadges();
+}
+function renderWorkTabs(){
+  var wrap = $('#workTabs');
+  if(!wrap) return;
+  if(!wtRoomOn()){ wrap.classList.remove('on'); return; }
+  if(!wrap.__built){
+    wrap.innerHTML = '';
+    WT_TABS.forEach(function(t){
+      var b = el('button', 'wtb');
+      b.type = 'button';
+      b.setAttribute('data-wt', t.id);
+      b.setAttribute('role', 'tab');
+      b.title = t.label + ' 작업장 — 여기서 쓴 글은 ' + t.label + ' 작업장으로 저장돼요';
+      b.innerHTML = '<span class="wt-ic">' + t.ic + '</span><span class="wt-lb">' + esc(t.label) + '</span>';
+      b.addEventListener('click', function(){
+        if(workTab !== t.id) wtSetTab(t.id);
+        renderChat();
+        scrollChat();
+        wtMarkSeen();
+      });
+      wrap.appendChild(b);
+    });
+    wrap.__built = true;
+  }
+  wrap.classList.add('on');
+  wtSeedSeen();
+  wtUpdateBadges();
+  /* 선택한 탭이 오른쪽 끝에 있어도 보이게 한 번만 가운데로 — 글이 올 때마다 움직이지 않는다 */
+  if(wrap.__shown !== workTab){
+    wrap.__shown = workTab;
+    var _onb = wrap.querySelector('.wtb.on');
+    if(_onb) wrap.scrollLeft = Math.max(0, _onb.offsetLeft - Math.round((wrap.clientWidth - _onb.offsetWidth) / 2));
+  }
+}
+function wtUpdateBadges(){
+  var wrap = $('#workTabs');
+  if(!wrap || !wtRoomOn()) return;
+  [].forEach.call(wrap.querySelectorAll('.wtb'), function(b){
+    var id = b.getAttribute('data-wt');
+    var on = (id === workTab);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    var n = wtUnreadCount(id);
+    var bd = b.querySelector('.wtc');
+    if(n > 0 && !bd){ b.appendChild(el('span', 'wtc', n > 99 ? '99+' : String(n))); }
+    else if(n > 0 && bd){ bd.textContent = n > 99 ? '99+' : String(n); }
+    else if(!n && bd && bd.parentNode){ bd.parentNode.removeChild(bd); }
+  });
+  var inp = $('#msgInput');
+  if(inp) inp.placeholder = wtRoomOn() ? ('‘' + WT_LABEL[workTab] + '’ 작업장에 메시지') : '메시지를 입력하세요';
+}
+/* 이 방에 쓸 글에 붙일 tab 값 — ai_room 이 아니면 아무것도 붙이지 않는다 */
+function poTabPatch(o){
+  try{
+    if(state.room === 'ai_room' && WT_IDS[workTab]) o.tab = workTab;
+  }catch(e){}
+  return o;
+}
+
 function renderRoomPills(){
   var wrap = $('#roomPills');
   if(!wrap) return;
@@ -5818,15 +6012,28 @@ function poPlainText(text){
 }
 function renderChat(){
   renderRoomPills();
+  renderWorkTabs();   /* v1.44: AI비서 전용방 작업장 탭 */
   /* 12-01: 채팅 헤더의 '🏛️ 대회의실' 제목 삭제 — 뒤로가기·검색·일정 공유·전체 채팅 삭제만 유지 */
   var box = $('#chatBox');
   var all = (state.messages[state.room] || []).filter(function(m){ return m && typeof m === 'object'; }).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+  /* v1.44: 작업장 탭 — '일반/전체'는 모든 글, 나머지 탭은 그 작업장 글만 보여 준다 */
+  var _wtFiltered = (state.room === 'ai_room' && workTab !== 'general' && WT_IDS[workTab]);
+  if(_wtFiltered) all = all.filter(function(m){ return wtTabOf(m) === workTab; });
   /* v1.33: 검색해도 글을 거르지 않는다 — 채팅방은 그대로 두고 매칭 글자만 강조해 그 자리로 이동한다 */
   var q = csActiveQ();
   var msgs = all;
   box.innerHTML = '';
   if(!all.length){
-    box.appendChild(el('div', 'empty', '아직 메시지가 없어요.\n첫 메시지를 보내 보세요.'));
+    /* 작업장 탭에 아직 글이 없으면, 더 받을 과거 글이 있는 경우엔 더보기를 함께 둔다 */
+    if(_wtFiltered && !q && hasMore[state.room] === true){
+      var _mb = el('button', 'morelnk', _loadingOlder[state.room] ? '⏳ 이전 대화 불러오는 중…' : '↑ 이전 대화 더보기');
+      _mb.type = 'button';
+      _mb.addEventListener('click', function(){ if(!_loadingOlder[state.room]) loadOlderMessages(state.room); });
+      box.appendChild(_mb);
+    }
+    box.appendChild(el('div', 'empty', _wtFiltered
+      ? ('‘' + WT_LABEL[workTab] + '’ 작업장에 아직 글이 없어요.\n이 탭에서 보내는 글은 ' + WT_LABEL[workTab] + ' 작업장으로 저장됩니다.')
+      : '아직 메시지가 없어요.\n첫 메시지를 보내 보세요.'));
     return;
   }
   var myName = state.isOwner ? '대장님' : ((state.selfProfile && state.selfProfile.name) || '');
@@ -5877,6 +6084,11 @@ function renderChat(){
     var bd = el('div', 'bd');
     var hd = el('div', 'mhead');
     hd.appendChild(el('span', 'mname', mName));
+    /* v1.44: AI비서 전용방 — '일반/전체'에서도 어느 작업장 글인지 보이게 이름표 */
+    if(state.room === 'ai_room'){
+      var _mtab = wtTabOf(m);
+      if(_mtab !== 'general') hd.appendChild(el('span', 'mwt', WT_LABEL[_mtab]));
+    }
     if(mRole && !mine) hd.appendChild(el('span', 'rbadge', mRole));
     if(m.to && !isMySid(m.toSid)) hd.appendChild(el('span', 'rbadge to', '→ ' + toLabel(m.to, myName)));
     hd.appendChild(el('span', 'mtime', fmtTime(m.ts) + (m.edited ? ' · 수정됨' : '')));
@@ -6481,6 +6693,7 @@ function pushReplyTo(key, base, text, files, parent){
     if(replyTarget.authorSid) obj.toSid = replyTarget.authorSid;
   }
   obj.ts = firebase.database.ServerValue.TIMESTAMP;
+  poTabPatch(obj);   /* v1.44: 댓글도 보고 있는 작업장으로 */
   var ref = db.ref('office/messages/' + state.room + '/' + key + '/replies').push(obj);
   /* v1.14: 미러 메시지가 같은 댓글을 가리킬 수 있게 방금 만든 댓글 키를 남긴다 (중복 알림 방지) */
   if(ref && ref.key) pushReplyTo._lastKey = ref.key;
@@ -6519,6 +6732,7 @@ function poMirrorMsg(base, rt, parent, pv, body, files, replyKey){
                parent: (rt.parent && rt.parent.name) || '', replyKey: replyKey || '' }
   };
   if(files && files.length) o.files = files;
+  poTabPatch(o);   /* v1.44: 댓글 미러 말풍선도 같은 작업장으로 */
   return o;
 }
 function postReplyLatest(rt, base, text, files, replyKey){
@@ -7433,8 +7647,8 @@ function doSend(){
   if(!batches.length){
     chain = chain.then(function(){
       if(rt) return pushReplyTo(rt.key, base, text, null, rt.parent);
-      var msg = { sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
-        text: text, ts: firebase.database.ServerValue.TIMESTAMP, to: detectMentionTarget(text, s) || null };
+      var msg = poTabPatch({ sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
+        text: text, ts: firebase.database.ServerValue.TIMESTAMP, to: detectMentionTarget(text, s) || null });
       return db.ref('office/messages/' + state.room).push(msg);
     });
   }else{
@@ -7444,9 +7658,9 @@ function doSend(){
           var payload = batch.map(function(pf, i){ return { name: pf.name, type: pf.type, data: datas[i] }; });
           var t = (bi === 0) ? text : '';
           if(rt){ sentPayloads = sentPayloads.concat(payload); return pushReplyTo(rt.key, base, t, payload, rt.parent); }
-          var msg = { sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
+          var msg = poTabPatch({ sid: base.sid, name: base.name, emoji: base.emoji, role: base.role, color: base.color,
             text: t || ('📎 파일 ' + payload.length + '개'), files: payload,
-            ts: firebase.database.ServerValue.TIMESTAMP, to: detectMentionTarget(t || '', s) || null };
+            ts: firebase.database.ServerValue.TIMESTAMP, to: detectMentionTarget(t || '', s) || null });
           return db.ref('office/messages/' + state.room).push(msg);
         });
       });
@@ -8830,13 +9044,70 @@ function trCleanupCandidates(){
     return st === '후보' || st === '미신청' || rs === '미신청';
   });
 }
-/* 수동 정리 후보 — 완료 후 30일이 지난 건(옛 자동 삭제 기준을 버튼으로 옮김) */
+/* 수동 정리 후보 — 완료 후 30일이 지난 건(옛 자동 삭제 기준을 버튼으로 옮김)
+   v1.44: 발표 미확인으로 [완료]에 보관한 건(autoArchived)은 나중 당첨 연락 확인용이라 여기서 빼 둔다 */
 function trCleanupOldDone(){
   var limit = TR_KEEP_DAYS * 86400000, now = Date.now();
   return trItems().filter(function(t){
     if(t.status !== '완료') return false;
+    if(t.autoArchived) return false;
     var at = trDoneAt(t);
     return !!(at && (now - at) > limit);
+  });
+}
+/* v1.44: 마감+7일 지난 '발표일 미확인' 건 → [완료] 탭으로 보관
+   발표일(announce)이 날짜로 읽히지 않는 건(미확인·빈 값·미공개·개별 연락 등)은 마감일 + 7일이 지나면
+   지우지 않고 [완료] 탭으로 옮긴다. 신청일·제목·사이트·URL·메모는 그대로 두고 completedAt 을 기록하므로,
+   나중에 메일·문자로 당첨 연락이 와도 앱에서 신청 기록을 확인할 수 있다.
+   발표일이 유효한 날짜인 건은 v1.43 의 '종료된 체험단' 묶음·수동 정리 규칙을 그대로 둔다.
+   후보·미신청 건은 v1.43 수동 정리(후보·미신청만 삭제) 몫이라 여기서 건드리지 않는다. */
+var TR_AUTO_DAYS = 7, _trAutoBusy = false, _trAutoAt = 0;
+function trAutoTargets(){
+  var today = trToday().getTime();
+  return trItems().filter(function(t){
+    if(!t || t.status === '완료') return false;
+    if(t.autoArchived) return false;                 /* 이미 옮긴 건 다시 건드리지 않는다 */
+    if(trParse(t.announce)) return false;            /* 발표일이 있는 건은 v1.43 규칙 유지 */
+    var due = trParse(t.due);
+    if(!due) return false;                           /* 마감일도 모르면 그대로 둔다 */
+    var st = String(t.status || ''), rs = String(t.result || '');
+    if(st === '후보' || st === '미신청' || rs === '미신청') return false;
+    return (due.getTime() + TR_AUTO_DAYS * 86400000) < today;
+  });
+}
+function trAutoArchive(){
+  if(!db || !state.isOwner || _trAutoBusy) return;
+  if(Date.now() - _trAutoAt < 60000) return;         /* 스냅숫이 잦아도 1분에 한 번만 판정 */
+  var list = trAutoTargets();
+  if(!list.length) return;
+  _trAutoBusy = true; _trAutoAt = Date.now();
+  var done = 0;
+  Promise.all(list.map(function(t){
+    return db.ref('office/trials/' + t.__key).update({
+      status: '완료',
+      prevStatus: String(t.status || ''),
+      prevResult: String(t.result || ''),
+      autoArchived: 'v1.44',
+      completedAt: Date.now(),
+      archivedAt: firebase.database.ServerValue.TIMESTAMP
+    }).then(function(){ done++; }).catch(function(){});
+  })).then(function(){
+    _trAutoBusy = false;
+    if(done) toast('발표일 미확인 · 마감 ' + TR_AUTO_DAYS + '일 지난 ' + done + '건을 [완료] 탭으로 옮겼어요');
+  }).catch(function(){ _trAutoBusy = false; });
+}
+/* v1.44: 자동 보관을 되돌리기 — 대장님이 옮기기 전 상태로 되돌린다 */
+function trRestoreAuto(key){
+  if(!db || !state.isOwner) return;
+  var t = state.trials[key] || {};
+  var st = TR_STATUS[t.prevStatus] ? t.prevStatus : '진행중';
+  var rs = TR_RESULT[t.prevResult] ? t.prevResult : '대기';
+  askConfirm('이 건을 [완료]에서 되돌릴까요?\n\n' + (t.title || '') + '\n\n' + st + ' / ' + rs + ' 상태로 돌아갑니다.', function(){
+    db.ref('office/trials/' + key).update({
+      status: st, result: rs,
+      completedAt: null, autoArchived: null, prevStatus: null, prevResult: null, archivedAt: null
+    }).then(function(){ toast('되돌렸어요 · ' + st); })
+      .catch(function(e){ toast('되돌리지 못했어요: ' + ((e && e.message) || e)); });
   });
 }
 function trBlock(label, text){
@@ -9029,6 +9300,12 @@ function trCard(t, isEnded){
   top.appendChild(el('span', 'trtag ' + (rs === '당첨' ? 'rs_win' : (rs === '미당첨' ? 'rs_lose' : 'rs_wait')),
     rs === '당첨' ? '✓ 당첨' : (rs === '미당첨' ? '✗ 미당첨' : (rs === '미신청' ? '· 미신청' : '⏳ 대기'))));
   if(isEnded) top.appendChild(el('span', 'trtag st_done', '종료'));
+  /* v1.44: 발표 미확인 + 마감+7일 경과로 [완료]에 보관한 건 */
+  if(t.autoArchived){
+    var _at = el('span', 'trtag st_done', '발표 미확인 보관');
+    _at.title = '발표일이 확인되지 않은 채 마감일 +' + TR_AUTO_DAYS + '일이 지나 [완료] 탭으로 옮겨 둔 글이에요. 신청일·사이트·제목·메모는 그대로 남아 있어요.';
+    top.appendChild(_at);
+  }
   card.appendChild(top);
   card.appendChild(el('div', 'trtitle', t.title || '(상품명 없음)'));
   var m1 = el('div', 'trmeta');
@@ -9039,7 +9316,20 @@ function trCard(t, isEnded){
   /* v1.5: 비서가 신청한 신청 내용·사연 */
   if(t.content) card.appendChild(trBlock('📝 신청 내용', t.content));
   if(t.story) card.appendChild(trBlock('💬 신청 사연', t.story));
-  if(t.status === '완료'){
+  if(t.autoArchived){
+    var _ab = el('div', 'trmeta');
+    _ab.innerHTML = '🗂 발표 미확인 · 마감 <b>' + esc(trShortDate(t.due) || '미확인') + '</b> +' + TR_AUTO_DAYS + '일이 지나 [완료]에 보관했어요'
+      + (t.prevStatus ? (' (옮기기 전 ' + esc(String(t.prevStatus)) + ' / ' + esc(String(t.prevResult || '대기')) + ')') : '');
+    card.appendChild(_ab);
+    if(state.isOwner){
+      var _rb = el('button', 'trmore', '↩ 되돌리기');
+      _rb.type = 'button';
+      _rb.title = '옮기기 전 상태로 되돌립니다';
+      _rb.addEventListener('click', function(ev){ ev.stopPropagation(); trRestoreAuto(t.__key); });
+      card.appendChild(_rb);
+    }
+  }
+  if(t.status === '완료' && !t.autoArchived){
     var left = trKeepLeft(t);
     if(left !== null){
       var kp = el('div', 'trmeta');
@@ -9576,7 +9866,7 @@ function onRoomBadge(r, s){
     if(isOther && !dupByReply){
       notifyArrival(r, last.name || '새 메시지', previewOf(last), (function(rr, kk){
         return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); };
-      })(r, last.__key));
+      })(r, last.__key), wtTabOf(last));
     }
     _lastMsgTs[r] = lts;
   }
@@ -9719,6 +10009,7 @@ function refreshNewBadges(){
 function markRoomSeen(room){
   var newest = roomNewestTs(room);
   if(newest) lastSeenSet(room, newest);
+  if(room === 'ai_room'){ try{ wtMarkSeen(); }catch(e){} }   /* v1.44: 작업장 탭 미확인 배지도 함께 */
   refreshNewBadges();
   renderRoomPills();
 }
@@ -9734,22 +10025,26 @@ function bindUnreadScroll(){
     var r = state.room;
     var newest = roomNewestTs(r);
     if(newest) lastSeenSet(r, newest);
+    if(r === 'ai_room'){ try{ wtMarkSeen(); }catch(e){} }   /* v1.44: 작업장 탭 배지 해제 */
     _enterSeen[r] = lastSeenGet(r);
     chatUpdateScrollBtn(r);   /* v1.25: 새 글을 다 봤으니 ↓ 버튼의 새 글 수를 지운다 */
     [].forEach.call(box.querySelectorAll('.po-nb-b'), function(nd){ if(nd.parentNode) nd.parentNode.removeChild(nd); });
     refreshNewBadges();
   }, { passive: true });
 }
-/* 알림 1건 — 방 이름·원글 정보를 함께 보내고, 누르면 그 방의 원글로 이동한다 */
-function notifyArrival(r, who, preview, jump){
+/* 알림 1건 — 방 이름·원글 정보를 함께 보내고, 누르면 그 방의 원글로 이동한다
+   v1.44: tabId 를 주면 작업장 이름도 함께 보여 준다(예: 이루비아 · 스마트T) */
+function notifyArrival(r, who, preview, jump, tabId){
   _lastNotifyAt[r] = Date.now();
   if(appIsForeground()) return;                    /* 화면을 보고 있는 중에는 팝업·알림을 띄우지 않음 */
-  showTopBubble(who, preview, r);                  /* 📢 알람 OFF여도 팝업·미리보기는 표시 */
+  var _w = who, _tl = (tabId && tabId !== 'general') ? WT_LABEL[tabId] : '';
+  if(_tl) _w = who + ' · ' + _tl;
+  showTopBubble(_w, preview, r);                   /* 📢 알람 OFF여도 팝업·미리보기는 표시 */
   if(alarmOn) playAlarmChime();                    /* 🔕 알람 ON/OFF는 소리만 제어 */
-  try{ if(window.AndroidBridge && window.AndroidBridge.notifyNewMessage) window.AndroidBridge.notifyNewMessage(who, preview, !!alarmOn); }catch(e){}
+  try{ if(window.AndroidBridge && window.AndroidBridge.notifyNewMessage) window.AndroidBridge.notifyNewMessage(_w, preview, !!alarmOn); }catch(e){}
   try{
     if(window.Notification && Notification.permission === 'granted'){
-      _poNotif = new Notification('HO그룹 총괄비서실 · ' + roomLabelOf(r), { body: who + ' · ' + preview, silent: !alarmOn, tag: 'po-' + r });
+      _poNotif = new Notification('HO그룹 총괄비서실 · ' + roomLabelOf(r), { body: _w + ' · ' + preview, silent: !alarmOn, tag: 'po-' + r });
       _poNotif.onclick = function(){ try{ window.focus(); }catch(e){} if(typeof jump === 'function') jump(); };
     }
   }catch(e){}
@@ -9799,7 +10094,7 @@ function onRoomMessages(r, s){
               + ' · ' + (latest.name || '비서');
         }
         var jumpKey = (latest.replyTo && latest.replyTo.key) || latest.__key;
-        notifyArrival(r, who, previewOf(latest), (function(rr, kk){ return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); }; })(r, jumpKey));
+        notifyArrival(r, who, previewOf(latest), (function(rr, kk){ return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); }; })(r, jumpKey), wtTabOf(latest));
       }
       _lastMsgTs[r] = maxTs;
     }
@@ -9822,7 +10117,7 @@ function onRoomMessages(r, s){
       if(!mineRep && !directRep && !mirrored && !quiet){
         var rwho = rp.pid ? ((rp.pname || '댓글') + '님 댓글에 답글 · ' + (rp.name || '비서'))
                           : (((par && par.name) || '비서') + '님 메시지에 댓글 · ' + (rp.name || '비서'));
-        notifyArrival(r, rwho, previewOf(rp), (function(rr, kk){ return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); }; })(r, par && par.__key));
+        notifyArrival(r, rwho, previewOf(rp), (function(rr, kk){ return function(){ goRoom(rr); setTimeout(function(){ jumpToMessage(kk, null, ''); }, 80); }; })(r, par && par.__key), wtTabOf(rp));
       }
       _lastReplyTs[r] = repTs;
     }
@@ -9958,6 +10253,7 @@ function mountApp(){
     state.trials = s.val() || {};
     _trLoaded = true;   /* v1.43: 자동 정리 플래그(_trPurged)는 없앴다 — 스냅숏마다 자동 삭제가 돌지 않게 */
     renderTrials(); renderMapTrials();
+    try{ trAutoArchive(); }catch(e){}   /* v1.44: 발표 미확인 + 마감+7일 경과 건은 [완료]로 보관 */
   });
   /* v1.31: 들어가 있는 방만 최근 30건 본문을 구독하고, 나머지 방은 최신 1건으로 새 글 배지만 감시한다 */
   var _rooms = ['hall'].concat((state.isOwner || state.isAiMember) ? ['ai_room'] : []);
@@ -11179,7 +11475,7 @@ function psRequest(){
           sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '', color: s.color || '#8E5AD1',
           text: '@all 🔍 최저가 조회 요청 — ' + rec.query + ' (요청번호 ' + ref.key + ')' + (rec.hasImg ? ' · 사진 첨부됨(office/priceSearchImg/' + ref.key + ')' : '')
             + '\n네이버·쿠팡·11번가를 실제로 검색해 상품가·배송비(모르면 미확인)·총액·링크·확인 시각을 알려 주세요.',
-          ts: firebase.database.ServerValue.TIMESTAMP, to: null
+          ts: firebase.database.ServerValue.TIMESTAMP, to: null, tab: 'shop'   /* v1.44: 쇼핑몰·자사몰 작업장 */
         }).catch(function(){});
       }
     }catch(e){}
