@@ -7,7 +7,7 @@
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
 - 🧾 정산 — 네이버·쿠팡 정산, 일일 지출(46항목·11대분류), 위탁, 세무일정 + 원본 엑셀과 같은 .xlsx 8시트 내려받기 (2026년 자료 입력 완료) · 입력은 승인 참여자 전원, 삭제는 대장·본인 줄만 · 종합 KPI 5종·월별 차트 · 네이버/쿠팡 채널 카드 분리 · 지출 빨강/수익 파랑
 
-## v1.46 변경 (2026-12-18 10:29)
+## v1.46 변경 (2026-12-18 10:28)
 
 - 💬 **「AI대화방」 완전 삭제** — v1.45에서 신설한 세 번째 방을 코드·UI에서 없앴습니다. 방 선택 칩은 `🏛️ 대회의실` · `🤖 작업실` 두 개이고, `ROOMS`·`ROOM_NAME`·`ROOM_EMOJI`·`ROOM_DESC`·`AI_ONLY_ROOMS`·`state.messages`·`visibleRooms()`·`mountApp` 구독·배지(`poApplyAiMember`)·입력창/빈 방 안내에서 `ai_talk` 를 제거했습니다. `goRoom('ai_talk')` 은 없는 방이라 대회의실로 떨어집니다.
 - 🗑 **RTDB 내용·규칙 삭제** — 라이브 `office/messages/ai_talk` 를 `DELETE`(글 3건·댓글 1건)했고, `/.settings/rules.json` 의 `office/messages/$room` 규칙 4곳(`$room/.read`, `$mid/.read`, `$mid/.write`, `$mid/replies/$rid/.write`)에서 `($room == 'ai_room' || $room == 'ai_talk')` → `$room == 'ai_room'`, `($room != 'ai_room' && $room != 'ai_talk')` → `$room != 'ai_room'` 로 바꿔 `ai_talk` 문자열을 0건으로 만들었습니다(PUT 200 · 재조회 일치). 비로그인 읽기는 `hall`·`ai_room`·`ai_talk` 모두 401, 로그인 읽기는 그대로입니다. 삭제 전 내용은 작업 공간 `work/backup/office-messages-ai_talk_2026-12-18_1026.json` 에 보관했습니다(저장소에는 올리지 않음).
