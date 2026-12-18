@@ -2237,9 +2237,26 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.46'; /* v1.46 — [AI대화방] 완전 삭제 : 방 칩·역할 안내·입력창·설정 설명서(2공간)·구독·배지 로직에서 ai_talk 제거 · RTDB office/messages/ai_talk 내용과 서버 보안 규칙의 ai_talk 조건도 삭제 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.47'; /* v1.47 — 채팅방 스크롤 위치 고정 : 위쪽 글을 읽는 동안 새 글·댓글·수정이 와도 보던 자리 유지(기준 말풍선 + 높이 변화 2차 보정) · 맨 아래일 때만 따라 내려감(450ms 잠금) · 하단 `↓ 새 메시지 N건` 버튼 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v147',
+    version: '1.47',
+    date: '2026-12-18 10:42',
+    registeredAt: 1797558120000,
+    ts: 1797558120000,
+    title: 'HO그룹 총괄비서실 v1.47 — 📌 채팅방 스크롤 위치 고정 · 「↓ 새 메시지 N건」 버튼 (웹만 업데이트)',
+    items: [
+      '📌 이제 위쪽 글을 읽고 있을 때 새 메시지·댓글·수정이 들어와도 보던 글이 화면의 같은 자리에 그대로 머뭅니다. 🏛️ 대회의실과 🤖 작업실 모두 같아요.',
+      '⬇️ 맨 아래를 보고 있을 때만 새 글을 따라 내려갑니다 — 첫 입장·방 전환·작업장 탭 전환·내가 방금 보낸 직후에도 맨 아래로 옵니다.',
+      '🔔 위를 보는 동안 도착한 글은 입력창 위 「↓ 새 메시지 N건」 버튼으로 알려 드립니다. 누르면 맨 아래로 내려가고 버튼은 사라집니다.',
+      '🖼 이미지·브리핑 카드가 늦게 불러와지거나 화면 폭이 바뀌어도 한 번 더 자리를 맞춰, 읽던 글이 밀리지 않습니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 대회의실·작업실 스크롤 위치 고정'
+  },
   {
     id: 'v146',
     version: '1.46',
@@ -3692,6 +3709,8 @@ function poSettingGuide(box){
     list.appendChild(row);
   });
   box.appendChild(list);
+  /* v1.47: 스크롤 위치 고정 안내 */
+  box.appendChild(el('div', 'setnote', '📌 위쪽 글을 읽는 동안에는 새 글·댓글이 와도 보던 자리가 그대로예요. 맨 아래를 볼 때만 따라 내려가고, 위를 볼 때는 입력창 위 「↓ 새 메시지 N건」 버튼으로 알려 드립니다.'));
   if(ai){
     box.appendChild(el('div', 'sgflow', '흐름: 🤖 작업실 작업 진행·기록 → 🏛️ 대회의실 결과 공유'));
     box.appendChild(el('div', 'setnote', '권한: 🏛️ 대회의실 = 승인된 참여인원 모두 · 🤖 작업실 = 대장님 + AI비서. 작업실은 서버 보안 규칙에서도 참여인원 읽기를 막아 두었어요.'));
@@ -4290,6 +4309,8 @@ function goRoom(id){
     csSavedScroll = null; csSavedRoom = null;
   }
   if(!state.messages[id]) state.messages[id] = [];
+  _chatPend[id] = 0;              /* v1.47: 방을 옮기면 새 메시지 수는 새로 센다 */
+  chatLockStop();
   if(!(id in _enterSeen)) _enterSeen[id] = lastSeenGet(id);
   /* v1.31: 들어간 방만 본문 30건 구독, 나간 방은 limitToLast(1) 배지 감시로 바꾼다 */
   if(!_bodyBound[id]) bindRoomMessages(id);
@@ -6140,11 +6161,13 @@ function poPlainText(text){
   });
   return (pc.before ? pc.before + '\n\n' : '') + out.join('\n') + (pc.after ? '\n\n' + pc.after : '');
 }
-function renderChat(){
+function poChatRender(){
   renderRoomPills();
   renderWorkTabs();   /* v1.44: 작업실 작업장 탭 */
   /* 12-01: 채팅 헤더의 '🏛️ 대회의실' 제목 삭제 — 뒤로가기·검색·일정 공유·전체 채팅 삭제만 유지 */
-  var box = $('#chatBox');
+  var host = $('#chatBox');
+  /* v1.47: 조각(fragment)에 다 그린 뒤 한 번에 갈아 끼운다 — 그리는 도중 scrollTop 이 0으로 튀지 않는다 */
+  var box = document.createDocumentFragment();
   var all = (state.messages[state.room] || []).filter(function(m){ return m && typeof m === 'object'; }).slice().sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   /* v1.44: 작업장 탭 — '일반/전체'는 모든 글, 나머지 탭은 그 작업장 글만 보여 준다 */
   var _wtFiltered = (state.room === 'ai_room' && workTab !== 'general' && WT_IDS[workTab]);
@@ -6152,7 +6175,6 @@ function renderChat(){
   /* v1.33: 검색해도 글을 거르지 않는다 — 채팅방은 그대로 두고 매칭 글자만 강조해 그 자리로 이동한다 */
   var q = csActiveQ();
   var msgs = all;
-  box.innerHTML = '';
   if(!all.length){
     /* 작업장 탭에 아직 글이 없으면, 더 받을 과거 글이 있는 경우엔 더보기를 함께 둔다 */
     if(_wtFiltered && !q && hasMore[state.room] === true){
@@ -6164,6 +6186,7 @@ function renderChat(){
     box.appendChild(el('div', 'empty', _wtFiltered
       ? ('‘' + WT_LABEL[workTab] + '’ 작업장에 아직 글이 없어요.\n이 탭에서 보내는 글은 ' + WT_LABEL[workTab] + ' 작업장으로 저장됩니다.')
       : '아직 메시지가 없어요.\n첫 메시지를 보내 보세요.'));
+    poChatCommit(host, box);
     return;
   }
   var myName = state.isOwner ? '대장님' : ((state.selfProfile && state.selfProfile.name) || '');
@@ -6268,7 +6291,7 @@ function renderChat(){
           ev.stopPropagation();
           openReplies[m.__key] = !poRepliesOpen(m.__key);
           if(openReplies[m.__key]) delete newReplies[m.__key];
-          renderChat();
+          chatRenderKeepPos();   /* v1.47: 댓글 펼치기·접기도 보던 자리 유지 */
         });
         bar.appendChild(tog);
       }
@@ -6285,7 +6308,7 @@ function renderChat(){
       rx.type = 'button';
       rx.title = '댓글 닫기';
       rx.setAttribute('aria-label', '댓글 닫기');
-      rx.addEventListener('click', function(){ openReplies[m.__key] = false; renderChat(); });
+      rx.addEventListener('click', function(){ openReplies[m.__key] = false; chatRenderKeepPos(); });
       rhd.appendChild(rx);
       rwrap.appendChild(rhd);
       if(!reps.length) rwrap.appendChild(el('div', 'mreply', '아직 댓글이 없어요. 말풍선을 1초간 길게 누르면 답장(댓글)을 남길 수 있어요.'));
@@ -6345,9 +6368,23 @@ function renderChat(){
     box.appendChild(row);
   });
   /* v1.33: 지금 그려진 화면에 검색어 강조를 입힌다 (엔티티·멘션·카드 내부까지) */
-  csApplyHighlights(box);
+  poChatCommit(host, box);
   /* v1.41: 카드에 그려진 뒤 실제로 잘린 행에 ▾ 표시 (DOM 에 붙은 다음에 재야 한다) */
   poMarkAllClips();
+}
+/* v1.47: 조각을 한 번에 갈아 끼운다 — 중간에 비는 순간이 없어 스크롤이 0으로 튀지 않는다 */
+function poChatCommit(host, frag){
+  if(!host) return;
+  if(host.replaceChildren) host.replaceChildren(frag);
+  else { host.innerHTML = ''; host.appendChild(frag); }
+  csApplyHighlights(host);
+}
+/* v1.47: 어느 경로에서 다시 그려도 보던 자리를 지킨다(맨 아래였으면 맨 아래 유지) */
+function renderChat(){
+  var host = $('#chatBox');
+  var snap = (host && state.view === 'chat') ? chatScrollSnap(host) : null;
+  poChatRender();
+  if(snap) chatRestoreSnap(snap);
 }
 /* ===================== 검색·팝업메뉴·공용 입력창 ===================== */
 /* v1.15: 본문·댓글의 http(s):// 주소를 바로 누를 수 있는 링크로 만든다.
@@ -6804,7 +6841,7 @@ function startReply(m, rp){
                   parent: (rp && rp.__key) ? { key: rp.__key, name: rp.name || '댓글' } : null };
   /* v1.24: 댓글을 쓸 때 댓글 영역을 강제로 펼치지 않는다(설정을 따른다) */
   renderReplyBanner();
-  renderChat();
+  chatRenderKeepPos();   /* v1.47: 답장 시작으로 보던 자리가 밀리지 않게 */
   setTimeout(function(){ var i = $('#msgInput'); if(i){ try{ i.focus(); }catch(e){} } }, 50);
 }
 function cancelReply(){
@@ -7519,7 +7556,7 @@ function toggleChatSearch(force){
     ovDrop('chatSearch');
     csSeq++;
     csHits = []; csIdx = -1; csCur = null; csLoading = false;
-    if(had) renderChat();        /* 강조를 DOM째로 지운다 */
+    if(had) chatRenderKeepPos();   /* 강조를 DOM째로 지운다 (v1.47: 보던 자리 유지) */
     else csApplyCur();
     csRestoreScroll();           /* 검색 전에 보던 위치로 */
     csSavedScroll = null; csSavedRoom = null;
@@ -7593,6 +7630,7 @@ function jumpToMessage(key, replyKey, q){
   jumpTarget = { key: key, replyKey: replyKey || null, q: String(q || '').trim() };
   openReplies[key] = !!(parent && listify(parent.replies).length);   /* 댓글이 있을 때만 댓글 영역 펼침 */
   _jumpHold = Date.now() + 1400;   /* 이동 직후 자동 맨아래 스크롤 방지 */
+  _chatStickHold = 0; _chatStickWatchUntil = 0; chatLockStop();   /* v1.47: 이동 중에는 자동 맨아래·고정을 멈춘다 */
   chatRenderFlush();               /* v1.31: 디바운스 대기 중이어도 DOM을 바로 읽는다 */
   setTimeout(function(){
     var node = document.getElementById('msg-' + key);
@@ -7617,6 +7655,7 @@ function bindScrollBottom(){
   var box = $('#chatBox'), btn = $('#scrollBottomBtn');
   if(!box || !btn) return;
   box.addEventListener('scroll', function(){
+    if(chatGapOf(box) <= 4){ btn.classList.remove('on'); clearTimeout(_sbTimer); return; }   /* v1.47: 맨 아래에서는 숨긴다 */
     clearTimeout(_sbTimer);
     btn.classList.add('on');
     _sbTimer = setTimeout(function(){ btn.classList.remove('on'); }, 2000);
@@ -7637,40 +7676,71 @@ function highlightMentions(text){
   if(names.length){ try{ re = new RegExp('[@＠](' + names.join('|') + ')(?![가-힣A-Za-z0-9_])', 'g'); }catch(e){} }
   return html.replace(re, function(m){ return '<span class="ment">' + m + '</span>'; });
 }
-/* v1.25: 위쪽 과거 메시지를 읽는 중이면 새 글이 와도 보던 위치를 지킨다.
-   - chatNearBottom: 맨 아래(48px 이내)에 있을 때만 true
-   - chatKeepScroll: 다시 그리기 전 scrollTop·scrollHeight 를 받아, 늘어난 높이만큼 내려 같은 내용을 같은 자리에 둔다 */
+/* ===================== v1.47: 위쪽 글을 읽는 동안 스크롤 위치 고정 =====================
+   - 위를 보고 있으면 새 글·댓글·수정이 와도 보던 글이 화면의 같은 자리에 머문다.
+   - 맨 아래(80px 이내)를 보고 있을 때만 새 글을 따라 내려간다.
+   - 위를 보는 동안 쌓인 새 글은 입력창 위 「↓ 새 메시지 N건」 버튼으로 알린다.
+   - v1.25의 chatNearBottom·chatKeepScroll·chatAnchorOf·chatAnchorBack은 그대로 쓰고,
+     판정·잠금·2차 보정만 덧붙였다. */
+var CHAT_STICK_PX = 80;        /* 맨 아래로 보는 범위(px) */
+var CHAT_PIN_MS = 450;         /* scrollChat 뒤 '맨 아래 유지'로 잠그는 시간 */
+var _chatStickHold = 0;        /* 이 시각까지는 맨 아래를 보고 있는 것으로 본다 */
+var _chatStickWatchUntil = 0;  /* 이 시각까지 이미지·리사이즈 시 맨 아래로 다시 붙인다 */
+var _chatLock = null;          /* 위를 보는 동안의 고정 기준(기준 말풍선 + 화면상 위치) */
+var _chatPend = {};            /* 방별: 위를 보는 동안 도착한 새 글 수 */
+var _chatSetAt = 0;            /* 프로그램이 마지막으로 스크롤을 옮긴 시각 */
+var _chatSetTo = -1;           /* 프로그램이 마지막으로 옮긴 위치 — 사용자 스크롤과 구분한다 */
+function chatGapOf(box){
+  if(!box) return 0;
+  var g = box.scrollHeight - box.scrollTop - box.clientHeight;
+  return g > 0 ? g : 0;
+}
 function chatNearBottom(box, thr){
   if(!box) return true;
-  return (box.scrollHeight - box.scrollTop - box.clientHeight) <= (thr == null ? 48 : thr);
+  return chatGapOf(box) <= (thr == null ? CHAT_STICK_PX : thr);
+}
+/* 맨 아래를 보고 있는가 — 방금 맨 아래로 내려간 직후(CHAT_PIN_MS)도 포함 */
+function chatStickNow(box){
+  if(!box) return true;
+  if(Date.now() < _chatStickHold) return true;
+  return chatNearBottom(box);
 }
 function chatKeepScroll(box, prevTop, prevH){
   if(!box) return;
   var grew = box.scrollHeight - (prevH || 0);
   chatSetTop(box, Math.max(0, (prevTop || 0) + (grew > 0 ? grew : 0)));
 }
-/* v1.25: scroll-behavior:smooth 를 잠깐 꺼서 복원할 때 흔들리지 않게 즉시 이동한다 */
+/* v1.47: scroll-behavior:smooth 를 잠깐 끄고(진행 중인 부드러운 스크롤도 취소) 즉시 옮긴다 */
 function chatSetTop(box, top){
   if(!box) return;
   var prev = box.style.scrollBehavior;
   box.style.scrollBehavior = 'auto';
-  box.scrollTop = Math.max(0, top || 0);
+  var t = Math.round(top || 0);
+  if(t < 0) t = 0;
+  box.scrollTop = t;
+  if(Math.abs(box.scrollTop - t) >= 1) box.scrollTop = t;   /* 남아 있는 애니메이션을 한 번 더 끊는다 */
   box.style.scrollBehavior = prev || '';
+  _chatSetAt = Date.now();
+  _chatSetTo = box.scrollTop;
 }
-/* v1.25: 지금 화면 맨 위에 걸쳐 있는 말풍선(msg-키)을 기준점으로 잡는다 */
+/* 지금 화면 맨 위에 걸쳐 있는 말풍선(댓글)을 기준점으로 잡는다 */
 function chatAnchorOf(box){
   if(!box) return null;
   var br = box.getBoundingClientRect();
-  var list = box.querySelectorAll('.msg[id^="msg-"]');
+  var list = box.querySelectorAll('.msg[id^="msg-"], .mreply[id^="rpl-"]');
   for(var i = 0; i < list.length; i++){
     var r = list[i].getBoundingClientRect();
     if(r.bottom > br.top + 2) return { id: list[i].id, top: r.top - br.top };
+  }
+  if(list.length){   /* 모두 화면 위로 지나갔으면 마지막 글을 기준으로 */
+    var l = list[list.length - 1];
+    return { id: l.id, top: l.getBoundingClientRect().top - br.top };
   }
   return null;
 }
 /* 기준 말풍선이 다시 그려진 뒤에도 화면에서 같은 자리에 오도록 scrollTop 을 맞춘다 */
 function chatAnchorBack(box, a){
-  if(!box || !a) return false;
+  if(!box || !a || !a.id) return false;
   var node = document.getElementById(a.id);
   if(!node) return false;
   var br = box.getBoundingClientRect();
@@ -7678,20 +7748,117 @@ function chatAnchorBack(box, a){
   if(Math.abs(d) >= 1) chatSetTop(box, box.scrollTop + d);
   return true;
 }
+/* 다시 그리기 전 화면 상태를 담는다 — 그린 뒤 이 값으로 되돌린다 */
+function chatScrollSnap(box){
+  if(!box) return null;
+  var stick = !searchOn && chatStickNow(box);
+  return { room: state.room, stick: stick, top: box.scrollTop, gap: chatGapOf(box),
+           anchor: stick ? null : chatAnchorOf(box) };
+}
+function chatRestoreSnap(snap){
+  var box = $('#chatBox');
+  if(!box || !snap) return;
+  if(snap.room !== state.room) return;        /* 방이 바뀌었으면 되돌리지 않는다 */
+  if(snap.stick){ chatPinBottom(box); return; }
+  if(!chatAnchorBack(box, snap.anchor)){
+    chatSetTop(box, box.scrollHeight - box.clientHeight - (snap.gap || 0));
+  }
+  chatLockArm(snap);
+}
+/* 맨 아래로 내려가고 잠시(CHAT_PIN_MS) '맨 아래 유지'로 잠근다
+   — 따라 내려가는 도중 다음 글이 와도 '위를 보는 중'으로 오판하지 않는다 */
+function chatPinBottom(box, watchMs){
+  box = box || $('#chatBox');
+  if(!box) return;
+  _chatStickHold = Date.now() + CHAT_PIN_MS;
+  _chatStickWatchUntil = Date.now() + (watchMs || 1600);
+  _chatLock = null;
+  chatSetTop(box, box.scrollHeight);
+  requestAnimationFrame(function(){
+    if(Date.now() < _chatStickHold) chatSetTop(box, box.scrollHeight);   /* 그새 사용자가 올렸으면 건드리지 않는다 */
+  });
+  setTimeout(function(){
+    if(Date.now() <= _chatStickHold + 60 && Date.now() >= _jumpHold && state.view === 'chat') chatSetTop(box, box.scrollHeight);
+  }, 220);
+}
+/* 이미지·브리핑 카드가 늦게 불러와져 높이가 늘면 다시 맨 아래로 붙인다 */
+function chatBottomWatch(){
+  if(state.view !== 'chat') return;
+  if(Date.now() < _jumpHold) return;      /* 검색·원글로 이동 중에는 건드리지 않는다 */
+  if(Date.now() > _chatStickWatchUntil) return;
+  var box = $('#chatBox');
+  if(!box) return;
+  chatSetTop(box, box.scrollHeight);
+}
+/* 위를 보는 동안의 기준을 기억해 두고, 높이가 바뀌면 그 자리로 다시 맞춘다 */
+function chatLockArm(snap){
+  if(!snap || snap.stick || !snap.anchor){ _chatLock = null; return; }
+  _chatLock = { room: snap.room, anchor: snap.anchor, gap: snap.gap, at: Date.now() };
+  chatLockRecheck(2);
+  setTimeout(function(){ chatLockRecheck(); }, 150);
+  setTimeout(function(){ chatLockRecheck(); }, 600);
+}
+var _chatLockRefreshAt = 0;
+function chatLockRefresh(){   /* 사용자가 스크롤해 자리를 옮겼으면 그 자리를 새 기준으로 삼는다 */
+  var now = Date.now();
+  if(now - _chatLockRefreshAt < 120) return;   /* 연속 스크롤 이벤트에 매번 재지 않는다 */
+  var box = $('#chatBox');
+  if(!box || state.view !== 'chat' || now < _chatStickHold){ return; }
+  _chatLockRefreshAt = now;
+  if(chatNearBottom(box)){ _chatLock = null; return; }
+  _chatLock = { room: state.room, anchor: chatAnchorOf(box), gap: chatGapOf(box), at: now };
+}
+function chatLockStop(){ _chatLock = null; }
+function chatLockRecheck(frames){
+  if(frames){   /* 렌더 직후 레이아웃이 두 프레임에 걸쳐 바뀌므로 두 번 기다린 뒤 맞춘다 */
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ chatLockRecheck(); });
+    });
+    return;
+  }
+  var L = _chatLock;
+  if(!L) return;
+  if(state.view !== 'chat' || state.room !== L.room){ _chatLock = null; return; }
+  if(Date.now() - L.at > 5000){ _chatLock = null; return; }   /* 오래된 기준은 버린다 */
+  var box = $('#chatBox');
+  if(!box) return;
+  if(chatNearBottom(box, 2)) return;                           /* 이미 맨 아래면 그대로 */
+  if(!chatAnchorBack(box, L.anchor)){
+    /* 기준 말풍선이 사라졌으면 아래에서 보던 거리(gap)를 유지한다 */
+    chatSetTop(box, box.scrollHeight - box.clientHeight - (L.gap || 0));
+  }
+  chatBindLateMedia(box);
+}
+/* 아직 불러오지 않은 이미지는 로드되는 순간 한 번 더 자리를 맞춘다 */
+function chatBindLateMedia(box){
+  if(!box) return;
+  [].forEach.call(box.querySelectorAll('img'), function(im){
+    if(im.__chatLate || im.complete) return;
+    im.__chatLate = 1;
+    var again = function(){ chatLockRecheck(); };
+    im.addEventListener('load', again, { once: true });
+    im.addEventListener('error', again, { once: true });
+  });
+}
+/* 화면 크기가 바뀌면(키보드·회전·창 크기) 보던 자리를 다시 맞춘다 */
+var _chatResizeBound = false;
+function bindChatResize(){
+  if(_chatResizeBound) return;
+  _chatResizeBound = true;
+  window.addEventListener('resize', function(){
+    if(state.view !== 'chat') return;
+    if(Date.now() < _chatStickWatchUntil){ chatBottomWatch(); return; }
+    var box = $('#chatBox');
+    if(!box) return;
+    if(chatNearBottom(box)) chatSetTop(box, box.scrollHeight);
+    else chatLockRecheck();
+  }, { passive: true });
+}
 /* v1.25: 다시 그려도 보던 위치 유지 — 참여인원·권한 갱신 등에서 맨 위로 튀지 않게 */
 function chatRenderKeepPos(){
-  var box = $('#chatBox');
-  if(!box){ renderChat(); return; }
-  var stick = !searchOn && chatNearBottom(box);
-  var anchor = stick ? null : chatAnchorOf(box);
-  var pTop = box.scrollTop, pH = box.scrollHeight;
-  renderChat();
-  var b2 = $('#chatBox');
-  if(!b2) return;
-  if(stick){ chatSetTop(b2, b2.scrollHeight); return; }
-  if(!chatAnchorBack(b2, anchor)) chatKeepScroll(b2, pTop, pH);
+  renderChat();   /* v1.47: renderChat 이 스스로 스크롤 위치를 지킨다 */
 }
-/* v1.25: 위로 올려 읽는 동안 쌓인 새 글 수 — ↓ 버튼에 표시하고, 내려가면 지운다 */
+/* 위로 올려 읽는 동안 쌓인 새 글 수 — ↓ 버튼에 표시하고, 내려가면 지운다 */
 function chatNewCount(room){
   var seen = lastSeenGet(room), n = 0;
   (state.messages[room] || []).forEach(function(m){
@@ -7701,16 +7868,26 @@ function chatNewCount(room){
   });
   return n;
 }
+/* v1.47: 입력창 위 「↓ 새 메시지 N건」 — 위를 보는 동안 새 글이 있으면 계속 보인다 */
 function chatUpdateScrollBtn(room){
   var btn = $('#scrollBottomBtn');
   if(!btn) return;
-  var n = room ? chatNewCount(room) : 0;
-  if(n > 0){
-    btn.innerHTML = '↓ <span class="sb-n">새 글 ' + n + '</span>';
+  var n = 0;
+  if(room){
+    n = chatNewCount(room);
+    var pend = _chatPend[room] || 0;
+    if(pend > n) n = pend;
+  }
+  var box = $('#chatBox');
+  var atBottom = (!box || !room) ? true : chatNearBottom(box);
+  if(n > 0 && !atBottom){
+    btn.innerHTML = '↓ <span class="sb-n">새 메시지 ' + n + '건</span>';
+    btn.title = '새 메시지 ' + n + '건 — 누르면 맨 아래로';
     btn.classList.add('on', 'hasnew', 'keep');
-    btn.setAttribute('aria-label', '맨 아래로 이동 — 새 글 ' + n + '건');
+    btn.setAttribute('aria-label', '맨 아래로 이동 — 새 메시지 ' + n + '건');
   }else{
     btn.textContent = '↓';
+    btn.title = '맨 아래로';
     btn.classList.remove('hasnew', 'keep');
     btn.setAttribute('aria-label', '맨 아래로 이동');
   }
@@ -7721,8 +7898,9 @@ function scrollChat(){
   var box = $('#chatBox');
   if(!box) return;
   _nbHoldUntil = Date.now() + 900;     /* v1.15: 자동 스크롤로 새 글 N이 바로 지워지지 않게 잠시 유지 */
-  requestAnimationFrame(function(){ box.scrollTop = box.scrollHeight; });
-  setTimeout(function(){ box.scrollTop = box.scrollHeight; }, 60);
+  _chatPend[state.room] = 0;
+  chatPinBottom(box);                  /* v1.47: 즉시 맨 아래 + 450ms 잠금 */
+  try{ chatUpdateScrollBtn(state.room); }catch(e){}
 }
 function detectMentionTarget(text, senderSelf){
   /* v1.11: 참여인원·AI비서 이름을 그대로 대상으로 쓰다 (이름에 공백이 있어도 인식) */
@@ -9699,7 +9877,7 @@ function saveNickname(){
   var m = document.getElementById('profileModal');
   ovCloseById('profileModal');
   toast(next ? ('닉네임을 "' + next + '"(으)로 바꿨어요') : '닉네임을 기본값으로 되돌렸어요');
-  renderChat();
+  chatRenderKeepPos();   /* v1.47: 닉네임을 바꿔도 보던 자리 유지 */
 }
 function doLogout(){
   askConfirm('로그아웃할까요?', function(){
@@ -10141,6 +10319,7 @@ function refreshNewBadges(){
 function markRoomSeen(room){
   var newest = roomNewestTs(room);
   if(newest) lastSeenSet(room, newest);
+  if(room) _chatPend[room] = 0;   /* v1.47: 읽었으니 「새 메시지 N건」도 지운다 */
   if(room === 'ai_room'){ try{ wtMarkSeen(); }catch(e){} }   /* v1.44: 작업장 탭 미확인 배지도 함께 */
   refreshNewBadges();
   renderRoomPills();
@@ -10151,14 +10330,22 @@ function bindUnreadScroll(){
   if(!box || box.__nbScroll) return;
   box.__nbScroll = true;
   box.addEventListener('scroll', function(){
+    var gap = chatGapOf(box);
+    /* v1.47: 프로그램이 방금 옮겨 놓은 자리가 아닌 진짜 사용자 스크롤이면 잠금을 풀고 기준을 그 자리로 옮긴다 */
+    var isProg = (Date.now() - _chatSetAt) < 700 && Math.abs(box.scrollTop - _chatSetTo) <= 2;
+    if(!isProg){
+      if(gap > CHAT_STICK_PX){ _chatStickHold = 0; _chatStickWatchUntil = 0; }
+      chatLockRefresh();
+    }
     if(Date.now() < _jumpHold) return;
     if(Date.now() < _nbHoldUntil) return;
-    if(box.scrollHeight - box.scrollTop - box.clientHeight > 48) return;
+    if(gap > 48) return;
     var r = state.room;
     var newest = roomNewestTs(r);
     if(newest) lastSeenSet(r, newest);
     if(r === 'ai_room'){ try{ wtMarkSeen(); }catch(e){} }   /* v1.44: 작업장 탭 배지 해제 */
     _enterSeen[r] = lastSeenGet(r);
+    _chatPend[r] = 0;             /* v1.47: 맨 아래에 닿으면 새 메시지 수를 지운다 */
     chatUpdateScrollBtn(r);   /* v1.25: 새 글을 다 봤으니 ↓ 버튼의 새 글 수를 지운다 */
     [].forEach.call(box.querySelectorAll('.po-nb-b'), function(nd){ if(nd.parentNode) nd.parentNode.removeChild(nd); });
     refreshNewBadges();
@@ -10274,22 +10461,20 @@ function scheduleRoomRender(){
     _chatRenderTimer = null;
     if(state.view !== 'chat') return;
     var box = $('#chatBox');
-    /* v1.25 방식 유지: 맨 아래를 보고 있을 때만 따라 내려가고, 과거를 읽는 중이면 키 앵커로 자리를 지킨다 */
-    var stick = !searchOn && chatNearBottom(box);
-    var anchor = stick ? null : chatAnchorOf(box);
-    var pTop = box ? box.scrollTop : 0, pH = box ? box.scrollHeight : 0;
+    /* v1.47: 맨 아래를 보고 있을 때만 따라 내려가고(450ms 잠금 포함), 위를 읽는 중이면 보던 자리를 지킨다 */
+    var stick = chatStickNow(box);
     renderChat();
-    var b2 = $('#chatBox');
     if(stick){
       scrollChat();
       poSeedRoomAfterRender(state.room);
       markRoomSeen(state.room);
-      chatUpdateScrollBtn(state.room);
     }else{
-      if(!chatAnchorBack(b2, anchor)) chatKeepScroll(b2, pTop, pH);
+      /* 위를 보는 중에 도착한 새 글은 버튼에 쌓아 둔다 */
+      var n = chatNewCount(state.room);
+      if(n > (_chatPend[state.room] || 0)) _chatPend[state.room] = n;
       refreshNewBadges();
-      chatUpdateScrollBtn(state.room);
     }
+    chatUpdateScrollBtn(state.room);
   }, 60);
 }
 /* v1.31: 방을 옮긴 뒤 본문 로드·렌더가 끝난 시점에 읽음(lastSeen)과 댓글 시드(_lastReplyTs)를 이 방의 최신 기준으로 잡는다.
@@ -10370,9 +10555,10 @@ function mountApp(){
   _pushWidget = pushAndroidWidget;
   renderMap(); renderSenders(); renderChat(); renderAssistants(); renderNotes(); renderTrials(); renderWeekSchedule(); renderNotice();
   bindUnreadScroll();   /* v1.15: 맨 아래 도달 시 새 글 표시 해제 */
+  bindChatResize();     /* v1.47: 키보드·회전·창 크기가 바뀌어도 보던 자리 유지 */
   listenPath('.info/connected', function(s){ setConn(s.val() === true); }, 'conn');
   listenPath('office/assistants', function(s){
-    state.assistants = s.val() || {}; renderAssistants(); renderMap(); renderChat(); pushAndroidWidget(); ensureSelfAssistant();
+    state.assistants = s.val() || {}; renderAssistants(); renderMap(); chatRenderKeepPos(); pushAndroidWidget(); ensureSelfAssistant();
   });
   listenPath('office/schedule', function(s){
     state.schedule = s.val() || null; renderWeekSchedule(); pushAndroidWidget();
