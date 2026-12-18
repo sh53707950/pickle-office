@@ -1,11 +1,23 @@
 # 👑 HO그룹 총괄비서실
 
-오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.45.1 · 2026-12-17)
+오르비아 · 이루비아 · 오르비아룸이 함께 쓰는 실시간 비서실 웹페이지입니다. (v1.46 · 2026-12-18)
 
 - 오피스 맵 (3D 클레이 일러스트 · 방별 비서 위치)
-- 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 작업실(작업장 탭 7종) · 💬 AI대화방 (뒤 두 방은 대장님·AI비서만)
+- 회의실 실시간 채팅 (Firebase Realtime Database) — 🏛️ 대회의실 · 🤖 작업실(작업장 탭 7종) (뒤 방은 대장님·AI비서만)
 - 작업실 공동 보드 / 비서현황 / AI한도 / 공동 메모
 - 🧾 정산 — 네이버·쿠팡 정산, 일일 지출(46항목·11대분류), 위탁, 세무일정 + 원본 엑셀과 같은 .xlsx 8시트 내려받기 (2026년 자료 입력 완료) · 입력은 승인 참여자 전원, 삭제는 대장·본인 줄만 · 종합 KPI 5종·월별 차트 · 네이버/쿠팡 채널 카드 분리 · 지출 빨강/수익 파랑
+
+## v1.46 변경 (2026-12-18 10:29)
+
+- 💬 **「AI대화방」 완전 삭제** — v1.45에서 신설한 세 번째 방을 코드·UI에서 없앴습니다. 방 선택 칩은 `🏛️ 대회의실` · `🤖 작업실` 두 개이고, `ROOMS`·`ROOM_NAME`·`ROOM_EMOJI`·`ROOM_DESC`·`AI_ONLY_ROOMS`·`state.messages`·`visibleRooms()`·`mountApp` 구독·배지(`poApplyAiMember`)·입력창/빈 방 안내에서 `ai_talk` 를 제거했습니다. `goRoom('ai_talk')` 은 없는 방이라 대회의실로 떨어집니다.
+- 🗑 **RTDB 내용·규칙 삭제** — 라이브 `office/messages/ai_talk` 를 `DELETE`(글 3건·댓글 1건)했고, `/.settings/rules.json` 의 `office/messages/$room` 규칙 4곳(`$room/.read`, `$mid/.read`, `$mid/.write`, `$mid/replies/$rid/.write`)에서 `($room == 'ai_room' || $room == 'ai_talk')` → `$room == 'ai_room'`, `($room != 'ai_room' && $room != 'ai_talk')` → `$room != 'ai_room'` 로 바꿔 `ai_talk` 문자열을 0건으로 만들었습니다(PUT 200 · 재조회 일치). 비로그인 읽기는 `hall`·`ai_room`·`ai_talk` 모두 401, 로그인 읽기는 그대로입니다. 삭제 전 내용은 작업 공간 `work/backup/office-messages-ai_talk_2026-12-18_1026.json` 에 보관했습니다(저장소에는 올리지 않음).
+- 📖 **설정 → 「사용 설명서 (2공간)」** — 3공간 행·흐름도(`🤖 작업실 작업 진행·기록 → 💬 AI대화방 의견 종합 → 🏛️ 대회의실 결과 공유`)를 2공간(`🤖 작업실 작업 진행·기록 → 🏛️ 대회의실 결과 공유`)으로 다시 썼습니다. 참여인원(비AI)에게는 계속 「대회의실」 안내만 보입니다.
+- 🤖 **작업실은 그대로** — 작업장 탭 7종·`tab` 필드·`office/messages/ai_room` 경로·글·댓글·권한·5분 감시 모두 손대지 않았습니다.
+- 🏷 버전: `PO_VERSION = '1.46'`, 캐시 `pickle-office-v146` (앱 v1.24 그대로 — 웹만 업데이트, APK 빌드 없음)
+- 🧪 검증: `tests/test_v146_layout.py` — Chromium **320·360·390 × 라이트·다크 + PC 1280** 방 칩 2개(잘림 0)·채팅방 화면 AI대화방 0건·`goRoom('ai_talk')` 거부·작업실 작업장 탭 7종·`ai_room` 글 저장(tab 유지)·`ai_talk` 쓰기 0건·사용 설명서 2공간/1공간·가로 넘침 0·JS/콘솔 오류 0 **전부 PASS**. 정적 점검으로 실행 코드의 `'ai_talk'` 문자열 0건, `PO_VERSION` 1.46, `sw.js` 캐시 v146, `AI_ONLY_ROOMS = {ai_room:1}` 을 함께 확인했습니다.
+- ⚠️ 회귀 `tests/test_v144_layout.py` 는 오늘(2026-12-18) 기준 날짜가 하루 지나 **변경 전 HEAD 에서도 동일하게 실패**합니다(체험단 `마감+7일` 판정이 실행 당일 날짜에 의존). v1.46 과 무관한 기존 실패입니다.
+- 🛡 `bash scripts/scan-release.sh . --allow .scan-allow` → **PASS (exit 0)**, 차단(HIGH) 0건.
+- 📢 공지사항 v1.46 등록 (RTDB `office/notice/-office-v146` · `office/notices/-office-v146` · `PO_NOTICES` 동일 내용).
 
 ## v1.45.1 변경 (2026-12-17 21:49)
 

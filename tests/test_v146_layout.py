@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""v1.45 점검 — [AI대화방] 신설 + 3공간(대회의실·작업실·AI대화방) 역할 구분.
+"""v1.46 점검 — [AI대화방] 완전 삭제 + 2공간(대회의실·작업실) 정리.
 
 로컬 index.html 을 실제 Chromium 으로 열고(firebase·RTDB 스텁) 화면을 그려 잰다.
-- 방 칩 3개(🏛️ 대회의실 · 🤖 작업실 · 💬 AI대화방) · 지금 고른 방의 역할 한 줄(roomLegend)
-- 방 전환: 방마다 그 방의 글만 · AI대화방에서는 작업장 탭 7종이 숨고 입력창 안내가 바뀐다
-- AI대화방에 쓴 글은 office/messages/ai_talk 로 저장(tab 필드 없음), 작업실 글은 tab 유지
-- 참여인원(비AI): 방 칩이 보이지 않고, visibleRooms()는 hall 뿐, goRoom('ai_talk')은 거부
-- ⚙️ 설정 → 📖 사용 설명서(3공간): 대장/비서는 3개, 참여인원은 대회의실 1개만
-- v1.44 회귀: 작업실 작업장 탭 7종·탭 필터 그대로
+- 방 칩 2개(🏛️ 대회의실 · 🤖 작업실) · 지금 고른 방의 역할 한 줄(roomLegend)
+- AI대화방 칩·역할 안내·입력창 안내·빈 방 안내가 화면 어디에도 없다
+- goRoom('ai_talk') 은 대회의실로 떨어진다(없는 방) · ROOMS/AI_ONLY_ROOMS 에 ai_talk 없음
+- 방 전환: 방마다 그 방의 글만 · 작업실에서는 작업장 탭 7종 유지(v1.44 회귀)
+- 작업실에 쓴 글은 office/messages/ai_room 으로 저장(tab 유지), ai_talk 저장 0건
+- ⚙️ 설정 → 📖 사용 설명서(2공간): 대장/비서는 2행, 참여인원은 대회의실 1행 · 흐름도에 AI대화방 없음
+- 참여인원(비AI): 방 칩 비노출 · visibleRooms()는 hall 뿐 · ai_room 진입 거부
+- 정적: 실행 코드에 'ai_talk' 문자열 0건(공지 이력 제외) · PO_VERSION 1.46 · sw.js v146
 - 320·360·390px 라이트/다크 + PC(1280): 가로 넘침 없음 · JS/콘솔 오류 0
 
-실행:  python3 tests/test_v145_layout.py
+실행:  python3 tests/test_v146_layout.py
 """
+import json
 import os
 import sys
 from pathlib import Path
@@ -20,13 +23,14 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / "index.html").resolve()
+SW = (ROOT / "sw.js").resolve()
 SHOTS = ROOT.parent.parent / "work" / "shots"
 SHOTS.mkdir(parents=True, exist_ok=True)
 
 LIB = "/workspace/tmp/syslibs2/root/usr/lib/x86_64-linux-gnu:/workspace/tmp/syslibs/root/usr/lib/x86_64-linux-gnu"
 EXE = "/workspace/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome"
 
-NOW = 1797511200000          # 2026-12-17 21:40 KST 부근
+NOW = 1797557000000          # 2026-12-18 10:2x KST 부근
 
 ASSISTANTS = {
     "orvia": {"name": "오르비아", "kind": "ai", "role": "총괄 비서", "order": 1, "emoji": "🟣"},
@@ -42,10 +46,6 @@ DB = {
                 "-a1": {"sid": "me", "name": "대장", "emoji": "👑", "ts": NOW - 8000, "text": "일반 작업 글"},
                 "-a2": {"sid": "iruvia", "name": "이루비아", "emoji": "🔵", "ts": NOW - 7000, "text": "스마트T 점검", "tab": "smartt"},
                 "-a3": {"sid": "orvia", "name": "오르비아", "emoji": "🟣", "ts": NOW - 6000, "text": "상세페이지 초안", "tab": "shop"},
-            },
-            "ai_talk": {
-                "-t1": {"sid": "orvia", "name": "오르비아", "emoji": "🟣", "ts": NOW - 5000, "text": "대회의실에 올릴지 의견 주세요"},
-                "-t2": {"sid": "iruvia", "name": "이루비아", "emoji": "🔵", "ts": NOW - 4000, "text": "저는 총액 기준으로 정리하는 게 좋겠어요"},
             },
         }
     }
@@ -128,8 +128,7 @@ SET_MEMBER = """(a) => {
 OPEN_ROOM = """(a) => {
   state.messages = {
     hall: Object.values(a.db.office.messages.hall).map(function(m, i){ return Object.assign({__key:'-h' + (i+1)}, m); }),
-    ai_room: Object.values(a.db.office.messages.ai_room).map(function(m, i){ return Object.assign({__key:'-a' + (i+1)}, m); }),
-    ai_talk: Object.values(a.db.office.messages.ai_talk).map(function(m, i){ return Object.assign({__key:'-t' + (i+1)}, m); })
+    ai_room: Object.values(a.db.office.messages.ai_room).map(function(m, i){ return Object.assign({__key:'-a' + (i+1)}, m); })
   };
   try{ localStorage.removeItem('po_wtSeen'); localStorage.removeItem('po_lastSeen'); }catch(e){}
   setView('chat');
@@ -157,6 +156,13 @@ MEASURE = r"""() => {
   out.room = (typeof state !== 'undefined') ? state.room : '';
   out.bubbles = [].map.call(document.querySelectorAll('#chatBox .msg .bubble'), b => b.textContent.trim());
   out.placeholder = (q('#msgInput') || {}).placeholder || '';
+  out.roomsCfg = (typeof ROOMS !== 'undefined') ? ROOMS.map(r => r.id) : [];
+  out.aiOnly = (typeof AI_ONLY_ROOMS !== 'undefined') ? Object.keys(AI_ONLY_ROOMS) : [];
+  out.messagesKeys = (typeof state !== 'undefined') ? Object.keys(state.messages) : [];
+  /* 채팅방 화면 어디에도 AI대화방 흔적이 없어야 한다(공지 영역 제외) */
+  out.talkText = ['#roomPills', '#roomLegend', '#workTabs', '#chatBox'].map(sel => {
+    const n = q(sel); return n ? (n.textContent || '') : '';
+  }).join(' ') + ' ' + out.placeholder;
   out.bad = [];
   document.querySelectorAll('#view-chat *').forEach(el => {
     const r = el.getBoundingClientRect();
@@ -167,6 +173,36 @@ MEASURE = r"""() => {
   return out;
 }
 """
+
+
+def static_checks(bad, ok):
+    src = HTML.read_text(encoding="utf-8")
+    start = src.index("var PO_NOTICES")
+    end = src.index("\n];", start)
+    code = src[:start] + src[end:]
+    # 실행 코드(공지 이력 제외)에 'ai_talk' 문자열 리터럴이 없어야 한다
+    hits = [i for i in ("'ai_talk'", '"ai_talk"') if i in code]
+    if hits:
+        bad("정적: 실행 코드에 ai_talk 문자열이 남아 있음 %s" % hits)
+    else:
+        ok("정적: 실행 코드에 'ai_talk' 문자열 0건 (공지 이력만 남음)")
+    if "var PO_VERSION = '1.46'" not in src:
+        bad("정적: PO_VERSION 이 1.46 이 아님")
+    else:
+        ok("정적: PO_VERSION = 1.46")
+    sw = SW.read_text(encoding="utf-8")
+    if "pickle-office-v146" not in sw:
+        bad("정적: sw.js 캐시 이름이 pickle-office-v146 이 아님")
+    else:
+        ok("정적: sw.js 캐시 pickle-office-v146")
+    if "AI_ONLY_ROOMS = {ai_room:1}" not in src:
+        bad("정적: AI_ONLY_ROOMS 에 ai_room 만 남지 않음")
+    else:
+        ok("정적: AI_ONLY_ROOMS = {ai_room:1}")
+    if "messages:{hall:[], ai_room:[]}" not in src:
+        bad("정적: state.messages 기본값에 ai_talk 가 남아 있음")
+    else:
+        ok("정적: state.messages 기본값 hall·ai_room")
 
 
 def main() -> int:
@@ -180,6 +216,9 @@ def main() -> int:
 
     def ok(msg):
         print("PASS " + msg)
+
+    static_checks(bad, ok)
+    print()
 
     def new_page(ctx, who):
         page = ctx.new_page()
@@ -210,32 +249,41 @@ def main() -> int:
                                       has_touch=mobile, is_mobile=mobile,
                                       device_scale_factor=2 if mobile else 1,
                                       timezone_id="Asia/Seoul", locale="ko-KR")
-            ctx.add_init_script("window.__DB = %s;" % __import__("json").dumps(DB))
+            ctx.add_init_script("window.__DB = %s;" % json.dumps(DB))
             ctx.add_init_script(STUB)
             ctx.route(lambda url: ("gstatic" in url) or ("firebaseio" in url), lambda route: route.abort())
             page, errors, cons = new_page(ctx, {"owner": True, "ai": False})
 
-            # ---------- 대회의실: 칩 3개 + 역할 한 줄 ----------
+            # ---------- 대회의실: 칩 2개 + 역할 한 줄 ----------
             m = page.evaluate(MEASURE)
             if not m["pillsOn"]:
                 bad(f"{tag}: 방 칩이 보이지 않음")
-            elif [x["id"] for x in m["pills"]] != ["hall", "ai_room", "ai_talk"]:
+            elif [x["id"] for x in m["pills"]] != ["hall", "ai_room"]:
                 bad(f"{tag}: 방 칩 순서/ID 이상 {[x['id'] for x in m['pills']]}")
             elif not (m["pills"][0]["on"] and "대회의실" in m["pills"][0]["t"]):
                 bad(f"{tag}: 대회의실 칩이 선택 상태가 아님 {m['pills']}")
             else:
-                ok(f"{tag}: 방 칩 3개 — {' / '.join(x['t'] for x in m['pills'])}")
+                ok(f"{tag}: 방 칩 2개 — {' / '.join(x['t'] for x in m['pills'])}")
             if m["pillScroll"] and m["pillScroll"]["sw"] > m["pillScroll"]["cw"] + 1:
                 bad(f"{tag}: 방 칩이 한 줄에 다 보이지 않음 {m['pillScroll']}")
             else:
-                ok(f"{tag}: 방 칩 3개가 가로 잘림 없이 보임 {m['pillScroll']}")
-            # v1.45.1: 둘째 칩 이름은 「🤖 작업실」 — 옛 이름(전용방)이 화면 어디에도 남지 않는다
-            if m["pills"][1]["t"] != "🤖 작업실":
+                ok(f"{tag}: 방 칩 2개가 가로 잘림 없이 보임 {m['pillScroll']}")
+            if m["pills"] and m["pills"][1]["t"] != "🤖 작업실":
                 bad(f"{tag}: 둘째 칩 이름 '{m['pills'][1]['t']}' (🤖 작업실 기대)")
-            elif page.evaluate("(o) => { const q = s => document.querySelector(s); const t = ((q('#roomPills')||{}).textContent||'') + ((q('#roomLegend')||{}).textContent||'') + ((q('#workTabs')||{}).textContent||'') + ((q('#msgInput')||{}).placeholder||''); return t.indexOf('전용방') !== -1; }"):
-                bad(f"{tag}: 방 칩·역할 안내·입력창에 옛 이름(전용방)이 남아 있음")
             else:
-                ok(f"{tag}: 칩 이름 🤖 작업실 · 방 칩·역할 안내·입력창에 옛 이름 0건")
+                ok(f"{tag}: 둘째 칩 이름 🤖 작업실")
+            if "AI대화방" in m["talkText"] or "AI대화방" in m["legend"]:
+                bad(f"{tag}: 채팅방 화면에 AI대화방 흔적 — '{m['talkText'][:200]}'")
+            else:
+                ok(f"{tag}: 채팅방 화면(칩·역할 안내·작업장 탭·말풍선·입력창)에 AI대화방 0건")
+            if m["roomsCfg"] != ["hall", "ai_room"]:
+                bad(f"{tag}: ROOMS 구성 {m['roomsCfg']} (hall·ai_room 기대)")
+            if m["aiOnly"] != ["ai_room"]:
+                bad(f"{tag}: AI_ONLY_ROOMS {m['aiOnly']} (ai_room 만 기대)")
+            if sorted(m["messagesKeys"]) != ["ai_room", "hall"]:
+                bad(f"{tag}: state.messages 키 {m['messagesKeys']}")
+            else:
+                ok(f"{tag}: ROOMS·AI_ONLY_ROOMS·state.messages 에 ai_talk 없음")
             if not m["legendOn"] or "대회의실" not in m["legend"] or "결과만 공유" not in m["legend"]:
                 bad(f"{tag}: 대회의실 역할 안내가 없음 '{m['legend']}'")
             else:
@@ -246,11 +294,26 @@ def main() -> int:
                 ok(f"{tag}: 대회의실 — 작업장 탭 숨김")
             if m["bubbles"] != ["대회의실 종합 보고"]:
                 bad(f"{tag}: 대회의실 글 {m['bubbles']}")
+            if m["placeholder"] != "메시지를 입력하세요":
+                bad(f"{tag}: 대회의실 입력창 안내 '{m['placeholder']}'")
             if m["doc"] > m["w"] + 1 or m["bad"]:
                 bad(f"{tag}: 대회의실 가로 넘침 doc={m['doc']} w={m['w']} {m['bad'][:4]}")
             else:
                 ok(f"{tag}: 대회의실 가로 넘침 없음")
-            page.screenshot(path=str(SHOTS / f"v145-hall-{width}-{scheme}.png"), full_page=True)
+            page.screenshot(path=str(SHOTS / f"v146-hall-{width}-{scheme}.png"), full_page=True)
+
+            # ---------- 없는 방(ai_talk)으로 가도 대회의실에 머문다 ----------
+            gone = page.evaluate("""() => {
+              var before = state.room;
+              try{ goRoom('ai_talk'); }catch(e){ return {err: String(e)}; }
+              var after = state.room;
+              goRoom('hall');
+              return { before: before, after: after };
+            }""")
+            if gone.get("err") or gone["after"] != "hall":
+                bad(f"{tag}: goRoom('ai_talk') 결과 {gone}")
+            else:
+                ok(f"{tag}: goRoom('ai_talk') → 대회의실로 떨어짐 · 오류 없음")
 
             # ---------- 작업실: 작업장 탭 7종 유지 ----------
             page.click("#roomPills .rpill[data-room='ai_room']")
@@ -266,88 +329,64 @@ def main() -> int:
                 bad(f"{tag}: 작업실 글 {len(m['bubbles'])}건 (3건 기대) {m['bubbles']}")
             else:
                 ok(f"{tag}: 작업실 — 작업장 탭 7종 · 글 3건 · 역할 안내")
+            if "AI대화방" in m["talkText"]:
+                bad(f"{tag}: 작업실 화면에 AI대화방 흔적")
+            if "작업장에" not in m["placeholder"]:
+                bad(f"{tag}: 작업실 입력창 안내 '{m['placeholder']}'")
+            else:
+                ok(f"{tag}: 작업실 입력창 안내 '{m['placeholder']}'")
             if m["doc"] > m["w"] + 1 or m["bad"]:
                 bad(f"{tag}: 작업실 가로 넘침 doc={m['doc']} w={m['w']} {m['bad'][:4]}")
             else:
                 ok(f"{tag}: 작업실 가로 넘침 없음")
-            page.screenshot(path=str(SHOTS / f"v145-airoom-{width}-{scheme}.png"), full_page=True)
+            page.screenshot(path=str(SHOTS / f"v146-airoom-{width}-{scheme}.png"), full_page=True)
 
-            # ---------- AI대화방 ----------
-            page.click("#roomPills .rpill[data-room='ai_talk']")
-            page.wait_for_timeout(400)
-            m = page.evaluate(MEASURE)
-            if m["room"] != "ai_talk":
-                bad(f"{tag}: AI대화방으로 전환되지 않음 room={m['room']}")
-            elif m["wtOn"]:
-                bad(f"{tag}: AI대화방에서 작업장 탭이 보임")
-            elif "AI대화방" not in m["legend"] or "의견" not in m["legend"] or "AI비서만" not in m["legend"]:
-                bad(f"{tag}: AI대화방 역할 안내 이상 '{m['legend']}'")
-            elif len(m["bubbles"]) != 2 or "의견 주세요" not in " ".join(m["bubbles"]):
-                bad(f"{tag}: AI대화방 글 {m['bubbles']}")
-            elif "AI대화방" not in m["placeholder"]:
-                bad(f"{tag}: AI대화방 입력창 안내 '{m['placeholder']}'")
-            else:
-                ok(f"{tag}: AI대화방 — 글 2건 · 작업장 탭 숨김 · 입력창 '{m['placeholder']}'")
-            if m["legendLines"] > 3:
-                bad(f"{tag}: 역할 안내가 {m['legendLines']}줄로 길어짐")
-            else:
-                ok(f"{tag}: 역할 안내 {m['legendLines']}줄 이내")
-            if m["doc"] > m["w"] + 1 or m["bad"]:
-                bad(f"{tag}: AI대화방 가로 넘침 doc={m['doc']} w={m['w']} {m['bad'][:4]}")
-            else:
-                ok(f"{tag}: AI대화방 가로 넘침 없음")
-            page.screenshot(path=str(SHOTS / f"v145-aitalk-{width}-{scheme}.png"), full_page=True)
-
-            # ---------- AI대화방 글쓰기 → office/messages/ai_talk ----------
-            page.fill("#msgInput", "AI대화방에서 의견 정리합니다")
-            page.click("#sendBtn")
-            page.wait_for_timeout(500)
-            w = page.evaluate("() => (window.__WRITES || []).filter(x => x.op === 'push' && String(x.path).indexOf('office/messages/') === 0)")
-            if not w or w[-1]["path"] != "office/messages/ai_talk":
-                bad(f"{tag}: AI대화방 글이 잘못된 경로로 저장됨 {w[-1] if w else None}")
-            elif (w[-1]["val"] or {}).get("tab"):
-                bad(f"{tag}: AI대화방 글에 작업장 tab 이 붙음 {w[-1]['val'].get('tab')}")
-            else:
-                ok(f"{tag}: AI대화방 글 → {w[-1]['path']} (tab 없음)")
-
-            # 작업실 글은 tab 유지(v1.44 회귀)
-            page.click("#roomPills .rpill[data-room='ai_room']")
-            page.wait_for_timeout(300)
+            # ---------- 작업실 글쓰기 → office/messages/ai_room (tab 유지) ----------
             page.click("#workTabs .wtb[data-wt='shop']")
             page.wait_for_timeout(250)
             page.fill("#msgInput", "상세페이지 보완")
             page.click("#sendBtn")
             page.wait_for_timeout(500)
-            w2 = page.evaluate("() => (window.__WRITES || []).filter(x => x.op === 'push' && String(x.path).indexOf('office/messages/') === 0)")
-            if not w2 or w2[-1]["path"] != "office/messages/ai_room" or (w2[-1]["val"] or {}).get("tab") != "shop":
-                bad(f"{tag}: 작업실 글의 tab 기록 이상 {w2[-1] if w2 else None}")
+            w = page.evaluate("() => (window.__WRITES || []).filter(x => String(x.path).indexOf('office/') === 0)")
+            paths = [x["path"] for x in w]
+            if "office/messages/ai_room" not in paths:
+                bad(f"{tag}: 작업실 글이 ai_room 으로 저장되지 않음 {paths[-4:]}")
+            elif any("ai_talk" in str(x.get("path", "")) or "ai_talk" in json.dumps(x.get("val") or {}, ensure_ascii=False) for x in w):
+                bad(f"{tag}: ai_talk 경로/값으로 쓰기가 발생 {paths[-4:]}")
+            elif (w[-1]["val"] or {}).get("tab") != "shop":
+                bad(f"{tag}: 작업실 글의 tab 기록 이상 {w[-1]['val']}")
             else:
-                ok(f"{tag}: 작업실 글 → ai_room · tab='shop' 유지")
+                ok(f"{tag}: 작업실 글 → ai_room · tab='shop' 유지 · ai_talk 쓰기 0건")
 
-            # ---------- 설정 → 📖 사용 설명서(3공간) ----------
+            # ---------- 설정 → 📖 사용 설명서(2공간) ----------
             page.evaluate("() => { setView('settings'); }")
             page.wait_for_timeout(400)
             g = page.evaluate("""() => {
               const card = [].find.call(document.querySelectorAll('#settingsList .setcard'),
-                c => (c.querySelector('.setlb') || {}).textContent === '사용 설명서 (3공간)');
+                c => ((c.querySelector('.setlb') || {}).textContent || '').indexOf('사용 설명서') === 0);
               if(!card) return null;
-              return { rows: [].map.call(card.querySelectorAll('.sgrow .sgtx b'), b => b.textContent.trim()),
+              return { label: (card.querySelector('.setlb') || {}).textContent || '',
+                       rows: [].map.call(card.querySelectorAll('.sgrow .sgtx b'), b => b.textContent.trim()),
                        flow: (card.querySelector('.sgflow') || {}).textContent || '',
-                       note: (card.querySelector('.setnote') || {}).textContent || '',
+                       note: [].map.call(card.querySelectorAll('.setnote'), n => n.textContent).join(' '),
                        doc: document.documentElement.scrollWidth, w: window.innerWidth };
             }""")
             if not g:
-                bad(f"{tag}: 설정에 「사용 설명서 (3공간)」 항목이 없음")
-            elif g["rows"] != ["대회의실", "작업실", "AI대화방"]:
-                bad(f"{tag}: 사용 설명서 3공간 행 {g['rows']}")
-            elif "AI대화방" not in g["flow"] or "대회의실" not in g["flow"]:
+                bad(f"{tag}: 설정에 「사용 설명서」 항목이 없음")
+            elif "2공간" not in g["label"]:
+                bad(f"{tag}: 사용 설명서 이름 '{g['label']}' (2공간 기대)")
+            elif g["rows"] != ["대회의실", "작업실"]:
+                bad(f"{tag}: 사용 설명서 행 {g['rows']}")
+            elif "작업실" not in g["flow"] or "대회의실" not in g["flow"]:
                 bad(f"{tag}: 사용 설명서 흐름 안내 이상 '{g['flow']}'")
+            elif "AI대화방" in (g["flow"] + g["note"] + " ".join(g["rows"])):
+                bad(f"{tag}: 사용 설명서에 AI대화방 흔적")
             else:
-                ok(f"{tag}: 설정 → 사용 설명서 — 3공간 + 흐름 안내")
+                ok(f"{tag}: 설정 → {g['label']} — 2공간 + 흐름 안내 · AI대화방 0건")
             if g and g["doc"] > g["w"] + 1:
                 bad(f"{tag}: 설정 화면 가로 넘침 doc={g['doc']} w={g['w']}")
             if width == 390 and scheme == "light":
-                page.screenshot(path=str(SHOTS / "v145-settings-guide-390-light.png"), full_page=True)
+                page.screenshot(path=str(SHOTS / "v146-settings-guide-390-light.png"), full_page=True)
 
             if errors:
                 bad(f"{tag}: 페이지 JS 오류 {errors[:2]}")
@@ -365,7 +404,7 @@ def main() -> int:
                                        has_touch=mobile, is_mobile=mobile,
                                        device_scale_factor=2 if mobile else 1,
                                        timezone_id="Asia/Seoul", locale="ko-KR")
-            ctx2.add_init_script("window.__DB = %s;" % __import__("json").dumps(DB))
+            ctx2.add_init_script("window.__DB = %s;" % json.dumps(DB))
             ctx2.add_init_script(STUB)
             ctx2.route(lambda url: ("gstatic" in url) or ("firebaseio" in url), lambda route: route.abort())
             page2, errors2, cons2 = new_page(ctx2, {"owner": False, "ai": False})
@@ -375,15 +414,14 @@ def main() -> int:
               var afterTalk = state.room;
               goRoom('ai_room');
               var afterRoom = state.room;
-              var card = [].find.call(document.querySelectorAll('#settingsList .setcard') || [],
-                c => (c.querySelector('.setlb') || {}).textContent === '사용 설명서 (3공간)');
               setView('settings');
-              card = [].find.call(document.querySelectorAll('#settingsList .setcard'),
-                c => (c.querySelector('.setlb') || {}).textContent === '사용 설명서 (3공간)');
+              var card = [].find.call(document.querySelectorAll('#settingsList .setcard'),
+                c => ((c.querySelector('.setlb') || {}).textContent || '').indexOf('사용 설명서') === 0);
               return {
                 before: before, afterTalk: afterTalk, afterRoom: afterRoom,
-                rooms: visibleRooms(), unread: unreadNew('ai_talk'),
+                rooms: visibleRooms(), unread: unreadNew('ai_room'),
                 pillsOn: document.querySelector('#roomPills').classList.contains('on'),
+                guideLabel: card ? (card.querySelector('.setlb') || {}).textContent : null,
                 guideRows: card ? [].map.call(card.querySelectorAll('.sgrow .sgtx b'), b => b.textContent.trim()) : null,
                 doc: document.documentElement.scrollWidth, w: window.innerWidth
               };
@@ -393,11 +431,11 @@ def main() -> int:
             elif gm["rooms"] != ["hall"]:
                 bad(f"{tag}: 참여인원 visibleRooms {gm['rooms']}")
             elif gm["unread"]:
-                bad(f"{tag}: 참여인원에게 AI대화방 새 글 배지가 잡힘")
+                bad(f"{tag}: 참여인원에게 작업실 새 글 배지가 잡힘")
             elif gm["pillsOn"]:
                 bad(f"{tag}: 참여인원에게 방 칩이 보임")
             else:
-                ok(f"{tag}: 참여인원 — AI대화방·작업실 진입 거부 · 방 칩 비노출")
+                ok(f"{tag}: 참여인원 — AI 방 진입 거부 · 방 칩 비노출")
             if gm["guideRows"] != ["대회의실"]:
                 bad(f"{tag}: 참여인원 사용 설명서 행 {gm['guideRows']} (대회의실 1개 기대)")
             else:
@@ -409,7 +447,7 @@ def main() -> int:
             if real_console(cons2):
                 bad(f"{tag}: 참여인원 화면 콘솔 오류 {real_console(cons2)[:2]}")
             if width == 390 and scheme == "light":
-                page2.screenshot(path=str(SHOTS / "v145-guest-390-light.png"), full_page=True)
+                page2.screenshot(path=str(SHOTS / "v146-guest-390-light.png"), full_page=True)
             ctx2.close()
             print()
         browser.close()
@@ -420,7 +458,7 @@ def main() -> int:
         for x in fails:
             print(" - " + x)
         return 1
-    print("ALL v1.45 checks passed")
+    print("ALL v1.46 checks passed")
     return 0
 
 
