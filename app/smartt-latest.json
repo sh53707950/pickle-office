@@ -5,13 +5,15 @@
   "signingCertSha256": "18:5A:E4:AD:A5:46:4F:84:CB:F8:EA:A9:59:74:08:E7:7D:9D:11:4A:7B:76:8E:9C:09:69:36:FE:7A:35:BE:E4",
   "phone": {
     "file": "smartt-phone-bridge-v1.1.14.apk",
-    "url": "https://pickle-office-1e7.pages.dev/app/smartt-phone-bridge-v1.1.14.apk",
+    "url": "https://drive.usercontent.google.com/download?id=1Y3qzHWUxU-UpDQlt3lVYaDrmsEFSCeNr&export=download&confirm=t",
+    "viewUrl": "https://drive.google.com/file/d/1Y3qzHWUxU-UpDQlt3lVYaDrmsEFSCeNr/view",
     "bytes": 1335822,
     "sha256": "6c996a6f6ed8a719d409c7ede2c159bca82c388f4d3b7761ed45a7e44b5c7a48"
   },
   "watch": {
     "file": "smartt-watch5-wearos-v1.1.14.apk",
-    "url": "https://pickle-office-1e7.pages.dev/app/smartt-watch5-wearos-v1.1.14.apk",
+    "url": "https://drive.usercontent.google.com/download?id=1Pin2vwUdMos1MKV3sFKcqwBRofEK6jxQ&export=download&confirm=t",
+    "viewUrl": "https://drive.google.com/file/d/1Pin2vwUdMos1MKV3sFKcqwBRofEK6jxQ/view",
     "bytes": 745676,
     "sha256": "44fd3bab7bd7a37d96d3aee59d7daf255d32a7d2dd19bf1c99afabf6a1fc2d38"
   },
