@@ -390,7 +390,7 @@ body.browse-mode{overflow:hidden}
 .bw-noticebox{margin-top:9px;text-align:left}
 /* 둘러보기 카드(최대 368px) 안에서는 공지 제목이 좁게 접히지 않도록 한 줄 정보를 덜어 낸다 */
 .bw-noticebox .ntc-head{gap:5px;padding:10px 9px}
-.bw-noticebox .ntc-tt{font-size:12px;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.bw-noticebox .ntc-tt{font-size:12px}
 .bw-noticebox .ntc-hd-date{display:none}
 .bw-noticebox .ntc-badge{font-size:9.5px}
 .bw-noticebox .ntc-body{padding:10px 11px 12px}
@@ -882,6 +882,8 @@ body.public-mode .app{display:none}
   padding:11px 12px;cursor:pointer;text-align:left;font-family:inherit}
 .ntc-badge{flex:0 0 auto;font-size:10.5px;font-weight:900;color:var(--t-fff);background:var(--s-a9613a);border-radius:99px;padding:2px 7px}
 .ntc-tt{flex:1;min-width:0;font-size:12.5px;font-weight:900;color:var(--t-3f2e1e);line-height:1.4;letter-spacing:-.02em;word-break:break-word}
+.ntc:not(.open) .ntc-tt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntc.open .ntc-tt{white-space:normal;overflow:visible;text-overflow:clip}
 .ntc-new{flex:0 0 auto;font-size:9.5px;font-weight:900;color:var(--t-b33b2e)}
 .ntc-ar{flex:0 0 auto;font-size:11px;color:var(--t-a08468);transition:transform .18s}
 .ntc.open .ntc-ar{transform:rotate(180deg)}
@@ -2285,15 +2287,32 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.48'; /* v1.48 — 인용 ‘원글로 이동’ 스크롤 충돌 수정 · 작업실→대회의실 placeholder 잔류 수정 · 닉네임 한 번 터치로 @지정 · 작업실 좌우 스와이프 작업장 탭 이동 · 오피스맵 캘린더 → ‘업데이트 예정’(office/updates) · 실시간 맞춤법 교정 칩 · 알림 권한 바로 요청 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.49'; /* v1.49 — 공지사항 1줄 표시(접힘 말줄임·펼침 전체) · 참여자 초기 연결/자동 재입장(autoReenter) 안정화 · 서비스워커 백그라운드 웹 푸시 수신/이동 · v1.48 공지 시각 정합 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
   {
+    id: 'v149',
+    version: '1.49',
+    date: '2026-12-20 02:05',
+    registeredAt: 1797699900000,
+    ts: 1797699900000,
+    title: 'HO그룹 총괄비서실 v1.49 — 📌 공지사항 1줄 요약 · 🔐 참여자 입장 안정화 · 🔔 백그라운드 웹 푸시 (웹만 업데이트)',
+    items: [
+      '📌 공지사항 기본 노출을 최신 1건으로 줄이고, 접힌 상태에서는 제목을 1줄 말줄임(…)으로 깔끔하게 표시해요. 제목을 눌러 펼치면 전체 제목과 본문을 모두 볼 수 있어요.',
+      '🔐 처음 접속할 때 Firebase 인증 세션 복원과 승인 상태 확인이 끝날 때까지 「초기 연결 및 승인 상태 확인 중」 안내를 먼저 보여 주고, 익명 인증 일시 실패 시 자동 재시도 및 저장소 백업(autoReenter)으로 입장 안정성을 높였어요.',
+      '🔔 백그라운드 웹 푸시 수신(sw.js push · notificationclick)과 서비스워커 알림 표시를 보완해, 탭이 백그라운드에 있을 때도 알림을 누르면 해당 방·메시지로 바로 이동해요.',
+      '🕒 v1.48 공지 등록 시각을 실제 배포 시각(2026-12-19 06:11)과 맞췄습니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 공지 1줄·입장 안정화·백그라운드 푸시'
+  },
+  {
     id: 'v148',
     version: '1.48',
-    date: '2026-12-19 02:20',
-    registeredAt: 1797614400000,
-    ts: 1797614400000,
+    date: '2026-12-19 06:11',
+    registeredAt: 1797628260000,
+    ts: 1797628260000,
     title: 'HO그룹 총괄비서실 v1.48 — 💬 닉네임 눌러 @지정 · 👉 작업실 스와이프 탭 이동 · ✍️ 실시간 맞춤법 교정 · 🗓️ 오피스맵 「업데이트 예정」 (웹만 업데이트)',
     items: [
       '💬 대회의실·작업실 말풍선과 댓글에서 참여자 닉네임을 한 번 누르면 입력창에 @닉네임 이 들어가고 바로 이어서 쓸 수 있어요. 이미 같은 @닉네임 이 앞에 있으면 중복으로 넣지 않아요.',
@@ -4625,7 +4644,7 @@ function noticeFileClick(ev, f){
 }
 /* 공지 리스트(아코디언) — 제목(버튼)을 누르면 내용이 펼쳐지고 다시 누르면 접힌다.
    v1.13: 기본 노출은 최대 5개(NOTICE_LIMIT), 6개 이상이면 「더보기」로 나머지를 펼친다. (지시 -P7xoDRmESizzxSUHdYg) */
-var NOTICE_LIMIT = 2;   /* v1.23: 기본 2개만 보이고 나머지는 「더보기」로 펼친다 (지시 -P8PyIqXmlhMqNq4aQVb) */
+var NOTICE_LIMIT = 1;   /* v1.49: 기본 1개만 보이고 나머지는 「더보기」로 펼친다 (지시 -P9D3MAhImmPWA-6xa_J) */
 function buildNoticeList(host, opts){
   if(!host) return;
   opts = opts || {};
@@ -4864,23 +4883,27 @@ function ensurePersistence(){
   return _persistReady;
 }
 function ensureAnon(){
-  /* v1.21: 익명 로그인은 한 번만 — 동시에 부르면 각각 새로운 익명 사용자를 만들어 uid 가 섞인다 */
+  /* v1.21: 익명 로그인은 한 번만 — 동시에 부르면 각각 새로운 익명 사용자를 만들어 uid 가 섞인다
+     v1.49: 일시적인 네트워크·한도 오류 시 최대 2회 짧은 지연 후 자동 재시도한다 */
   if(!auth) return Promise.resolve(null);
   if(auth.currentUser) return Promise.resolve(auth.currentUser);
   if(_anonPromise) return _anonPromise;
   _anonPromise = new Promise(function(res){
     var done = false;
-    var t = setTimeout(function(){ if(!done){ done = true; res(auth.currentUser || null); } }, 9000);
-    ensurePersistence().then(function(){
-      if(auth.currentUser){ if(!done){ done = true; clearTimeout(t); res(auth.currentUser); } return; }
+    var t = setTimeout(function(){ if(!done){ done = true; res(auth.currentUser || null); } }, 12000);
+    function attempt(left){
+      if(done) return;
+      if(auth.currentUser){ done = true; clearTimeout(t); res(auth.currentUser); return; }
       auth.signInAnonymously().then(function(c){
         if(done) return; done = true; clearTimeout(t);
         res((c && c.user) || auth.currentUser || null);
       }).catch(function(){
-        if(done) return; done = true; clearTimeout(t);
-        res(auth.currentUser || null);
+        if(done) return;
+        if(left > 0){ setTimeout(function(){ attempt(left - 1); }, 900); }
+        else{ done = true; clearTimeout(t); res(auth.currentUser || null); }
       });
-    });
+    }
+    ensurePersistence().then(function(){ attempt(2); });
   }).then(function(u){ _anonPromise = null; return u; }, function(){ _anonPromise = null; return null; });
   return _anonPromise;
 }
@@ -5020,8 +5043,19 @@ function enterOffice(rec, uid){
   };
   state.sender = promoted ? 'me' : theUid;
   try{
-    if(promoted){ localStorage.removeItem('po_was_approved'); }
-    else{ localStorage.setItem('po_was_approved', '1'); }
+    if(promoted){
+      localStorage.removeItem('po_was_approved');
+      try{ sessionStorage.removeItem('po_was_approved'); }catch(e2){}
+    }else{
+      localStorage.setItem('po_was_approved', '1');
+      try{
+        sessionStorage.setItem('po_was_approved', '1');
+        var _ge = localStorage.getItem('po_guest_email') || '';
+        var _gn = localStorage.getItem('po_guest_name') || '';
+        if(_ge) sessionStorage.setItem('po_guest_email', _ge);
+        if(_gn) sessionStorage.setItem('po_guest_name', _gn);
+      }catch(e2){}
+    }
   }catch(e){}
   if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
   closeEntry(); hideBrowse(); setBrowseMsg('');
@@ -5112,16 +5146,16 @@ async function restoreProfileFromEmail(em, eh, uid, fbName, fbRole){
 var _autoTried = false;
 async function autoReenter(uid){
   var em = '';
-  try{ em = String(localStorage.getItem('po_guest_email') || '').trim().toLowerCase(); }catch(e){}
+  try{ em = String(localStorage.getItem('po_guest_email') || sessionStorage.getItem('po_guest_email') || '').trim().toLowerCase(); }catch(e){}
   var was = '';
-  try{ was = localStorage.getItem('po_was_approved') || ''; }catch(e){}
+  try{ was = localStorage.getItem('po_was_approved') || sessionStorage.getItem('po_was_approved') || ''; }catch(e){}
   if(!em || was !== '1') return false;
   var eh = '';
   try{ eh = await sha256Hex(em); }catch(e){ return false; }
   if(!eh || !uid) return false;
   if(OWNER_EMAIL_HASH && eh === OWNER_EMAIL_HASH) return false;   /* 대장님은 인증번호 필요 */
   var nm = '';
-  try{ nm = localStorage.getItem('po_guest_name') || ''; }catch(e){}
+  try{ nm = localStorage.getItem('po_guest_name') || sessionStorage.getItem('po_guest_name') || ''; }catch(e){}
   if(!nm) nm = em.split('@')[0];
   await waitDbAuth(uid, 6000);
   var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', kind: 'human', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
@@ -10315,7 +10349,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-19)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-20)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
@@ -10834,8 +10868,23 @@ function notifyArrival(r, who, preview, jump, tabId){
   try{ if(window.AndroidBridge && window.AndroidBridge.notifyNewMessage) window.AndroidBridge.notifyNewMessage(_w, preview, !!alarmOn); }catch(e){}
   try{
     if(window.Notification && Notification.permission === 'granted'){
-      _poNotif = new Notification('HO그룹 총괄비서실 · ' + roomLabelOf(r), { body: _w + ' · ' + preview, silent: !alarmOn, tag: 'po-' + r });
-      _poNotif.onclick = function(){ try{ window.focus(); }catch(e){} if(typeof jump === 'function') jump(); };
+      if('serviceWorker' in navigator && navigator.serviceWorker.controller){
+        navigator.serviceWorker.ready.then(function(reg){
+          if(reg && reg.showNotification){
+            reg.showNotification('HO그룹 총괄비서실 · ' + roomLabelOf(r), {
+              body: _w + ' · ' + preview,
+              icon: './icon-192.png',
+              badge: './icon-192.png',
+              silent: !alarmOn,
+              tag: 'po-' + r,
+              data: { url: './', room: r }
+            });
+          }
+        }).catch(function(){});
+      }else{
+        _poNotif = new Notification('HO그룹 총괄비서실 · ' + roomLabelOf(r), { body: _w + ' · ' + preview, silent: !alarmOn, tag: 'po-' + r });
+        _poNotif.onclick = function(){ try{ window.focus(); }catch(e){} if(typeof jump === 'function') jump(); };
+      }
     }
   }catch(e){}
 }
@@ -11353,16 +11402,17 @@ function start(){
       }
     }
     /* 승인 여부는 본인 approved/$uid 로만 확인한다 — approvedEmails 는 읽지 않는다(이메일 오라클 제거) */
+    setBrowseMsg('초기 연결 및 승인 상태를 확인하는 중이에요…', 'pending');
     var v = null;
     /* v1.23: 승인 확인에도 상한을 둔다(RTDB가 느리거나 오프라인이면 무한 대기 → 스플래시가 계속 남는다) */
     try{ v = (await poOnce('office/approved/' + user.uid, 5000)).val(); }catch(e){ v = null; }
     if(v && v.approved === true){ enterOffice(v, user.uid); return; }
-    if(v && v.approved === false){ showBrowse(); poSplashDone(); return; }
+    if(v && v.approved === false){ setBrowseMsg(''); showBrowse(); poSplashDone(); return; }
     /* 이미 대기 중인 요청이 있으면 대기 화면을 유지한다 */
     var jv = null;
     try{ jv = (await db.ref('office/joinRequests/' + user.uid).once('value')).val(); }catch(e){ jv = null; }
     if(jv && jv.status === 'pending'){
-      showBrowse(); poSplashDone(); openEntry(); entryPanel('wait');
+      setBrowseMsg(''); showBrowse(); poSplashDone(); openEntry(); entryPanel('wait');
       var wm = poEl('enWaitMail');
       if(wm) wm.textContent = (jv.maskedEmail || '') + (jv.name ? (' · ' + jv.name) : '');
       startApprovalWatch(user.uid);
@@ -11370,10 +11420,25 @@ function start(){
     }
     showBrowse(); poSplashDone();
     /* v1.21: 기기에 남긴 승인 이메일이 있으면 조용히 재입장을 시도한다(웹·PWA 재실행 후 로그인 풀림 보완) */
-    if(!_autoTried){ _autoTried = true; try{ await autoReenter(user.uid); }catch(e){} }
+    var _reentered = false;
+    if(!_autoTried){
+      _autoTried = true;
+      setBrowseMsg('초기 연결 및 자동 재입장을 확인하는 중이에요…', 'pending');
+      try{ _reentered = await autoReenter(user.uid); }catch(e){ _reentered = false; }
+    }
+    if(!_reentered) setBrowseMsg('');
   });
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+  navigator.serviceWorker.addEventListener('message', function(ev){
+    var d = ev && ev.data;
+    if(d && d.type === 'po-notif-click' && d.room){
+      try{ window.focus(); }catch(e){}
+      try{ goRoom(d.room); if(d.key) setTimeout(function(){ jumpToMessage(d.key, null, ''); }, 80); }catch(e){}
+    }
+  });
+}
 /* v1.5: 입력창을 항상 한 줄 상태로 시작 · 화면 버전 표시 동기화 */
 autosizeMsg();
 if(document.getElementById('verBadge')) document.getElementById('verBadge').textContent = 'v' + PO_VERSION;
