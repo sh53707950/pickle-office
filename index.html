@@ -2287,15 +2287,31 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.49'; /* v1.49 — 공지사항 1줄 표시(접힘 말줄임·펼침 전체) · 참여자 초기 연결/자동 재입장(autoReenter) 안정화 · 서비스워커 백그라운드 웹 푸시 수신/이동 · v1.48 공지 시각 정합 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.50'; /* v1.50 — 참여자 자동 재입장(autoReenter) 전 둘러보기 선노출 방지 · 로그아웃/탈퇴/해제 시 sessionStorage 정리 · 부팅 스플래시 상태 문구 연동 · v1.49 공지 시각 정합 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
   {
+    id: 'v150',
+    version: '1.50',
+    date: '2026-12-21 02:04',
+    registeredAt: 1797786240000,
+    ts: 1797786240000,
+    title: 'HO그룹 총괄비서실 v1.50 — 🔐 자동 재입장 전 둘러보기 선노출 방지 · 🧹 sessionStorage 정리 · 💬 부팅 안내 보완 (웹만 업데이트)',
+    items: [
+      '🔐 처음 접속할 때 autoReenter() 재입장 확인이 끝나기 전에 둘러보기 화면(#browse)과 스플래시가 먼저 열리던 순서를 바로잡아, 자동 재입장이 진행 중일 때는 둘러보기 모드가 먼저 노출되지 않도록 고쳤어요.',
+      '🧹 로그아웃·탈퇴·승인 해제·대장 번호 변경 시 localStorage뿐 아니라 sessionStorage의 재입장 키(po_was_approved·po_guest_email·po_guest_name)도 함께 지워 같은 탭 새로고침 시 자동 재입장되지 않도록 했어요.',
+      '💬 부팅 스플래시 화면에서도 초기 연결·승인·자동 재입장 확인 문구가 가리지 않고 그대로 보이도록 보완했고, v1.49 공지 등록 시각을 실제 배포 시각(2026-12-20 02:04)과 맞췄습니다.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 재입장 순서·sessionStorage·부팅 문구 보완'
+  },
+  {
     id: 'v149',
     version: '1.49',
-    date: '2026-12-20 02:05',
-    registeredAt: 1797699900000,
-    ts: 1797699900000,
+    date: '2026-12-20 02:04',
+    registeredAt: 1797699893536,
+    ts: 1797699893536,
     title: 'HO그룹 총괄비서실 v1.49 — 📌 공지사항 1줄 요약 · 🔐 참여자 입장 안정화 · 🔔 백그라운드 웹 푸시 (웹만 업데이트)',
     items: [
       '📌 공지사항 기본 노출을 최신 1건으로 줄이고, 접힌 상태에서는 제목을 1줄 말줄임(…)으로 깔끔하게 표시해요. 제목을 눌러 펼치면 전체 제목과 본문을 모두 볼 수 있어요.',
@@ -3958,8 +3974,10 @@ function poSessionEnd(msg){
   try{ detachAll(); }catch(e){}
   try{ clearOfficeState(); }catch(e){}
   var m = document.getElementById('profileModal'); if(m) ovCloseById('profileModal');
-  /* v1.23: 해제된 기기가 조용히 다시 들어가지 않게 기기에 남은 자동 입장 정보를 지운다 */
+  /* v1.23: 해제된 기기가 조용히 다시 들어가지 않게 기기에 남은 자동 입장 정보를 지운다
+     v1.50: sessionStorage에 백업된 재입장 키도 함께 삭제한다 */
   try{ localStorage.removeItem('po_was_approved'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_guest_name'); }catch(e){}
+  try{ sessionStorage.removeItem('po_was_approved'); sessionStorage.removeItem('po_guest_email'); sessionStorage.removeItem('po_guest_name'); }catch(e){}
   try{ showBrowse(); }catch(e){}
   setBrowseMsg(msg || '대장님이 이 기기의 로그인을 해제했어요. 다시 들어가려면 승인이 필요해요.', 'denied');
   try{ if(auth) auth.signOut().catch(function(){}); }catch(e){}
@@ -4823,10 +4841,16 @@ function hideBrowse(){
 }
 function setBrowseMsg(msg, kind){
   var box = poEl('bwStatus');
-  if(!box) return;
-  box.className = 'bw-status' + (kind ? ' ' + kind : '');
-  box.textContent = msg || '';
-  box.style.display = msg ? 'flex' : 'none';
+  if(box){
+    box.className = 'bw-status' + (kind ? ' ' + kind : '');
+    box.textContent = msg || '';
+    box.style.display = msg ? 'flex' : 'none';
+  }
+  /* v1.50: 부팅 스플래시(body.po-boot) 중에는 #browse가 숨겨지므로 스플래시 안의 상태 문구(.ps-s)도 함께 갱신한다 */
+  if(msg && document.body && document.body.classList.contains('po-boot')){
+    var spS = document.querySelector('#poSplash .ps-s');
+    if(spS) spS.textContent = msg;
+  }
 }
 /* 로그인 세션이 없는 상태 — 둘러보기로 보이고, 공지 읽기용 익명 세션을 한 번 연다 */
 function noUserBrowse(){
@@ -5092,6 +5116,7 @@ function poOwnerDemote(){
   try{ showBrowse(); }catch(e){}
   setBrowseMsg('대장 입장번호가 바뀌었어요. 새 번호로 다시 입장해 주세요.', 'denied');
   try{ localStorage.removeItem('po_was_approved'); }catch(e){}
+  try{ sessionStorage.removeItem('po_was_approved'); sessionStorage.removeItem('po_guest_email'); sessionStorage.removeItem('po_guest_name'); }catch(e){}
   toast('대장 입장번호가 바뀌어 다시 인증이 필요해요');
 }
 function poOwnerGateWatch(on){
@@ -10349,7 +10374,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-20)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-21)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
@@ -10388,6 +10413,7 @@ function doLogout(){
   askConfirm('로그아웃할까요?', function(){
     var nm = senderById().name || '참여인원';
     try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_was_approved'); }catch(e){}
+    try{ sessionStorage.removeItem('po_guest_name'); sessionStorage.removeItem('po_guest_email'); sessionStorage.removeItem('po_was_approved'); }catch(e){}
     if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
     _anonTried = false;
     state.isOwner = false;
@@ -10412,6 +10438,7 @@ function doLeave(){
         try{ if(uid) await db.ref('office/approved/' + uid).remove(); }catch(e){}
         try{ var _mv = astFindMine(); if(_mv && _mv.__key && astIsMine(_mv)) await db.ref('office/assistants/' + _mv.__key).remove(); }catch(e){}
         try{ localStorage.removeItem('po_guest_name'); localStorage.removeItem('po_guest_email'); localStorage.removeItem('po_nickname'); localStorage.removeItem('po_was_approved'); }catch(e){}
+        try{ sessionStorage.removeItem('po_guest_name'); sessionStorage.removeItem('po_guest_email'); sessionStorage.removeItem('po_was_approved'); }catch(e){}
         if(_apprRef){ try{ _apprRef.off(); }catch(e){} _apprRef = null; }
         _anonTried = false;
         state.isOwner = false;
@@ -11418,15 +11445,18 @@ function start(){
       startApprovalWatch(user.uid);
       return;
     }
-    showBrowse(); poSplashDone();
-    /* v1.21: 기기에 남긴 승인 이메일이 있으면 조용히 재입장을 시도한다(웹·PWA 재실행 후 로그인 풀림 보완) */
+    /* v1.50: autoReenter() 확인 전에 둘러보기(#browse)·스플래시 해제를 먼저 호출하지 않는다 */
     var _reentered = false;
     if(!_autoTried){
       _autoTried = true;
       setBrowseMsg('초기 연결 및 자동 재입장을 확인하는 중이에요…', 'pending');
       try{ _reentered = await autoReenter(user.uid); }catch(e){ _reentered = false; }
     }
-    if(!_reentered) setBrowseMsg('');
+    if(!_reentered){
+      setBrowseMsg('');
+      showBrowse();
+      poSplashDone();
+    }
   });
 }
 if('serviceWorker' in navigator){
