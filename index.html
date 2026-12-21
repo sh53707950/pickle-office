@@ -2287,9 +2287,25 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.50'; /* v1.50 — 참여자 자동 재입장(autoReenter) 전 둘러보기 선노출 방지 · 로그아웃/탈퇴/해제 시 sessionStorage 정리 · 부팅 스플래시 상태 문구 연동 · v1.49 공지 시각 정합 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.51'; /* v1.51 — 부팅 선노출 차단(익명 인증·세션 복원·autoReenter 완료 전 스플래시 유지) · 승인 조회 4000ms·타임아웃/정상 null 분리·연결 복구 시 자동 재시도 · sw.js updateViaCache none·controllerchange 1회 리로드 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v151',
+    version: '1.51',
+    date: '2026-12-22 02:16',
+    registeredAt: 1797873360000,
+    ts: 1797873360000,
+    title: 'HO그룹 총괄비서실 v1.51 — 🔐 첫 접속 둘러보기 선노출 차단 · 🔁 연결 복구 시 자동 재입장 · ⚡ 서비스워커 즉시 갱신 (웹만 업데이트)',
+    items: [
+      '🔐 처음 접속할 때 승인 확인·자동 재입장이 끝나기 전에는 둘러보기 화면이 먼저 뜨지 않도록 부팅 순서를 고쳤어요. 익명 인증이 준비된 뒤에 둘러보기를 열고, 연결이 느리면 스플래시에서 「확인 중」 안내를 보여 줘요.',
+      '🔁 「승인 기록 없음」과 「연결 지연·조회 실패」를 구분해, 승인 이력이 있는 기기는 연결이 느려도 둘러보기로 떨어지지 않고 새로고침 없이 자동으로 다시 확인해 입장해요. 승인 조회 상한은 5초 → 4초로 조정했어요.',
+      '⚡ 서비스워커를 매번 새로 확인(updateViaCache: none)하고, 새 버전이 준비되면 한 번만 자동 새로고침해 첫 접속에서도 구버전 화면이 남지 않게 했어요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 선노출 차단·자동 재입장·서비스워커 갱신'
+  },
   {
     id: 'v150',
     version: '1.50',
@@ -4804,10 +4820,14 @@ function clearOfficeState(){
 
 /* v1.23: 초기 로딩 스플래시 — 세션 복원(onAuthStateChanged)과 approved/revoked 확인이 끝날 때까지
    로그인/둘러보기(#browse) 화면이 먼저 보이지 않게 한다. 판정이 끝나면 poSplashDone() 한 번으로 내린다.
-   RTDB 응답이 없어도 6초가 지나면 무조건 내린다(스플래시에 갇히지 않게). */
-var _poBootDone = false, _poBootTimer = null;
-function poSplashDone(){
+   v1.51: 부팅 판정(_bootHold)이 끝나기 전에는 스플래시를 내리지 않는다(둘러보기 선노출 차단).
+   다만 9초 상한이 지나면 무한 스플래시 대신 둘러보기를 열고, 연결이 살아나면 자동으로 다시 확인한다. */
+var _poBootDone = false, _poBootTimer = null, _bootHold = true, _bootStartedAt = Date.now();
+var BOOT_HOLD_MAX_MS = 9000;
+var _dbConnKnown = false, _dbConnOk = false;
+function poSplashDone(force){
   if(_poBootDone) return;
+  if(_bootHold && !force) return;                 /* v1.51: 부팅 판정 전 선노출 차단(상한 도달 시 _bootHold 를 끄고 부른다) */
   _poBootDone = true;
   try{ clearTimeout(_poBootTimer); }catch(e){}
   try{ document.body.classList.remove('po-boot'); }catch(e){}
@@ -4820,7 +4840,25 @@ function poSplashDone(){
     }catch(e){ try{ sp.parentNode.removeChild(sp); }catch(e2){} }
   }
 }
-try{ _poBootTimer = setTimeout(poSplashDone, 6000); }catch(e){}
+function _bootTimerTick(){
+  _poBootTimer = null;
+  if(_poBootDone) return;
+  if(_bootHold){
+    var left = BOOT_HOLD_MAX_MS - (Date.now() - _bootStartedAt);
+    if(left > 0){ try{ _poBootTimer = setTimeout(_bootTimerTick, left); }catch(e){} return; }
+    _bootPartialOpen();
+  }
+}
+try{ _poBootTimer = setTimeout(_bootTimerTick, BOOT_HOLD_MAX_MS); }catch(e){}
+/* v1.51: 부팅 상한 도달 — 둘러보기를 열되, 연결이 돌아오면 자동으로 승인 확인·재입장을 다시 시도한다 */
+function _bootPartialOpen(){
+  if(_poBootDone) return;
+  _bootHold = false;
+  try{ showBrowse(); }catch(e){}
+  setBrowseMsg('연결이 조금 느려요. 연결되면 자동으로 다시 확인할게요.', 'pending');
+  try{ poSplashDone(true); }catch(e){}
+  if(_bootUser){ _bootWaitingConn = true; _bindBootConn(); }
+}
 function showBrowse(){
   detachAll();                       /* 둘러보기에서는 어떤 구독도 유지하지 않는다 */
   state.isOwner = false; state.selfProfile = null; state.sender = 'me';
@@ -4830,7 +4868,7 @@ function showBrowse(){
   var appEl = document.querySelector('.app'); if(appEl) appEl.setAttribute('aria-hidden', 'true');
   var vb = poEl('pubVer'); if(vb) vb.textContent = 'v' + PO_VERSION;
   try{ buildTabs(); }catch(e){}    /* 레이아웃 셸(탭)만 그려 둔다 */
-  try{ setConn(false); }catch(e){}
+  try{ setConn(!!(_dbConnKnown && _dbConnOk)); }catch(e){}   /* v1.51: 부팅 중엔 연결 상태를 미리 감시해 실제 상태를 반영한다 */
   renderPublicNotice();
   loadPublicNotice();
 }
@@ -4852,12 +4890,131 @@ function setBrowseMsg(msg, kind){
     if(spS) spS.textContent = msg;
   }
 }
-/* 로그인 세션이 없는 상태 — 둘러보기로 보이고, 공지 읽기용 익명 세션을 한 번 연다 */
+/* v1.51: 이 기기에 재입장 정보(승인 이력 + 이메일)가 남아 있는지 — 승인 조회가 실패해도 둘러보기로 내리지 않고 재시도할 판단 근거 */
+function hasReenterHint(){
+  try{
+    var em = String(localStorage.getItem('po_guest_email') || sessionStorage.getItem('po_guest_email') || '').trim().toLowerCase();
+    var was = localStorage.getItem('po_was_approved') || sessionStorage.getItem('po_was_approved') || '';
+    return !!(em && was === '1');
+  }catch(e){ return false; }
+}
+/* v1.51: 이 기기에서 한 번이라도 입장한 적이 있는지(이메일 흔적) — 세션 복원 대기 시간 판단용 */
+function hasPriorEmail(){
+  try{ return !!(localStorage.getItem('po_guest_email') || sessionStorage.getItem('po_guest_email')); }catch(e){ return false; }
+}
+/* 로그인 세션이 없는 상태 — 둘러보기로 보이고, 공지 읽기용 익명 세션을 한 번 연다.
+   v1.51: 부팅 중에는 익명 세션이 준비된 뒤에(최대 3초 기다림) 둘러보기를 연다 — 익명 인증 완료 전 선노출 차단 */
 function noUserBrowse(){
+  var _shown = false;
   state.isOwner = false; state.selfProfile = null; state.sender = 'me';
+  function openBrowseNow(){
+    if(_shown) return;
+    if(auth && auth.currentUser) return;   /* 익명·복원 세션이 생겼다 — onAuthStateChanged 가 이어서 판정한다 */
+    _shown = true;
+    _bootHold = false;
+    showBrowse();
+    poSplashDone(true);
+  }
+  if(_poBootDone){ openBrowseNow(); if(!_anonTried){ _anonTried = true; ensureAnon(); } return; }
+  if(_anonTried || !auth){ openBrowseNow(); return; }
+  _anonTried = true;
+  setBrowseMsg('연결을 준비하는 중이에요…', 'pending');
+  var _t = setTimeout(openBrowseNow, 3000);
+  ensureAnon().then(function(){ clearTimeout(_t); openBrowseNow(); }, function(){ clearTimeout(_t); openBrowseNow(); });
+}
+
+/* ===== v1.51: 부팅 중 승인 확인·자동 재입장 재시도 =====
+   승인 조회가 타임아웃되거나 autoReenter가 연결 준비 전에 실패해도, 재입장 정보가 있는 기기는
+   둘러보기로 내리지 않고 스플래시를 유지한 채 1.5초 뒤·.info/connected 가 true 가 될 때 자동으로 다시 확인한다. */
+var _bootUser = null, _bootRetryTimer = null, _bootRetryBusy = false, _bootResolveBusy = false, _bootRetryCount = 0, _bootConnBound = false, _bootWaitingConn = false, _autoTryCount = 0;
+function _bindBootConn(){
+  if(_bootConnBound || !db) return;
+  _bootConnBound = true;
+  try{
+    db.ref('.info/connected').on('value', function(s){
+      _dbConnKnown = true; _dbConnOk = (s.val() === true);
+      try{ setConn(_dbConnOk); }catch(e){}
+      if(_dbConnOk && _bootWaitingConn && !_bootRetryBusy && _bootUser){ bootRetryRun(); }
+    });
+  }catch(e){}
+}
+async function bootRetryRun(){
+  if(_bootRetryBusy || _bootResolveBusy || !_bootUser) return;
+  _bootRetryBusy = true;
+  _bootWaitingConn = false;
+  if(_bootRetryTimer){ try{ clearTimeout(_bootRetryTimer); }catch(e){} _bootRetryTimer = null; }
+  try{ await bootResolveUser(_bootUser); }catch(e){}
+  _bootRetryBusy = false;
+}
+function bootRetryLater(user, msg){
+  _bootUser = user;
+  _bootWaitingConn = true;
+  if(msg) setBrowseMsg(msg, 'pending');
+  _bindBootConn();
+  if(_bootRetryTimer) return;
+  _bootRetryTimer = setTimeout(function(){ _bootRetryTimer = null; bootRetryRun(); }, 1500);
+}
+function bootOpenBrowse(){
+  _bootHold = false;
+  setBrowseMsg('');
   showBrowse();
-  poSplashDone();                    /* v1.23: 비로그인 확정 — 이때만 로그인/둘러보기 화면을 보인다 */
-  if(!_anonTried){ _anonTried = true; ensureAnon(); }
+  poSplashDone(true);
+}
+function bootFallbackBrowse(msg){
+  _bootHold = false;
+  showBrowse();
+  setBrowseMsg(msg || '연결이 조금 느려요. 연결되면 자동으로 다시 확인할게요.', 'pending');
+  poSplashDone(true);
+  _bootWaitingConn = true;
+  _bootRetryCount = 0; _autoTryCount = 0;
+  _bindBootConn();
+}
+async function bootResolveUser(user){
+  if(!user || _bootResolveBusy) return;
+  _bootResolveBusy = true;
+  try{ await _bootResolveUser(user); }catch(e){} finally { _bootResolveBusy = false; }
+}
+async function _bootResolveUser(user){
+  _bootUser = user;
+  var uid = user.uid;
+  /* 승인 여부는 본인 approved/$uid 로만 확인한다 — approvedEmails 는 읽지 않는다(이메일 오라클 제거) */
+  setBrowseMsg('초기 연결 및 승인 상태를 확인하는 중이에요…', 'pending');
+  var v = null, _readErr = null;
+  /* v1.23: 승인 확인에도 상한을 둔다(RTDB가 느리거나 오프라인이면 무한 대기 → 스플래시가 계속 남는다)
+     v1.51: 5000→4000ms 로 조정하고, 타임아웃·오류를 정상 '기록 없음(null)'과 구분한다 */
+  try{ v = (await poOnce('office/approved/' + uid, 4000)).val(); }catch(e){ _readErr = e; v = null; }
+  if(v && v.approved === true){ enterOffice(v, uid); return; }
+  if(v && v.approved === false){ bootOpenBrowse(); return; }
+  if(_readErr){
+    /* v1.51: 조회 실패(타임아웃·오프라인) — 재입장 정보가 있는 기기는 둘러보기로 내리지 않고 잠시 뒤·연결 시 재시도 */
+    if(hasReenterHint() && _bootRetryCount < 2){ _bootRetryCount++; bootRetryLater(user, '연결이 조금 느려요. 승인 상태를 다시 확인하는 중이에요…'); return; }
+    if(hasReenterHint()){ bootFallbackBrowse('연결이 느려요. 연결되면 자동으로 다시 확인할게요.'); return; }
+    bootOpenBrowse();
+    return;
+  }
+  /* 정상 응답 null — 승인 기록이 없는 세션. 이미 대기 중인 요청이 있으면 대기 화면을 유지한다 */
+  var jv = null;
+  try{ jv = (await poOnce('office/joinRequests/' + uid, 2000)).val(); }catch(e){ jv = null; }   /* v1.51: 무제한 대기 → 2초 상한 */
+  if(jv && jv.status === 'pending'){
+    _bootHold = false;
+    setBrowseMsg(''); showBrowse(); poSplashDone(true); openEntry(); entryPanel('wait');
+    var wm = poEl('enWaitMail');
+    if(wm) wm.textContent = (jv.maskedEmail || '') + (jv.name ? (' · ' + jv.name) : '');
+    startApprovalWatch(uid);
+    return;
+  }
+  /* v1.50: autoReenter() 확인 전에 둘러보기(#browse)·스플래시 해제를 먼저 호출하지 않는다 */
+  var _reentered = false;
+  if(_autoTryCount < 2){
+    _autoTryCount++;
+    if(_autoTryCount === 1) setBrowseMsg('초기 연결 및 자동 재입장을 확인하는 중이에요…', 'pending');
+    try{ _reentered = await autoReenter(uid); }catch(e){ _reentered = false; }
+  }
+  if(_reentered) return;
+  /* v1.51: 재입장 정보가 있는데 연결이 준비되기 전에 실패했다 — 새로고침 없이 재시도·연결 대기 */
+  if(hasReenterHint() && _bootRetryCount < 2){ _bootRetryCount++; bootRetryLater(user, '연결이 조금 느려요. 자동 재입장을 다시 확인하는 중이에요…'); return; }
+  if(hasReenterHint()){ bootFallbackBrowse('연결이 느려요. 연결되면 자동으로 다시 입장할게요.'); return; }
+  bootOpenBrowse();
 }
 
 function openEntry(){
@@ -5038,11 +5195,14 @@ async function sendJoinRequest(uid, eh, em, nm){
 }
 /* 입장 완료 — 승인 정보로 화면을 열고 구독은 여기(mountApp)에서 시작한다 */
 function enterOffice(rec, uid){
+  /* v1.51: 입장 확정 — 부팅 스플래시 선노출 차단을 해제하고 연결 대기 재시도를 멈춘다 */
+  _bootHold = false; _bootWaitingConn = false; _bootUser = null;
   /* v1.22: 대장 이메일로 일반 참여자 우회 입장 차단 — 대장 이메일 기록인데 isOwner 가 아니면 들여보내지 않는다 */
   if(rec && rec.emailHash && OWNER_EMAIL_HASH && rec.emailHash === OWNER_EMAIL_HASH && rec.isOwner !== true){
     try{ detachAll(); }catch(e){}
     try{ showBrowse(); }catch(e){}
     setBrowseMsg('대장 이메일은 대장 인증번호를 거쳐야만 들어올 수 있어요.', 'denied');
+    try{ poSplashDone(true); }catch(e){}
     return false;
   }
   var theUid = uid || ((auth && auth.currentUser && auth.currentUser.uid) || '');
@@ -5168,8 +5328,14 @@ async function restoreProfileFromEmail(em, eh, uid, fbName, fbRole){
 }
 /* v1.21: 세션이 사라졌을 때(웹·PWA 재실행, 저장소 초기화 등) 기기에 남긴 승인 이메일로
    조용히 다시 들어간다. 대장님 이메일은 인증번호가 필요하므로 대상이 아니다. */
-var _autoTried = false;
-async function autoReenter(uid){
+var _autoRun = null;
+function autoReenter(uid){
+  if(_autoRun) return _autoRun;                       /* v1.51: 동시·중복 실행 방지 */
+  _autoRun = _autoReenterOnce(uid).then(function(ok){ _autoRun = null; return ok; }, function(){ _autoRun = null; return false; });
+  return _autoRun;
+}
+async function _autoReenterOnce(uid){
+  var _deadline = Date.now() + 9500;                  /* v1.51: 전체 상한(오프라인에서 무한 대기 방지) */
   var em = '';
   try{ em = String(localStorage.getItem('po_guest_email') || sessionStorage.getItem('po_guest_email') || '').trim().toLowerCase(); }catch(e){}
   var was = '';
@@ -5182,7 +5348,10 @@ async function autoReenter(uid){
   var nm = '';
   try{ nm = localStorage.getItem('po_guest_name') || sessionStorage.getItem('po_guest_name') || ''; }catch(e){}
   if(!nm) nm = em.split('@')[0];
-  await waitDbAuth(uid, 6000);
+  /* v1.51: RTDB 인증이 준비되기 전에는 승인 기록을 쓰지 않는다 — 연결이 아직 없으면 false 로 돌려 재시도에 맡긴다 */
+  var _authOk = await waitDbAuth(uid, 4000);
+  if(!_authOk) return false;
+  if(Date.now() > _deadline) return false;
   var rec = { approved: true, emailHash: eh, maskedEmail: maskEmail(em), name: nm, role: '사원', kind: 'human', isOwner: false, ts: firebase.database.ServerValue.TIMESTAMP };
   /* v1.24: 다시 들어오면서 통째로 쓸 때 대장님이 지정한 aiMember 를 지우지 않는다
      (서버 규칙이 스스로의 aiMember 승격을 막으므로 기존 값이 true 일 때만 유지한다) */
@@ -5190,6 +5359,7 @@ async function autoReenter(uid){
     var preAi = (await poOnce('office/approved/' + uid, 5000)).val();
     if(preAi && preAi.aiMember === true) rec.aiMember = true;
   }catch(e){}
+  if(Date.now() > _deadline) return false;
   try{
     await poSet('office/approved/' + uid, rec, 9000);
   }catch(e){ return false; }
@@ -10374,7 +10544,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-21)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-22)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
@@ -11392,10 +11562,12 @@ function start(){
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
     auth = firebase.auth();
+    _bindBootConn();       /* v1.51: 부팅 중에도 .info/connected 를 감시하고 연결이 살아나면 승인 확인·재입장을 자동 재시도 */
     ensurePersistence();   /* v1.21: 기기에 세션을 남긴다(웹·PWA 재실행 시 로그인 풀림 방지) */
     loadPublicNotice();   /* v1.9: 로그인 전에도 office/notice를 한 번 읽어 본다 (막히면 기본 공지 유지) */
   }catch(e){
-    showBrowse(); poSplashDone();
+    _bootHold = false;
+    showBrowse(); poSplashDone(true);
     setBrowseMsg('연결에 문제가 생겼어요. 잠시 뒤 다시 열어 주세요.', 'denied');
     return;
   }
@@ -11405,10 +11577,12 @@ function start(){
       /* v1.21: 세션 복원이 끝나기 전에 오는 첫 null 콜백에 바로 둘러보기로 튕기지 않는다 */
       if(_authBoot){
         _authBoot = false;
+        /* v1.51: 재입장 정보가 있는 참여자는 2000ms, 이력이 있는 기기는 1200ms, 새 방문자는 600ms만 기다린다 */
+        var _nullWait = hasReenterHint() ? 2000 : (hasPriorEmail() ? 1200 : 600);
         setTimeout(function(){
           if(auth && auth.currentUser) return;   /* 복원됨 — 다음 콜백이 처리한다 */
           noUserBrowse();
-        }, 1500);
+        }, _nullWait);
         return;
       }
       noUserBrowse();
@@ -11422,47 +11596,42 @@ function start(){
       try{ gh = await sha256Hex(gmail); }catch(e){}
       if(gh && ALLOWED_EMAIL_HASHES.indexOf(gh) !== -1){
         state.isOwner = true; state.selfProfile = null; state.sender = 'me';
+        _bootHold = false;
         closeEntry(); hideBrowse();
         mountApp();
-        poSplashDone();
+        poSplashDone(true);
         return;
       }
     }
-    /* 승인 여부는 본인 approved/$uid 로만 확인한다 — approvedEmails 는 읽지 않는다(이메일 오라클 제거) */
-    setBrowseMsg('초기 연결 및 승인 상태를 확인하는 중이에요…', 'pending');
-    var v = null;
-    /* v1.23: 승인 확인에도 상한을 둔다(RTDB가 느리거나 오프라인이면 무한 대기 → 스플래시가 계속 남는다) */
-    try{ v = (await poOnce('office/approved/' + user.uid, 5000)).val(); }catch(e){ v = null; }
-    if(v && v.approved === true){ enterOffice(v, user.uid); return; }
-    if(v && v.approved === false){ setBrowseMsg(''); showBrowse(); poSplashDone(); return; }
-    /* 이미 대기 중인 요청이 있으면 대기 화면을 유지한다 */
-    var jv = null;
-    try{ jv = (await db.ref('office/joinRequests/' + user.uid).once('value')).val(); }catch(e){ jv = null; }
-    if(jv && jv.status === 'pending'){
-      setBrowseMsg(''); showBrowse(); poSplashDone(); openEntry(); entryPanel('wait');
-      var wm = poEl('enWaitMail');
-      if(wm) wm.textContent = (jv.maskedEmail || '') + (jv.name ? (' · ' + jv.name) : '');
-      startApprovalWatch(user.uid);
-      return;
-    }
-    /* v1.50: autoReenter() 확인 전에 둘러보기(#browse)·스플래시 해제를 먼저 호출하지 않는다 */
-    var _reentered = false;
-    if(!_autoTried){
-      _autoTried = true;
-      setBrowseMsg('초기 연결 및 자동 재입장을 확인하는 중이에요…', 'pending');
-      try{ _reentered = await autoReenter(user.uid); }catch(e){ _reentered = false; }
-    }
-    if(!_reentered){
-      setBrowseMsg('');
-      showBrowse();
-      poSplashDone();
-    }
+    /* v1.51: 승인 확인·자동 재입장·재시도는 bootResolveUser 에서 처리한다 */
+    await bootResolveUser(user);
   });
 }
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').catch(function(){});
+  /* v1.51: 새 서비스워커를 매번 확인(updateViaCache:'none')하고, 기존 페이지가 새 SW로 넘어가면 한 번만 자동 새로고침한다.
+     (첫 설치·루프 방지: 로드 때 이미 SW의 제어를 받던 페이지에서만, 세션당 1회) */
+  var _swHadCtrl = !!navigator.serviceWorker.controller;
+  var _swReloading = false;
+  function _swReloadOnce(){
+    if(_swReloading) return;
+    _swReloading = true;
+    try{
+      if(sessionStorage.getItem('po_sw_reloaded') === '1') return;
+      sessionStorage.setItem('po_sw_reloaded', '1');
+    }catch(e){}
+    try{ location.reload(); }catch(e){}
+  }
+  try{
+    navigator.serviceWorker.addEventListener('controllerchange', function(){ if(_swHadCtrl) _swReloadOnce(); });
+  }catch(e){}
+  try{
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg){
+      try{ if(reg && reg.update) reg.update().catch(function(){}); }catch(e){}
+    }).catch(function(){});
+  }catch(e){}
   navigator.serviceWorker.addEventListener('message', function(ev){
     var d = ev && ev.data;
+    if(d && d.type === 'po-sw-activated'){ if(_swHadCtrl) _swReloadOnce(); return; }
     if(d && d.type === 'po-notif-click' && d.room){
       try{ window.focus(); }catch(e){}
       try{ goRoom(d.room); if(d.key) setTimeout(function(){ jumpToMessage(d.key, null, ''); }, 80); }catch(e){}
@@ -11472,7 +11641,7 @@ if('serviceWorker' in navigator){
 /* v1.5: 입력창을 항상 한 줄 상태로 시작 · 화면 버전 표시 동기화 */
 autosizeMsg();
 if(document.getElementById('verBadge')) document.getElementById('verBadge').textContent = 'v' + PO_VERSION;
-try{ start(); }catch(e){ poSplashDone(); }
+try{ start(); }catch(e){ _bootHold = false; poSplashDone(true); }
 try{ pushThemeToAndroid(); }catch(e){}
 try{ watchSystemTheme(); }catch(e){}
 document.addEventListener('visibilitychange', function(){ if(!document.hidden){ pushThemeToAndroid(); } });
