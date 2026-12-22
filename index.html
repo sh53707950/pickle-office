@@ -1816,6 +1816,19 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
   .tab{font-size:9px}
 }
 </style>
+<style id="po-cost-v154">
+/* ===================== v1.54: 🏷️ 원가표 보완(배송비 부담주체·안내·배지) ===================== */
+.cshipbd{display:inline-block;font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 6px;margin-bottom:2px;white-space:nowrap}
+.cshipbd.paid{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
+.cshipbd.free{background:#e8f6ee;color:#1c6b43;border:1px solid #bfe3ce}
+.cshipval{font-size:11.5px;font-weight:800;color:var(--ink)}
+.cshipwarn{display:none;font-size:10.5px;font-weight:800;color:#b33b2e;line-height:1.4;margin-top:4px}
+.csro{display:inline-block;font-size:11px;font-weight:900;color:var(--ink2);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.csro[hidden]{display:none!important}
+.cshscroll{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;color:var(--ink2);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 9px;line-height:1.35}
+.cscknote{font-size:10px;color:var(--muted);font-weight:700;line-height:1.4;margin-top:2px}
+.msheet select#costFShipMode{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:700;width:100%;box-sizing:border-box}
+</style>
 <style id="po-v148-style">
 /* ============ v1.48: 오피스맵 「업데이트 예정」 · 실시간 맞춤법 칩 · 닉네임 @지정 ============ */
 .upd-card{margin-top:11px;background:var(--s-fff);border:1px solid var(--line);border-radius:20px;padding:13px 14px;box-shadow:var(--shadow)}
@@ -2127,18 +2140,22 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
         <div class="cshd">
           <div class="cshtx">
             <h1>🏷️ 원가표</h1>
-            <p>품목 원가를 넣으면 몰별 판매가(목표 마진 기준)와 온라인 최저가를 자동으로 비교해요. 판매가 칸이나 [마진계산기 적용]을 누르면 마진계산기로 바로 넘어가요.</p>
+            <p>품목 원가를 넣으면 몰별 판매가(목표 마진 기준)와 온라인 최저가를 자동으로 비교해요. <b>판매가 칸을 누르면 해당 몰로 마진계산기에 바로 적용</b>돼요.</p>
           </div>
           <div class="stperm" id="costPerm">대장님만 수정</div>
         </div>
         <div id="costCfg"></div>
         <div class="csbar">
           <button type="button" class="btn primary" id="costAdd" data-cost-add>＋ 품목 추가</button>
+          <span class="csro" id="costRoNote" hidden>👀 보기 전용 계정 (대장님만 추가·수정 가능)</span>
           <span class="csbarhint" id="costHint"></span>
         </div>
+        <div class="cshscroll" id="costScrollHint">↔ 표가 길어 좌우로 밀어서 볼 수 있어요 (모바일·좁은 화면) · 품목명 칸은 왼쪽에 고정돼요</div>
         <div id="costList"><div class="cshint">원가표를 불러오는 중이에요…</div></div>
         <div class="csnote">
           <b>계산식</b> · 마진계산기와 같은 POCalc를 그대로 써요(목표 마진율은 총 결제금액 기준, 배송비는 고객부담 배송비·실제 배송비 구분 · 다르게 적지 않으면 같은 금액).<br>
+          <b>🧮 마진계산기 연동</b> · 판매가 칸을 누르면 해당 몰로 마진계산기에 바로 적용돼요. 맨 오른쪽 [마진계산기 적용]은 최근에 쓴 몰로 적용해요.<br>
+          <b>🚚 배송비 부담</b> · 구매자 부담(유료배송)은 고객이 배송비를 내고 실제 택배비는 원가에 넣어요. 판매자 부담(무료배송)은 고객 배송비 0원·배송비수수료 0으로 계산하고 실제 택배비는 원가에 넣어요.<br>
           <b>온라인 최저가</b> · 네이버(버드 담당)와 쿠팡(네이버 쇼핑 가격비교·다나와 연동 경유 <b>간접 확인</b> 가능)은 참고용이에요. 간접 확인 결과에는 「최종 확인 필요」가 붙고, <b>최종 확인은 대장님이 직접 온라인에서</b> 해 주세요.
         </div>
       </div>
@@ -2341,12 +2358,16 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
       <div><label class="lbl">구입처</label><input type="text" id="costFSource" maxlength="40" autocomplete="off" placeholder="예: 남양주 SM"></div>
     </div>
     <div class="mrow2">
+      <div><label class="lbl">배송비 부담주체</label><select id="costFShipMode"><option value="">공통 따름 (구매자 부담)</option><option value="paid">구매자 부담(유료배송)</option><option value="free">판매자 부담(무료배송)</option></select></div>
       <div><label class="lbl">목표 마진율 (%)</label><input type="text" inputmode="decimal" id="costFTarget" placeholder="비우면 공통"></div>
-      <div><label class="lbl">배송비 (원)</label><input type="text" inputmode="numeric" id="costFShip" data-won="1" placeholder="비우면 공통"></div>
     </div>
     <div class="mrow2">
-      <div><label class="lbl">실제 배송비 (선택)</label><input type="text" inputmode="numeric" id="costFReal" data-won="1" placeholder="비우면 배송비와 같게"></div>
+      <div><label class="lbl" id="costFShipLbl">배송비 (원)</label><input type="text" inputmode="numeric" id="costFShip" data-won="1" placeholder="비우면 공통"></div>
+      <div><label class="lbl" id="costFRealLbl">실제 배송비 (선택)</label><input type="text" inputmode="numeric" id="costFReal" data-won="1" placeholder="비우면 배송비와 같게"><div class="cshipwarn" id="costFShipWarn">⚠ 판매자 부담(무료배송)인데 실제 배송비가 0원이에요 — 「실제 배송비(택배비)」에 택배비를 넣어야 원가에 반영돼요.</div></div>
+    </div>
+    <div class="mrow2">
       <div><label class="lbl">비고</label><input type="text" id="costFMemo" maxlength="40" autocomplete="off" placeholder="예: 텀블러"></div>
+      <div></div>
     </div>
     <label class="lbl">규격 (모델명·용량·수량)</label>
     <input type="text" id="costFSpec" maxlength="80" autocomplete="off" placeholder="예: 100ml · 1개">
@@ -2364,6 +2385,8 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
       <input type="text" id="costFPLink" maxlength="500" autocomplete="off" placeholder="https://…">
       <div class="cshint" id="costFPNow"></div>
     </div>
+    <label class="cschk" style="margin-top:8px"><input type="checkbox" id="costFAutoReq" checked><span>저장 시 온라인 최저가 자동 조회 요청</span></label>
+    <div class="cscknote">신규 품목이거나 품목명·규격·원가가 바뀐 저장에서만 전송돼요. 품목명·규격만 전달되고 원가·구입처·링크는 전달되지 않아요.</div>
     <div class="cshint" id="costFLog" style="margin-top:8px"></div>
     <div class="mrow"><button class="btn primary" type="button" id="costSave" style="flex:1">저장</button><button class="btn ghost" type="button" data-close="costModal" style="flex:1">취소</button></div>
     <button class="trdel" type="button" id="costDelete" style="display:none">🗑 이 품목 삭제</button>
@@ -2454,9 +2477,27 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.53'; /* v1.53 — 🏷️ 원가표(cost) 탭: 원가 입력·몰별 자동 판매가(POCalc 공유)·온라인 최저가 비교·[마진계산기 적용] · 초기 5품목 시드 · RTDB office/costItems·costConfig (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.54'; /* v1.54 — 🏷️ 원가표: 저장 시 온라인 최저가 자동 조회 요청(기본 ON) · 배송비 부담주체(shipMode: 구매자/판매자 부담) · MCCostApply ship·real 항상 덮어쓰기 수정 · 보기 전용/마진계산기 연동/가로 스크롤 안내 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v154',
+    version: '1.54',
+    date: '2026-12-23 04:16',
+    registeredAt: 1797966997831,
+    ts: 1797966997831,
+    title: 'HO그룹 총괄비서실 v1.54 — 🏷️ 원가표 저장 시 온라인 최저가 자동 조회 요청 · 🚚 배송비 부담주체 선택 · 안내 보완 (웹만 업데이트)',
+    items: [
+      '🔍 원가표 품목 추가·수정 모달에 「저장 시 온라인 최저가 자동 조회 요청」 체크박스가 생겼어요(기본 켜짐). 새 품목을 저장하거나 품목명·규격·원가를 바꿔 저장하면 기존 [최저가 조회 요청] 버튼과 같은 흐름으로 작업실에 자동 요청이 올라가요. 비고·구입처·수동 최저가만 고칠 때는 보내지 않고, 저장 중 연타·60초 안 같은 요청은 한 번만 보내요.',
+      '🔒 자동 요청에는 품목명·규격만 전달되고 원가 수치·구입처·링크는 작업실에 올라가지 않아요.',
+      '🚚 배송비 부담주체를 고를 수 있어요 — 공통 기본값(기본 구매자 부담·유료배송)과 품목별 선택(공통 따름·구매자 부담·판매자 부담·무료배송). 판매자 부담은 「고객 0원 · 실제 ○원」으로 표시하고 배송비수수료 0·실제 택배비는 원가에 넣어 모든 몰 판매가를 계산해요.',
+      '🧮 [마진계산기 적용]이 품목마다 배송비(고객 청구)·실제 배송비를 항상 새로 덮어써서, 판매자 부담↔구매자 부담 품목을 번갈아 적용해도 배송비가 섞이지 않아요.',
+      '👀 안내 보완 — 보기 전용 계정에 「보기 전용 계정(대장님만 추가·수정 가능)」 안내 표시, 「판매가 칸을 누르면 해당 몰로 마진계산기에 바로 적용」 안내, 가로가 긴 표의 좌우 스크롤 안내를 추가했어요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.'
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 자동 최저가 조회·배송비 부담주체·안내 보완'
+  },
   {
     id: 'v153',
     version: '1.53',
@@ -10802,7 +10843,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-22)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-23)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
@@ -12814,10 +12855,11 @@ window.MCCostApply = function(mallId, vals){
   mcSt = mcLoad(mcCat, mcMall);
   vals = (vals && typeof vals === 'object') ? vals : {};
   if(vals.cost !== undefined && isFinite(Number(vals.cost))) mcSt.cost = Math.max(0, Number(vals.cost) || 0);
-  if(vals.ship !== undefined && isFinite(Number(vals.ship))) mcSt.ship = Math.max(0, Number(vals.ship) || 0);
+  /* v1.54: ship·real 은 0 포함 항상 덮어쓴다 — 이전 품목의 실제 배송비가 남아 판매가가 어긋나던 버그 수정 */
+  if(vals.ship !== undefined && vals.ship !== null && isFinite(Number(vals.ship))) mcSt.ship = Math.max(0, Number(vals.ship) || 0);
   if(vals.target !== undefined) mcSt.target = (vals.target === null || vals.target === '' || !isFinite(Number(vals.target))) ? null : Number(vals.target);
   if(vals.biz === '간이과세자' || vals.biz === '일반과세자' || vals.biz === '면세') mcSt.biz = vals.biz;
-  if(vals.real !== undefined && vals.real !== null && isFinite(Number(vals.real)) && !(mcNum(mcSt.real) > 0)) mcSt.real = Math.max(0, Number(vals.real) || 0);
+  if(vals.real !== undefined && vals.real !== null && isFinite(Number(vals.real))) mcSt.real = Math.max(0, Number(vals.real) || 0);
   if(mallId === 'cafe24' && vals.pgRate !== undefined && vals.pgRate !== null && isFinite(Number(vals.pgRate))) mcSt.pgRate = Math.max(0, Number(vals.pgRate) || 0);
   _mcStCat = mcCat; _mcStMall = mcMall;
   mcSave(); mcSaveLast(); mcRender();
@@ -14858,7 +14900,7 @@ var COST_SEED = [
   { no: 4, name: '디올 소바쥬 오드퍼퓸 100ml', cost: 20000, source: '라이브방송', memo: '향수' },
   { no: 5, name: '로에베 솔로 엘라 오드퍼퓸 100ml', cost: 20000, source: '라이브방송', memo: '향수' }
 ];
-var COST_DEFAULT_CFG = { biz: '간이과세자', target: 30, ship: 0, compareMall: 'smartstore', cafe24On: false, cafe24PgRate: 0, fees: {} };
+var COST_DEFAULT_CFG = { biz: '간이과세자', target: 30, ship: 0, shipMode: 'paid', compareMall: 'smartstore', cafe24On: false, cafe24PgRate: 0, fees: {} };
 var COST_MALLS = [
   { id: 'smartstore', name: '스마트스토어' },
   { id: 'coupang', name: '쿠팡' },
@@ -14883,7 +14925,7 @@ var COST_FEE_FIELDS = [
   { mall: 'temu', key: 'retailVat', label: '테무 소매가 부가세율(%)' }
 ];
 var _st = { attached: false, items: null, itemsLoaded: false, cfgLoaded: false, rtdbCfg: null, draft: null, dirty: false, ps: null,
-  denied: false, seeding: false, editingId: null, bound: false };
+  denied: false, seeding: false, editingId: null, bound: false, saving: false, lastReq: null };
 
 /* ---------- 공통 도우미 ---------- */
 function cEsc(s){ return esc(s); }
@@ -14920,6 +14962,7 @@ function cCfgFromRtdb(){
     biz: COST_BIZ.indexOf(r.biz) !== -1 ? r.biz : COST_DEFAULT_CFG.biz,
     target: target,
     ship: (isFinite(sh) ? Math.max(0, sh) : 0),
+    shipMode: r.shipMode === 'free' ? 'free' : 'paid',
     compareMall: cmp,
     cafe24On: r.cafe24On === true,
     cafe24PgRate: isFinite(Number(r.cafe24PgRate)) ? Math.max(0, Number(r.cafe24PgRate)) : 0,
@@ -14965,6 +15008,18 @@ function cRealOf(it, cfg){
   if(it && it.real !== null && it.real !== undefined && it.real !== ''){ var r = Number(it.real); if(isFinite(r)) return Math.max(0, r); }
   return cShipOf(it, cfg);
 }
+/* v1.54: 배송비 부담주체 — 품목별 shipMode(paid/free) → 공통 cfg.shipMode → 'paid'. 없거나 허용 밖 값이면 paid(기존 데이터 무회귀) */
+function cShipModeOf(it, cfg){
+  if(it && (it.shipMode === 'paid' || it.shipMode === 'free')) return it.shipMode;
+  if(cfg && (cfg.shipMode === 'paid' || cfg.shipMode === 'free')) return cfg.shipMode;
+  return 'paid';
+}
+function cShipModeLabel(m){ return m === 'free' ? '판매자 부담' : '구매자 부담'; }
+/* POCalc 입력으로 1:1 파생 — paid: ship=고객배송비·real=실제택배비 / free: ship=0·real=실제택배비(비면 ship) */
+function cDerivedShip(it, cfg){
+  var mode = cShipModeOf(it, cfg);
+  return { mode: mode, ship: (mode === 'free') ? 0 : cShipOf(it, cfg), real: cRealOf(it, cfg) };
+}
 
 /* ---------- 몰별 판매가 계산 (POCalc 공유) ---------- */
 function cStateFor(mallId, it, cfg){
@@ -14972,7 +15027,7 @@ function cStateFor(mallId, it, cfg){
   var st = window.POMC.defaults(mallId);
   if(!st) return null;
   var fees = (cfg.fees && cfg.fees[mallId] && typeof cfg.fees[mallId] === 'object') ? cfg.fees[mallId] : {};
-  var tgt = cTargetOf(it, cfg), ship = cShipOf(it, cfg), real = cRealOf(it, cfg);
+  var tgt = cTargetOf(it, cfg), dv = cDerivedShip(it, cfg), ship = dv.ship, real = dv.real;
   st.biz = (it && COST_BIZ.indexOf(it.biz) !== -1) ? it.biz : (cfg.biz || '간이과세자');
   st.cost = Math.max(0, Number(it.cost) || 0);
   st.ship = ship; st.real = real; st.target = tgt; st.pt = 0; st.mat = 0; st.coupon = 0; st.myPrice = null;
@@ -15122,7 +15177,8 @@ function renderCfg(){
   h += '<label>사업자구분<select id="costCfgBiz"' + dis + '>' + COST_BIZ.map(function(b){ return '<option value="' + b + '"' + (cfg.biz === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select></label>';
   h += '<label>적용 세율 (자동)<input type="text" id="costCfgVat" value="' + cEsc(cVatText(cfg.biz)) + '" disabled></label>';
   h += '<label>목표 마진율 (%)<input type="text" inputmode="decimal" id="costCfgTarget" value="' + (cfg.target == null ? '' : cEsc(String(cfg.target))) + '" placeholder="비우면 계산 안 함"' + dis + '></label>';
-  h += '<label>배송비 (원 · 고객부담)<input type="text" inputmode="numeric" id="costCfgShip" value="' + cEsc(String(cfg.ship)) + '"' + dis + '></label>';
+  h += '<label>배송비 부담주체<select id="costCfgShipMode"' + dis + '><option value="paid"' + (cfg.shipMode !== 'free' ? ' selected' : '') + '>구매자 부담(유료배송)</option><option value="free"' + (cfg.shipMode === 'free' ? ' selected' : '') + '>판매자 부담(무료배송)</option></select></label>';
+  h += '<label>' + (cfg.shipMode === 'free' ? '실제 배송비 (원 · 판매자 부담)' : '배송비 (원 · 고객부담)') + '<input type="text" inputmode="numeric" id="costCfgShip" value="' + cEsc(String(cfg.ship)) + '"' + dis + '></label>';
   h += '<label>판매가 비교 기준 몰<select id="costCfgCompare"' + dis + '>' + cmpMalls.map(function(mid){ return '<option value="' + mid + '"' + (cfg.compareMall === mid ? ' selected' : '') + '>' + cEsc(cMallName(mid)) + '</option>'; }).join('') + '</select></label>';
   h += '<label>목표 마진 적용 기준<input type="text" value="총 결제금액(판매가+배송비) 기준" disabled></label>';
   h += '</div>';
@@ -15157,15 +15213,19 @@ function renderList(){
   h += '<th>온라인 최저가</th><th>구입처</th><th>비고</th><th>관리</th></tr></thead><tbody>';
   list.forEach(function(it){
     var cost = Number(it.cost) || 0;
-    var tgt = cTargetOf(it, cfg), ship = cShipOf(it, cfg);
+    var tgt = cTargetOf(it, cfg), dv = cDerivedShip(it, cfg), ship = dv.ship, smode = dv.mode;
     var tOwn = (it.target !== null && it.target !== undefined && it.target !== '');
     var sOwn = (it.ship !== null && it.ship !== undefined && it.ship !== '');
+    var smOwn = (it.shipMode === 'paid' || it.shipMode === 'free');
     h += '<tr data-cost-id="' + esc(it.id) + '">';
     h += '<td class="cnum">' + (Number(it.no) || 0) + '</td>';
     h += '<td class="cname"><b>' + esc(it.name || '(이름 없음)') + '</b>' + (it.spec ? '<small>' + esc(it.spec) + '</small>' : '') + '</td>';
     h += '<td class="cwon">' + cWon(cost) + '</td>';
     h += '<td class="cpct">' + (tgt == null ? '-' : cPct(tgt)) + '<small>' + (tOwn ? '직접' : '공통') + '</small></td>';
-    h += '<td class="cship">' + cWon(ship) + '<small>' + (sOwn ? '직접' : '공통') + '</small></td>';
+    h += '<td class="cship">' + (smode === 'free'
+      ? '<span class="cshipbd free">판매자 부담</span><div class="cshipval">고객 0원 · 실제 ' + cWon(dv.real) + '</div>'
+      : '<span class="cshipbd paid">구매자 부담</span><div class="cshipval">' + cWon(ship) + '</div>')
+      + '<small>' + (sOwn ? '직접' : '공통') + (smOwn ? ' · 부담 직접' : ' · 부담 공통') + '</small></td>';
     var prices = {};
     malls.forEach(function(mid){
       var p = cPriceFor(mid, it, cfg);
@@ -15192,7 +15252,7 @@ function renderList(){
   h += '</tbody></table></div>';
   host.innerHTML = h;
   var hint = document.getElementById('costHint');
-  if(hint) hint.textContent = '품목 ' + list.length + '개 · ' + (ro ? '보기 전용' : '판매가 칸을 누르면 그 몰로 마진계산기에 적용돼요') + ' · 비교 기준: ' + cMallName(cfg.compareMall);
+  if(hint) hint.textContent = '품목 ' + list.length + '개 · ' + (ro ? '보기 전용 계정 (대장님만 추가·수정 가능) · 판매가 칸을 누르면 해당 몰로 마진계산기에 바로 적용' : '판매가 칸을 누르면 해당 몰로 마진계산기에 바로 적용') + ' · 비교 기준: ' + cMallName(cfg.compareMall);
 }
 
 /* ---------- 품목 추가·수정·삭제 ---------- */
@@ -15208,11 +15268,37 @@ function cFillOnline(slug){
     ? ('저장된 기록: ' + cWon(e.price) + (e.ship != null && e.ship !== '' ? ' + 배송비 ' + cWon(e.ship) : ' · 배송비 미확인') + (e.checkedAt ? ' · ' + cTime(e.checkedAt) : '') + (e.kind === '직접' ? ' · 직접 확인' : ' · 간접 확인'))
     : '저장된 기록 없음 · 상품가를 비우고 저장하면 이 몰 기록이 지워져요';
 }
+/* v1.54: 배송비 부담주체에 따른 모달 라벨·주의 표기 동기화 */
+function cSyncShipModeUI(){
+  var sel = document.getElementById('costFShipMode');
+  var mode = (sel && sel.value === 'free') ? 'free' : 'paid';
+  var l1 = document.getElementById('costFShipLbl'), l2 = document.getElementById('costFRealLbl');
+  var i1 = document.getElementById('costFShip'), i2 = document.getElementById('costFReal');
+  if(l1) l1.textContent = mode === 'free' ? '실제 배송비(택배비)' : '배송비 (원)';
+  if(l2) l2.textContent = mode === 'free' ? '실제 배송비 (다를 때만)' : '실제 배송비 (선택)';
+  if(i2) i2.setAttribute('placeholder', mode === 'free' ? '비우면 위 택배비와 같게' : '비우면 배송비와 같게');
+  if(i1) i1.setAttribute('placeholder', mode === 'free' ? '예: 3000' : '비우면 공통');
+  var wn = document.getElementById('costFShipWarn');
+  if(wn){
+    var ship = cDigits(getText('costFShip')), real = cDigits(getText('costFReal'));
+    var eff = cRealOf({ ship: ship, real: real, shipMode: 'free' }, cActive());
+    wn.style.display = (mode === 'free' && !(eff > 0)) ? 'block' : 'none';
+  }
+}
 function cOpenModal(id){
   if(!state.isOwner){ toast('대장님만 품목을 추가·수정할 수 있어요'); return; }
   var it = id ? (_st.items && _st.items[id]) : null;
   if(id && !it){ toast('품목을 찾지 못했어요'); return; }
   _st.editingId = id || null;
+  _st.saving = false;
+  var sb0 = document.getElementById('costSave'); if(sb0) sb0.disabled = false;
+  var smSel = document.getElementById('costFShipMode');
+  if(smSel){
+    smSel.value = (it && (it.shipMode === 'paid' || it.shipMode === 'free')) ? it.shipMode : '';
+    var inh = smSel.querySelector('option[value=""]');
+    if(inh) inh.textContent = '공통 따름 (' + cShipModeLabel(cActive().shipMode) + ')';
+  }
+  var cbAuto = document.getElementById('costFAutoReq'); if(cbAuto) cbAuto.checked = true;
   var tt = document.getElementById('costMTitle'); if(tt) tt.textContent = it ? '🏷️ 품목 수정' : '🏷️ 품목 추가';
   setText('costFName', it ? (it.name || '') : '');
   setText('costFCost', it && it.cost != null ? cGroup(Number(it.cost)) : '');
@@ -15227,6 +15313,7 @@ function cOpenModal(id){
   for(var i = 0; i < slugs.length; i++){ if(op[slugs[i]] && Number(op[slugs[i]].price) > 0){ pick = slugs[i]; break; } }
   var sel = document.getElementById('costFPMall'); if(sel) sel.value = pick;
   cFillOnline(pick);
+  cSyncShipModeUI();
   var del = document.getElementById('costDelete'); if(del) del.style.display = it ? 'block' : 'none';
   var lg = document.getElementById('costFLog');
   if(lg){
@@ -15243,6 +15330,7 @@ function cOpenModal(id){
 function cSaveModal(){
   if(!state.isOwner){ toast('대장님만 저장할 수 있어요'); return; }
   if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(_st.saving) return;   /* v1.54: 저장 중 연타 가드 */
   var id = _st.editingId;
   var old = id ? (_st.items && _st.items[id]) : null;
   var name = getText('costFName').trim().slice(0, 80);
@@ -15258,6 +15346,8 @@ function cSaveModal(){
   }
   var ship = cDigits(getText('costFShip'));
   var real = cDigits(getText('costFReal'));
+  var smRaw = getText('costFShipMode');
+  var shipMode = (smRaw === 'paid' || smRaw === 'free') ? smRaw : null;
   var slug = getText('costFPMall'); if(!COST_ONLINE_MALLS[slug]) slug = 'naver';
   var pPrice = cDigits(getText('costFPPrice'));
   var pShip = cDigits(getText('costFPShip'));
@@ -15274,15 +15364,48 @@ function cSaveModal(){
     delete op[slug]; onlineChanged = true;
   }
   var now = Date.now(), by = '대장';
+  var cfgNow = cActive();
+  var oldMode = old ? cShipModeOf(old, cfgNow) : null;
+  var newMode = cShipModeOf({ shipMode: shipMode }, cfgNow);
+  if(newMode === 'free'){
+    var realEff = cRealOf({ ship: ship, real: real, shipMode: 'free' }, cfgNow);
+    if(!(realEff > 0)) toastSticky('판매자 부담(무료배송)인데 실제 배송비가 0원이에요 — 「실제 배송비(택배비)」에 택배비를 넣어야 원가에 반영돼요');
+  }
+  var autoBox = document.getElementById('costFAutoReq');
+  var autoOn = autoBox ? !!autoBox.checked : true;
+  var autoReq = false;
+  if(!id) autoReq = true;
+  else if(old){
+    autoReq = (cNormText(old.name) !== cNormText(name)) || (cNormText(old.spec) !== cNormText(spec)) || ((Number(old.cost) || 0) !== cost);
+  }
+  if(!(autoOn && autoReq)) autoReq = false;
+  function cSaveRelease(){ _st.saving = false; var sb = document.getElementById('costSave'); if(sb) sb.disabled = false; }
+  function cSaveDone(r, isNew){
+    cSaveRelease();
+    var verb = isNew ? '추가' : '수정';
+    if(!autoReq){ toast('품목을 ' + verb + '했어요'); return; }
+    if(r && r.ok){ toast('품목을 ' + verb + '하고 최저가 조회를 요청했어요'); }
+    else if(r && r.cooldown){ toast('품목을 ' + verb + '했어요 · 방금 조회 요청이 있어 건너뛰었어요 (' + r.wait + '초 뒤 가능)'); }
+    else { toastSticky('품목은 저장했어요 · 최저가 조회 요청은 전송 실패 — 잠시 뒤 원가표의 [🔍 최저가 조회 요청]으로 다시 보낼 수 있어요'); }
+  }
+  _st.saving = true;
+  var sb0 = document.getElementById('costSave'); if(sb0) sb0.disabled = true;
   if(!id){
-    var recNew = { no: cNextNo(), name: name, cost: cost, target: target, ship: ship, real: real, source: source, memo: memo, spec: spec,
+    var no = cNextNo();
+    var refNew = db.ref('office/costItems').push();
+    var newId = refNew && refNew.key;
+    if(!newId){ cSaveRelease(); toastSticky('품목 저장에 실패했어요 — 잠시 후 다시 시도해 주세요'); return; }
+    var recNew = { no: no, name: name, cost: cost, target: target, ship: ship, real: real, shipMode: shipMode, source: source, memo: memo, spec: spec,
       onlinePrices: op, createdAt: now, updatedAt: now, updatedBy: by,
       log: { init: { ts: now, by: by, action: '추가', detail: cWon(cost) } } };
-    db.ref('office/costItems').push(recNew).then(function(){ ovCloseById('costModal'); toast('품목을 추가했어요'); })
-      .catch(function(e){ toastSticky('품목 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
+    db.ref('office/costItems/' + newId).set(recNew).then(function(){
+      ovCloseById('costModal');
+      if(!autoReq){ cSaveDone(null, true); return; }
+      cSendPriceRequest({ id: newId, no: no, name: name, spec: spec }).then(function(r){ cSaveDone(r, true); });
+    }).catch(function(e){ cSaveRelease(); toastSticky('품목 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
     return;
   }
-  var rec2 = { name: name, cost: cost, target: target, ship: ship, real: real, source: source, memo: memo, spec: spec, updatedAt: now, updatedBy: by };
+  var rec2 = { name: name, cost: cost, target: target, ship: ship, real: real, shipMode: shipMode, source: source, memo: memo, spec: spec, updatedAt: now, updatedBy: by };
   if(onlineChanged) rec2.onlinePrices = op;
   db.ref('office/costItems/' + id).update(rec2).then(function(){
     var diffs = [];
@@ -15291,6 +15414,7 @@ function cSaveModal(){
       if((old.target == null || old.target === '' ? null : Number(old.target)) !== target) diffs.push('목표 ' + (old.target == null || old.target === '' ? '공통' : old.target + '%') + '→' + (target == null ? '공통' : target + '%'));
       if((old.ship == null || old.ship === '' ? null : Number(old.ship)) !== ship) diffs.push('배송비 ' + (old.ship == null || old.ship === '' ? '공통' : cWon(old.ship)) + '→' + (ship == null ? '공통' : cWon(ship)));
       if((old.real == null || old.real === '' ? null : Number(old.real)) !== real) diffs.push('실제 배송비 변경');
+      if(oldMode !== newMode) diffs.push('배송비 부담 ' + cShipModeLabel(oldMode) + '→' + cShipModeLabel(newMode));
       if(String(old.name || '') !== name) diffs.push('품목명 변경');
       if(String(old.source || '') !== source) diffs.push('구입처 변경');
       if(String(old.memo || '') !== memo) diffs.push('비고 변경');
@@ -15300,8 +15424,10 @@ function cSaveModal(){
     if(diffs.length){
       try{ db.ref('office/costItems/' + id + '/log').push({ ts: now, by: by, action: '수정', detail: diffs.join(' · ').slice(0, 300) }).catch(function(){}); }catch(e){}
     }
-    ovCloseById('costModal'); toast('품목을 수정했어요');
-  }).catch(function(e){ toastSticky('품목 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
+    ovCloseById('costModal');
+    if(!autoReq){ cSaveDone(null, false); return; }
+    cSendPriceRequest({ id: id, no: (old && old.no) || 0, name: name, spec: spec }).then(function(r){ cSaveDone(r, false); });
+  }).catch(function(e){ cSaveRelease(); toastSticky('품목 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
 }
 function cDelete(id){
   if(!state.isOwner){ toast('대장님만 삭제할 수 있어요'); return; }
@@ -15320,35 +15446,79 @@ function cApply(id, mallId){
   if(typeof window.MCCostApply !== 'function'){ toastSticky('마진계산기를 불러오지 못했어요'); return; }
   var cfg = cActive();
   if(mallId !== 'cafe24' && COST_CORE_MALLS.indexOf(mallId) === -1) mallId = cfg.compareMall || 'smartstore';
-  window.MCCostApply(mallId, { cost: Number(it.cost) || 0, ship: cShipOf(it, cfg), target: cTargetOf(it, cfg), biz: cfg.biz, real: cRealOf(it, cfg), pgRate: cfg.cafe24PgRate });
+  /* v1.54: 모드와 무관하게 파생값({ship: 고객 청구, real})을 항상 실어 보낸다 */
+  var dv = cDerivedShip(it, cfg);
+  window.MCCostApply(mallId, { cost: Number(it.cost) || 0, ship: dv.ship, target: cTargetOf(it, cfg), biz: cfg.biz, real: dv.real, pgRate: cfg.cafe24PgRate });
   try{ localStorage.setItem('po:cost:applyMall', mallId); }catch(e){}
   toast('마진계산기(' + cMallName(mallId) + ')에 원가를 넣었어요');
 }
 
-/* ---------- [최저가 조회 요청] · [조회 결과 반영] ---------- */
-function cRequest(id){
-  var it = _st.items && _st.items[id]; if(!it){ toast('품목을 찾지 못했어요'); return; }
+/* ---------- [최저가 조회 요청] · [조회 결과 반영] (v1.54: 저장 시 자동 요청도 같은 함수 공유) ---------- */
+function cNormText(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
+function cQueryOf(name, spec){
+  return (String(name == null ? '' : name).trim() + (spec ? ' ' + String(spec).trim() : '')).replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+/* 직전 동일 요청 60초 내 중복 방지 — 실시간 _st.ps 스냅샷 + 이 세션에서 보낸 _st.lastReq 기준 */
+function cReqHit(itemId, query){
+  var now = Date.now(), hit = null;
+  function consider(ts){
+    if(!(ts > 0) || ts > now + 5000) return;
+    var ago = now - ts;
+    if(ago >= 60000) return;
+    if(!hit || ts > hit.ts) hit = { ts: ts, ago: ago };
+  }
+  var lr = _st.lastReq;
+  if(lr && ((itemId && lr.itemId === itemId) || (query && lr.query === query))) consider(lr.at);
+  if(_st.ps && typeof _st.ps === 'object'){
+    Object.keys(_st.ps).forEach(function(rk){
+      var r = _st.ps[rk]; if(!r || typeof r !== 'object') return;
+      if((itemId && r.itemId === itemId) || (query && String(r.query || '') === query)) consider(Number(r.ts) || 0);
+    });
+  }
+  return hit;
+}
+/* o = { id, no, name, spec } — 반활 itemId는 새 품목 키, ai_room 메시지에는 품목명·규격·요청번호만(원가 수치 미포함) */
+function cSendPriceRequest(o){
+  o = o || {};
   var uid = (typeof auth !== 'undefined' && auth && auth.currentUser && auth.currentUser.uid) || '';
-  if(!uid){ toast('입장한 뒤에 조회 요청을 보낼 수 있어요'); return; }
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
-  var q = (String(it.name || '') + (it.spec ? ' ' + it.spec : '')).trim().slice(0, 120);
-  if(!q){ toast('품목명이 필요해요'); return; }
+  if(!uid) return Promise.resolve({ ok: false, error: 'noauth', msg: '입장한 뒤에 조회 요청을 보낼 수 있어요' });
+  if(!db) return Promise.resolve({ ok: false, error: 'nodb', msg: '연결 중이에요. 잠시 후 다시 시도해 주세요.' });
+  var name = String(o.name == null ? '' : o.name).slice(0, 80);
+  var spec = o.spec ? String(o.spec).slice(0, 40) : '';
+  var query = cQueryOf(name, spec);
+  if(!query) return Promise.resolve({ ok: false, error: 'noquery', msg: '품목명이 필요해요' });
+  var hit = cReqHit(o.id || '', query);
+  if(hit){
+    var wait = Math.max(1, Math.ceil((60000 - hit.ago) / 1000));
+    return Promise.resolve({ ok: false, cooldown: true, wait: wait, msg: '방금 최저가 조회 요청을 보냈어요 · ' + wait + '초 뒤 다시 보낼 수 있어요' });
+  }
   var ref = db.ref('office/priceSearch').push();
-  var rec = { query: q, itemId: id, itemNo: Number(it.no) || 0, by: uid, ts: Date.now(), status: '요청', hasImg: false };
-  poSet('office/priceSearch/' + ref.key, rec).then(function(){
+  var key = ref && ref.key;
+  if(!key) return Promise.resolve({ ok: false, error: 'push', msg: '요청 저장에 실패했어요' });
+  /* allowlist 고정 — 원가·구입처·비고·링크는 절대 넣지 않는다 */
+  var rec = { query: query, itemId: o.id || '', itemNo: Number(o.no) || 0, by: uid, ts: Date.now(), status: '요청', hasImg: false };
+  return poSet('office/priceSearch/' + key, rec).then(function(){
+    _st.lastReq = { itemId: o.id || '', query: query, at: Date.now() };
     try{
       if(state.isOwner || state.isAiMember){
         var s = senderById();
         db.ref('office/messages/ai_room').push({
           sid: s.id, name: s.name, emoji: s.emoji || '🟣', role: s.role || '', color: s.color || '#8E5AD1',
-          text: '@all 🔍 최저가 조회 요청 — ' + String(it.name || '').slice(0, 80) + (it.spec ? ' (' + String(it.spec).slice(0, 40) + ')' : '') + ' (요청번호 ' + ref.key + ' · 원가표 ' + (Number(it.no) || '') + '번 품목)'
-            + '\n네이버(버드 담당)와 쿠팡(네이버 쇼핑 가격비교·다나와 연동 경유 간접 확인 가능) 최저가를 실제로 확인해 상품가·배송비(모르면 미확인)·총액·링크·확인 시각을 office/priceSearch/' + ref.key + '/results 에 남겨 주세요. 최종 확인은 대장님이 직접 합니다.',
+          text: '@all 🔍 최저가 조회 요청 — ' + name + (spec ? ' (' + spec + ')' : '') + ' (요청번호 ' + key + ' · 원가표 ' + (Number(o.no) || '') + '번 품목)'
+            + '\n네이버(버드 담당)와 쿠팡(네이버 쇼핑 가격비교·다나와 연동 경유 간접 확인 가능) 최저가를 실제로 확인해 상품가·배송비(모르면 미확인)·총액·링크·확인 시각을 office/priceSearch/' + key + '/results 에 남겨 주세요. 최종 확인은 대장님이 직접 합니다.',
           ts: firebase.database.ServerValue.TIMESTAMP, to: null, tab: 'shop'
         }).catch(function(){});
       }
     }catch(e){}
-    toast('최저가 조회 요청을 보냈어요');
-  }).catch(function(e){ toastSticky('요청 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
+    return { ok: true, key: key };
+  }).catch(function(e){ return { ok: false, error: 'write', msg: '요청 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '') }; });
+}
+function cRequest(id){
+  var it = _st.items && _st.items[id]; if(!it){ toast('품목을 찾지 못했어요'); return; }
+  cSendPriceRequest({ id: id, no: it.no, name: it.name, spec: it.spec }).then(function(r){
+    if(r && r.ok) toast('최저가 조회 요청을 보냈어요');
+    else if(r && r.msg) toast(r.msg);
+  });
 }
 function cTake(id){
   if(!state.isOwner){ toast('대장님만 조회 결과를 반영할 수 있어요'); return; }
@@ -15382,7 +15552,7 @@ function cSaveCfg(){
     Object.keys(src).forEach(function(k){ if(src[k] != null && isFinite(Number(src[k]))) o[k] = Number(src[k]); });
     if(Object.keys(o).length) fees[mid] = o;
   });
-  var rec = { biz: d.biz, target: (d.target == null ? '' : Number(d.target)), ship: Number(d.ship) || 0, compareMall: d.compareMall || 'smartstore',
+  var rec = { biz: d.biz, target: (d.target == null ? '' : Number(d.target)), ship: Number(d.ship) || 0, shipMode: (d.shipMode === 'free' ? 'free' : 'paid'), compareMall: d.compareMall || 'smartstore',
     cafe24On: !!d.cafe24On, cafe24PgRate: Number(d.cafe24PgRate) || 0, fees: fees, updatedAt: Date.now(), updatedBy: '대장' };
   db.ref('office/costConfig').update(rec).then(function(){ _st.dirty = false; toast('공통 기본값을 저장했어요'); })
     .catch(function(e){ toastSticky('저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
@@ -15478,6 +15648,7 @@ function bind(){
   view.addEventListener('change', function(ev){
     var t = ev.target; if(!t || !t.getAttribute) return;
     if(t.id === 'costCfgBiz'){ cSetDraft('biz', COST_BIZ.indexOf(t.value) !== -1 ? t.value : '간이과세자'); renderCfg(); renderList(); }
+    else if(t.id === 'costCfgShipMode'){ cSetDraft('shipMode', t.value === 'free' ? 'free' : 'paid'); renderCfg(); renderList(); }
     else if(t.id === 'costCfgCompare'){ cSetDraft('compareMall', t.value); renderList(); }
     else if(t.id === 'costCfgCafe24'){
       cSetDraft('cafe24On', !!t.checked);
@@ -15497,10 +15668,14 @@ function bind(){
       }
     });
     modal.addEventListener('change', function(ev){
-      var t = ev.target; if(t && t.id === 'costFPMall') cFillOnline(t.value);
+      var t = ev.target; if(!t) return;
+      if(t.id === 'costFPMall') cFillOnline(t.value);
+      else if(t.id === 'costFShipMode') cSyncShipModeUI();
     });
     modal.addEventListener('input', function(ev){
-      var t = ev.target; if(t && t.getAttribute && t.getAttribute('data-won')) cFmtWonInput(t);
+      var t = ev.target; if(!t || !t.getAttribute) return;
+      if(t.getAttribute('data-won')) cFmtWonInput(t);
+      if(t.id === 'costFShip' || t.id === 'costFReal') cSyncShipModeUI();
     });
   }
 }
@@ -15509,6 +15684,7 @@ function init(){
   var perm = document.getElementById('costPerm');
   if(perm){ perm.textContent = state.isOwner ? '대장님만 수정' : '👀 보기 전용'; perm.classList.toggle('ro', !state.isOwner); }
   var addb = document.getElementById('costAdd'); if(addb && !state.isOwner) addb.style.display = 'none';
+  var ron = document.getElementById('costRoNote'); if(ron) ron.hidden = !!state.isOwner;
   attach();
   renderCfg();
   renderList();
