@@ -344,6 +344,21 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--t-bfb0a0)}
   color:var(--t-fff);font-size:12.5px;font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:99;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* v1.52: 확인 고정 팝업 — 초기 알림·권한·오류 안내만 [확인]을 누를 때까지 유지한다.
+   #toast(자동 닫힘)와 별도 요소라 뒤따른 피드백 토스트가 문구를 덮어쓰지 않는다.
+   z-index 1700 = 다운로드 모달(1600)·라이트박스(1500)·확인 모달(1450)·스플래시(1200)·#browse(920)보다 위,
+   하단 여백은 composer 입력줄 위 + 홈 인디케이터 안전영역(env)만큼 띄운다. */
+.ctoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1700;
+  width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;background:rgba(70,53,39,.97);color:var(--t-fff);
+  border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:12px 12px 10px 14px;display:none;
+  align-items:flex-start;gap:10px;pointer-events:auto}
+.ctoast.on{display:flex}
+.ctoast .ct-tx{flex:1;min-width:0;font-size:12.5px;font-weight:800;line-height:1.45;white-space:pre-wrap;word-break:break-word;
+  overflow-wrap:anywhere;max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left}
+.ctoast .ct-ok{flex:0 0 auto;border:0;border-radius:999px;background:var(--s-fff);color:var(--t-5e4b3b);font:inherit;font-size:12px;font-weight:900;
+  padding:7px 12px;cursor:pointer;min-height:34px;align-self:flex-end}
+.ctoast .ct-ok:focus-visible{outline:2px solid var(--s-a9613a);outline-offset:2px}
+@media (max-width:600px){ .ctoast{width:100%;max-width:calc(100% - 20px)} }
 
 /* ---------- top bubble popup (새 메시지 알림) ---------- */
 .bubblepop{position:fixed;left:50%;top:8px;transform:translate(-50%,-130%);width:calc(100% - 20px);max-width:440px;z-index:1400;
@@ -2281,15 +2296,35 @@ table.stt.wide td:first-child{max-width:130px;overflow:hidden;text-overflow:elli
 </div>
 
 <div class="bubblepop" id="topBubble"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ctoast" id="poConfirmToast" role="alertdialog" aria-modal="false" aria-live="assertive" aria-atomic="true">
+  <div class="ct-tx" id="poConfirmText"></div>
+  <button type="button" class="ct-ok" id="poConfirmOk">확인</button>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.51'; /* v1.51 — 부팅 선노출 차단(익명 인증·세션 복원·autoReenter 완료 전 스플래시 유지) · 승인 조회 4000ms·타임아웃/정상 null 분리·연결 복구 시 자동 재시도 · sw.js updateViaCache none·controllerchange 1회 리로드 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.52'; /* v1.52 — 카페24(자사몰) 마진계산기 추가(공급가 대비·판매가 대비·기본몰 기준·절사·과세구분·PG 수수료·쿠폰·목표 역산) · 초기 알림·권한·연결/재인증·오류 팝업 [확인] 고정(순차 큐·중복 방지·safe-area) (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v152',
+    version: '1.52',
+    date: '2026-12-22 14:22',
+    registeredAt: 1797916920000,
+    ts: 1797916920000,
+    title: 'HO그룹 총괄비서실 v1.52 — 🧮 카페24(자사몰) 마진계산기 추가 · ✅ 초기 알림·권한·오류 팝업 [확인] 고정 (웹만 업데이트)',
+    items: [
+      '🧮 마진계산기 판매처 칩에 「카페24」를 추가했어요. 카페24 [판매가적용]과 같은 3가지 방식(공급가 대비·판매가 대비·기본몰 기준), 절사 단위(10·100·1,000원)·방식(반올림·올림·내림), 과세구분(과세상품·영세상품·면세상품), PG 결제수수료율(VAT 별도 ×1.1), 판매자부담 할인쿠폰, 목표 마진 역산과 카페24 마진율 참고값까지 계산해요. 원가 정보는 다른 쇼핑몰과 공통으로 쓰고, 판매가·순이익·실질 마진율은 상단 고정 카드에 바로 보여요.',
+      '✅ 초기 알림·권한·연결/재인증·오류 안내가 1.8초 만에 사라지지 않고 [확인]을 누를 때까지 유지돼요. 복사·저장 같은 단순 피드백은 기존처럼 짧게 자동으로 닫혀요.',
+      '🔔 확인 팝업이 여러 개 겹치면 인증·오류 → 알림 권한 순서로 하나씩 이어서 보여 주고, 같은 문구는 중복으로 쌓지 않아요. 배경 터치·뒤로가기로는 닫히지 않고, 긴 문구는 안에서 스크롤되며 하단 안전영역을 비켜 [확인] 버튼이 가려지지 않아요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.',
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 카페24 계산기·확인 고정 팝업'
+  },
   {
     id: 'v151',
     version: '1.51',
@@ -3237,6 +3272,55 @@ function toast(msg){
   var t = $('#toast'); t.textContent = msg; t.className = 'toast on';
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.className = 'toast'; }, 1800);
 }
+/* ===== v1.52: 확인 고정 팝업(초기 알림·권한·연결/재인증·오류 안내) =====
+   · [확인]을 누를 때까지 유지 — 단순 피드백은 위 toast() 그대로 1.8초 자동 닫힘
+   · 확인 후 다음 팝업이 이어서 보이는 FIFO 큐(우선순위 2=인증·연결·오류 > 1=알림 권한)
+   · 같은 키·문구가 표시 중이거나 큐에 있으면 중복 적재하지 않는다
+   · 배경 터치·뒤로가기로는 닫히지 않는다(버튼 클릭만) · 표시 시 버튼 포커스, 닫히면 원래 포커스 복귀 */
+var _ctQueue = [], _ctNow = null, _ctSeq = 0, _ctLastFocus = null;
+function _ctFind(key){
+  if(_ctNow && _ctNow.key === key) return true;
+  for(var i = 0; i < _ctQueue.length; i++){ if(_ctQueue[i].key === key) return true; }
+  return false;
+}
+function _ctShowNext(){
+  if(_ctNow || !_ctQueue.length) return;
+  var box = document.getElementById('poConfirmToast'), tx = document.getElementById('poConfirmText'), ok = document.getElementById('poConfirmOk');
+  if(!box || !tx || !ok){ _ctQueue = []; return; }
+  var it = _ctQueue.shift();
+  _ctNow = it;
+  var ae = document.activeElement;
+  _ctLastFocus = (ae && ae !== document.body && ae !== ok) ? ae : null;
+  tx.textContent = it.msg;
+  tx.scrollTop = 0;
+  box.classList.add('on');
+  try{ ok.focus({ preventScroll: true }); }catch(e){ try{ ok.focus(); }catch(e2){} }
+}
+function poConfirmClose(){
+  if(!_ctNow) return;
+  var it = _ctNow; _ctNow = null;
+  var box = document.getElementById('poConfirmToast'); if(box) box.classList.remove('on');
+  var f = _ctLastFocus; _ctLastFocus = null;
+  if(f && typeof f.focus === 'function' && document.documentElement.contains(f)){ try{ f.focus({ preventScroll: true }); }catch(e){ try{ f.focus(); }catch(e2){} } }
+  if(typeof it.onClose === 'function'){ try{ it.onClose(); }catch(e){} }
+  if(_ctQueue.length) setTimeout(_ctShowNext, 40);   /* v1.52: 확인 후 다음 팝업을 이어서 보여 준다 */
+}
+/* toastSticky(msg, { key, priority, onClose }) — priority 기본 2(인증·연결·오류), 알림 권한은 1 */
+function toastSticky(msg, opts){
+  opts = opts || {};
+  var text = String(msg == null ? '' : msg);
+  if(!text) return;
+  var prio = (opts.priority != null) ? Number(opts.priority) : 2;
+  var key = opts.key || text;
+  if(_ctFind(key)) return;
+  _ctQueue.push({ msg: text, key: key, priority: prio, seq: ++_ctSeq, onClose: opts.onClose || null });
+  _ctQueue.sort(function(a, b){ return (b.priority - a.priority) || (a.seq - b.seq); });
+  _ctShowNext();
+}
+(function(){
+  var ok = document.getElementById('poConfirmOk');
+  if(ok) ok.addEventListener('click', function(){ poConfirmClose(); });
+})();
 function listify(obj){
   if(!obj) return [];
   return Object.keys(obj).map(function(k){ var v = obj[k]; v = (v && typeof v === 'object') ? v : {}; v.__key = k; return v; });
@@ -3496,15 +3580,15 @@ function poNotifySupported(){ try{ return !!(window.Notification); }catch(e){ re
 function poNotifyPermission(){ try{ return poNotifySupported() ? Notification.permission : 'unsupported'; }catch(e){ return 'unsupported'; } }
 function poNotifyAfter(res){
   _poNotifyAsking = false;
-  if(res === 'granted') toast('🔔 알림 권한을 허용했어요 — 새 메시지가 오면 알림이 떠요');
-  else if(res === 'denied') toast('🔕 알림이 차단됐어요 — 주소창의 사이트 설정에서 알림을 허용으로 바꿔 주세요');
+  if(res === 'granted') toastSticky('🔔 알림 권한을 허용했어요 — 새 메시지가 오면 알림이 떠요', { priority: 1 });
+  else if(res === 'denied') toastSticky('🔕 알림이 차단됐어요 — 주소창의 사이트 설정에서 알림을 허용으로 바꿔 주세요', { priority: 1 });
   try{ if(state.view === 'settings') renderSettings(); }catch(e){}
 }
 function poNotifyRequest(showOk){
-  if(!poNotifySupported()){ if(showOk) toast('이 브라우저는 알림을 지원하지 않아요'); return; }
+  if(!poNotifySupported()){ if(showOk) toastSticky('이 브라우저는 알림을 지원하지 않아요', { priority: 1 }); return; }
   var p = poNotifyPermission();
-  if(p === 'granted'){ if(showOk) toast('🔔 알림 권한이 이미 허용되어 있어요'); return; }
-  if(p === 'denied'){ toast('알림이 차단되어 있어요 — 브라우저의 사이트 설정에서 알림을 허용으로 바꿔 주세요'); return; }
+  if(p === 'granted'){ if(showOk) toastSticky('🔔 알림 권한이 이미 허용되어 있어요', { priority: 1 }); return; }
+  if(p === 'denied'){ toastSticky('알림이 차단되어 있어요 — 브라우저의 사이트 설정에서 알림을 허용으로 바꿔 주세요', { priority: 1 }); return; }
   if(_poNotifyAsking) return;
   _poNotifyAsking = true;
   var settled = false;
@@ -3519,11 +3603,14 @@ function bindNotifyFirstTap(){
   if(_poNotifyTapArmed) return;
   _poNotifyTapArmed = true;
   var done = false;
-  function tryAsk(){
+  function tryAsk(ev){
     if(done) return;
     if(!poNotifySupported() || !alarmOn) return;
     if(document.body.classList.contains('browse-mode')) return;   /* 입장 전 둘러보기 화면에서는 묻지 않는다 */
     if(poNotifyPermission() !== 'default') return;
+    /* v1.52: 확인 고정 팝업·토스트·확인 모달·입장 칸을 누른 탭은 권한 요청 첫 탭으로 세지 않는다.
+       (document 캡처 리스너는 버튼 핸들러의 stopPropagation보다 먼저 돌기 때문) */
+    if(ev && ev.target && ev.target.closest && ev.target.closest('#poConfirmToast, #toast, #confirmModal, #entry')) return;
     done = true;
     document.removeEventListener('click', tryAsk, true);
     document.removeEventListener('touchend', tryAsk, true);
@@ -3672,7 +3759,7 @@ function poSettingBrowser(box){
       toast(pkg ? ('🌐 ' + label + '로 열도록 저장했어요') : '🖥️ 시스템 기본 브라우저로 열도록 저장했어요');
       renderSettings();
     }else{
-      toast(label + ' 앱을 열 수 없어 저장하지 못했어요');
+      toastSticky(label + ' 앱을 열 수 없어 저장하지 못했어요');
     }
   }
   function opt(pkg, label, sub, on){
@@ -3997,7 +4084,7 @@ function poSessionEnd(msg){
   try{ showBrowse(); }catch(e){}
   setBrowseMsg(msg || '대장님이 이 기기의 로그인을 해제했어요. 다시 들어가려면 승인이 필요해요.', 'denied');
   try{ if(auth) auth.signOut().catch(function(){}); }catch(e){}
-  toast('🔒 이 기기의 비서실 로그인이 해제되었어요');
+  toastSticky('🔒 이 기기의 비서실 로그인이 해제되었어요');
 }
 function poSessionWatch(uid){
   poSessionStop();
@@ -4503,7 +4590,7 @@ function renderMap(){
 }
 function goRoom(id){
   if(ROOM_NAME[id] === undefined) id = 'hall';
-  if(roomAiOnly(id) && !(state.isOwner || state.isAiMember)){ toast((ROOM_NAME[id] || 'AI방') + '은 대장님과 AI비서만 열 수 있어요'); return; }
+  if(roomAiOnly(id) && !(state.isOwner || state.isAiMember)){ toastSticky((ROOM_NAME[id] || 'AI방') + '은 대장님과 AI비서만 열 수 있어요'); return; }
   var prev = state.room;
   if(prev !== id){ try{ delete _enterSeen[prev]; }catch(e){} }
   state.room = id;
@@ -4673,7 +4760,7 @@ function noticeFileClick(ev, f){
         return;
       }
     }catch(e){}
-    toast('내려받지 못했어요 · ' + ((err && err.message) || '잠시 뒤 다시 눌러 주세요'));
+    toastSticky('내려받지 못했어요 · ' + ((err && err.message) || '잠시 뒤 다시 눌러 주세요'));
   });
 }
 /* 공지 리스트(아코디언) — 제목(버튼)을 누르면 내용이 펼쳐지고 다시 누르면 접힌다.
@@ -5277,7 +5364,7 @@ function poOwnerDemote(){
   setBrowseMsg('대장 입장번호가 바뀌었어요. 새 번호로 다시 입장해 주세요.', 'denied');
   try{ localStorage.removeItem('po_was_approved'); }catch(e){}
   try{ sessionStorage.removeItem('po_was_approved'); sessionStorage.removeItem('po_guest_email'); sessionStorage.removeItem('po_guest_name'); }catch(e){}
-  toast('대장 입장번호가 바뀌어 다시 인증이 필요해요');
+  toastSticky('대장 입장번호가 바뀌어 다시 인증이 필요해요');
 }
 function poOwnerGateWatch(on){
   if(_gateTimer){ clearInterval(_gateTimer); _gateTimer = null; }
@@ -5746,7 +5833,7 @@ function renderUpdates(){
 var _weekSyncBusy = false, _weekSyncLastAt = 0, _weekSyncCoolMs = 60000;
 function manualSyncSchedule(){
   if(_weekSyncBusy) return;
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var btn = document.getElementById('weekSyncBtn');
   _weekSyncBusy = true;
   if(btn){ btn.disabled = true; btn.textContent = '⏳ 동기화'; }
@@ -5759,7 +5846,7 @@ function manualSyncSchedule(){
     state.schedule = snap.val() || null;
     renderWeekSchedule();
   }).catch(function(e){
-    toast('일정 새로고침 실패: ' + ((e && e.message) || e));
+    toastSticky('일정 새로고침 실패: ' + ((e && e.message) || e));
   }).then(function(){
     /* ② 구글 캘린더 재동기화 요청 (중복 연타 방지 쿨다운) */
     if(Date.now() - _weekSyncLastAt < _weekSyncCoolMs){
@@ -5778,7 +5865,7 @@ function manualSyncSchedule(){
       toast('일정 새로고침 및 캘린더 재동기화 요청 완료(최대 5분 내 반영)');
       done();
     }).catch(function(e){
-      toast('재동기화 요청 실패: ' + ((e && e.message) || e));
+      toastSticky('재동기화 요청 실패: ' + ((e && e.message) || e));
       done();
     });
   });
@@ -5836,7 +5923,7 @@ function openShareModal(){
 }
 function doShareSchedule(){
   if(shareBusy) return;
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var text = '';
   if(shareMode === 'day'){
     var key = String((document.getElementById('shareDate') || {}).value || '').trim();
@@ -5860,7 +5947,7 @@ function doShareSchedule(){
     toast(label);
     scrollChat();
   }).catch(function(e){
-    toast('공유 실패: ' + ((e && e.message) || e));
+    toastSticky('공유 실패: ' + ((e && e.message) || e));
   }).then(function(){
     setTimeout(function(){ shareBusy = false; if(go){ go.disabled = false; go.textContent = '공유하기'; } }, 700);
   });
@@ -5905,7 +5992,7 @@ function saveScheduleFromMessage(){
   var en = String((document.getElementById('svEnd') || {}).value || '').trim();
   if(!title){ toast('일정 제목을 입력해 주세요'); return; }
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key)){ toast('날짜를 선택해 주세요'); return; }
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var btn = document.getElementById('svSave');
   saveBusy = true;
   if(btn){ btn.disabled = true; btn.textContent = '저장 중…'; }
@@ -5921,7 +6008,7 @@ function saveScheduleFromMessage(){
     postSystem('📅 새 일정이 저장되었어요 · ' + key + ' ' + (st ? st + ' ' : '종일 ') + title);
   }).catch(function(e){
     var msg = (e && e.message) || String(e);
-    toast(/permission|denied/i.test(msg) ? '일정 저장 권한이 없어요' : ('저장 실패: ' + msg));
+    toastSticky(/permission|denied/i.test(msg) ? '일정 저장 권한이 없어요' : ('저장 실패: ' + msg));
   }).then(function(){
     setTimeout(function(){ saveBusy = false; if(btn){ btn.disabled = false; btn.textContent = '저장'; } }, 500);
   });
@@ -6871,7 +6958,7 @@ function poChatRender(){
             askConfirm('이 댓글을 삭제할까요?\n\n' + (rp.name || '') + ': ' + String(rp.text || '').slice(0, 60), function(){
               db.ref('office/messages/' + state.room + '/' + m.__key + '/replies/' + rp.__key).remove().then(function(){
                 toast('댓글을 삭제했어요');
-              }).catch(function(e){ toast('댓글 삭제 실패: ' + ((e && e.message) || e)); });
+              }).catch(function(e){ toastSticky('댓글 삭제 실패: ' + ((e && e.message) || e)); });
             });
           });
           r.appendChild(rdel);
@@ -7122,8 +7209,8 @@ document.addEventListener('click', function(ev){
   var href = a.getAttribute('href') || '';
   ev.preventDefault();
   ev.stopPropagation();
-  if(!PO_LINK_RE.test(href)){ toast('http(s) 주소만 새 창에서 열 수 있어요'); return; }
-  if(!poOpenLink(href)) toast('브라우저가 새 창 열기를 막았어요 · 주소를 길게 눌러 복사해 주세요');
+  if(!PO_LINK_RE.test(href)){ toastSticky('http(s) 주소만 새 창에서 열 수 있어요'); return; }
+  if(!poOpenLink(href)) toastSticky('브라우저가 새 창 열기를 막았어요 · 주소를 길게 눌러 복사해 주세요');
 });
 function openMsgMenu(m){
   if(!m || !m.__key) return;
@@ -7156,7 +7243,7 @@ function openMsgMenu(m){
             if(state.room === delRoom && state.view === 'chat') chatRenderFlush();
             renderRoomPills();
             refreshNewBadges();
-          }).catch(function(e){ toast('삭제 실패: ' + ((e && e.message) || e)); });
+          }).catch(function(e){ toastSticky('삭제 실패: ' + ((e && e.message) || e)); });
         });
       });
     });
@@ -7718,7 +7805,7 @@ function poChoiceBox(m, mine){
 }
 /* 체크한 항목을 원글 댓글 + 대회의실 최신 답장으로 보낸다 (한 메시지당 한 번만) */
 function poSendChoices(m, items, st, box, go){
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   if(_poChkSent[m.__key]){ toast('이미 선택 완료로 보냈어요'); return; }
   if(_sending){ toast('전송 중이에요'); return; }
   var picked = [];
@@ -7750,7 +7837,7 @@ function poSendChoices(m, items, st, box, go){
   }).catch(function(e){
     _sending = false;
     if(go) go.disabled = false;
-    toast('전송 실패: ' + ((e && e.message) || e));
+    toastSticky('전송 실패: ' + ((e && e.message) || e));
   });
 }
 /* ===================== 겹쳐 보이는 화면(뷰어·팝업·모달) 뒤로가기 스택 ===================== */
@@ -7786,6 +7873,7 @@ function ovOpenModal(id){
 window.addEventListener('popstate', function(){ ovPopNow(); });
 /* Android 뒤로가기: 열린 뷰어·팝업·모달을 먼저 닫는다 (닫았으면 true) */
 window.poHandleBack = function(){
+  if(_ctNow) return true;   /* v1.52: 확인 고정 팝업이 떠 있으면 뒤로가기로 닫지 않고 무시 */
   if(_ovStack.length){ ovCloseTop(); return true; }
   return false;
 };
@@ -8064,7 +8152,7 @@ function csMore(){
   }).catch(function(e){
     csLoading = false;
     csUpdateBar();
-    toast('이전 대화를 불러오지 못했어요: ' + ((e && e.message) || e));
+    toastSticky('이전 대화를 불러오지 못했어요: ' + ((e && e.message) || e));
   });
 }
 function toggleChatSearch(force){
@@ -8504,7 +8592,7 @@ function sendMessage(){ doSend(); }
 var _sending = false;
 /* 글과 첨부(대기 목록)를 한 메시지로 함께 전송. 댓글 모드면 해당 메시지의 댓글로 전송 */
 function doSend(){
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   if(_sending){ toast('전송 중이에요'); return; }
   var inp = $('#msgInput');
   var raw = inp ? (inp.value || '').trim() : '';
@@ -8565,7 +8653,7 @@ function doSend(){
     _sending = false;
     if(inp && !inp.value && raw) inp.value = raw;
     if(files.length){ pendingFiles = []; addPendingFiles(files.map(function(p){ return p.file; })); }
-    toast('전송 실패: ' + ((e && e.message) || e));
+    toastSticky('전송 실패: ' + ((e && e.message) || e));
   });
 }
 /* ===================== 파일 첨부 (다중 선택 · 대기목록 · 순차 전송) ===================== */
@@ -9191,7 +9279,7 @@ async function astSaveAiCard(id, form, done){
   var name = String(form.name || '').replace(/\s+/g, ' ').trim().slice(0, 20);
   if(!name){ toast('이름을 입력해 주세요'); if(done) done(); return; }
   if(!state.isOwner){ if(done) done(); return; }
-  if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
   var patch = {};
   if(name !== String(a.name || '')) patch.name = name;
   var emoji = String(form.emoji || '').trim().slice(0, 4);
@@ -9202,7 +9290,7 @@ async function astSaveAiCard(id, form, done){
   if(order !== Number(a.order || 0)) patch.order = order;
   if(!Object.keys(patch).length){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
   try{ await db.ref('office/assistants/' + id).update(patch); }
-  catch(e){ toast('저장하지 못했어요 · 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  catch(e){ toastSticky('저장하지 못했어요 · 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
   /* 서버 반영 즉시 이 기기 목록·말풍선에도 보이게 상태를 같이 고친다(리스너를 기다리지 않음) */
   var live = state.assistants[id];
   if(live){ for(var k in patch){ if(Object.prototype.hasOwnProperty.call(patch, k)) live[k] = patch[k]; } }
@@ -9304,7 +9392,7 @@ async function astSaveEdit(id, form, sibIds, done){
      office/ownerNick·참여인원 카드·승인 기록·approvedEmails 를 poSyncOwnerName() 한 곳에서 맞춘다 */
   if(state.isOwner && astIsOwnerCard(id)){
     if(name === String(a.name || '')){ toast('바뀐 항목이 없어요'); if(done) done(); return; }
-    if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+    if(!db){ toastSticky('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
     await poSyncOwnerName(name);
     toast('대장님 이름을 「' + name + '」로 바꿨어요');
     if(done) done();
@@ -9325,7 +9413,7 @@ async function astSaveEdit(id, form, sibIds, done){
   if(color.toLowerCase() !== String(a.color || '').toLowerCase()) shared.color = color;
   var one = {};
   if(order !== Number(a.order || 0)) one.order = order;
-  if(!db){ toast('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 뒤 다시 시도해 주세요'); if(done) done(); return; }
   /* v1.25: 카드가 이미 🤖 AI비서로 보여도 승인기록(approved/approvedEmails)의 aiMember 가
      아직 true 가 아니면 '바뀐 항목 없음'으로 건너뛰지 않고 함께 맞춘다. */
   var wantAi = (kind === 'ai');
@@ -9551,7 +9639,7 @@ function astRepOf(cards){
   return best;
 }
 function astCleanupDuplicates(){
-  if(!state.isOwner){ toast('중복 카드 정리는 대장님만 할 수 있어요'); return; }
+  if(!state.isOwner){ toastSticky('중복 카드 정리는 대장님만 할 수 있어요'); return; }
   var plan = astDupPlan();
   if(!plan.groups.length){ toast('정리할 중복 카드가 없어요'); return; }
   askConfirm('같은 이메일로 쌓인 여분 카드 ' + plan.extra + '장을 정리할까요?\n(' + plan.names.join(', ') + ')\n대장님 카드와 지금 쓰는 카드는 그대로 둡니다.', function(){ astRunDupCleanup(); });
@@ -9783,7 +9871,7 @@ function renderNotes(){
       sv.addEventListener('click', function(){
         var val = String(ta.value || '').trim();
         if(!val){ toast('메모 내용을 입력하세요'); return; }
-        if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+        if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
         sv.disabled = true; sv.textContent = '저장 중…';
         db.ref('office/notes/' + n.__key).update({
           text: val,
@@ -9795,7 +9883,7 @@ function renderNotes(){
           toast('메모를 수정했어요');
         }).catch(function(e){
           sv.disabled = false; sv.textContent = '저장';
-          toast('메모 수정 실패: ' + ((e && e.message) || e));
+          toastSticky('메모 수정 실패: ' + ((e && e.message) || e));
         });
       });
       cc.addEventListener('click', function(){ editingNote = null; renderNotes(); });
@@ -9828,7 +9916,7 @@ function renderNotes(){
     var del = el('button', 'del', '✕');
     del.addEventListener('click', function(){
       if(n.locked){
-        toast('🔒 잠긴 메모는 잠금을 풀기 전에는 삭제할 수 없어요');
+        toastSticky('🔒 잠긴 메모는 잠금을 풀기 전에는 삭제할 수 없어요');
         return;
       }
       if(!state.isOwner || state.sender !== 'me'){
@@ -10117,7 +10205,7 @@ function trRestoreAuto(key){
       completedAt: null, autoArchived: null, prevStatus: null, prevResult: null, archivedAt: null,
       updatedAt: firebase.database.ServerValue.TIMESTAMP
     }).then(function(){ toast('되돌렸어요 · ' + st); })
-      .catch(function(e){ toast('되돌리지 못했어요: ' + ((e && e.message) || e)); });
+      .catch(function(e){ toastSticky('되돌리지 못했어요: ' + ((e && e.message) || e)); });
   });
 }
 function trBlock(label, text){
@@ -10360,7 +10448,7 @@ function trCard(t, isEnded){
   return card;
 }
 function openTrialsModal(key){
-  if(!state.isOwner){ toast('대장님만 수정할 수 있어요'); return; }
+  if(!state.isOwner){ toastSticky('대장님만 수정할 수 있어요'); return; }
   trEditKey = key || null;
   var t = key ? (state.trials[key] || {}) : {};
   var set = function(id, v){ var e = document.getElementById(id); if(e) e.value = v || ''; };
@@ -10384,7 +10472,7 @@ function openTrialsModal(key){
   ovOpenModal('trModal');
 }
 function saveTrial(){
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var title = String(($('#trFTitle') || {}).value || '').trim();
   if(!title){ toast('상품명을 입력하세요'); try{ $('#trFTitle').focus(); }catch(e){} return; }
   var val = function(id){ var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; };
@@ -10426,7 +10514,7 @@ function saveTrial(){
     ovCloseById('trModal');
     toast(trEditKey ? '체험단 항목을 수정했어요' : '체험단 항목을 추가했어요');
     trEditKey = null;
-  }).catch(function(e){ toast('저장 실패: ' + ((e && e.message) || e)); });
+  }).catch(function(e){ toastSticky('저장 실패: ' + ((e && e.message) || e)); });
 }
 function deleteTrial(){
   if(!trEditKey){ return; }
@@ -10437,7 +10525,7 @@ function deleteTrial(){
       ovCloseById('trModal');
       trEditKey = null;
       toast('삭제했어요');
-    }).catch(function(e){ toast('삭제 실패: ' + ((e && e.message) || e)); });
+    }).catch(function(e){ toastSticky('삭제 실패: ' + ((e && e.message) || e)); });
   });
 }
 function bindTrials(){
@@ -10557,7 +10645,7 @@ function saveNickname(){
   /* v1.21: 참여자 닉네임은 대장님이 정한 이름으로 고정한다 */
   if(!state.isOwner){
     ovCloseById('profileModal');
-    toast('닉네임은 대장님이 정해요. 바꾸려면 대장님께 요청해 주세요');
+    toastSticky('닉네임은 대장님이 정해요. 바꾸려면 대장님께 요청해 주세요');
     return;
   }
   var next = String((document.getElementById('pfNickname') || {}).value || '').trim();
@@ -10595,7 +10683,7 @@ function doLogout(){
   });
 }
 function doLeave(){
-  if(state.isOwner){ toast('대장 계정은 탈퇴할 수 없어요. 대장 지위를 다른 인원에게 승계한 뒤 탈퇴할 수 있어요.'); return; }
+  if(state.isOwner){ toastSticky('대장 계정은 탈퇴할 수 없어요. 대장 지위를 다른 인원에게 승계한 뒤 탈퇴할 수 있어요.'); return; }
   askConfirm('정말 탈퇴할까요?\n탈퇴하면 참여인원 명단에서 제외되고, 다시 들어오려면 대장님 승인이 필요해요.', function(){
     setTimeout(function(){
       askConfirm('마지막 확인입니다.\n탈퇴 후에는 이 계정으로 비서실에 들어올 수 없어요. 탈퇴할까요?', async function(){
@@ -10917,7 +11005,7 @@ function loadOlderMessages(r){
   }).catch(function(e){
     _loadingOlder[r] = false;
     if(state.room === r && state.view === 'chat') renderChat();
-    toast('이전 대화를 불러오지 못했어요: ' + ((e && e.message) || e));
+    toastSticky('이전 대화를 불러오지 못했어요: ' + ((e && e.message) || e));
   });
 }
 /* ===================== v1.14: 방별 새 메시지·새 댓글 알림 ===================== */
@@ -11498,7 +11586,7 @@ function start(){
                 renderRoomPills();
                 refreshNewBadges();
                 toast('모든 채팅 내용을 삭제했어요');
-              }).catch(function(e){ toast('삭제 실패: ' + e.message); });
+              }).catch(function(e){ toastSticky('삭제 실패: ' + e.message); });
             });
           }, 50);
         });
@@ -11726,7 +11814,7 @@ document.addEventListener('visibilitychange', function(){
   'use strict';
 
 /* 쇼핑몰 요율·카테고리 (원본 0-config.js 에서 그대로 추출 · 요율 기준일 asOf 포함) */
-var MC_CFG = {"smartstore":{"id":"smartstore","name":"스마트스토어","badge":"N","color":"#03C75A","model":"standard","categories":["consign","purchase"],"fees":{"order":3.63,"sale":3.0,"shipFee":3.63,"sameShip":true},"official":{"asOf":"2026-11-23","defaultTier":"일반","defaultChannel":"일반 3%","source":"스마트스토어센터 > 수수료 안내 (Npay 주문관리수수료 + 판매수수료)","tiers":[{"label":"영세","range":"연매출 3억 이하","order":1.947},{"label":"중소1","range":"3억~5억","order":2.563},{"label":"중소2","range":"5억~10억","order":2.728},{"label":"중소3","range":"10억~30억","order":3.003},{"label":"일반","range":"30억 초과","order":3.63}],"channels":[{"label":"일반 3%","sale":3.0},{"label":"마케팅링크·광고 1%","sale":1.0}]}},"coupang":{"id":"coupang","name":"쿠팡","badge":"C","color":"#E4002B","model":"standard","categories":["consign","purchase"],"fees":{"order":11.88,"sale":0.0,"shipFee":3.63,"sameShip":false},"official":{"asOf":"2026-11-24","defaultCat":"가구/홈인테리어 › 기본 수수료","source":"쿠팡 카테고리별 판매수수료 안내 (2026-06 기준 정리본). 세부 카테고리는 쿠팡이 수시로 조정하므로 쿠팡 윙에서 확인하세요","vatExcluded":true,"cats":[{"group":"가전디지털","label":"기본 수수료","rate":7.8},{"group":"가전디지털","label":"게임 (PC·휴대용·TV게임)","rate":6.8},{"group":"가전디지털","label":"에어컨 (냉난방·벽걸이·스탠드·멀티)","rate":5.8},{"group":"가전디지털","label":"냉장고·세탁기","rate":5.8},{"group":"가전디지털","label":"TV·영상가전·DVD플레이어","rate":5.8},{"group":"가전디지털","label":"빔프로젝터","rate":5.8},{"group":"가전디지털","label":"DSLR·디지털카메라·렌즈","rate":5.8},{"group":"가전디지털","label":"기타카메라·캠코더·초소형카메라","rate":6.0},{"group":"가전디지털","label":"프린터·복합기·스캐너·3D프린터","rate":5.8},{"group":"가전디지털","label":"모니터","rate":4.5},{"group":"가전디지털","label":"컴퓨터·태블릿PC","rate":5.0},{"group":"가전디지털","label":"마우스·키보드·유무선공유기","rate":6.5},{"group":"가전디지털","label":"태블릿·노트북 액세서리","rate":6.4},{"group":"가구/홈인테리어","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"제면기","rate":7.8},{"group":"생활용품","label":"기본 수수료","rate":7.8},{"group":"생활용품","label":"청소·세탁·욕실용품","rate":10.8},{"group":"생활용품","label":"공구·철물·DIY·조명·수납·안전용품","rate":10.8},{"group":"생활용품","label":"모기퇴치·살충·방충용품","rate":10.0},{"group":"생활용품","label":"의료위생·환자보조용품","rate":10.0},{"group":"뷰티","label":"기본 수수료","rate":9.6},{"group":"식품","label":"기본 수수료","rate":10.6},{"group":"식품","label":"면·라면","rate":10.9},{"group":"식품","label":"감자·고구마·유아건강식품","rate":7.6},{"group":"식품","label":"쌀·잡곡","rate":5.8},{"group":"패션","label":"패션의류·잡화","rate":10.5},{"group":"패션","label":"쥬얼리 (순금·골드바·돌반지)","rate":4.0},{"group":"스포츠/레저용품","label":"기본 수수료","rate":10.8},{"group":"스포츠/레저용품","label":"스포츠의류·스포츠신발","rate":10.5},{"group":"스포츠/레저용품","label":"골프클럽·성인/아동 자전거","rate":7.6},{"group":"출산/유아","label":"기본 수수료","rate":10.0},{"group":"출산/유아","label":"분유·기저귀","rate":6.4},{"group":"출산/유아","label":"영유아식품","rate":7.8},{"group":"출산/유아","label":"영유아물티슈","rate":8.2},{"group":"출산/유아","label":"기저귀크림·파우더","rate":9.8},{"group":"완구/취미","label":"기본 수수료","rate":10.8},{"group":"완구/취미","label":"RC드론·쿼드콥터","rate":7.8},{"group":"자동차용품","label":"기본 수수료","rate":10.0},{"group":"자동차용품","label":"타이어·휠","rate":9.6},{"group":"자동차용품","label":"차량용 전자기기 (스마트키·음향기기·후방카메라)","rate":7.8},{"group":"자동차용품","label":"차량용 방향제·세정제·탈취제","rate":7.8},{"group":"자동차용품","label":"내비게이션·블랙박스·하이패스","rate":6.8},{"group":"자동차용품","label":"오토바이용품","rate":7.6},{"group":"도서·음반","label":"도서·음반","rate":10.8},{"group":"문구/사무용품","label":"기본 수수료","rate":10.8},{"group":"문구/사무용품","label":"포토전용지","rate":7.8},{"group":"문구/사무용품","label":"광학용품","rate":8.8},{"group":"반려/애완용품","label":"기본 수수료","rate":10.8}]}},"rocket":{"id":"rocket","name":"쿠팡 로켓그로스","badge":"R","color":"#E4002B","model":"rocket","categories":["purchase"],"fees":{"order":11.88,"sale":0.0,"shipFee":0.0,"sameShip":false},"official":{"asOf":"2026-12-08","source":"쿠팡 Wing > 정산 > 로켓그로스 정산현황 > 로켓그로스 수수료&비용 가이드 (2026-12-08 확인)","vatExcluded":true,"cats":[{"group":"가전디지털","label":"기본 수수료","rate":7.8},{"group":"가전디지털","label":"게임 (PC·휴대용·TV게임)","rate":6.8},{"group":"가전디지털","label":"에어컨 (냉난방·벽걸이·스탠드·멀티)","rate":5.8},{"group":"가전디지털","label":"냉장고·세탁기","rate":5.8},{"group":"가전디지털","label":"TV·영상가전·DVD플레이어","rate":5.8},{"group":"가전디지털","label":"빔프로젝터","rate":5.8},{"group":"가전디지털","label":"DSLR·디지털카메라·렌즈","rate":5.8},{"group":"가전디지털","label":"기타카메라·캠코더·초소형카메라","rate":6.0},{"group":"가전디지털","label":"프린터·복합기·스캐너·3D프린터","rate":5.8},{"group":"가전디지털","label":"모니터","rate":4.5},{"group":"가전디지털","label":"컴퓨터·태블릿PC","rate":5.0},{"group":"가전디지털","label":"마우스·키보드·유무선공유기","rate":6.5},{"group":"가전디지털","label":"태블릿·노트북 액세서리","rate":6.4},{"group":"가구/홈인테리어","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"제면기","rate":7.8},{"group":"생활용품","label":"기본 수수료","rate":7.8},{"group":"생활용품","label":"청소·세탁·욕실용품","rate":10.8},{"group":"생활용품","label":"공구·철물·DIY·조명·수납·안전용품","rate":10.8},{"group":"생활용품","label":"모기퇴치·살충·방충용품","rate":10.0},{"group":"생활용품","label":"의료위생·환자보조용품","rate":10.0},{"group":"뷰티","label":"기본 수수료","rate":9.6},{"group":"식품","label":"기본 수수료","rate":10.6},{"group":"식품","label":"면·라면","rate":10.9},{"group":"식품","label":"감자·고구마·유아건강식품","rate":7.6},{"group":"식품","label":"쌀·잡곡","rate":5.8},{"group":"패션","label":"패션의류·잡화","rate":10.5},{"group":"패션","label":"쥬얼리 (순금·골드바·돌반지)","rate":4.0},{"group":"스포츠/레저용품","label":"기본 수수료","rate":10.8},{"group":"스포츠/레저용품","label":"스포츠의류·스포츠신발","rate":10.5},{"group":"스포츠/레저용품","label":"골프클럽·성인/아동 자전거","rate":7.6},{"group":"출산/유아","label":"기본 수수료","rate":10.0},{"group":"출산/유아","label":"분유·기저귀","rate":6.4},{"group":"출산/유아","label":"영유아식품","rate":7.8},{"group":"출산/유아","label":"영유아물티슈","rate":8.2},{"group":"출산/유아","label":"기저귀크림·파우더","rate":9.8},{"group":"완구/취미","label":"기본 수수료","rate":10.8},{"group":"완구/취미","label":"RC드론·쿼드콥터","rate":7.8},{"group":"자동차용품","label":"기본 수수료","rate":10.0},{"group":"자동차용품","label":"타이어·휠","rate":9.6},{"group":"자동차용품","label":"차량용 전자기기 (스마트키·음향기기·후방카메라)","rate":7.8},{"group":"자동차용품","label":"차량용 방향제·세정제·탈취제","rate":7.8},{"group":"자동차용품","label":"내비게이션·블랙박스·하이패스","rate":6.8},{"group":"자동차용품","label":"오토바이용품","rate":7.6},{"group":"도서·음반","label":"도서·음반","rate":10.8},{"group":"문구/사무용품","label":"기본 수수료","rate":10.8},{"group":"문구/사무용품","label":"포토전용지","rate":7.8},{"group":"문구/사무용품","label":"광학용품","rate":8.8},{"group":"반려/애완용품","label":"기본 수수료","rate":10.8}],"defaultCat":"가구/홈인테리어 › 기본 수수료"},"rocket":{"sizes":[{"id":"극소형","range":"세 변 합 80cm 이하 · 2kg 이하","io":[1650,600],"dv":[2200,1350]},{"id":"소형","range":"80cm 초과~100cm 이하 · 2kg 초과~5kg 이하","io":[1750,650],"dv":[2400,1550]},{"id":"중형","range":"100cm 초과~120cm 이하 · 5kg 초과~10kg 이하","io":[2000,1250],"dv":[3000,2100]},{"id":"대형1","range":"120cm 초과~140cm 이하 · 10kg 초과~15kg 이하","io":[2400,1375],"dv":[4000,2200]},{"id":"대형2","range":"140cm 초과~160cm 이하 · 15kg 초과~20kg 이하","io":[2400,1375],"dv":[5500,4100]},{"id":"특대형","range":"160cm 초과~250cm 이하 · 20kg 초과~30kg 이하","io":[2400,1375],"dv":[9500,5600]}],"defaultSize":"극소형"}},"11st":{"id":"11st","name":"11번가","badge":"11","color":"#FF0038","model":"standard","categories":["consign","purchase"],"fees":{"order":0.0,"sale":13.0,"shipFee":3.3,"sameShip":false},"official":{"asOf":"2025-04-01","defaultCat":"그 외 › 목록에 없는 카테고리 (최대 13%)","source":"11번가 공지 서비스이용료 변경 안내 (2025.4.1 00시 적용)","cats":[{"group":"디자이너 남성의류","label":"전체","rate":13.0},{"group":"디자이너 여성의류","label":"전체","rate":13.0},{"group":"디자이너 잡화","label":"전체","rate":13.0},{"group":"계절가전","label":"가스난로","rate":9.0},{"group":"계절가전","label":"보일러","rate":9.0},{"group":"계절가전","label":"석유난로","rate":9.0},{"group":"냉장고","label":"냉동고","rate":7.0},{"group":"냉장고","label":"업소용","rate":7.0},{"group":"냉장고","label":"전용냉장고","rate":7.0},{"group":"냉장고","label":"리퍼/전시/중고","rate":7.0},{"group":"세탁기/건조기","label":"리퍼/전시/중고","rate":7.0},{"group":"생활가전","label":"무전기","rate":9.0},{"group":"이미용가전","label":"구강세정기","rate":9.0},{"group":"휴대폰","label":"SKT","rate":9.0},{"group":"프린터/복합기","label":"3D프린터","rate":7.0},{"group":"프린터/복합기","label":"도트프린터","rate":7.0},{"group":"프린터/복합기","label":"라벨프린터","rate":7.0},{"group":"프린터/복합기","label":"포토프린터","rate":7.0},{"group":"데스크탑","label":"리퍼/전시/중고","rate":7.0},{"group":"주방잡화","label":"빨대","rate":11.0},{"group":"주방잡화","label":"일회용식기/도시락","rate":11.0},{"group":"주방잡화","label":"일회용수저/포크","rate":11.0},{"group":"주방잡화","label":"종이컵/투명컵/일회용컵","rate":11.0},{"group":"주방잡화","label":"디스펜서","rate":11.0},{"group":"자동차용품","label":"차량용휴대폰용품","rate":11.0},{"group":"자동차용품","label":"휠","rate":11.0},{"group":"화장지","label":"갑티슈","rate":9.0},{"group":"화장지","label":"냅킨","rate":9.0},{"group":"화장지","label":"롤화장지","rate":9.0},{"group":"화장지","label":"여행용티슈","rate":9.0},{"group":"화장지","label":"제균/기타티슈","rate":9.0},{"group":"화장지","label":"키친타월","rate":9.0},{"group":"화장지","label":"페이퍼타월","rate":9.0},{"group":"화장지","label":"화장지케이스","rate":9.0},{"group":"e쿠폰/상품권","label":"레스토랑/뷔페","rate":4.0},{"group":"e쿠폰/상품권","label":"마트/면세점/쇼핑몰","rate":4.0},{"group":"e쿠폰/상품권","label":"맛집/분식","rate":4.0},{"group":"e쿠폰/상품권","label":"문화/영화/교육","rate":4.0},{"group":"e쿠폰/상품권","label":"버거/샌드위치","rate":4.0},{"group":"e쿠폰/상품권","label":"베이커리/도넛","rate":4.0},{"group":"e쿠폰/상품권","label":"뷰티/헬스케어","rate":4.0},{"group":"e쿠폰/상품권","label":"아이스크림/빙수","rate":4.0},{"group":"e쿠폰/상품권","label":"카페/음료","rate":4.0},{"group":"e쿠폰/상품권","label":"편의점","rate":4.0},{"group":"e쿠폰/상품권","label":"피자/치킨","rate":4.0},{"group":"그 외","label":"목록에 없는 카테고리 (최대 13%)","rate":13.0}]}},"toss":{"id":"toss","name":"토스쇼핑","badge":"T","color":"#0064FF","model":"standard","categories":["consign","purchase"],"fees":{"order":3.0,"sale":8.0,"shipFee":3.0,"sameShip":true,"feeMode":"toss"},"official":{"asOf":"2026-11-28","defaultTier":"일반","source":"토스쇼핑 파트너스 수수료 안내 · 토스페이 정산 정책 · 토스페이 수수료표 (영중소 등급)","vatExcluded":true,"tiers":[{"label":"영세","range":"연매출 3억 미만","order":1.6},{"label":"중소1","range":"3억~5억","order":1.9},{"label":"중소2","range":"5억~10억","order":2.15},{"label":"중소3","range":"10억~30억","order":2.4},{"label":"일반","range":"30억 초과","order":3.0}]}},"temu":{"id":"temu","name":"테무","badge":"T","color":"#FB7701","model":"temu","categories":["purchase"],"fees":{},"official":{},"temu":{"markup":11.0,"retailVat":10.0,"ship":0.0,"freeShip":0.0,"qty":0.0,"target":null,"cost":0.0,"real":0.0,"base":0.0}}};
+var MC_CFG = {"smartstore":{"id":"smartstore","name":"스마트스토어","badge":"N","color":"#03C75A","model":"standard","categories":["consign","purchase"],"fees":{"order":3.63,"sale":3.0,"shipFee":3.63,"sameShip":true},"official":{"asOf":"2026-11-23","defaultTier":"일반","defaultChannel":"일반 3%","source":"스마트스토어센터 > 수수료 안내 (Npay 주문관리수수료 + 판매수수료)","tiers":[{"label":"영세","range":"연매출 3억 이하","order":1.947},{"label":"중소1","range":"3억~5억","order":2.563},{"label":"중소2","range":"5억~10억","order":2.728},{"label":"중소3","range":"10억~30억","order":3.003},{"label":"일반","range":"30억 초과","order":3.63}],"channels":[{"label":"일반 3%","sale":3.0},{"label":"마케팅링크·광고 1%","sale":1.0}]}},"coupang":{"id":"coupang","name":"쿠팡","badge":"C","color":"#E4002B","model":"standard","categories":["consign","purchase"],"fees":{"order":11.88,"sale":0.0,"shipFee":3.63,"sameShip":false},"official":{"asOf":"2026-11-24","defaultCat":"가구/홈인테리어 › 기본 수수료","source":"쿠팡 카테고리별 판매수수료 안내 (2026-06 기준 정리본). 세부 카테고리는 쿠팡이 수시로 조정하므로 쿠팡 윙에서 확인하세요","vatExcluded":true,"cats":[{"group":"가전디지털","label":"기본 수수료","rate":7.8},{"group":"가전디지털","label":"게임 (PC·휴대용·TV게임)","rate":6.8},{"group":"가전디지털","label":"에어컨 (냉난방·벽걸이·스탠드·멀티)","rate":5.8},{"group":"가전디지털","label":"냉장고·세탁기","rate":5.8},{"group":"가전디지털","label":"TV·영상가전·DVD플레이어","rate":5.8},{"group":"가전디지털","label":"빔프로젝터","rate":5.8},{"group":"가전디지털","label":"DSLR·디지털카메라·렌즈","rate":5.8},{"group":"가전디지털","label":"기타카메라·캠코더·초소형카메라","rate":6.0},{"group":"가전디지털","label":"프린터·복합기·스캐너·3D프린터","rate":5.8},{"group":"가전디지털","label":"모니터","rate":4.5},{"group":"가전디지털","label":"컴퓨터·태블릿PC","rate":5.0},{"group":"가전디지털","label":"마우스·키보드·유무선공유기","rate":6.5},{"group":"가전디지털","label":"태블릿·노트북 액세서리","rate":6.4},{"group":"가구/홈인테리어","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"제면기","rate":7.8},{"group":"생활용품","label":"기본 수수료","rate":7.8},{"group":"생활용품","label":"청소·세탁·욕실용품","rate":10.8},{"group":"생활용품","label":"공구·철물·DIY·조명·수납·안전용품","rate":10.8},{"group":"생활용품","label":"모기퇴치·살충·방충용품","rate":10.0},{"group":"생활용품","label":"의료위생·환자보조용품","rate":10.0},{"group":"뷰티","label":"기본 수수료","rate":9.6},{"group":"식품","label":"기본 수수료","rate":10.6},{"group":"식품","label":"면·라면","rate":10.9},{"group":"식품","label":"감자·고구마·유아건강식품","rate":7.6},{"group":"식품","label":"쌀·잡곡","rate":5.8},{"group":"패션","label":"패션의류·잡화","rate":10.5},{"group":"패션","label":"쥬얼리 (순금·골드바·돌반지)","rate":4.0},{"group":"스포츠/레저용품","label":"기본 수수료","rate":10.8},{"group":"스포츠/레저용품","label":"스포츠의류·스포츠신발","rate":10.5},{"group":"스포츠/레저용품","label":"골프클럽·성인/아동 자전거","rate":7.6},{"group":"출산/유아","label":"기본 수수료","rate":10.0},{"group":"출산/유아","label":"분유·기저귀","rate":6.4},{"group":"출산/유아","label":"영유아식품","rate":7.8},{"group":"출산/유아","label":"영유아물티슈","rate":8.2},{"group":"출산/유아","label":"기저귀크림·파우더","rate":9.8},{"group":"완구/취미","label":"기본 수수료","rate":10.8},{"group":"완구/취미","label":"RC드론·쿼드콥터","rate":7.8},{"group":"자동차용품","label":"기본 수수료","rate":10.0},{"group":"자동차용품","label":"타이어·휠","rate":9.6},{"group":"자동차용품","label":"차량용 전자기기 (스마트키·음향기기·후방카메라)","rate":7.8},{"group":"자동차용품","label":"차량용 방향제·세정제·탈취제","rate":7.8},{"group":"자동차용품","label":"내비게이션·블랙박스·하이패스","rate":6.8},{"group":"자동차용품","label":"오토바이용품","rate":7.6},{"group":"도서·음반","label":"도서·음반","rate":10.8},{"group":"문구/사무용품","label":"기본 수수료","rate":10.8},{"group":"문구/사무용품","label":"포토전용지","rate":7.8},{"group":"문구/사무용품","label":"광학용품","rate":8.8},{"group":"반려/애완용품","label":"기본 수수료","rate":10.8}]}},"rocket":{"id":"rocket","name":"쿠팡 로켓그로스","badge":"R","color":"#E4002B","model":"rocket","categories":["purchase"],"fees":{"order":11.88,"sale":0.0,"shipFee":0.0,"sameShip":false},"official":{"asOf":"2026-12-08","source":"쿠팡 Wing > 정산 > 로켓그로스 정산현황 > 로켓그로스 수수료&비용 가이드 (2026-12-08 확인)","vatExcluded":true,"cats":[{"group":"가전디지털","label":"기본 수수료","rate":7.8},{"group":"가전디지털","label":"게임 (PC·휴대용·TV게임)","rate":6.8},{"group":"가전디지털","label":"에어컨 (냉난방·벽걸이·스탠드·멀티)","rate":5.8},{"group":"가전디지털","label":"냉장고·세탁기","rate":5.8},{"group":"가전디지털","label":"TV·영상가전·DVD플레이어","rate":5.8},{"group":"가전디지털","label":"빔프로젝터","rate":5.8},{"group":"가전디지털","label":"DSLR·디지털카메라·렌즈","rate":5.8},{"group":"가전디지털","label":"기타카메라·캠코더·초소형카메라","rate":6.0},{"group":"가전디지털","label":"프린터·복합기·스캐너·3D프린터","rate":5.8},{"group":"가전디지털","label":"모니터","rate":4.5},{"group":"가전디지털","label":"컴퓨터·태블릿PC","rate":5.0},{"group":"가전디지털","label":"마우스·키보드·유무선공유기","rate":6.5},{"group":"가전디지털","label":"태블릿·노트북 액세서리","rate":6.4},{"group":"가구/홈인테리어","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"기본 수수료","rate":10.8},{"group":"주방용품","label":"제면기","rate":7.8},{"group":"생활용품","label":"기본 수수료","rate":7.8},{"group":"생활용품","label":"청소·세탁·욕실용품","rate":10.8},{"group":"생활용품","label":"공구·철물·DIY·조명·수납·안전용품","rate":10.8},{"group":"생활용품","label":"모기퇴치·살충·방충용품","rate":10.0},{"group":"생활용품","label":"의료위생·환자보조용품","rate":10.0},{"group":"뷰티","label":"기본 수수료","rate":9.6},{"group":"식품","label":"기본 수수료","rate":10.6},{"group":"식품","label":"면·라면","rate":10.9},{"group":"식품","label":"감자·고구마·유아건강식품","rate":7.6},{"group":"식품","label":"쌀·잡곡","rate":5.8},{"group":"패션","label":"패션의류·잡화","rate":10.5},{"group":"패션","label":"쥬얼리 (순금·골드바·돌반지)","rate":4.0},{"group":"스포츠/레저용품","label":"기본 수수료","rate":10.8},{"group":"스포츠/레저용품","label":"스포츠의류·스포츠신발","rate":10.5},{"group":"스포츠/레저용품","label":"골프클럽·성인/아동 자전거","rate":7.6},{"group":"출산/유아","label":"기본 수수료","rate":10.0},{"group":"출산/유아","label":"분유·기저귀","rate":6.4},{"group":"출산/유아","label":"영유아식품","rate":7.8},{"group":"출산/유아","label":"영유아물티슈","rate":8.2},{"group":"출산/유아","label":"기저귀크림·파우더","rate":9.8},{"group":"완구/취미","label":"기본 수수료","rate":10.8},{"group":"완구/취미","label":"RC드론·쿼드콥터","rate":7.8},{"group":"자동차용품","label":"기본 수수료","rate":10.0},{"group":"자동차용품","label":"타이어·휠","rate":9.6},{"group":"자동차용품","label":"차량용 전자기기 (스마트키·음향기기·후방카메라)","rate":7.8},{"group":"자동차용품","label":"차량용 방향제·세정제·탈취제","rate":7.8},{"group":"자동차용품","label":"내비게이션·블랙박스·하이패스","rate":6.8},{"group":"자동차용품","label":"오토바이용품","rate":7.6},{"group":"도서·음반","label":"도서·음반","rate":10.8},{"group":"문구/사무용품","label":"기본 수수료","rate":10.8},{"group":"문구/사무용품","label":"포토전용지","rate":7.8},{"group":"문구/사무용품","label":"광학용품","rate":8.8},{"group":"반려/애완용품","label":"기본 수수료","rate":10.8}],"defaultCat":"가구/홈인테리어 › 기본 수수료"},"rocket":{"sizes":[{"id":"극소형","range":"세 변 합 80cm 이하 · 2kg 이하","io":[1650,600],"dv":[2200,1350]},{"id":"소형","range":"80cm 초과~100cm 이하 · 2kg 초과~5kg 이하","io":[1750,650],"dv":[2400,1550]},{"id":"중형","range":"100cm 초과~120cm 이하 · 5kg 초과~10kg 이하","io":[2000,1250],"dv":[3000,2100]},{"id":"대형1","range":"120cm 초과~140cm 이하 · 10kg 초과~15kg 이하","io":[2400,1375],"dv":[4000,2200]},{"id":"대형2","range":"140cm 초과~160cm 이하 · 15kg 초과~20kg 이하","io":[2400,1375],"dv":[5500,4100]},{"id":"특대형","range":"160cm 초과~250cm 이하 · 20kg 초과~30kg 이하","io":[2400,1375],"dv":[9500,5600]}],"defaultSize":"극소형"}},"11st":{"id":"11st","name":"11번가","badge":"11","color":"#FF0038","model":"standard","categories":["consign","purchase"],"fees":{"order":0.0,"sale":13.0,"shipFee":3.3,"sameShip":false},"official":{"asOf":"2025-04-01","defaultCat":"그 외 › 목록에 없는 카테고리 (최대 13%)","source":"11번가 공지 서비스이용료 변경 안내 (2025.4.1 00시 적용)","cats":[{"group":"디자이너 남성의류","label":"전체","rate":13.0},{"group":"디자이너 여성의류","label":"전체","rate":13.0},{"group":"디자이너 잡화","label":"전체","rate":13.0},{"group":"계절가전","label":"가스난로","rate":9.0},{"group":"계절가전","label":"보일러","rate":9.0},{"group":"계절가전","label":"석유난로","rate":9.0},{"group":"냉장고","label":"냉동고","rate":7.0},{"group":"냉장고","label":"업소용","rate":7.0},{"group":"냉장고","label":"전용냉장고","rate":7.0},{"group":"냉장고","label":"리퍼/전시/중고","rate":7.0},{"group":"세탁기/건조기","label":"리퍼/전시/중고","rate":7.0},{"group":"생활가전","label":"무전기","rate":9.0},{"group":"이미용가전","label":"구강세정기","rate":9.0},{"group":"휴대폰","label":"SKT","rate":9.0},{"group":"프린터/복합기","label":"3D프린터","rate":7.0},{"group":"프린터/복합기","label":"도트프린터","rate":7.0},{"group":"프린터/복합기","label":"라벨프린터","rate":7.0},{"group":"프린터/복합기","label":"포토프린터","rate":7.0},{"group":"데스크탑","label":"리퍼/전시/중고","rate":7.0},{"group":"주방잡화","label":"빨대","rate":11.0},{"group":"주방잡화","label":"일회용식기/도시락","rate":11.0},{"group":"주방잡화","label":"일회용수저/포크","rate":11.0},{"group":"주방잡화","label":"종이컵/투명컵/일회용컵","rate":11.0},{"group":"주방잡화","label":"디스펜서","rate":11.0},{"group":"자동차용품","label":"차량용휴대폰용품","rate":11.0},{"group":"자동차용품","label":"휠","rate":11.0},{"group":"화장지","label":"갑티슈","rate":9.0},{"group":"화장지","label":"냅킨","rate":9.0},{"group":"화장지","label":"롤화장지","rate":9.0},{"group":"화장지","label":"여행용티슈","rate":9.0},{"group":"화장지","label":"제균/기타티슈","rate":9.0},{"group":"화장지","label":"키친타월","rate":9.0},{"group":"화장지","label":"페이퍼타월","rate":9.0},{"group":"화장지","label":"화장지케이스","rate":9.0},{"group":"e쿠폰/상품권","label":"레스토랑/뷔페","rate":4.0},{"group":"e쿠폰/상품권","label":"마트/면세점/쇼핑몰","rate":4.0},{"group":"e쿠폰/상품권","label":"맛집/분식","rate":4.0},{"group":"e쿠폰/상품권","label":"문화/영화/교육","rate":4.0},{"group":"e쿠폰/상품권","label":"버거/샌드위치","rate":4.0},{"group":"e쿠폰/상품권","label":"베이커리/도넛","rate":4.0},{"group":"e쿠폰/상품권","label":"뷰티/헬스케어","rate":4.0},{"group":"e쿠폰/상품권","label":"아이스크림/빙수","rate":4.0},{"group":"e쿠폰/상품권","label":"카페/음료","rate":4.0},{"group":"e쿠폰/상품권","label":"편의점","rate":4.0},{"group":"e쿠폰/상품권","label":"피자/치킨","rate":4.0},{"group":"그 외","label":"목록에 없는 카테고리 (최대 13%)","rate":13.0}]}},"toss":{"id":"toss","name":"토스쇼핑","badge":"T","color":"#0064FF","model":"standard","categories":["consign","purchase"],"fees":{"order":3.0,"sale":8.0,"shipFee":3.0,"sameShip":true,"feeMode":"toss"},"official":{"asOf":"2026-11-28","defaultTier":"일반","source":"토스쇼핑 파트너스 수수료 안내 · 토스페이 정산 정책 · 토스페이 수수료표 (영중소 등급)","vatExcluded":true,"tiers":[{"label":"영세","range":"연매출 3억 미만","order":1.6},{"label":"중소1","range":"3억~5억","order":1.9},{"label":"중소2","range":"5억~10억","order":2.15},{"label":"중소3","range":"10억~30억","order":2.4},{"label":"일반","range":"30억 초과","order":3.0}]}},"temu":{"id":"temu","name":"테무","badge":"T","color":"#FB7701","model":"temu","categories":["purchase"],"fees":{},"official":{},"temu":{"markup":11.0,"retailVat":10.0,"ship":0.0,"freeShip":0.0,"qty":0.0,"target":null,"cost":0.0,"real":0.0,"base":0.0}},"cafe24":{"id":"cafe24","name":"카페24","badge":"24","color":"#1E3A8A","model":"own","categories":["consign","purchase"],"fees":{"order":0.0,"sale":0.0,"shipFee":0.0,"sameShip":true},"official":{"asOf":"2026-12-22","source":"카페24 상품등록 판매가 계산 방식 · PG 결제수수료는 계약 요율(VAT 별도)을 직접 입력"}}};
 /* ---------- 계산 엔진 (원본 1-calc.js 이식 · v1.8.0) ---------- */
 var px = function(x){ return Number(Number(x).toPrecision(12)); };
 var rnd = function(x){ return Math.round(px(x)); };
@@ -11747,7 +11835,8 @@ function stdCalcAt(v, cat, price){
   var ship = n(v.ship);
   var real = cat === 'consign' ? ship : n(v.real);
   var base = n(v.cost) + n(v.pt) + n(v.mat) + real;
-  var coupon = v.feeMode === 'toss' ? Math.min(Math.max(0, n(v.coupon)), price) : 0;
+  /* v1.52: 카페24(couponOn)도 토스와 같이 (판매가−쿠폰)을 수수료·부가세 기준으로 쓴다 */
+  var coupon = (v.feeMode === 'toss' || v.couponOn) ? Math.min(Math.max(0, n(v.coupon)), price) : 0;
   var net = price - coupon;
   var T = net + ship;
   var f1, f2, f3;
@@ -11769,7 +11858,8 @@ function std(v, cat){
   var tNone = v.target == null || v.target === '';
   var m = n(v.target) / 100;
   var ship = n(v.ship);
-  var coupon = toss ? Math.max(0, n(v.coupon)) : 0;
+  var couponOn = toss || !!v.couponOn;
+  var coupon = couponOn ? Math.max(0, n(v.coupon)) : 0;
   var real = cat === 'consign' ? ship : n(v.real);
   var base = n(v.cost) + n(v.pt) + n(v.mat) + real;
   var den = 1 - a - b - vr - m;
@@ -11922,13 +12012,58 @@ function rocket(v){
   }
   return out;
 }
-window.POCalc = { TAX: TAX, RG: RG, px: px, rnd: rnd, flr: flr, cei: cei, vatRate: vatRate, std: std, stdCalcAt: stdCalcAt, temu: temu, temuAt: temuAt, temuCheck: temuCheck, rocket: rocket, rocketAt: rocketAt, rgStorage: rgStorage, rgCbm: rgCbm };
+/* ---------- 카페24 (자사몰): 카페24식 판매가 계산 + 기존 마진 계산(std) 재사용 ----------
+   v1.52: 마진계산기 v2.0.0(8deadcc^)의 own 계산식(OWN·ownCut·ownPrice·ownTaxSplit·ownMarkupFor·own)을 그대로 이식.
+   · 판매가 계산 3방식(공급가 대비 / 판매가 대비 / 기본몰 기준) + 절사 단위(10·100·1,000원) + 방식(반올림·올림·내림)
+   · PG 결제수수료는 VAT 별도 요율 ×1.1, 과세상품은 판매가에 부가세 10% 포함(상품가 = 판매가÷1.1 반올림, 과세금액 = 판매가−상품가),
+     영세·면세상품은 과세금액·부가세 0원. 판매자부담 할인쿠폰은 (판매가−쿠폰)을 결제·부가세 기준으로 쓴다. */
+var OWN = { MIN: 10, MAX: 1e9, TAX_PCT: 10, METHODS: ['공급가 대비', '판매가 대비', '기본몰 기준'], UNITS: { '10원': 10, '100원': 100, '1,000원': 1000 }, MODES: ['반올림', '올림', '내림'], TAX_TYPES: ['과세상품', '영세상품', '면세상품'] };
+function ownCut(x, unit, mode){
+  var u = OWN.UNITS[unit] || 10, q = px(x / u);
+  return (mode === '올림' ? Math.ceil(q) : mode === '내림' ? Math.floor(q) : Math.round(q)) * u;
+}
+/* 카페24 [판매가적용] 버튼이 하는 계산. need=입력 대기(공급가·기본몰 판매가 없음), error=입력 오류 */
+function ownPrice(v){
+  var S = n(v.cost), B = n(v.basePrice), m = Math.max(0, n(v.markup)) / 100, add = n(v.addAmt);
+  var out = { raw: 0, price: 0, need: false, error: null };
+  if(v.pmethod === '기본몰 기준'){ if(!(B > 0)){ out.need = true; return out; } out.raw = B + B * m + add; }
+  else if(!(S > 0)){ out.need = true; return out; }
+  else if(v.pmethod === '판매가 대비'){ if(m >= 1){ out.error = '판매가 대비 마진율은 100% 미만이어야 합니다.'; return out; } out.raw = S / (1 - m) + add; }
+  else out.raw = S + S * m + add;
+  var p = ownCut(out.raw, v.cutUnit, v.cutMode);
+  if(p < OWN.MIN || p > OWN.MAX) out.error = '판매가는 10원 이상 10억원 이하여야 합니다.'; else out.price = p;
+  return out;
+}
+function ownTaxSplit(price, taxType){
+  var t = !taxType || taxType === '과세상품' ? OWN.TAX_PCT / 100 : 0, item = rnd(price / (1 + t));
+  return { item: item, tax: price - item, rate: t };
+}
+/* 목표 마진율을 이루는 판매가에 맞추려면 카페24 [마진율]에 몇 %를 넣어야 하는지(참고값) */
+function ownMarkupFor(price, v){
+  var S = n(v.cost), B = n(v.basePrice), x = price - n(v.addAmt); var m = null;
+  if(v.pmethod === '기본몰 기준') m = B > 0 ? x / B - 1 : null;
+  else if(!(S > 0)) m = null;
+  else if(v.pmethod === '판매가 대비') m = x > 0 ? 1 - S / x : null;
+  else m = x / S - 1;
+  return m == null || !isFinite(m) ? null : m * 100;
+}
+function own(v, cat){
+  var taxed = !v.taxType || v.taxType === '과세상품', p = n(v.price);
+  var v2 = { biz: taxed ? v.biz : '면세', order: px(n(v.pgRate) * 1.1), sale: 0, shipFee: 0, sameShip: true, couponOn: true, /* PG 결제수수료(VAT 별도) ×1.1, 판매가+고객 배송비에 부과 */
+    cost: v.cost, ship: v.ship, pt: v.pt, mat: v.mat, real: v.real, coupon: v.coupon, target: v.target, myPrice: p > 0 ? p : null };
+  var out = std(v2, cat);
+  out.rule = ownPrice(v); out.price = p; out.split = p > 0 ? ownTaxSplit(p, v.taxType) : null;
+  out.priceWarn = p > 0 && (p < OWN.MIN || p > OWN.MAX) ? '판매가는 10원 이상 10억원 이하여야 합니다.' : p > 0 && p % 10 !== 0 ? '판매가는 10원 단위로 입력해야 합니다.' : null;
+  out.recMarkup = out.rec ? ownMarkupFor(out.rec.price, v) : null;
+  return out;
+}
+window.POCalc = { TAX: TAX, RG: RG, OWN: OWN, px: px, rnd: rnd, flr: flr, cei: cei, vatRate: vatRate, std: std, stdCalcAt: stdCalcAt, temu: temu, temuAt: temuAt, temuCheck: temuCheck, rocket: rocket, rocketAt: rocketAt, rgStorage: rgStorage, rgCbm: rgCbm, own: own, ownPrice: ownPrice, ownCut: ownCut, ownTaxSplit: ownTaxSplit, ownMarkupFor: ownMarkupFor };
 /* ---------- 화면 ---------- */
 var MC_CATS = [
   { id: 'consign', name: '위탁', targetLabel: '목표 이익률' },
   { id: 'purchase', name: '사입', targetLabel: '목표 마진율' }
 ];
-var MC_MALL_ORDER = ['smartstore', 'coupang', '11st', 'toss', 'rocket', 'temu'];
+var MC_MALL_ORDER = ['smartstore', 'coupang', '11st', 'toss', 'rocket', 'temu', 'cafe24'];   /* v1.52: 카페24(자사몰) 추가 */
 var mcCat = 'consign', mcMall = 'smartstore', mcSt = null, mcSaveTimer = null;
 var MC_WON = function(x){ return (Math.round(Number(x) || 0)).toLocaleString('ko-KR') + '원'; };
 var MC_PCT = function(x, d){ var v = Number(x) || 0; return (v * 100).toFixed(d == null ? 2 : d) + '%'; };
@@ -11938,11 +12073,17 @@ function mcMoneyText(x){ return MC_WON(x); }
 function mcCatId(c){ return c.group + ' › ' + c.label; }
 function mcVatIncl(r){ return Math.round(r * 1.1 * 1000) / 1000; }
 function mcCatObj(id){ for(var i = 0; i < MC_CATS.length; i++){ if(MC_CATS[i].id === id) return MC_CATS[i]; } return MC_CATS[0]; }
+function mcOwnTaxRateText(t){ return t === '영세상품' ? '0% (영세율)' : t === '면세상품' ? '해당 없음' : OWN.TAX_PCT + '%'; }
+var MC_OWN_FORMULA = { '공급가 대비': '판매가 = 공급가 + 공급가 × 마진율 + 추가금액', '판매가 대비': '판매가 = 공급가 ÷ (1 − 마진율) + 추가금액', '기본몰 기준': '판매가 = 기본몰 판매가 + 기본몰 판매가 × 마진율 + 추가금액' };
 
 function mcDefaults(cat, mallId){
   var m = MC_CFG[mallId], o = m.official || {};
   var st = { biz: '간이과세자', target: null, cost: 0, ship: 0, pt: 0, mat: 0, real: 0, myPrice: null, coupon: 0 };
-  if(m.model === 'temu'){
+  if(m.model === 'own'){
+    /* v1.52: 카페24(자사몰) — 판매가 계산 3방식·절사·과세구분·PG 요율·판매가 */
+    st.taxType = '과세상품'; st.pgRate = null; st.pmethod = '공급가 대비'; st.basePrice = 0;
+    st.markup = null; st.addAmt = 0; st.cutUnit = '10원'; st.cutMode = '반올림'; st.price = 0;
+  }else if(m.model === 'temu'){
     st.markup = (m.temu && m.temu.markup) || 11;
     st.retailVat = (m.temu && m.temu.retailVat) || 10;
     st.freeShip = 0; st.qty = 0; st.base = 0;
@@ -12192,6 +12333,51 @@ function mcResults(){
     if(myBox) myBox.innerHTML = mcMyHtml(mh);
     return;
   }
+  if(mall.model === 'own'){
+    /* v1.52: 카페24(자사몰) 결과 — 판매가·상품가·과세금액 + 기존 std 순이익 + 목표 역산(참고 마진율) */
+    var consignO = cat === 'consign';
+    var or = POCalc.own(st, cat), OC = or.check, ORr = or.rec, rule = or.rule;
+    var ruleEl = document.getElementById('mcOwnRuleVal');
+    if(ruleEl) ruleEl.textContent = rule.need ? '-' : rule.error ? rule.error : MC_WON(rule.price);
+    if(or.recError) err = or.recError;
+    if(or.priceWarn) err = err ? (err + ' · ' + or.priceWarn) : or.priceWarn;
+    if(OC){
+      sum = [['판매가', MC_WON(OC.price), ''], ['순이익', MC_WON(OC.profit), OC.profit < 0 ? 'neg' : OC.profit > 0 ? 'pos' : ''], [consignO ? '실질 이익률' : '실질 마진율', MC_PCT(OC.margin, 1), '']];
+      if(consignO) sum.push(['위탁판매사 지급액', MC_WON(or.payout), '']);
+      h += mcValRow('판매가', MC_WON(OC.price), 'key', '카페24 [판매가] · 과세상품은 부가세 포함');
+      if(OC.coupon > 0) h += mcValRow('판매자부담 할인쿠폰', '−' + MC_WON(OC.coupon));
+      h += mcValRow('총 결제금액', MC_WON(OC.total), '', '(판매가−쿠폰)+고객부담배송비');
+      h += mcValRow('결제수수료 (PG, VAT 포함)', MC_WON(OC.fee), '', '결제금액 × PG 요율 × 1.1 · 원 단위 절사');
+      h += mcValRow('부가세', MC_WON(OC.vat), '', (!st.taxType || st.taxType === '과세상품') ? '총 결제금액 × 적용 부가세율' : '영세·면세상품은 0원');
+      if(or.split){
+        h += mcValRow('상품가 (과세 제외)', MC_WON(or.split.item), '', '판매가 ÷ (1+과세율) 반올림');
+        h += mcValRow('과세금액', MC_WON(or.split.tax), '', '판매가 − 상품가');
+      }
+      h += mcValRow('순이익', MC_WON(OC.profit), 'key ' + (OC.profit < 0 ? 'neg' : OC.profit > 0 ? 'pos' : ''));
+      h += mcValRow(consignO ? '실질 이익률' : '실질 마진율', MC_PCT(OC.margin, 2));
+      if(consignO){
+        h += mcValRow('위탁판매사 지급액 (공급가+실제배송비)', MC_WON(or.payout), 'key');
+        h += mcValRow('지급액 대비 수익률 (참고)', MC_PCT(OC.payoutRatio, 2));
+      }else{
+        h += mcValRow('총투자금액', MC_WON(or.invest));
+        h += mcValRow('투자수익률(ROI)', MC_PCT(OC.roi, 2));
+      }
+      if(!or.needTarget){ h += mcDiffRow(OC.diff); h += mcValRow('판정', OC.verdict); }
+    }else{
+      info = '판매가를 직접 입력하거나 3번의 [판매가적용]을 누르면 순이익·' + (consignO ? '이익률' : '마진율') + '이 계산됩니다.';
+    }
+    if(ORr){
+      h += '<div class="h" style="margin-top:12px">목표 ' + (consignO ? '이익률' : '마진율') + ' 달성 판매가 (참고)</div>';
+      h += mcValRow('목표를 이루는 최소 판매가', MC_WON(ORr.price), 'key', '1원 단위 · 카페24에는 10원 단위로 맞춰 입력');
+      h += mcValRow('예상 순이익', MC_WON(ORr.profit), ORr.profit < 0 ? 'neg' : 'pos');
+      h += mcValRow('실질 ' + (consignO ? '이익률' : '마진율'), MC_PCT(ORr.margin, 2));
+      h += mcValRow('카페24 마진율에 넣을 값 (참고)', or.recMarkup == null ? '-' : MC_PCT(or.recMarkup / 100, 2), '', '선택한 계산 방식·추가금액 기준 · 절사 때문에 [판매가적용] 결과와 조금 다를 수 있어요');
+    }
+    if(sumTop) sumTop.innerHTML = mcSumHtml(sum);
+    if(main) main.innerHTML = '<div class="mcsec"><div class="h">① 계산 결과 (판매가)</div>' + (err ? '<div class="mcerr">' + mcEsc(err) + '</div>' : '') + (info ? '<div class="mchint">' + mcEsc(info) + '</div>' : '') + h + '</div>';
+    if(myBox) myBox.innerHTML = '';
+    return;
+  }
   /* standard (스마트스토어·쿠팡·11번가·토스쇼핑) */
   var r = POCalc.std(st, cat), Rc = r.rec;
   var consign = cat === 'consign';
@@ -12257,7 +12443,7 @@ function mcInputsHtml(){
   h += mcValRow('적용 부가세율', MC_PCT(POCalc.vatRate(st.biz), 2), '', '선택에 따라 자동', 'mcVatRateVal');
   h += '</div>';
   /* 수수료율 */
-  h += '<div class="mcsec"><div class="h">1. 수수료율 <span class="sub">기준일 ' + mcEsc(o.asOf || (mall.rocket && mall.rocket.asOf) || '-') + '</span></div>';
+  h += '<div class="mcsec"><div class="h">' + (mall.model === 'own' ? '1. 결제수수료 · 과세구분' : '1. 수수료율') + ' <span class="sub">기준일 ' + mcEsc(o.asOf || (mall.rocket && mall.rocket.asOf) || '-') + '</span></div>';
   if(mall.id === 'smartstore'){
     h += mcSeg('tier', 'Npay 주문관리수수료 등급', (o.tiers || []).map(function(t){ return t.label; }), st, (o.tiers || []).map(function(t){ return t.label + ' ' + t.order + '%'; }).join(' · '));
     h += mcSeg('channel', '판매수수료 유입경로', (o.channels || []).map(function(c){ return c.label; }), st);
@@ -12284,19 +12470,26 @@ function mcInputsHtml(){
   }else if(mall.id === 'temu'){
     h += mcRow('markup', '소매가 가산율', '기본 가격 대비', '%', st);
     h += mcRow('retailVat', '소매가 부가세율', '', '%', st);
+  }else if(mall.model === 'own'){
+    /* v1.52: 카페24(자사몰) — PG 결제수수료(VAT 별도)와 상품 과세구분 */
+    h += mcRow('pgRate', '결제수수료율 (PG, VAT 별도)', '카드·간편결제 계약 요율 · 비우면 0% · VAT 10% 가산', '%', st, true);
+    h += mcSeg('taxType', '과세구분', OWN.TAX_TYPES, st, '과세상품은 판매가에 부가세 10% 포함 · 영세·면세상품은 과세금액 0원');
+    h += mcValRow('과세율', mcOwnTaxRateText(st.taxType), '', '국가 고정값', 'mcOwnTaxRateVal');
   }
   h += '<div class="mchint">' + mcEsc(o.source ? ('출처: ' + o.source) : '쇼핑몰이 정한 요율을 표시합니다.') + ' 요율 칸은 직접 고칠 수 있고, 고친 값은 이 기기에만 저장돼요.</div>';
   h += '</div>';
   /* 원가 정보 */
   h += '<div class="mcsec"><div class="h">2. 원가 정보' + (consign ? ' (위탁)' : '') + '</div>';
   h += '<div class="mchint">여기 넣은 원가는 모든 쇼핑몰에 함께 적용돼요</div>';   /* v1.28: 공통 원가정보 안내 */
-  h += mcRow('cost', consign ? '위탁 공급원가' : '매입원가(상품대)', consign ? '위탁업체가 청구하는 공급원가' : '도매 매입 원가', '원', st);
+  if(mall.model === 'own') h += mcRow('cost', consign ? '위탁 공급가' : '공급가', '카페24 [공급가]에 넣는 값(개당) · 부가세 포함 매입 금액', '원', st);
+  else h += mcRow('cost', consign ? '위탁 공급원가' : '매입원가(상품대)', consign ? '위탁업체가 청구하는 공급원가' : '도매 매입 원가', '원', st);
   h += mcRow('ship', '고객부담배송비', consign ? '위탁업체에 그대로 지급' : '고객이 결제하는 배송비', '원', st);
   h += mcRow('pt', '포인트지급', '네이버페이 포인트 등 (없으면 0)', '원', st);
   h += mcRow('mat', '재료비', '포장 박스·소모품', '원', st);
   if(consign) h += mcValRow('실제 배송비 (위탁사 지급)', MC_WON(mcNum(st.ship)), '', '고객부담배송비와 같게 계산');
   else h += mcRow('real', '실제 배송비', '택배사에 지급하는 비용', '원', st);
   if(mall.id === 'toss') h += mcRow('coupon', '셀러 부담 쿠폰 할인', '판매가에서 빠지는 금액(수수료 기준)', '원', st);
+  if(mall.model === 'own') h += mcRow('coupon', '판매자부담 할인쿠폰', '(판매가−쿠폰)이 결제수수료·부가세·총 결제금액 기준', '원', st);
   if(mall.id === 'rocket'){
     h += mcRow('inbound', '물류센터 입고 운송비 (개당)', '', '원', st);
     h += mcRow('inout', '입출고비 (VAT 별도)', 'Wing 계산기 값', '원', st);
@@ -12326,11 +12519,31 @@ function mcInputsHtml(){
     h += mcRow('base', '테무 기본 가격', '테무 가격 화면의 기본 가격', '원', st);
     h += '</div>';
   }
+  if(mall.model === 'own'){
+    /* v1.52: 카페24 판매가 계산 — 카페24 [판매가적용] 버튼과 같은 순서(공급가 → 과세구분 → 판매가 계산 → 판매가) */
+    var fm = MC_OWN_FORMULA[st.pmethod] || MC_OWN_FORMULA['공급가 대비'];
+    h += '<div class="mcsec"><div class="h">3. 판매가 계산 (카페24) <span class="sub">[판매가적용]</span></div>';
+    h += mcSeg('pmethod', '계산 방식', OWN.METHODS, st, fm);
+    if(st.pmethod === '기본몰 기준') h += mcRow('basePrice', '기본몰 판매가', '기본몰 자체 판매가에는 마진율·추가금액이 붙지 않아요', '원', st);
+    h += mcRow('markup', '마진율', fm + ' · 비우면 0%', '%', st, true);
+    h += mcRow('addAmt', '추가금액', '판매가에 더하는 금액 (없으면 0)', '원', st);
+    h += mcSeg('cutUnit', '절사 단위', Object.keys(OWN.UNITS), st, '계산한 판매가를 이 단위로 맞춤');
+    h += mcSeg('cutMode', '절사 방식', OWN.MODES, st, '카페24 상점 설정과 같게 맞추세요');
+    h += mcValRow('계산된 판매가', '-', 'key', '아래 [판매가적용]을 누르면 4번 판매가에 들어갑니다', 'mcOwnRuleVal');
+    h += '<div class="psrow"><button type="button" class="pri" data-own-apply>판매가적용</button></div>';
+    h += '<div class="mchint">카페24 [판매가적용] 버튼과 같은 계산이에요. 판매가는 10원 이상 10억원 이하·10원 단위이며, 절사 기본값(10원·반올림)이 카페24 상점 설정과 같은지 확인해 주세요.</div>';
+    h += '</div>';
+    h += '<div class="mcsec"><div class="h">4. 판매가 <span class="sub">카페24 [판매가]</span></div>';
+    h += mcRow('price', '판매가', '직접 입력하거나 3번의 [판매가적용]으로 채웁니다 · 10원 단위', '원', st);
+    h += '<div class="mchint">판매가는 소비자 판매가(과세상품은 부가세 포함)예요. 상품가 = 판매가 ÷ (1+과세율) 반올림, 과세금액 = 판매가 − 상품가.</div>';
+    h += '</div>';
+  }
   return h;
 }
 /* v1.25: 내 판매가 입력칸 — ① 결과와 ② 결과 사이에 고정해 두고, 입력해도 이 칸은 다시 그리지 않는다 */
 function mcMyPriceHtml(){
   var mall = MC_CFG[mcMall], st = mcSt;
+  if(mall.model === 'own') return '';   /* v1.52: 카페24는 4번 판매가가 곧 내 판매가 — 별도 내 판매가 칸 없음 */
   var h = '';
   h += '<div class="mcsec" id="mcMySec"><div class="h">' + (mall.id === 'rocket' ? '5' : mall.id === 'temu' ? '4' : '3') + '. 내 판매가로 확인 (선택) <span class="sub">입력하면 아래에 바로 계산돼요</span></div>';
   h += mcRow('myPrice', '내 판매가' + (mall.id === 'temu' ? '' : ' (배송비 제외)'), '입력하면 순이익·목표 달성을 확인', '원', st, true);
@@ -12538,7 +12751,7 @@ function psRequest(){
     _psQ = ''; _psImg = ''; _psList = null; mcRender();
   }).catch(function(e){
     _psBusy = false;
-    toast('요청 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : ''));
+    toastSticky('요청 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : ''));
   });
 }
 function psPhoto(file){
@@ -12555,7 +12768,7 @@ function psPhoto(file){
     if(data.length > 195000){ toast('사진이 너무 커요. 더 작은 사진으로 시도해 주세요'); return; }
     _psImg = data; mcRender();
   };
-  img.onerror = function(){ URL.revokeObjectURL(url); toast('사진을 읽지 못했어요'); };
+  img.onerror = function(){ URL.revokeObjectURL(url); toastSticky('사진을 읽지 못했어요'); };
   img.src = url;
 }
 function mcBind(){
@@ -12591,7 +12804,7 @@ function mcBind(){
       raw = val.replace(/[,\s원%개일cm]/g, '');
     }
     if(raw === ''){
-      mcSt[k] = (k === 'target' || k === 'myPrice' || k === 'retRate') ? null : 0;
+      mcSt[k] = (k === 'target' || k === 'myPrice' || k === 'retRate' || k === 'markup' || k === 'pgRate') ? null : 0;
     }else{
       var v = Number(raw);
       if(!isFinite(v)) return;
@@ -12639,7 +12852,7 @@ function mcBind(){
       var ck = pc.getAttribute('data-ps-claim');
       db.ref('office/priceSearch/' + ck + '/claimedBy').set(senderById().name || '비서')
         .then(function(){ toast('선점했어요'); _psList = null; mcRender(); })
-        .catch(function(){ toast('이미 다른 비서가 선점했어요'); _psList = null; mcRender(); });
+        .catch(function(){ toastSticky('이미 다른 비서가 선점했어요'); _psList = null; mcRender(); });
       return;
     }
     var pv = t.closest('[data-ps-imgview]');
@@ -12649,7 +12862,7 @@ function mcBind(){
         var v = snap.val(), src = (typeof v === 'string') ? v : ((v && (v.data || v.img)) || '');
         var box2 = document.getElementById('psImg-' + vk);
         if(box2) box2.innerHTML = src ? '<img class="psimg" src="' + mcEsc(src) + '" alt="첨부 사진">' : '<div class="mchint">사진을 찾지 못했어요.</div>';
-      }).catch(function(){ toast('사진을 불러오지 못했어요'); });
+      }).catch(function(){ toastSticky('사진을 불러오지 못했어요'); });
       return;
     }
     var pd = t.closest('[data-ps-del]');
@@ -12673,7 +12886,18 @@ function mcBind(){
       var rec2 = { mall: get('mall'), price: price, ship: shipRaw === '' ? null : Number(shipRaw), link: link.slice(0, 500), ts: Date.now() };
       db.ref('office/priceSearch/' + box.getAttribute('data-ps-add') + '/results').push(rec2)
         .then(function(){ toast('결과를 추가했어요'); _psList = null; mcRender(); })
-        .catch(function(e){ toast('결과 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
+        .catch(function(e){ toastSticky('결과 저장에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
+      return;
+    }
+    /* v1.52: 카페24 [판매가적용] — 계산된 판매가를 4번 판매가 칸에 넣는다 */
+    var oa = t.closest('[data-own-apply]');
+    if(oa){
+      var cg = (mcCat === 'consign');
+      var q = POCalc.ownPrice(mcSt);
+      if(q.need){ toast(cg ? '위탁 공급가를 먼저 입력하세요' : (mcSt.pmethod === '기본몰 기준' ? '기본몰 판매가를 먼저 입력하세요' : '공급가를 먼저 입력하세요')); return; }
+      if(q.error){ toast(q.error); return; }
+      mcSt.price = q.price; mcSave(); mcRender();
+      toast('판매가 ' + MC_WON(q.price) + '이(가) 적용됐어요');
       return;
     }
     if(cat){ clearTimeout(mcSaveTimer); if(mcSt) mcSave(); mcCat = cat.getAttribute('data-cat'); mcSt = null; _mcStCat = ''; mcSaveLast(); mcRender(); return; }
@@ -12681,7 +12905,7 @@ function mcBind(){
     if(seg){
       var k = seg.getAttribute('data-seg'), v = seg.getAttribute('data-v');
       mcSt[k] = v;
-      if(k === 'tier' || k === 'channel' || k === 'catSel' || k === 'size'){
+      if(k === 'tier' || k === 'channel' || k === 'catSel' || k === 'size' || k === 'pmethod'){
         var mall2 = MC_CFG[mcMall];
         if(k === 'tier') mcApplyOfficial(mall2, mcSt, ['order', 'shipFee']);
         else if(k === 'channel') mcApplyOfficial(mall2, mcSt, ['sale']);
@@ -12693,6 +12917,11 @@ function mcBind(){
         if(k === 'biz'){
           var vrEl = document.getElementById('mcVatRateVal');
           if(vrEl) vrEl.textContent = MC_PCT(POCalc.vatRate(v), 2);
+        }
+        /* v1.52: 카페24 과세구분을 바꾸면 과세율 표시를 갱신 */
+        if(k === 'taxType'){
+          var txEl = document.getElementById('mcOwnTaxRateVal');
+          if(txEl) txEl.textContent = mcOwnTaxRateText(v);
         }
         mcSaveSoon(); mcResults();
       }
@@ -14208,8 +14437,8 @@ function settleErrText(e){
   return '저장하지 못했어요: ' + (code || '알 수 없는 오류');
 }
 function settleSaveForm(form){
-  if(!settleCanEdit()){ toast('권한이 없어 저장할 수 없어요(대장님께 요청)'); return; }
-  if(!db){ toast('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  if(!settleCanEdit()){ toastSticky('권한이 없어 저장할 수 없어요(대장님께 요청)'); return; }
+  if(!db){ toastSticky('연결 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   var kind = form.getAttribute('data-st');
   function val(n){ var x = form.querySelector('[name="' + n + '"]'); return x ? String(x.value || '').trim() : ''; }
   var rec = { y: settleYearNow(), ts: Date.now() };
@@ -14272,14 +14501,14 @@ function settleSaveForm(form){
     try{ form.reset(); }catch(e){}
     var item = form.querySelector('select[name="item"]');
     if(item){ var lab = form.querySelector('[data-stcat]'); if(lab) lab.textContent = '대분류: —'; }
-  }).catch(function(e){ toast(settleErrText(e)); });
+  }).catch(function(e){ toastSticky(settleErrText(e)); });
 }
 function settleDelete(kind, key){
   if(!db || !kind || !key) return;
   var row = (stData[kind] || {})[key] || {};
-  if(!settleCanDelete(row)){ toast('본인이 입력한 줄만 지울 수 있어요(대장님께 요청)'); return; }
+  if(!settleCanDelete(row)){ toastSticky('본인이 입력한 줄만 지울 수 있어요(대장님께 요청)'); return; }
   db.ref('office/settle/' + kind + '/' + key).remove().then(function(){ toast('지웠어요'); settleStamp(); })
-    .catch(function(e){ toast(settleErrText(e)); });
+    .catch(function(e){ toastSticky(settleErrText(e)); });
 }
 function settleToggleTax(i){
   if(!settleCanEdit() || !db) return;
@@ -14288,7 +14517,7 @@ function settleToggleTax(i){
   var next = !(done[i] || done[String(i)]);
   db.ref('office/settle/tax_cal/' + y + '/' + i).set(next ? true : null)
     .then(function(){ toast(next ? '완료로 표시했어요' : '완료를 풀었어요'); })
-    .catch(function(e){ toast(settleErrText(e)); });
+    .catch(function(e){ toastSticky(settleErrText(e)); });
 }
 function settleXlsxPayload(){
   var y = settleYearNow();
@@ -14304,7 +14533,7 @@ function settleExport(){
   var bytes;
   try{
     bytes = settleXlsxBytes(settleXlsxPayload());
-  }catch(e){ toast('엑셀 파일을 만들지 못했어요: ' + ((e && e.message) || e)); return; }
+  }catch(e){ toastSticky('엑셀 파일을 만들지 못했어요: ' + ((e && e.message) || e)); return; }
   var mm = ('0' + (new Date().getMonth() + 1)).slice(-2);
   var name = '정산_' + y + '-' + mm + '.xlsx';
   try{
@@ -14324,7 +14553,7 @@ function settleExport(){
     a.click();
     setTimeout(function(){ try{ a.remove(); }catch(e){} try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
     toast(name + ' 내려받기');
-  }catch(e){ toast('내려받기를 시작하지 못했어요'); }
+  }catch(e){ toastSticky('내려받기를 시작하지 못했어요'); }
 }
 /* 보조 버튼 — 화면에 보이는 표를 탭 구분 글자로 복사 */
 function settleCopyTable(){
