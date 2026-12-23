@@ -1829,6 +1829,18 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
 .cscknote{font-size:10px;color:var(--muted);font-weight:700;line-height:1.4;margin-top:2px}
 .msheet select#costFShipMode{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;font-weight:700;width:100%;box-sizing:border-box}
 </style>
+<style id="po-cost-v155">
+/* ===================== v1.55: 🏷️ 원가표 실제 수익률·최저가 자동 입력 ===================== */
+.cactm{display:block;font-size:9.5px;font-weight:900;color:var(--ink2);margin-top:2px;line-height:1.3;white-space:normal;max-width:112px}
+.cactm.neg{color:#c0392b}
+.cactw{display:block;font-size:9px;font-weight:800;color:#b33b2e;margin-top:1px;white-space:normal;max-width:112px}
+.clowreal{font-size:10px;font-weight:900;color:var(--ink2);margin-top:2px;line-height:1.3}
+.clowreal.neg{color:#c0392b}
+.clowman{display:inline-block;font-size:9.5px;font-weight:900;color:#8a5a00;background:#fff6da;border:1px solid #f0d99a;border-radius:999px;padding:1px 7px;margin-top:2px;white-space:nowrap}
+.clowauto{font-size:9.5px;font-weight:800;color:var(--ink2);margin-top:3px;line-height:1.5}
+.clowautobtn{display:inline-block;margin-left:3px;border:1px solid var(--line);background:var(--card2);color:var(--brown);border-radius:999px;padding:2px 7px;font:inherit;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.clowline.stale,.clowline.stale+ .clowline2{opacity:.55}
+</style>
 <style id="po-v148-style">
 /* ============ v1.48: 오피스맵 「업데이트 예정」 · 실시간 맞춤법 칩 · 닉네임 @지정 ============ */
 .upd-card{margin-top:11px;background:var(--s-fff);border:1px solid var(--line);border-radius:20px;padding:13px 14px;box-shadow:var(--shadow)}
@@ -2156,7 +2168,9 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
           <b>계산식</b> · 마진계산기와 같은 POCalc를 그대로 써요(목표 마진율은 총 결제금액 기준, 배송비는 고객부담 배송비·실제 배송비 구분 · 다르게 적지 않으면 같은 금액).<br>
           <b>🧮 마진계산기 연동</b> · 판매가 칸을 누르면 해당 몰로 마진계산기에 바로 적용돼요. 맨 오른쪽 [마진계산기 적용]은 최근에 쓴 몰로 적용해요.<br>
           <b>🚚 배송비 부담</b> · 구매자 부담(유료배송)은 고객이 배송비를 내고 실제 택배비는 원가에 넣어요. 판매자 부담(무료배송)은 고객 배송비 0원·배송비수수료 0으로 계산하고 실제 택배비는 원가에 넣어요.<br>
-          <b>온라인 최저가</b> · 네이버(버드 담당)와 쿠팡(네이버 쇼핑 가격비교·다나와 연동 경유 <b>간접 확인</b> 가능)은 참고용이에요. 간접 확인 결과에는 「최종 확인 필요」가 붙고, <b>최종 확인은 대장님이 직접 온라인에서</b> 해 주세요.
+          <b>온라인 최저가</b> · 네이버(버드 담당)와 쿠팡(네이버 쇼핑 가격비교·다나와 연동 경유 <b>간접 확인</b> 가능)은 참고용이에요. 간접 확인 결과에는 「최종 확인 필요」가 붙고, <b>최종 확인은 대장님이 직접 온라인에서</b> 해 주세요.<br>
+          <b>📈 실제 수익률</b> · 목표% 아래 「실제」는 비교 기준 몰 수수료로 내 판매가에서 남는 마진액·수익률(총 결제금액 기준)이고, 최저가 칸의 「최저가 기준」은 시장 최저가 총액에 맞췄을 때의 실제 수익률이에요(손해면 적자 표시).<br>
+          <b>🔍 최저가 자동 입력</b> · 조회 결과가 들어오면 대장님 화면에서 최저가·출처·조회일시를 자동으로 채우고(배송비가 숫자로 확인된 결과만 · 같은 결과는 다시 쓰지 않음), 모달에서 직접 입력해 저장한 최저가는 「수동 입력 보호 중」으로 지켜져요. [자동 값으로 갱신]을 누르면 자동 값으로 바꿔요.
         </div>
       </div>
     </section>
@@ -2477,9 +2491,26 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.54'; /* v1.54 — 🏷️ 원가표: 저장 시 온라인 최저가 자동 조회 요청(기본 ON) · 배송비 부담주체(shipMode: 구매자/판매자 부담) · MCCostApply ship·real 항상 덮어쓰기 수정 · 보기 전용/마진계산기 연동/가로 스크롤 안내 (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.55'; /* v1.55 — 🏷️ 원가표: 실제 수익률·마진액 자동 계산(POCalc 공유) · 최저가 자동 입력(office/priceSearch 결과 → onlinePrices/auto·중복 쓰기 방지) · 수동 입력 보호(lowPriceManual)·[자동 값으로 갱신] · 묶음형 조회 결과 파서 수정 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v155',
+    version: '1.55',
+    date: '2026-12-23 09:57',
+    registeredAt: 1797987420000,
+    ts: 1797987420000,
+    title: 'HO그룹 총괄비서실 v1.55 — 🏷️ 원가표 실제 수익률·마진액 자동 계산 · 🔍 최저가 자동 입력(수동 수정 보호) (웹만 업데이트)',
+    items: [
+      '📈 원가표 품목마다 목표% 아래에 비교 기준 몰 수수료로 계산한 「실제 수익률 · 마진액」을 표시해요. 목표 마진율과 나란히 비교할 수 있고, 판매자 부담(무료배송)인데 실제 배송비가 0원이면 「⚠ 배송비 미반영」으로 알려요.',
+      '🤑 온라인 최저가 칸에는 시장 최저가 총액에 맞춰 팔 때의 「최저가 기준」 실제 수익률·마진액도 함께 보여요(손해면 적자 표시). 마진계산기와 같은 POCalc 공식을 그대로 써요.',
+      '🔍 조회 결과(office/priceSearch)가 들어오면 대장님 화면에서 최저가·출처·조회일시가 원가표에 자동으로 채워져요. 배송비가 숫자로 확인된 결과만 최저가로 쓰고(배송비 미확인은 참고 표시만), 같은 결과는 다시 쓰지 않으며 가장 최근 요청 1건만 반영해요.',
+      '🔒 모달에서 최저가를 직접 입력해 저장하면 「수동 입력 보호 중」으로 표시되고 자동 결과가 덮어쓰지 않아요. [자동 값으로 갱신]을 누르면 자동 조회 값으로 바꿔요. 기존 [조회 결과 반영] 버튼도 남아 있어요.',
+      '📱 앱은 v1.24 그대로예요. 웹만 업데이트했고, 새로 고치면 바로 적용됩니다.'
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 실제 수익률·최저가 자동 입력·수동 입력 보호'
+  },
   {
     id: 'v154',
     version: '1.54',
@@ -14925,7 +14956,7 @@ var COST_FEE_FIELDS = [
   { mall: 'temu', key: 'retailVat', label: '테무 소매가 부가세율(%)' }
 ];
 var _st = { attached: false, items: null, itemsLoaded: false, cfgLoaded: false, rtdbCfg: null, draft: null, dirty: false, ps: null,
-  denied: false, seeding: false, editingId: null, bound: false, saving: false, lastReq: null };
+  denied: false, seeding: false, editingId: null, bound: false, saving: false, lastReq: null, appliedAuto: {} };
 
 /* ---------- 공통 도우미 ---------- */
 function cEsc(s){ return esc(s); }
@@ -15069,48 +15100,127 @@ function cPriceFor(mallId, it, cfg){
   }catch(e){ return null; }
 }
 
-/* ---------- 온라인 최저가 (수동 기록 + priceSearch 조회 결과) ---------- */
+/* ---------- 온라인 최저가 (수동 기록 + priceSearch 조회 결과) v1.55 ----------
+   · 결과 기록은 평면형 {mall, price, ship, link, ts}와 묶음형 {items:[{mall, price, shipping, total, method, note, link, ts}], ts} 두 모양을 모두 읽는다.
+   · 배송비가 숫자로 확인된 항목만 '확인된 최저가'로 본다. '미확인'은 참고(표시만)로 남긴다.
+   · 같은 품목의 요청이 여러 개면 결과가 있는 가장 최근 요청 1건만 쓴다(오르비아룸 사전 검수 반영).
+   · 중복은 몰 기본명·상품가·배송비 기준으로 묶고, 같으면 직접 확인을 우선한다. */
+function cNumOf(v){
+  if(typeof v === 'number') return isFinite(v) ? v : NaN;
+  var s = String(v == null ? '' : v).replace(/[\s,]/g, '').replace(/원/g, '');
+  if(s === '') return NaN;
+  var n = Number(s); return isFinite(n) ? n : NaN;
+}
+function cMallBase(name){
+  return String(name == null ? '' : name).replace(/\([^)]*\)/g, '').replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30) || '기타';
+}
+function cMallSig(base, price, ship){ return String(base || '').toLowerCase() + '|' + Number(price) + '|' + (ship == null ? 'u' : ship); }
+function cNormCandidates(rk, r){
+  var out = [], seen = {};
+  var res = (r && r.results && typeof r.results === 'object') ? r.results : {};
+  Object.keys(res).forEach(function(xk){
+    var x = res[xk]; if(!x || typeof x !== 'object') return;
+    var list = (Array.isArray(x.items) && x.items.length) ? x.items : [x];
+    list.forEach(function(src, idx){
+      if(!src || typeof src !== 'object') return;
+      var price = cNumOf(src.price); if(!(price > 0)) return;
+      var ship = null;
+      if(typeof src.shipping === 'number' && isFinite(src.shipping)) ship = src.shipping;
+      else if(typeof src.ship === 'number' && isFinite(src.ship)) ship = src.ship;
+      var total = (ship != null) ? (price + ship) : (cNumOf(src.total) > 0 ? cNumOf(src.total) : price);
+      var mall = String(src.mall || '기타').slice(0, 40);
+      var base = cMallBase(mall);
+      var kind = (/^\s*직접/.test(String(src.method || '')) || src.kind === '직접') ? '직접' : '간접';
+      var ts = Number(src.ts) || Number(x.ts) || Number(r.ts) || 0;
+      var sig = cMallSig(base, price, ship);
+      var item = { key: 'ps:' + rk + ':' + xk + ':' + idx, mall: mall, mallBase: base, price: price, ship: ship, total: total,
+        link: cLink(src.link), checkedAt: ts, kind: kind, source: '조회요청', reqId: rk, resultKey: xk, manual: false, auto: false };
+      if(seen[sig] != null){
+        var pv = out[seen[sig]];
+        if(pv && pv.kind !== '직접' && kind === '직접') out[seen[sig]] = item;
+        return;
+      }
+      seen[sig] = out.length; out.push(item);
+    });
+  });
+  return out;
+}
+/* 결과가 들어 있는 요청 중 가장 최근 ts 1건 */
+function cLatestResultReq(it){
+  var ps = (_st.ps && typeof _st.ps === 'object') ? _st.ps : {};
+  var best = null;
+  Object.keys(ps).forEach(function(rk){
+    var r = ps[rk]; if(!r || typeof r !== 'object' || r.itemId !== it.id) return;
+    var res = (r.results && typeof r.results === 'object') ? r.results : null;
+    if(!res || !Object.keys(res).length) return;
+    var ts = Number(r.ts) || 0;
+    if(!best || ts > best.ts) best = { id: rk, ts: ts, r: r };
+  });
+  return best;
+}
 function cOnlineEntries(it, cfg){
   var out = [], seen = {};
   var op = (it && it.onlinePrices && typeof it.onlinePrices === 'object') ? it.onlinePrices : {};
   Object.keys(op).forEach(function(k){
     var e = op[k]; if(!e || typeof e !== 'object') return;
-    var price = Number(e.price); if(!(price > 0)) return;
-    var ship = (e.ship === null || e.ship === undefined || e.ship === '') ? null : Number(e.ship);
-    if(ship !== null && !isFinite(ship)) ship = null;
+    var price = cNumOf(e.price); if(!(price > 0)) return;
+    var ship = (e.ship === null || e.ship === undefined || e.ship === '') ? null : cNumOf(e.ship);
+    if(ship == null || !isFinite(ship)) ship = null;
     var link = cLink(e.link);
-    var mall = String(e.mall || COST_ONLINE_MALLS[k] || k).slice(0, 20);
-    out.push({ key: 'op:' + k, mall: mall, price: price, ship: ship, link: link, checkedAt: Number(e.checkedAt) || 0,
-      kind: e.kind === '직접' ? '직접' : '간접', source: '직접 기록', reqId: e.reqId || '' });
-    seen[mall + '|' + price + '|' + ship + '|' + link] = 1;
+    var mall = String(e.mall || COST_ONLINE_MALLS[k] || k).slice(0, 40);
+    var base = cMallBase(mall);
+    var auto = (e.auto === true || e.source === '비서 조회 자동');
+    var source = auto ? '비서 조회 자동' : (e.source || '직접 기록');
+    var entry = { key: 'op:' + k, mall: mall, mallBase: base, price: price, ship: ship, total: price + (ship == null ? 0 : ship),
+      link: link, checkedAt: Number(e.checkedAt) || 0, kind: e.kind === '직접' ? '직접' : '간접', source: source,
+      reqId: e.reqId || '', resultKey: e.resultKey || '', manual: e.lowPriceManual === true, auto: auto };
+    seen[cMallSig(base, price, ship)] = out.length; out.push(entry);
   });
-  var ps = (_st.ps && typeof _st.ps === 'object') ? _st.ps : {};
-  Object.keys(ps).forEach(function(rk){
-    var r = ps[rk]; if(!r || r.itemId !== it.id) return;
-    var res = (r.results && typeof r.results === 'object') ? r.results : {};
-    Object.keys(res).forEach(function(xk){
-      var x = res[xk]; if(!x || typeof x !== 'object') return;
-      var price = Number(x.price); if(!(price > 0)) return;
-      var ship = (x.ship === null || x.ship === undefined || x.ship === '') ? null : Number(x.ship);
-      if(ship !== null && !isFinite(ship)) ship = null;
-      var link = cLink(x.link);
-      var mall = String(x.mall || '기타').slice(0, 20);
-      var sig = mall + '|' + price + '|' + ship + '|' + link;
-      if(seen[sig]) return;
-      seen[sig] = 1;
-      out.push({ key: 'ps:' + rk + ':' + xk, mall: mall, price: price, ship: ship, link: link,
-        checkedAt: Number(x.ts) || Number(r.ts) || 0, kind: x.kind === '직접' ? '직접' : '간접', source: '조회요청', reqId: rk, resultKey: xk });
+  var lr = cLatestResultReq(it);
+  if(lr){
+    cNormCandidates(lr.id, lr.r).forEach(function(c){
+      var sig = cMallSig(c.mallBase, c.price, c.ship);
+      if(seen[sig] != null){
+        var pv = out[seen[sig]];
+        if(pv && pv.key.indexOf('ps:') === 0 && pv.kind !== '직접' && c.kind === '직접') out[seen[sig]] = c;
+        return;
+      }
+      seen[sig] = out.length; out.push(c);
     });
-  });
+  }
   return out;
 }
+/* 자동 입력 후보 — 가장 최근 요청 중 배송비 숫자가 확인된 후보만, 최저 총액(동점이면 직접 확인) */
+function cAutoCandidate(it){
+  var lr = cLatestResultReq(it); if(!lr) return null;
+  var list = cNormCandidates(lr.id, lr.r), best = null;
+  list.forEach(function(e){
+    if(e.ship == null || !isFinite(Number(e.ship)) || !(e.price > 0)) return;
+    var total = e.price + Number(e.ship);
+    if(!best || total < best.total || (total === best.total && best.e.kind !== '직접' && e.kind === '직접')) best = { e: e, total: total };
+  });
+  if(!best) return null;
+  return { e: best.e, total: best.total, reqId: lr.id, resultKey: best.e.resultKey };
+}
+function cAutoKeyOf(e){ return e ? (e.reqId + '|' + e.resultKey + '|' + e.price + '|' + (e.ship == null ? 'u' : e.ship)) : ''; }
+function cManualProtected(it){
+  var op = (it && it.onlinePrices && typeof it.onlinePrices === 'object') ? it.onlinePrices : {};
+  return Object.keys(op).some(function(k){ return op[k] && op[k].lowPriceManual === true; });
+}
 function cBestOnline(entries){
-  var best = null;
+  var best = null, bestU = null;
   for(var i = 0; i < entries.length; i++){
-    var e = entries[i]; var total = e.price + (e.ship == null ? 0 : e.ship);
-    if(!best || total < best.total) best = { e: e, total: total };
+    var e = entries[i];
+    var known = (e.ship != null && isFinite(Number(e.ship)));
+    var total = e.price + (known ? Number(e.ship) : 0);
+    var cand = { e: e, total: total };
+    if(known){
+      if(!best || total < best.total || (total === best.total && best.e.kind !== '직접' && e.kind === '직접')) best = cand;
+    }else{
+      if(!bestU || total < bestU.total || (total === bestU.total && bestU.e.kind !== '직접' && e.kind === '직접')) bestU = cand;
+    }
   }
-  return best;
+  return best || bestU;
 }
 function cPendingReq(itemId){
   var out = [];
@@ -15123,30 +15233,87 @@ function cPendingReq(itemId){
   out.sort(function(a, b){ return b.ts - a.ts; });
   return out;
 }
+/* 실제 마진액·수익률 — POCalc.stdCalcAt(사입 고정)/temuCheck/own 직접 호출(목표 마진율과 무관) */
+function cActualAt(mallId, it, cfg, P){
+  if(!window.POCalc) return null;
+  if(!(Number(it && it.cost) > 0)) return null;
+  var price = Number(P); if(!(price > 0)) return null;
+  var st = cStateFor(mallId, it, cfg); if(!st) return null;
+  try{
+    if(mallId === 'temu'){
+      var tr = window.POCalc.temuCheck(st, price);
+      if(tr && tr.total > 0 && isFinite(tr.profit)) return { profit: tr.profit, margin: tr.margin, total: tr.total, price: price };
+      return null;
+    }
+    if(mallId === 'cafe24'){
+      st.price = price;
+      var or = window.POCalc.own(st, 'purchase');
+      if(or && or.check && or.check.total > 0) return { profit: or.check.profit, margin: or.check.margin, total: or.check.total, price: price };
+      return null;
+    }
+    var r = window.POCalc.stdCalcAt(st, 'purchase', price);
+    if(r && r.total > 0 && isFinite(r.profit)) return { profit: r.profit, margin: r.margin, total: r.total, price: price };
+  }catch(e){}
+  return null;
+}
+function cMargPct(m){ var n = Number(m); if(!isFinite(n)) return '-'; return (Math.round(n * 100 * 100) / 100).toLocaleString('ko-KR') + '%'; }
 function cLowHtml(it, cfg, ourPrice){
-  var entries = cOnlineEntries(it, cfg);
+  var all = cOnlineEntries(it, cfg);
+  var manual = all.filter(function(e){ return e.manual === true; });
+  var prot = manual.length > 0;
+  var entries = prot ? manual : all;
   var best = cBestOnline(entries);
   var pend = cPendingReq(it.id);
-  var psOnly = entries.filter(function(e){ return e.key.indexOf('ps:') === 0; });
+  var autoCand = cAutoCandidate(it);
+  var op = (it && it.onlinePrices && typeof it.onlinePrices === 'object') ? it.onlinePrices : {};
+  var autoRec = (op.auto && typeof op.auto === 'object') ? op.auto : null;
+  var psOnly = all.filter(function(e){
+    if(e.key.indexOf('ps:') !== 0) return false;
+    if(autoRec && autoRec.reqId === e.reqId && autoRec.resultKey === e.resultKey) return false;
+    return true;
+  });
   var h = '';
   if(!best){
     h += '<span class="csnone">미조회</span>';
     if(pend.length) h += '<div class="clowline2">조회 요청 중 · ' + cTime(pend[0].ts) + '</div>';
+    if(prot) h += '<div class="clowman">🔒 수동 입력 보호 중</div>';
     return h;
   }
   var e = best.e;
-  h += '<div class="clowline"><b>' + cWon(best.total) + '</b> <span>' + esc(e.mall) + '</span></div>';
-  h += '<div class="clowline2">' + (e.kind === '직접' ? '직접 확인' : '간접 확인 · 최종 확인 필요') + (e.checkedAt ? ' · ' + cTime(e.checkedAt) : '') + (e.ship == null ? ' · 배송비 미확인' : '') + '</div>';
+  var stale = !!(e.checkedAt && (Date.now() - e.checkedAt > 7 * 86400000));
+  h += '<div class="clowline' + (stale ? ' stale' : '') + '"><b>' + cWon(best.total) + '</b> <span>' + cEsc(e.mall) + '</span></div>';
+  h += '<div class="clowline2">' + (e.kind === '직접' ? '직접 확인' : '간접 확인 · 최종 확인 필요') + (e.checkedAt ? ' · ' + cTime(e.checkedAt) : '') + (e.ship == null ? ' · 배송비 미확인' : '') + (e.auto ? ' · 자동 입력' : '') + '</div>';
   if(ourPrice != null && typeof ourPrice === 'number'){
     var diff = Math.round(ourPrice - best.total);
     var mine = cMallName(cfg.compareMall);
-    if(diff > 0) h += '<div class="cdiff neg">우리 ' + esc(mine) + '보다 ' + cWon(diff) + ' 비쌈</div>';
-    else if(diff < 0) h += '<div class="cdiff pos">우리 ' + esc(mine) + '보다 ' + cWon(-diff) + ' 저렴</div>';
-    else h += '<div class="cdiff">우리 ' + esc(mine) + '와 같음</div>';
+    if(diff > 0) h += '<div class="cdiff neg">우리 ' + cEsc(mine) + '보다 ' + cWon(diff) + ' 비쌈</div>';
+    else if(diff < 0) h += '<div class="cdiff pos">우리 ' + cEsc(mine) + '보다 ' + cWon(-diff) + ' 저렴</div>';
+    else h += '<div class="cdiff">우리 ' + cEsc(mine) + '와 같음</div>';
   }
-  if(e.link) h += '<a class="clowlink" href="' + esc(e.link) + '" target="_blank" rel="noopener">최저가 보기 ↗</a>';
+  if(e.ship != null && isFinite(Number(e.ship))){
+    var dvL = cDerivedShip(it, cfg);
+    var ourShip = dvL.ship;
+    var pl = best.total - ourShip;
+    if(pl > 0){
+      var cMallId = (cfg && cfg.compareMall) ? cfg.compareMall : 'smartstore';
+      var la = cActualAt(cMallId, it, cfg, pl);
+      if(la){
+        var lneg = la.profit < 0;
+        h += '<div class="clowreal' + (lneg ? ' neg' : '') + '" title="' + cEsc(cMallName(cMallId) + ' 수수료 기준 · 우리 판매가 ' + cWon(pl) + (ourShip > 0 ? ' + 고객 배송비 ' + cWon(ourShip) : '') + ' · 총 결제금액 ' + cWon(la.total) + ' 기준') + '">최저가 기준 ' + cMargPct(la.margin) + ' · ' + cWon(la.profit) + (lneg ? ' 적자' : '') + '</div>';
+      }
+    }
+  }
+  if(e.link) h += '<a class="clowlink" href="' + cEsc(e.link) + '" target="_blank" rel="noopener">최저가 보기 ↗</a>';
   else h += '<div class="csnone">링크 없음</div>';
-  if(entries.length > 1) h += '<div class="clowmore">후보 ' + entries.length + '건</div>';
+  if(all.length > 1) h += '<div class="clowmore">후보 ' + all.length + '건</div>';
+  if(prot){
+    h += '<div class="clowman">🔒 수동 입력 보호 중</div>';
+    if(autoCand){
+      h += '<div class="clowauto">자동 후보 ' + cWon(autoCand.e.total) + ' · ' + cEsc(autoCand.e.mallBase);
+      if(state.isOwner) h += ' <button type="button" class="clowautobtn" data-cost-autoapply="' + cEsc(it.id) + '">자동 값으로 갱신</button>';
+      h += '</div>';
+    }
+  }
   if(psOnly.length && state.isOwner) h += '<div class="clowmore">조회 결과 ' + psOnly.length + '건 반영 대기</div>';
   if(pend.length) h += '<div class="clowmore">새 조회 요청 ' + pend.length + '건 대기</div>';
   return h;
@@ -15217,29 +15384,41 @@ function renderList(){
     var tOwn = (it.target !== null && it.target !== undefined && it.target !== '');
     var sOwn = (it.ship !== null && it.ship !== undefined && it.ship !== '');
     var smOwn = (it.shipMode === 'paid' || it.shipMode === 'free');
+    var prices = {}, cmpMallId = (cfg.compareMall && malls.indexOf(cfg.compareMall) !== -1) ? cfg.compareMall : malls[0];
+    malls.forEach(function(mid){ var p0 = cPriceFor(mid, it, cfg); prices[mid] = p0 ? p0.price : null; });
+    var ourPrice = (cfg.compareMall && prices[cfg.compareMall] != null) ? prices[cfg.compareMall] : null;
+    var actMallId = cfg.compareMall || 'smartstore';
+    var act = (prices[actMallId] != null) ? cActualAt(actMallId, it, cfg, prices[actMallId]) : null;
+    var actHtml = '';
+    if(act){
+      actHtml = '<div class="cactm' + (act.profit < 0 ? ' neg' : '') + '" title="' + cEsc(cMallName(actMallId) + ' 수수료 기준 · 내 판매가 ' + cWon(prices[actMallId]) + ' · 총 결제금액 ' + cWon(act.total) + ' 기준 실제 마진') + '">실제 ' + cMargPct(act.margin) + ' · ' + cWon(act.profit) + '</div>';
+      if(smode === 'free' && !(dv.real > 0)) actHtml += '<div class="cactw">⚠ 배송비 미반영</div>';
+    }
     h += '<tr data-cost-id="' + esc(it.id) + '">';
     h += '<td class="cnum">' + (Number(it.no) || 0) + '</td>';
     h += '<td class="cname"><b>' + esc(it.name || '(이름 없음)') + '</b>' + (it.spec ? '<small>' + esc(it.spec) + '</small>' : '') + '</td>';
     h += '<td class="cwon">' + cWon(cost) + '</td>';
-    h += '<td class="cpct">' + (tgt == null ? '-' : cPct(tgt)) + '<small>' + (tOwn ? '직접' : '공통') + '</small></td>';
+    h += '<td class="cpct">' + (tgt == null ? '-' : cPct(tgt)) + '<small>' + (tOwn ? '직접' : '공통') + '</small>' + actHtml + '</td>';
     h += '<td class="cship">' + (smode === 'free'
       ? '<span class="cshipbd free">판매자 부담</span><div class="cshipval">고객 0원 · 실제 ' + cWon(dv.real) + '</div>'
       : '<span class="cshipbd paid">구매자 부담</span><div class="cshipval">' + cWon(ship) + '</div>')
       + '<small>' + (sOwn ? '직접' : '공통') + (smOwn ? ' · 부담 직접' : ' · 부담 공통') + '</small></td>';
-    var prices = {};
     malls.forEach(function(mid){
-      var p = cPriceFor(mid, it, cfg);
-      prices[mid] = p ? p.price : null;
-      h += '<td class="cprice">' + (p
-        ? '<button type="button" class="cpricebtn" data-cost-apply="' + esc(it.id) + '" data-mall="' + esc(mid) + '" title="' + esc(cMallName(mid)) + ' 판매가로 마진계산기 적용">' + cWon(p.price) + '</button>'
+      var pv = prices[mid];
+      h += '<td class="cprice">' + (pv != null
+        ? '<button type="button" class="cpricebtn" data-cost-apply="' + esc(it.id) + '" data-mall="' + esc(mid) + '" title="' + esc(cMallName(mid)) + ' 판매가로 마진계산기 적용">' + cWon(pv) + '</button>'
         : '<span class="cpricebtn none">-</span>') + '</td>';
     });
-    var ourPrice = (cfg.compareMall && prices[cfg.compareMall] != null) ? prices[cfg.compareMall] : null;
     h += '<td class="clow">' + cLowHtml(it, cfg, ourPrice) + '</td>';
     h += '<td class="csrc">' + esc(it.source || '') + '</td>';
     h += '<td class="cmemo">' + esc(it.memo || '') + '</td>';
     h += '<td class="cact">';
-    var psOnly = cOnlineEntries(it, cfg).filter(function(e){ return e.key.indexOf('ps:') === 0; });
+    var autoRec = (it.onlinePrices && it.onlinePrices.auto && typeof it.onlinePrices.auto === 'object') ? it.onlinePrices.auto : null;
+    var psOnly = cOnlineEntries(it, cfg).filter(function(e){
+      if(e.key.indexOf('ps:') !== 0) return false;
+      if(autoRec && autoRec.reqId === e.reqId && autoRec.resultKey === e.resultKey) return false;
+      return true;
+    });
     h += '<button type="button" data-cost-apply="' + esc(it.id) + '" data-mall="' + esc(applyMall) + '">🧮 마진계산기 적용</button>';
     h += '<button type="button" data-cost-req="' + esc(it.id) + '">🔍 최저가 조회 요청</button>';
     if(psOnly.length && !ro) h += '<button type="button" data-cost-take="' + esc(it.id) + '">⬇ 조회 결과 반영</button>';
@@ -15271,7 +15450,8 @@ function cFillOnline(slug){
 /* v1.54: 배송비 부담주체에 따른 모달 라벨·주의 표기 동기화 */
 function cSyncShipModeUI(){
   var sel = document.getElementById('costFShipMode');
-  var mode = (sel && sel.value === 'free') ? 'free' : 'paid';
+  /* v1.55: '공통 따름'(value '')일 때는 공통 설정의 부담주체를 따라 라벨·경고를 맞춘다 */
+  var mode = (sel && (sel.value === 'paid' || sel.value === 'free')) ? sel.value : (cActive().shipMode === 'free' ? 'free' : 'paid');
   var l1 = document.getElementById('costFShipLbl'), l2 = document.getElementById('costFRealLbl');
   var i1 = document.getElementById('costFShip'), i2 = document.getElementById('costFReal');
   if(l1) l1.textContent = mode === 'free' ? '실제 배송비(택배비)' : '배송비 (원)';
@@ -15358,7 +15538,9 @@ function cSaveModal(){
   if(pPrice != null && pPrice > 0){
     var recP = { mall: COST_ONLINE_MALLS[slug], price: pPrice, ship: pShip, link: pLink, checkedAt: Date.now(), kind: pKind, source: '직접 기록' };
     var prev = op[slug];
-    if(!prev || Number(prev.price) !== recP.price || (prev.ship == null || prev.ship === '' ? null : Number(prev.ship)) !== pShip || String(prev.link || '') !== pLink || (prev.kind === '직접' ? '직접' : '간접') !== pKind){ onlineChanged = true; }
+    var samePrev = !!(prev && Number(prev.price) === recP.price && (prev.ship == null || prev.ship === '' ? null : Number(prev.ship)) === pShip && String(prev.link || '') === pLink && (prev.kind === '직접' ? '직접' : '간접') === pKind);
+    if(!samePrev){ onlineChanged = true; recP.lowPriceManual = true; }
+    else if(prev.lowPriceManual === true){ recP.lowPriceManual = true; }
     op[slug] = recP;
   }else if(op[slug]){
     delete op[slug]; onlineChanged = true;
@@ -15540,6 +15722,53 @@ function cTake(id){
   }).catch(function(e){ toastSticky('반영에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : '')); });
 }
 
+/* ---------- v1.55: 최저가 자동 입력(대장 세션) · 수동 입력 보호 ----------
+   · office/priceSearch/{reqId}/results에 검증된 최저가가 들어오면 대장 화면에서 office/costItems/{id}/onlinePrices/auto 로 자동 기록
+   · 같은 autoKey(요청·결과·가격·배송비)는 다시 쓰지 않는다(중복 쓰기·루프 방지: appliedAuto + 기존 autoKey 비교)
+   · lowPriceManual:true 기록이 있으면 덮어쓰지 않고 「수동 입력 보호 중」 표시 — [자동 값으로 갱신]을 누를 때만 반영 */
+function cAutoRecOf(cand){
+  var e = cand.e;
+  return { mall: e.mall, mallBase: e.mallBase, price: e.price, ship: e.ship, total: e.total, link: e.link,
+    checkedAt: e.checkedAt || Date.now(), kind: e.kind || '간접', source: '비서 조회 자동', reqId: e.reqId, resultKey: e.resultKey,
+    autoKey: cAutoKeyOf(e), auto: true, lowPriceManual: false };
+}
+function cAutoRun(){
+  if(!state.isOwner || !db) return;
+  if(!_st.itemsLoaded || !_st.ps || typeof _st.ps !== 'object') return;
+  if(!_st.appliedAuto) _st.appliedAuto = {};
+  cItemsList().forEach(function(it){
+    var cand = cAutoCandidate(it); if(!cand) return;
+    var key = cAutoKeyOf(cand.e);
+    var op = (it.onlinePrices && typeof it.onlinePrices === 'object') ? it.onlinePrices : {};
+    var cur = (op.auto && typeof op.auto === 'object') ? op.auto : null;
+    if((cur && cur.autoKey === key) || _st.appliedAuto[it.id] === key) return;
+    if(cManualProtected(it)) return;
+    _st.appliedAuto[it.id] = key;
+    try{
+      db.ref('office/costItems/' + it.id + '/onlinePrices/auto').set(cAutoRecOf(cand)).catch(function(){ if(_st.appliedAuto[it.id] === key) delete _st.appliedAuto[it.id]; });
+    }catch(e){ if(_st.appliedAuto[it.id] === key) delete _st.appliedAuto[it.id]; }
+  });
+}
+function cAutoApply(id){
+  if(!state.isOwner){ toast('대장님만 자동 값으로 갱신할 수 있어요'); return; }
+  var raw = _st.items && _st.items[id]; if(!raw || !db) return;
+  var it = {}; Object.keys(raw).forEach(function(k){ it[k] = raw[k]; }); it.id = id;
+  var cand = cAutoCandidate(it); if(!cand){ toast('자동 조회 값이 아직 없어요'); return; }
+  var key = cAutoKeyOf(cand.e);
+  var cur = (it.onlinePrices && typeof it.onlinePrices === 'object') ? Object.assign({}, it.onlinePrices) : {};
+  Object.keys(cur).forEach(function(k){ if(cur[k] && cur[k].lowPriceManual === true) delete cur[k]; });
+  cur.auto = cAutoRecOf(cand);
+  if(!_st.appliedAuto) _st.appliedAuto = {};
+  _st.appliedAuto[id] = key;
+  db.ref('office/costItems/' + id + '/onlinePrices').set(cur).then(function(){
+    try{ db.ref('office/costItems/' + id + '/log').push({ ts: Date.now(), by: '대장', action: '수정', detail: '최저가 수동 입력 보호 해제 → 자동 값으로 갱신' }).catch(function(){}); }catch(e){}
+    toast('자동 조회 값으로 갱신했어요');
+  }).catch(function(e){
+    if(_st.appliedAuto[id] === key) delete _st.appliedAuto[id];
+    toastSticky('갱신에 실패했어요' + ((e && e.message) ? ' (' + e.message + ')' : ''));
+  });
+}
+
 /* ---------- 공통 기본값 저장 ---------- */
 function cSaveCfg(){
   if(!state.isOwner){ toast('공통 기본값은 대장님만 저장할 수 있어요'); return; }
@@ -15592,9 +15821,9 @@ function attach(){
   if(typeof db === 'undefined' || !db) return;
   _st.attached = true;
   try{
-    db.ref('office/costItems').on('value', function(s){ _st.items = s.val() || {}; _st.itemsLoaded = true; cMaybeSeed(); renderList(); }, cDeny);
+    db.ref('office/costItems').on('value', function(s){ _st.items = s.val() || {}; _st.itemsLoaded = true; cMaybeSeed(); cAutoRun(); renderList(); }, cDeny);
     db.ref('office/costConfig').on('value', function(s){ _st.rtdbCfg = s.val() || {}; _st.cfgLoaded = true; if(!_st.dirty) _st.draft = null; cMaybeSeed(); renderCfg(); renderList(); }, cDeny);
-    db.ref('office/priceSearch').on('value', function(s){ _st.ps = s.val() || {}; renderList(); }, function(){ _st.ps = {}; renderList(); });
+    db.ref('office/priceSearch').on('value', function(s){ _st.ps = s.val() || {}; cAutoRun(); renderList(); }, function(){ _st.ps = {}; renderList(); });
   }catch(e){ cDeny(e); }
 }
 
@@ -15624,6 +15853,7 @@ function bind(){
     if((b = t.closest('[data-cost-del]'))){ cDelete(b.getAttribute('data-cost-del')); return; }
     if((b = t.closest('[data-cost-apply]'))){ cApply(b.getAttribute('data-cost-apply'), b.getAttribute('data-mall')); return; }
     if((b = t.closest('[data-cost-req]'))){ cRequest(b.getAttribute('data-cost-req')); return; }
+    if((b = t.closest('[data-cost-autoapply]'))){ cAutoApply(b.getAttribute('data-cost-autoapply')); return; }
     if((b = t.closest('[data-cost-take]'))){ cTake(b.getAttribute('data-cost-take')); return; }
     if(t.closest('[data-cost-cfgsave]')){ cSaveCfg(); return; }
   });
@@ -15686,6 +15916,7 @@ function init(){
   var addb = document.getElementById('costAdd'); if(addb && !state.isOwner) addb.style.display = 'none';
   var ron = document.getElementById('costRoNote'); if(ron) ron.hidden = !!state.isOwner;
   attach();
+  cAutoRun();
   renderCfg();
   renderList();
 }
