@@ -1945,6 +1945,43 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
   #astList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:start}
   #astList > .card{margin-bottom:0}
 }
+/* v1.58: 휴대폰 가로모드(높이 520px 이하·폭 932px 이하) 회의실·작업실 메시지 영역 확보 및 키보드 대응 */
+@media (orientation:landscape) and (max-height:520px) and (max-width:932px){
+  .view.on.chatview{padding-top:calc(2px + env(safe-area-inset-top));padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+  .view.on.chatview .chattop{margin:0 0 3px;padding:2px 3px;gap:2px;border-radius:10px}
+  .view.on.chatview .chattop .cttb{flex-direction:row;justify-content:center;gap:3px;padding:4px 3px;border-radius:7px;font-size:10px;line-height:1;white-space:nowrap}
+  .view.on.chatview .chattop .cttb > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .view.on.chatview .chattop .cttb .ic{font-size:11px}
+  .view.on.chatview .chattop .cttb .po-nb{top:-1px;right:1px;transform:scale(.8)}
+  .view.on.chatview .chathead{margin:0 0 3px !important;gap:4px !important}
+  .view.on.chatview .ch-back{width:26px;height:26px;font-size:13px;border-radius:7px}
+  .view.on.chatview .chathead .btn{padding:3px 7px !important;font-size:10px !important;line-height:1.2 !important;border-radius:7px !important;white-space:nowrap}
+  .view.on.chatview .roompills{margin:0 0 3px;gap:4px}
+  .view.on.chatview .roompills .rpill{padding:3px 8px;font-size:10px;gap:3px}
+  .view.on.chatview .roomlegend{display:none !important}
+  .view.on.chatview .wtabs{margin:0 0 3px;gap:3px;padding-bottom:0}
+  .view.on.chatview .wtabs .wtb{padding:3px 8px;font-size:10px;line-height:1.2}
+  .view.on.chatview .wtabs .wtb .wtc{min-width:13px;height:13px;line-height:13px;font-size:8.5px}
+  .view.on.chatview #chatNotice{margin:0 0 3px;padding:2px 8px;border-radius:7px;font-size:9.5px;line-height:1.2;box-shadow:none}
+  .view.on.chatview .chatbox{min-height:0 !important;max-height:none !important;padding:6px 8px 4px;border-radius:10px}
+  .view.on.chatview .composer{margin-top:3px;padding:3px 0 calc(3px + env(safe-area-inset-bottom))}
+  .view.on.chatview .inputrow{gap:4px}
+  .view.on.chatview .plusbtn{width:32px;height:32px;font-size:17px}
+  .view.on.chatview .inputbox{padding:2px 8px;border-radius:16px}
+  .view.on.chatview #msgInput{height:22px;padding:3px 0;font-size:12.5px;line-height:1.3;max-height:54px}
+  .view.on.chatview .send{height:32px;padding:0 12px;border-radius:16px;font-size:11.5px}
+  .view.on.chatview .scrollbottom{width:34px;height:34px;min-width:34px;right:14px;bottom:calc(46px + env(safe-area-inset-bottom));font-size:15px}
+  .view.on.chatview .scrollbottom.hasnew{padding:0 9px;font-size:11px}
+}
+@media (orientation:landscape) and (max-height:300px) and (max-width:932px){
+  .view.on.chatview #chatTopTabs,
+  .view.on.chatview #chatNotice{display:none !important}
+  .view.on.chatview .chathead{margin-bottom:2px !important}
+  .view.on.chatview .roompills,
+  .view.on.chatview .wtabs{margin-bottom:2px}
+  .view.on.chatview .composer{margin-top:2px;padding:2px 0 calc(2px + env(safe-area-inset-bottom))}
+  .view.on.chatview .scrollbottom{bottom:calc(42px + env(safe-area-inset-bottom))}
+}
 </style>
 
 </head>
@@ -2550,9 +2587,25 @@ td.cact button.danger{color:var(--t-b33b2e,#b33b2e);border-color:var(--l-f0c9c4,
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-var PO_VERSION = '1.57'; /* v1.57 — PC 회의실 전체 폭 확장(1024px+ 1120px 가운데 정렬 해제 → .app·채팅뷰 전체 폭 사용, 말풍선 max-width min(86%, 1180px), 맨아래 버튼 18px 고정) (웹만 업데이트, 앱 v1.24 유지) */
+var PO_VERSION = '1.58'; /* v1.58 — 휴대폰 가로모드(높이 520px 이하·폭 932px 이하) 회의실·작업실 메시지 영역 확보 및 가로 키보드(높이 300px 이하) 입력창 보호 · sw v158 (웹만 업데이트, 앱 v1.24 유지) */
 /* v1.9: 공지사항 기본값 — 최신 공지가 맨 위(기본 접힘). RTDB office/notice 값이 있으면 그 값을 함께 보여준다. */
 var PO_NOTICES = [
+  {
+    id: 'v158',
+    version: '1.58',
+    date: '2026-12-25 02:15',
+    registeredAt: 1798132500000,
+    ts: 1798132500000,
+    title: 'HO그룹 총괄비서실 v1.58 — 📱 휴대폰 가로모드 채팅방 영역 확보 (웹만 업데이트)',
+    items: [
+      '📱 휴대폰을 가로로 돌려 회의실·작업실을 볼 때, 상단 탭·헤더·방 칩·작업장 탭·안내 배너·입력창 여백을 줄이고 중복 설명줄을 숨겨 실제 메시지 영역을 크게 넓혔어요.',
+      '⌨️ 가로모드에서 키보드가 올라와 화면이 아주 낮아질 때(높이 300px 이하)는 상단 탭과 안내 배너를 잠깐 숨겨, 메시지와 입력창이 함께 보이게 했어요.',
+      '↓ 맨 아래 이동 버튼 위치를 입력창 위로 정리해 안내 배너와 겹치지 않아요. 상단 탭 「마진계산기」도 두 줄로 깨지지 않게 가로 배치했어요.',
+      '🖥️ 세로 화면(390×844)과 PC 브라우저(1024px 이상)는 기존 레이아웃 그대로예요. 앱은 v1.24 그대로이고, 웹은 새로 고치면 바로 적용됩니다.'
+    ],
+    files: [],
+    note: '웹은 새로 고치면 바로 적용돼요 · 앱은 v1.24 그대로 · 휴대폰 가로모드 채팅방 개선'
+  },
   {
     id: 'v157',
     version: '1.57',
@@ -10966,7 +11019,7 @@ function openProfile(){
   info.push('지위: ' + (s.role || (state.isOwner ? '대장님' : '사용자')));
   info.push('계정 권한: ' + (state.isOwner ? '👑 대장님 (전체 관리)' : '승인된 참여인원'));
   if(!state.isOwner) info.push('닉네임은 대장님이 정해요 · 바꾸려면 대장님께 요청해 주세요');
-  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-23)');
+  info.push('앱 버전: v' + PO_VERSION + ' (2026-12-25)');
   var box = document.getElementById('pfInfo');
   if(box) box.innerHTML = info.map(function(t){ return '<div>' + esc(t) + '</div>'; }).join('');
   var orientSel = document.getElementById('pfOrient');
