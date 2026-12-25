@@ -1,28 +1,28 @@
 {
-  "version": "1.1.15",
-  "versionCode": 33,
-  "releasedAt": "2026-12-19T10:50:00+09:00",
+  "version": "1.1.18",
+  "versionCode": 36,
+  "releasedAt": "2026-12-25T14:42:00+09:00",
   "signingCertSha256": "18:5A:E4:AD:A5:46:4F:84:CB:F8:EA:A9:59:74:08:E7:7D:9D:11:4A:7B:76:8E:9C:09:69:36:FE:7A:35:BE:E4",
   "phone": {
-    "file": "smartt-phone-bridge-v1.1.15.apk",
-    "url": "https://drive.usercontent.google.com/download?id=1ggACxrOuUbjVNF_RmUa4FbZttd5KC85G&export=download&confirm=t",
-    "viewUrl": "https://drive.google.com/file/d/1ggACxrOuUbjVNF_RmUa4FbZttd5KC85G/view",
-    "bytes": 385315,
-    "sha256": "64bc2eaaafb912b883a3c19041d844f107e2bb6be64e897c3cdd4eb6061b6cf2"
+    "file": "smartt-phone-bridge-v1.1.18.apk",
+    "url": "https://drive.usercontent.google.com/download?id=1iTC1D5HpaSjToPM1En07QgAyvB-Ld1Ze&export=download&confirm=t",
+    "viewUrl": "https://drive.google.com/file/d/1iTC1D5HpaSjToPM1En07QgAyvB-Ld1Ze/view",
+    "bytes": 391863,
+    "sha256": "8adb91b10c21cdba5c05885cdd9c33d3220d56d0a0221c0bdb5e20f1f49b1e3b"
   },
   "watch": {
-    "file": "smartt-watch5-wearos-v1.1.15.apk",
-    "url": "https://drive.usercontent.google.com/download?id=1EphhlBPttrPc3YX76I3EGcu6NQukYnnU&export=download&confirm=t",
-    "viewUrl": "https://drive.google.com/file/d/1EphhlBPttrPc3YX76I3EGcu6NQukYnnU/view",
-    "bytes": 343864,
-    "sha256": "e242de4d698b74f20f5eec6a3db7bc57196dfa90ebfea82d1d641006c3184f0a"
+    "file": "smartt-watch5-wearos-v1.1.18.apk",
+    "url": "https://drive.usercontent.google.com/download?id=1k29ugVwbqAelI9Cqy2nBk32h_qXhCzNr&export=download&confirm=t",
+    "viewUrl": "https://drive.google.com/file/d/1k29ugVwbqAelI9Cqy2nBk32h_qXhCzNr/view",
+    "bytes": 345656,
+    "sha256": "c47c4b53c9de3f131092f78765ff3efdc69319485684718e0e852099b388c91f"
   },
   "build": {
-    "actionsRun": null,
-    "commit": "f24cddd",
+    "actionsRun": 51733532714,
+    "commit": "db0639f",
     "sourceRepo": "sh53707950/smartt-watch-bridge",
     "hostingRepo": "sh53707950/pickle-office",
     "method": "gradle-release-r8",
-    "note": "Gradle 8.7 + AGP 8.5.2 정상 빌드(GMS 매니페스트·리소스 병합, R8 축소, 고정 키 서명) + 파란 핀 미표시 수정"
+    "note": "CARDATA=24 응답 SAFE_AREA 병기 · CAR_STARTUP 원문/전이 비교 로그 · 서버 SAFE_AREA=0 해제 시 UI 동기화 · OutOfBound/원격시동 직후 SAFE_AREA 1회 재조회 로그 (단위 테스트 2,682 pass)"
   }
 }
