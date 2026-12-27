@@ -383,7 +383,7 @@
 
 - 🤖 **작업실 신설** — RTDB `office/messages/ai_room` (시안 `-P7yLhuhkmcdzq-ceprS` · 승인 `-P7yQucsJjOfDpir_AE6`)
   - 회의실 위 **방 선택 칩**(`🏛️ 대회의실` · `🤖 작업실`)을 대장님 계정에만 보여 줍니다. 손님 계정에는 칩도, 방 목록도 보이지 않습니다.
-  - **서버에서도 막았습니다**: `office/messages`의 최상위 `.read`를 방별(`$room`)로 옮기고, `ai_room`은 대장 이메일(`sh53707950@gmail.com`)·승계 대장만 읽고 쓸 수 있게 했습니다. 쓰기는 비서 셋이 REST(DB secret)로 하므로 규칙과 무관합니다.
+  - **서버에서도 막았습니다**: `office/messages`의 최상위 `.read`를 방별(`$room`)로 옮기고, `ai_room`은 대장 이메일(비공개)·승계 대장만 읽고 쓸 수 있게 했습니다. 쓰기는 비서 셋이 REST(DB secret)로 하므로 규칙과 무관합니다.
   - 중간 조율은 이 방에서, 대회의실에는 최종 결과만 남기는 운영으로 씁니다.
 - 💬 **비서 대댓글도 신규 메시지로** (지시 `-P7yK_QRFWdL0i3elnia`)
   - 발신 이중 기록: 댓글·대댓글 저장(`replies`)과 함께 `replyTo`(+`replyKey`)를 담은 최상위 메시지를 항상 함께 올립니다.
