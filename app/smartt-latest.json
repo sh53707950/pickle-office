@@ -1,28 +1,28 @@
 {
-  "version": "1.1.18",
-  "versionCode": 36,
-  "releasedAt": "2026-12-25T14:42:00+09:00",
+  "version": "1.1.21",
+  "versionCode": 39,
+  "releasedAt": "2026-12-29T03:34:00+09:00",
   "signingCertSha256": "18:5A:E4:AD:A5:46:4F:84:CB:F8:EA:A9:59:74:08:E7:7D:9D:11:4A:7B:76:8E:9C:09:69:36:FE:7A:35:BE:E4",
   "phone": {
-    "file": "smartt-phone-bridge-v1.1.18.apk",
-    "url": "https://drive.usercontent.google.com/download?id=1iTC1D5HpaSjToPM1En07QgAyvB-Ld1Ze&export=download&confirm=t",
-    "viewUrl": "https://drive.google.com/file/d/1iTC1D5HpaSjToPM1En07QgAyvB-Ld1Ze/view",
-    "bytes": 391863,
-    "sha256": "8adb91b10c21cdba5c05885cdd9c33d3220d56d0a0221c0bdb5e20f1f49b1e3b"
+    "file": "smartt-phone-bridge-v1.1.21.apk",
+    "url": "https://drive.usercontent.google.com/download?id=1G21lTc0kI3eU0CGGsBhYKaDTGKYipwet&export=download&confirm=t",
+    "viewUrl": "https://drive.google.com/file/d/1G21lTc0kI3eU0CGGsBhYKaDTGKYipwet/view",
+    "bytes": 397711,
+    "sha256": "e0bcdf3b3b46d503f4df95b8bbda92e7c007c37de65fe6cfb08bedac60e20d31"
   },
   "watch": {
-    "file": "smartt-watch5-wearos-v1.1.18.apk",
-    "url": "https://drive.usercontent.google.com/download?id=1k29ugVwbqAelI9Cqy2nBk32h_qXhCzNr&export=download&confirm=t",
-    "viewUrl": "https://drive.google.com/file/d/1k29ugVwbqAelI9Cqy2nBk32h_qXhCzNr/view",
-    "bytes": 345656,
-    "sha256": "c47c4b53c9de3f131092f78765ff3efdc69319485684718e0e852099b388c91f"
+    "file": "smartt-watch5-wearos-v1.1.21.apk",
+    "url": "https://drive.usercontent.google.com/download?id=1C0e0N5AReDDdGRs0nrFGWgsxLggyCkUi&export=download&confirm=t",
+    "viewUrl": "https://drive.google.com/file/d/1C0e0N5AReDDdGRs0nrFGWgsxLggyCkUi/view",
+    "bytes": 345660,
+    "sha256": "e20383b17f4a65a729d5f8a91a161a9eca4379520867cdec9e9b3f85f03aaca3"
   },
   "build": {
-    "actionsRun": 51733532714,
-    "commit": "db0639f",
+    "actionsRun": 52358302079,
+    "commit": "5f44969",
     "sourceRepo": "sh53707950/smartt-watch-bridge",
     "hostingRepo": "sh53707950/pickle-office",
     "method": "gradle-release-r8",
-    "note": "CARDATA=24 응답 SAFE_AREA 병기 · CAR_STARTUP 원문/전이 비교 로그 · 서버 SAFE_AREA=0 해제 시 UI 동기화 · OutOfBound/원격시동 직후 SAFE_AREA 1회 재조회 로그 (단위 테스트 2,682 pass)"
+    "note": "SAFE_AREA=해제 재확인 시 OutOfBound 30초 보류 즉시 취소 · 원격시동 탑승 전환 안심구역 해제 보강 · 시동 OFF 자동 100m 좌표 급변 방지·해제 실패 우선 재시도 · 경보 목록 조회 중복 요청 방지 (단위 테스트 2,942 pass)"
   }
 }
